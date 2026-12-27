@@ -1,0 +1,169 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+/* Lo que entra deslizándose no ensancha la página. */
+#root {
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+h1 {
+  font-size: var(--text-title);
+  line-height: 1.2;
+  letter-spacing: -.015em;
+}
+h3,
+h4 {
+  margin: 0;
+  font-size: var(--text-body);
+}
+h1,
+h2 {
+  font-family: var(--font-head, inherit);
+}
+h2 {
+  font-size: var(--text-head);
+  line-height: 1.3;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.note {
+  color: var(--ink-2);
+  font-size: var(--text-note);
+}
+
+/* Superficies de papel: opacas siempre. Nada de lo que pasa por debajo se mezcla con el texto. */
+.bar {
+  background: var(--surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ---------- De una pantalla a otra ---------- */
+/* El navegador anima el cambio; `data-move` dice de cuál se trata. Un toque nunca espera a que termine. */
+::view-transition {
+  pointer-events: none;
+}
+.top {
+  view-transition-name: top;
+}
+.tabs {
+  view-transition-name: tabs;
+}
+#root > main,
+.pushed {
+  view-transition-name: page;
+}
+::view-transition-old(*) {
+  animation-duration: .12s;
+}
+::view-transition-new(*) {
+  animation-duration: .24s;
+}
+::view-transition-group(*) {
+  animation-duration: .3s;
+  animation-timing-function: var(--ease-spring-soft);
+}
+::view-transition-group(tabs) {
+  z-index: 2;
+}
+::view-transition-group(top) {
+  z-index: 1;
+}
+[data-move='tab']::view-transition-new(page) {
+  animation: view-in .34s var(--ease-spring-soft) both;
+  --from: 0, 10px;
+}
+[data-move='push']::view-transition-new(page) {
+  animation: view-in .4s var(--ease-spring-soft) both;
+  --from: 36px, 0;
+}
+[data-move='push']::view-transition-old(page) {
+  animation: view-out .2s ease-out both;
+  --to: -24px, 0;
+}
+[data-move='back']::view-transition-new(page) {
+  animation: view-in .4s var(--ease-spring-soft) both;
+  --from: -24px, 0;
+}
+[data-move='back']::view-transition-old(page) {
+  animation: view-out .2s ease-out both;
+  --to: 36px, 0;
+}
+/* La hoja sube con resorte y baja por donde vino. */
+::view-transition-group(sheet) {
+  z-index: 3;
+}
+::view-transition-new(sheet):only-child {
+  animation: sheet-up .46s var(--ease-spring-snappy) both;
+}
+::view-transition-old(sheet):only-child {
+  animation: sheet-down .22s ease-out both;
+}
+/* El ambiente amanece despacio. */
+[data-move='look']::view-transition-old(*),
+[data-move='look']::view-transition-new(*) {
+  animation-duration: .7s;
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--from));
+  }
+}
+@keyframes view-out {
+  to {
+    opacity: 0;
+    transform: translate(var(--to));
+  }
+}
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(64px);
+  }
+}
+@keyframes sheet-down {
+  to {
+    opacity: 0;
+    transform: translateY(64px);
+  }
+}

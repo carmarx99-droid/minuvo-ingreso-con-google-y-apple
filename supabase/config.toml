@@ -1,0 +1,17 @@
+project_id = "tpvawqrnqwnvujgtmirh"
+
+# Hotmart no trae una sesión de Supabase: la función comprueba el Hottok por su cuenta.
+[functions.hotmart]
+verify_jwt = false
+
+# Un calendario no puede iniciar sesión: la llave va en la dirección y la función la comprueba.
+[functions.calendar]
+verify_jwt = false
+
+# La sesión de la persona la comprueba la base, al pedirle a dónde enviar.
+[functions.relay]
+verify_jwt = false
+
+# Se pregunta antes de entrar, cuando todavía no hay sesión. Lo reservado a quien administra lo decide la base.
+[functions.health]
+verify_jwt = false

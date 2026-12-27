@@ -1,0 +1,292 @@
+import { useEffect, useRef, useState } from 'react';
+import type { AppData } from '../data/hooks.ts';
+import { repo } from '../data/store.ts';
+import {
+  activeDates, addDays, closingDay, coachCue, companion, dayView, isBack, lightsOf, weekUp, pendingOn, pickOfDay, sizeFor, splitMission,
+  type DoneLevel, type Energy, type Item, type LocalDate, type LocalTime, type Scene as SceneId, type Style,
+} from '../domain/index.ts';
+import { es, longDate } from '../i18n/es.ts';
+import { Pet } from '../ui/Pet.tsx';
+import { Button } from '../ui/Button.tsx';
+import { EditIcon } from '../ui/icons.tsx';
+import { Petals } from '../ui/Petals.tsx';
+import { Row } from '../ui/Row.tsx';
+import { Scene } from '../ui/scenes.tsx';
+import { Segments } from '../ui/Segments.tsx';
+import { useShell } from './shared.ts';
+import { Closing } from './today/Closing.tsx';
+import { MissionRow } from './today/Mission.tsx';
+
+const t = es.today;
+const ENERGY = [['low', es.energy.low], ['medium', es.energy.medium], ['high', es.energy.high]] as const;
+
+export interface TodayProps {
+  today: LocalDate;
+  time: LocalTime;
+  data: AppData;
+  style: Style;
+  /** La mascota perdió fuerza hoy. Siempre falso en «Solo texto». */
+  wilted: boolean;
+  scene: SceneId;
+  onAdd: () => void;
+  onDress: () => void;
+  onEdit: (item: Item) => void;
+  onMission: () => void;
+  onInbox: () => void;
+  /** null si el temporizador está apagado; `running` si ya corre una sesión. */
+  timer: 'ready' | 'running' | null;
+  onTimer: (item: Item) => void;
+  /** Vive en App: ir a otra pestaña no debe reabrir un cierre que se dejó para después. */
+  evening: Evening | null;
+  onEvening: (evening: Evening) => void;
+  /** Un enlace pidió algo de dos minutos: la acción sale en su versión corta, también de noche o con el día ya resuelto. */
+  quick: boolean;
+  /** null si Conectores está apagado. */
+  onExport: ((day: LocalDate) => void) | null;
+}
+export interface Evening {
+  night: LocalDate;
+  view: 'auto' | 'form' | 'away';
+}
+
+/** App la monta con `key={today}`: al cambiar el día empieza de cero. */
+export function Today({ today, time, data, style, wilted, scene, onAdd, onDress, onEdit, onMission, onInbox, timer, onTimer, evening: chosen, onEvening, quick, onExport }: TodayProps) {
+  const { notify, run } = useShell();
+  const { active } = data;
+  const [goal, setGoal] = useState(() => (quick ? data.logs.filter((l) => l.local_date === today).length + 1 : 1));
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const [small, setSmall] = useState<string[]>([]);
+  const [open, setOpen] = useState(false);
+  const [cheer, setCheer] = useState(0);
+  const [party, setParty] = useState(0);
+  /** Lo último que marcó: su visto llega con rebote. */
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [askEnergy, setAskEnergy] = useState(false);
+  /** Lo que se está eligiendo en el cierre: Brote lo refleja mientras se desliza. */
+  const [feel, setFeel] = useState<{ face?: number; droop?: number }>({});
+
+  const day = data.days.find((d) => d.local_date === today);
+  const energy: Energy = day?.energy ?? 'low'; // sin respuesta, lo más liviano
+  const rested = day?.rested ?? false;
+  const logsToday = data.logs.filter((l) => l.local_date === today);
+  const isDone = (item: Item) => logsToday.some((l) => l.item_id === item.id);
+  const dates = activeDates(data.logs);
+  const pending = pendingOn(data.items, data.logs, today);
+
+  const mission = active.has('mission') ? (data.items.find((i) => i.id === day?.mission_id) ?? null) : null;
+  const { offered, row } = splitMission(pending, mission?.id ?? null);
+  const view = dayView({ pending: offered, energy, doneToday: logsToday.length, rested, goal, skipped, today });
+  const { now } = view;
+  const missionDone = mission !== null && isDone(mission);
+  const missionShown = active.has('mission') && !rested &&
+    // Con el día resuelto no se pide elegir otra cosa más.
+    (missionDone || row !== null || (mission === null && (view.phase === 'open' || view.phase === 'empty')));
+  const doneItems = data.items.filter((i) => isDone(i) && !(missionShown && i.id === mission?.id));
+
+  // Cierre: ocupa la pantalla de noche, salvo el primer día, cuando solo se ofrece en una fila.
+  const night = active.has('closing') ? closingDay(time, today, data.closingFrom) : null;
+  const evening = chosen?.night === night ? chosen.view : quick ? 'away' : 'auto';
+  const setEvening = (next: Evening['view']) => { if (night) onEvening({ night, view: next }); };
+  const nightDay = data.days.find((d) => d.local_date === night);
+  const closed = nightDay?.closed_at != null;
+  const closing = night === null || evening === 'away' ? null
+    : evening === 'form' ? 'form' : closed ? 'closed' : data.since < today ? 'form' : null;
+
+  const figure = companion({ activeDays: dates.size, doneToday: logsToday.length, rested: rested || closing === 'closed', wilted });
+  const settled = view.phase === 'won' || view.phase === 'clear' || closing === 'closed';
+  const lit = lightsOf(logsToday.length, view.next.length + (now ? 1 : 0) + (row ? 1 : 0), settled);
+  const news = data.wardrobe.filter((p) => p.fresh);
+  const back = isBack(dates, today);
+  const cue = coachCue({
+    time, energy: day?.energy ?? null, doneToday: logsToday.length, back,
+    restedYesterday: data.days.some((d) => d.local_date === addDays(today, -1) && d.rested),
+    missionPending: row !== null, wilted,
+  });
+  const opening = logsToday.length > 0 ? t.extra : back ? t.back : t.greeting;
+  // Sin fuerza se dice siempre, también con el día resuelto o la frase apagada: el dibujo solo no basta.
+  const line = closing ? null : wilted ? pickOfDay(es.coach.wilted, today) : !now ? null : active.has('coach') ? pickOfDay(es.coach[cue], today) : opening;
+
+  // Cuando desaparece el botón que se acaba de tocar, el foco pasa al mensaje nuevo.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shown = `${closing}${view.phase}${now && small.includes(now.id) ? now.id : ''}`;
+  const lastShown = useRef(shown);
+  useEffect(() => {
+    if (lastShown.current !== shown) heading.current?.focus();
+    lastShown.current = shown;
+  }, [shown]);
+
+  const size = (item: Item): DoneLevel => (small.includes(item.id) ? 'micro' : sizeFor(item, energy));
+  const mark = (item: Item, level: DoneLevel) =>
+    run(async () => {
+      const first = logsToday.length === 0;
+      const last = pending.every((i) => i.id === item.id) || (energy === 'low' && logsToday.length + 1 === goal);
+      await repo.mark(item.id, level, today);
+      setCheer((n) => n + 1);
+      setFresh(item.id);
+      // Se celebra una sola cosa: que el día ya cuenta, o que la semana va mejor que ayer.
+      const up = first ? weekUp(new Set([...dates, today]), today) : null;
+      if (last || up !== null) setParty((n) => n + 1);
+      notify(up !== null ? t.weekUp(up) : last ? t.dayDone : t.marked, () => run(() => repo.unmark(item.id, today)));
+    });
+  const setRest = (value: boolean) => run(() => repo.setDay({ rested: value }, today));
+
+  const offer = (item: Item) => {
+    const level = size(item);
+    return (
+      <Row
+        key={item.id}
+        title={level === 'micro' ? item.micro_action : item.title}
+        note={level === 'micro' ? item.title : t.micro(item.micro_action)}
+        check={{ checked: false, onChange: () => mark(item, level) }}
+        onOpen={() => onEdit(item)}
+      />
+    );
+  };
+
+  const micro = now !== null && (quick || size(now) === 'micro');
+  const quiet = {
+    won: [t.won, t.wonNote], clear: [t.clear, t.clearNote], rest: [t.resting, t.restingNote], empty: [t.empty, t.emptyNote],
+  } as const;
+
+  const closingHead = closing === 'form' && night && (
+    <div className="closing-head">
+      <h2 ref={heading} tabIndex={-1}>{es.closing.title}</h2>
+      <p className="note">{night === today ? es.closing.note : es.closing.noteFor(longDate(night))}</p>
+    </div>
+  );
+  const words = () => {
+    if (closing === 'closed')
+      return (
+        <>
+          <h2 ref={heading} tabIndex={-1}>{es.closing.closed}</h2>
+          <p>{es.closing.closedNote}</p>
+          {nightDay?.mood != null && <p className="note">{es.closing.summary(es.closing.moods[nightDay.mood - 1] ?? '', nightDay.closing_energy)}</p>}
+          <div className="actions">
+            <Button kind="text" onPress={() => setEvening('form')}>{es.closing.edit}</Button>
+            <Button kind="text" onPress={() => setEvening('away')}>{es.closing.seeDay}</Button>
+            {onExport && night && <Button kind="text" onPress={() => onExport(night)}>{es.connectors.markdown.export}</Button>}
+          </div>
+        </>
+      );
+    if (now)
+      return (
+        <>
+          <div className="focus-title">
+            <h2 ref={heading} tabIndex={-1}>{micro ? now.micro_action : now.title}</h2>
+            <Button kind="text" icon={<EditIcon />} label={`${es.editor.editTitle}: ${now.title}`} onPress={() => onEdit(now)} />
+          </div>
+          <p className="note">{micro ? t.partOf(now.title) : t.micro(now.micro_action)}</p>
+          {now.id === mission?.id && <p className="note">{es.mission.isMission}</p>}
+          <Button kind="primary" wide onPress={() => mark(now, micro ? 'micro' : 'full')}>{t.done}</Button>
+          <div className="actions">
+            {!micro && <Button kind="text" onPress={() => setSmall([...small, now.id])}>{t.small}</Button>}
+            {micro && timer && <Button kind="text" onPress={() => onTimer(now)}>{timer === 'running' ? t.running : t.timer}</Button>}
+            {view.next.length + view.folded.length > 0 && (
+              <Button kind="text" onPress={() => setSkipped([...skipped.filter((id) => id !== now.id), now.id])}>{t.other}</Button>
+            )}
+            {logsToday.length === 0 && (
+              <Button kind="text" onPress={() => { setRest(true); notify(t.rested, () => setRest(false)); }}>{t.rest}</Button>
+            )}
+          </div>
+        </>
+      );
+    if (view.phase === 'open') return null;
+    return (
+      <>
+        <h2 ref={heading} tabIndex={-1}>{quiet[view.phase][0]}</h2>
+        <p className="note">{quiet[view.phase][1]}</p>
+        <div className="actions">
+          {view.phase === 'won' && <Button onPress={() => setGoal(logsToday.length + 1)}>{t.more}</Button>}
+          {view.phase === 'rest' && <Button onPress={() => setRest(false)}>{t.unrest}</Button>}
+          {(view.phase === 'clear' || view.phase === 'empty') && <Button onPress={onAdd}>{es.add}</Button>}
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <main>
+      {style === 'companion' && (
+        <Scene id={scene} lit={lit} time={time} cheer={cheer}>
+          <Pet className="companion-figure" name={data.look.name} {...figure} look={data.look} cheer={cheer} size={112} {...feel} />
+          {party > 0 && <Petals key={party} />}
+          {news.length > 0 && !closing && (
+            <button type="button" className="bubble" onClick={onDress}>
+              <strong>{es.companion.news}</strong>
+              <span>{news.length === 1 ? es.companion.pieces[news[0]!.id] : es.companion.newsMany(news.length)}</span>
+            </button>
+          )}
+        </Scene>
+      )}
+      <div className="page">
+      <section className="focus" data-phase={closing ?? view.phase}>
+        {line && <p className="coach">{line}</p>}
+        {closingHead || words()}
+      </section>
+
+      {closing === 'form' && night && (
+        <section>
+          <Closing key={night} night={night} day={nightDay} onDone={() => setEvening('auto')} onLater={() => setEvening('away')} onFeel={setFeel} style={style} />
+        </section>
+      )}
+
+      {!closing && (
+        <>
+          {night !== null && (
+            <section>
+              <ul className="group">
+                <Row title={es.closing.title} note={es.closing.rowNote} {...(closed ? { value: es.closing.rowDone } : {})} onOpen={() => { setEvening('form'); scrollTo(0, 0); }} />
+              </ul>
+            </section>
+          )}
+          {view.phase === 'open' && (day?.energy == null || askEnergy) && (
+            <section>
+              <h2 className="quiet-head">{t.energy}</h2>
+              <Segments label={t.energy} options={ENERGY} value={day?.energy ?? null}
+                onChange={(value) => { setAskEnergy(false); run(() => repo.setDay({ energy: value }, today)); }} />
+            </section>
+          )}
+          {missionShown && (
+            <MissionRow mission={mission} done={missionDone} onPick={onMission}
+              onOpen={() => { if (mission) onEdit(mission); }}
+              onCheck={() => { if (mission) { if (missionDone) run(() => repo.unmark(mission.id, today)); else mark(mission, 'full'); } }} />
+          )}
+          {view.next.length > 0 && (
+            <section>
+              <h2 className="quiet-head">{t.next}</h2>
+              <ul className="group">{view.next.map(offer)}</ul>
+            </section>
+          )}
+          {view.phase === 'open' && view.folded.length > 0 && (
+            <section>
+              {open && <ul className="group">{view.folded.map(offer)}</ul>}
+              <Button kind="text" onPress={() => setOpen(!open)}>{open ? t.fold : t.folded(view.folded.length)}</Button>
+            </section>
+          )}
+          {active.has('inbox') && (
+            <section>
+              <ul className="group"><Row title={es.inbox.title} {...(data.notes.length ? { value: String(data.notes.length) } : {})} onOpen={onInbox} /></ul>
+            </section>
+          )}
+        </>
+      )}
+
+      {doneItems.length > 0 && closing !== 'form' && (
+        <section>
+          <h2 className="quiet-head">{t.doneList}</h2>
+          <ul className="group">
+            {doneItems.map((item) => (
+              <Row key={item.id} title={item.title}
+                check={{ checked: true, fresh: item.id === fresh, onChange: () => run(() => repo.unmark(item.id, today)) }}
+                onOpen={() => onEdit(item)} />
+            ))}
+          </ul>
+        </section>
+      )}
+      {!closing && view.phase === 'open' && day?.energy != null && !askEnergy && (
+        <Button kind="text" onPress={() => setAskEnergy(true)}>{t.energyIs(es.energy[day.energy])}</Button>
+      )}
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:G;src:url(gabarito.woff2);font-weight:400 900}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:clip;font-family:G}
+body{background:var(--bg,#0E4B32);color:var(--ink,#F3FAF5);transition:background .7s}
+#halo{position:absolute;left:-200px;top:500px;width:1480px;height:1480px;border-radius:50%;background:var(--halo,#1B6A49);opacity:.55;transition:background .7s}
+#txt{position:absolute;left:80px;right:80px;top:190px;height:330px;display:flex;flex-direction:column;justify-content:center;text-align:center;z-index:5}
+#txt div{font-weight:800;font-size:100px;line-height:1.02;letter-spacing:-1.5px;text-wrap:balance}
+#txt .w{display:inline-block;animation:in .5s cubic-bezier(.2,.9,.25,1.15) both}
+#txt em{font-style:normal;color:var(--acc,#F0B06C)}
+#txt small{display:block;font-weight:500;font-size:44px;line-height:1.2;letter-spacing:0;margin-top:20px;opacity:.88}
+@keyframes in{from{opacity:0;transform:translateY(46px) scale(.94)}}
+#cam{position:absolute;inset:0;transform-origin:540px 560px;transition:transform 1s cubic-bezier(.6,0,.15,1),opacity .5s}
+#tel{position:absolute;left:182px;top:560px;width:716px;height:1519px;border-radius:92px;background:#0b0f0d;padding:20px;box-shadow:0 50px 110px #0007;transition:transform .9s cubic-bezier(.2,.9,.2,1)}
+#pan{width:676px;height:1479px;border-radius:74px;overflow:hidden;position:relative;background:#fff}
+#pan iframe{border:0;width:390px;height:853px;transform:scale(1.7334);transform-origin:0 0}
+#dedo{position:absolute;width:104px;height:104px;margin:-52px;border-radius:50%;background:#1118;border:5px solid #fffc;opacity:0;z-index:4;pointer-events:none}
+#dedo.t{animation:tap .75s ease-out both}
+@keyframes tap{0%{opacity:0;transform:scale(1.7)}30%{opacity:1;transform:scale(1)}45%{opacity:1;transform:scale(.78)}100%{opacity:0;transform:scale(1.35)}}
+#fin{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:34px;background:var(--fbg,#0E4B32);color:#F3FAF5;padding:0 90px 160px;animation:sube .7s cubic-bezier(.7,0,.15,1) both}
+#fin.on{display:flex}@keyframes sube{from{clip-path:circle(0 at 50% 62%)}to{clip-path:circle(130% at 50% 62%)}}
+#fin img{width:230px;border-radius:54px;animation:in .6s .45s both}
+#fin b{font-size:128px;font-weight:900;letter-spacing:-3px;line-height:1;animation:in .6s .55s both}
+#fin p{font-size:56px;font-weight:600;line-height:1.15;text-wrap:balance;animation:in .6s .65s both}
+#fin i{font-style:normal;background:#F0B06C;color:#2A1804;font-weight:800;font-size:64px;padding:26px 56px;border-radius:99px;animation:in .6s .85s both}
+#fin small{font-size:38px;opacity:.8;animation:in .6s 1s both}
+.paso{position:absolute;left:90px;right:90px;top:640px;display:flex;flex-direction:column;gap:34px;z-index:3}
+.paso>div{background:#fff;color:#122019;border-radius:44px;padding:40px 46px;font-size:54px;font-weight:700;line-height:1.12;display:flex;gap:36px;align-items:center;animation:in .55s both}
+.paso svg{width:96px;height:96px;flex:none;stroke:#17694A;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#all{position:fixed;inset:0;overflow:clip}</style><div id=all><div id=halo></div><div id=txt></div><div id=cam><div id=tel><div id=pan><iframe name=app></iframe></div></div><div id=dedo></div></div><div id=pasos></div>
+<div id=fin><img src=icons/icon-512.png><b>Minuvo</b><p id=fp></p><i>minuvo.app</i><small id=fs></small></div></div>
+<script>
+const $=i=>document.getElementById(i);
+window.di=(t,s='')=>{let n=0;const h=t.split(' ').map(w=>{const e=w.startsWith('*');return `<span class=w style="animation-delay:${n++*55}ms">${e?'<em>'+w.replaceAll('*','')+'</em>':w}</span>`}).join(' ');$('txt').innerHTML=`<div>${h}</div>`+(s?`<small class=w style="animation-delay:${n*55+80}ms">${s}</small>`:'')};
+window.cam=(s=1,x=0,y=0)=>$('cam').style.transform=`translate(${x}px,${y}px) scale(${s})`;
+window.color=(o)=>{for(const k in o)document.body.style.setProperty('--'+k,o[k])};
+window.toque=(x,y)=>{const d=$('dedo');d.classList.remove('t');d.offsetWidth;d.style.left=202+x*1.7334+'px';d.style.top=580+y*1.7334+'px';d.classList.add('t')};
+window.fin=(p,s)=>{$('fp').textContent=p;$('fs').textContent=s;$('fin').classList.add('on')};
+window.pasos=(h)=>$('pasos').innerHTML=h;
+</script>

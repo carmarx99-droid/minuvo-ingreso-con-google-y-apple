@@ -1,0 +1,54 @@
+.demo-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--gap-3);
+  padding: calc(var(--gap-3) + var(--safe-t)) calc(var(--edge) + var(--safe-r)) 12px calc(var(--edge) + var(--safe-l));
+}
+.demo {
+  display: grid;
+  gap: var(--gap-5);
+  max-width: 640px;
+  margin-inline: auto;
+  padding: var(--gap-4) var(--edge) calc(112px + var(--safe-b));
+}
+.demo section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.demo-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-2);
+}
+.demo-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+}
+.demo-figure {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+.demo-colors li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding-inline: 16px;
+}
+.demo-colors i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--control);
+}

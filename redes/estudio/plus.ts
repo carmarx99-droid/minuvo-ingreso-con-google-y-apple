@@ -1,0 +1,1 @@
+export const ponPlus=(p:any)=>p.evaluate(()=>new Promise<void>((ok,bad)=>{const o=indexedDB.open('app');o.onerror=()=>bad(new Error('db'));o.onsuccess=()=>{const t=o.result.transaction('meta','readwrite');t.objectStore('meta').put({key:'plan',value:{source:'manual',kind:'one_time',state:'active',valid_until:null,renews_at:null}});t.oncomplete=()=>{o.result.close();ok()}}}));

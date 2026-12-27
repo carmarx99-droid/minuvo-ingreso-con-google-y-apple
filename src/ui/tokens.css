@@ -1,0 +1,493 @@
+/*
+ * Colores solo desde aquí. Cada ambiente es un bloque con los mismos nombres; tokens.test.ts los lee
+ * todos y exige 4,5:1 en cada par de texto y fondo. `appearance.ts` elige el bloque con `data-palette`.
+ * «Luz del Día» son cinco: mañana (la de base), amanecer, tarde, atardecer y noche.
+ */
+:root {
+  color-scheme: light;
+  --bg: #F2F7F5;
+  --surface: #FFFFFF;
+  --press: #E2EBE7;
+  --ink: #12201A;
+  --ink-2: #4C5C55;
+  --ink-off: #4C5C55;
+  --accent: #17694A;
+  --on-accent: #FFFFFF;
+  --danger: #A8321F;
+  --line: #C6D2CC;
+  --control: #74827B;
+  --year-0: #E2EBE7;
+  --year-1: #9DCAB3;
+  --year-2: #73AD91;
+  --year-3: #478E6E;
+  --year-4: #196B4B;
+  --year-5: #04462F;
+  --sky-top: #CBE7F3;
+  --sky-end: #E9F5EF;
+  --sun: #F7C25B;
+  --glow: rgb(255 246 214 / .75);
+  --hill: #6DAA86;
+  --hill-far: #A6CFB2;
+  --water: #A9D6E2;
+  --mist: #FFFFFF;
+  --frame: #FFFFFF;
+  /* De tono claro: Brote y el cielo de la entrada, que amanece con la energía. El texto va encima, así que se mide. */
+  --brote: #A9D9B4;
+  --brote-leaf: #4F9E70;
+  --brote-bloom: #E9A25F;
+  --brote-face: #16302A;
+  --sky-low: #D8DCEB;
+  --sky-mid: #FFE2C4;
+  --sky-high: #C4E6F6;
+}
+/* De tono oscuro. */
+[data-tone='dark'],
+:root[data-theme='dark'] {
+  --brote: #7FC497;
+  --brote-leaf: #4F9E70;
+  --brote-bloom: #F0B277;
+  --brote-face: #0F221C;
+  --sky-low: #171A2B;
+  --sky-mid: #45302B;
+  --sky-high: #123A4E;
+}
+/* Noche profunda */
+[data-palette='night'],
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #10131F;
+  --surface: #1B2031;
+  --press: #2C3349;
+  --ink: #F2F2F8;
+  --ink-2: #AFB6CE;
+  --ink-off: #AFB6CE;
+  --accent: #8ADBBB;
+  --on-accent: #0B2A1E;
+  --danger: #FF9C86;
+  --line: #3A4260;
+  --control: #7F89A8;
+  --year-0: #2C3349;
+  --year-1: #2E5042;
+  --year-2: #416E5C;
+  --year-3: #558E78;
+  --year-4: #6CB297;
+  --year-5: #94E5C4;
+  --sky-top: #171C38;
+  --sky-end: #2C335E;
+  --sun: #F6E7B8;
+  --glow: rgb(246 231 184 / .16);
+  --hill: #2F5F58;
+  --hill-far: #262F55;
+  --water: #26406A;
+  --mist: #5C6694;
+  --frame: #4A5480;
+}
+/* Páginas sueltas (legales y de venta), sin ambiente elegido: siguen al teléfono. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-palette], [data-theme='light']) {
+    --brote: #7FC497;
+    --brote-leaf: #4F9E70;
+    --brote-bloom: #F0B277;
+    --brote-face: #0F221C;
+    --sky-low: #171A2B;
+    --sky-mid: #45302B;
+    --sky-high: #123A4E;
+    color-scheme: dark;
+    --bg: #10131F;
+    --surface: #1B2031;
+    --press: #2C3349;
+    --ink: #F2F2F8;
+    --ink-2: #AFB6CE;
+    --ink-off: #AFB6CE;
+    --accent: #8ADBBB;
+    --on-accent: #0B2A1E;
+    --danger: #FF9C86;
+    --line: #3A4260;
+    --control: #7F89A8;
+    --year-0: #2C3349;
+    --year-1: #2E5042;
+    --year-2: #416E5C;
+    --year-3: #558E78;
+    --year-4: #6CB297;
+    --year-5: #94E5C4;
+    --sky-top: #171C38;
+    --sky-end: #2C335E;
+    --sun: #F6E7B8;
+    --glow: rgb(246 231 184 / .16);
+    --hill: #2F5F58;
+    --hill-far: #262F55;
+    --water: #26406A;
+    --mist: #5C6694;
+    --frame: #4A5480;
+  }
+}
+/* Mañana fresca, también para mostrarla dentro de otro ambiente */
+[data-tone='light'] {
+  --brote: #A9D9B4;
+  --brote-leaf: #4F9E70;
+  --brote-bloom: #E9A25F;
+  --brote-face: #16302A;
+  --sky-low: #D8DCEB;
+  --sky-mid: #FFE2C4;
+  --sky-high: #C4E6F6;
+}
+[data-palette='morning'] {
+  color-scheme: light;
+  --bg: #F2F7F5;
+  --surface: #FFFFFF;
+  --press: #E2EBE7;
+  --ink: #12201A;
+  --ink-2: #4C5C55;
+  --ink-off: #4C5C55;
+  --accent: #17694A;
+  --on-accent: #FFFFFF;
+  --danger: #A8321F;
+  --line: #C6D2CC;
+  --control: #74827B;
+  --year-0: #E2EBE7;
+  --year-1: #9DCAB3;
+  --year-2: #73AD91;
+  --year-3: #478E6E;
+  --year-4: #196B4B;
+  --year-5: #04462F;
+  --sky-top: #CBE7F3;
+  --sky-end: #E9F5EF;
+  --sun: #F7C25B;
+  --glow: rgb(255 246 214 / .75);
+  --hill: #6DAA86;
+  --hill-far: #A6CFB2;
+  --water: #A9D6E2;
+  --mist: #FFFFFF;
+  --frame: #FFFFFF;
+}
+/* Amanecer melocotón */
+[data-palette='dawn'] {
+  color-scheme: light;
+  --bg: #FFF4EC;
+  --surface: #FFFFFF;
+  --press: #F9E2D5;
+  --ink: #2C1A1F;
+  --ink-2: #6A4C52;
+  --ink-off: #6A4C52;
+  --accent: #A03C54;
+  --on-accent: #FFFFFF;
+  --danger: #A8321F;
+  --line: #E6CBBE;
+  --control: #94736D;
+  --year-0: #F9E2D5;
+  --year-1: #EDA8B3;
+  --year-2: #D78191;
+  --year-3: #BB596E;
+  --year-4: #96324B;
+  --year-5: #661B2F;
+  --sky-top: #FFD9C4;
+  --sky-end: #FFEDDB;
+  --sun: #FF9E6D;
+  --glow: rgb(255 236 214 / .75);
+  --hill: #8FAE8B;
+  --hill-far: #D9BFA9;
+  --water: #F2C6BC;
+  --mist: #FFF4EC;
+  --frame: #FFF9F4;
+}
+/* Tarde cálida */
+[data-palette='afternoon'] {
+  color-scheme: light;
+  --bg: #FBF6E9;
+  --surface: #FFFFFF;
+  --press: #F0E6CC;
+  --ink: #241D0E;
+  --ink-2: #5E5236;
+  --ink-off: #5E5236;
+  --accent: #7A5000;
+  --on-accent: #FFFFFF;
+  --danger: #A8321F;
+  --line: #DDD0AF;
+  --control: #877955;
+  --year-0: #F0E6CC;
+  --year-1: #D6B992;
+  --year-2: #BC9766;
+  --year-3: #9E7438;
+  --year-4: #7B5102;
+  --year-5: #523300;
+  --sky-top: #FBE1AC;
+  --sky-end: #FDF2D8;
+  --sun: #F4AE3A;
+  --glow: rgb(255 246 214 / .75);
+  --hill: #8CA867;
+  --hill-far: #CFCB93;
+  --water: #BFD9C6;
+  --mist: #FFFBEF;
+  --frame: #FFFDF6;
+}
+/* Atardecer terracota */
+[data-palette='dusk'] {
+  color-scheme: light;
+  --bg: #FBECE3;
+  --surface: #FFFAF6;
+  --press: #F2D6C7;
+  --ink: #2F1713;
+  --ink-2: #66403A;
+  --ink-off: #66403A;
+  --accent: #96371C;
+  --on-accent: #FFFFFF;
+  --danger: #9E2434;
+  --line: #E0BBA8;
+  --control: #8F6656;
+  --year-0: #F2D6C7;
+  --year-1: #EEAB99;
+  --year-2: #D8866F;
+  --year-3: #BC5E45;
+  --year-4: #97381D;
+  --year-5: #671F0A;
+  --sky-top: #F8C6A8;
+  --sky-end: #FAD9BF;
+  --sun: #E2592F;
+  --glow: rgb(255 224 190 / .6);
+  --hill: #8E8B62;
+  --hill-far: #CF9A7C;
+  --water: #E0A593;
+  --mist: #FBE3D4;
+  --frame: #FFF1E6;
+}
+/* Lino y Terracota */
+[data-palette='linen'] {
+  color-scheme: light;
+  --bg: #F6F0E7;
+  --surface: #FFFCF7;
+  --press: #EADFD0;
+  --ink: #2B2019;
+  --ink-2: #62513F;
+  --ink-off: #62513F;
+  --accent: #9F4026;
+  --on-accent: #FFFFFF;
+  --danger: #98222E;
+  --line: #D8C9B5;
+  --control: #87735E;
+  --year-0: #EADFD0;
+  --year-1: #EDAB99;
+  --year-2: #D88670;
+  --year-3: #BC5F45;
+  --year-4: #96381E;
+  --year-5: #661F0B;
+  --sky-top: #EFD6C0;
+  --sky-end: #F8E9D9;
+  --sun: #D9704A;
+  --glow: rgb(255 243 228 / .7);
+  --hill: #8F9A6D;
+  --hill-far: #D2B898;
+  --water: #C9CDB8;
+  --mist: #FBF3E8;
+  --frame: #FFFAF2;
+}
+/* Café y Crema */
+[data-palette='cafe'] {
+  color-scheme: light;
+  --bg: #EADFCF;
+  --surface: #F9F2E7;
+  --press: #DBCBB5;
+  --ink: #2B1B12;
+  --ink-2: #5A4435;
+  --ink-off: #5A4435;
+  --accent: #653A20;
+  --on-accent: #FFF6EA;
+  --danger: #93251C;
+  --line: #C9B69C;
+  --control: #806750;
+  --year-0: #DBCBB5;
+  --year-1: #D6B6A4;
+  --year-2: #BD957E;
+  --year-3: #9F7258;
+  --year-4: #7B4E34;
+  --year-5: #52311D;
+  --sky-top: #D9C2A3;
+  --sky-end: #E8D7BE;
+  --sun: #F3C684;
+  --glow: rgb(255 240 214 / .55);
+  --hill: #8B7752;
+  --hill-far: #BCA27D;
+  --water: #C0B49B;
+  --mist: #F0E5D4;
+  --frame: #F6ECDC;
+}
+/* Bosque Sereno */
+[data-palette='forest'] {
+  color-scheme: dark;
+  --bg: #12211A;
+  --surface: #1C2F25;
+  --press: #2B4335;
+  --ink: #F0F5EA;
+  --ink-2: #B3C6B2;
+  --ink-off: #B3C6B2;
+  --accent: #C2DB8B;
+  --on-accent: #1C2B0C;
+  --danger: #FF9F88;
+  --line: #3A5545;
+  --control: #7F9984;
+  --year-0: #2B4335;
+  --year-1: #424D2B;
+  --year-2: #5C6A3E;
+  --year-3: #778851;
+  --year-4: #96AC66;
+  --year-5: #C4DD8D;
+  --sky-top: #17332A;
+  --sky-end: #2B4F3C;
+  --sun: #F2DB96;
+  --glow: rgb(242 219 150 / .16);
+  --hill: #3F7049;
+  --hill-far: #284F3B;
+  --water: #2C5B57;
+  --mist: #7FA08A;
+  --frame: #5E8068;
+}
+/* Noche Ciruela: oscuro cálido, nunca negro */
+[data-palette='plum'] {
+  color-scheme: dark;
+  --bg: #211723;
+  --surface: #2F2231;
+  --press: #453347;
+  --ink: #FAF0F2;
+  --ink-2: #CFB9C6;
+  --ink-off: #CFB9C6;
+  --accent: #F3ABA3;
+  --on-accent: #3D141A;
+  --danger: #FF9E86;
+  --line: #574259;
+  --control: #957E93;
+  --year-0: #453347;
+  --year-1: #5D3F3B;
+  --year-2: #7F5853;
+  --year-3: #A4716C;
+  --year-4: #CE8F88;
+  --year-5: #FFBCB3;
+  --sky-top: #2C1A33;
+  --sky-end: #593650;
+  --sun: #F6BE93;
+  --glow: rgb(246 190 147 / .18);
+  --hill: #61455F;
+  --hill-far: #46304A;
+  --water: #4C3A63;
+  --mist: #8D6B86;
+  --frame: #7A5C78;
+}
+/* Papel y Tinta: contraste editorial, con un sello rojo por sol */
+[data-palette='ink'] {
+  color-scheme: light;
+  --bg: #FBFAF6;
+  --surface: #FFFFFF;
+  --press: #E8E6DF;
+  --ink: #0C0C0E;
+  --ink-2: #38383C;
+  --ink-off: #38383C;
+  --accent: #1F2D68;
+  --on-accent: #FFFFFF;
+  --danger: #9A1B1B;
+  --line: #A9A69D;
+  --control: #5F5E5A;
+  --year-0: #E8E6DF;
+  --year-1: #ADBDE9;
+  --year-2: #8A9CD3;
+  --year-3: #667AB9;
+  --year-4: #445695;
+  --year-5: #293766;
+  --sky-top: #EAE8E1;
+  --sky-end: #F5F3EE;
+  --sun: #C93A2B;
+  --glow: rgb(255 255 255 / .8);
+  --hill: #8B8A84;
+  --hill-far: #CFCDC5;
+  --water: #D9D7CF;
+  --mist: #FBFAF6;
+  --frame: #FFFFFF;
+}
+
+/* La escena «Cielo Nocturno» es de noche en todos los ambientes: lleva su propia tinta. */
+:root {
+  --night-top: #1A1E40;
+  --night-end: #453C70;
+  --night-ink: #F6F3FF;
+  --night-ink-2: #D2CCEA;
+  --night-hill: #2A2B55;
+  --night-far: #37356A;
+}
+
+/* Modo legible: texto secundario igual de fuerte y líneas visibles.
+   --ink-off no cambia: lo desactivado y los ejemplos no deben parecer activos. */
+:root[data-readable] {
+  --ink-2: var(--ink);
+  --line: var(--control);
+}
+
+/* Brote: color elegido y telas. Son decorativos: su nombre va siempre en texto. */
+[data-tint='sky'] { --brote: #9CC7E8; }
+[data-tint='lilac'] { --brote: #C3B3E6; }
+[data-tint='rose'] { --brote: #EDB1C3; }
+[data-tint='peach'] { --brote: #F3BD98; }
+[data-tint='honey'] { --brote: #EBCB78; }
+:root {
+  --wear-coral: #D8654F;
+  --wear-mustard: #E3AE45;
+  --wear-navy: #3F6189;
+  --wear-cream: #F8EEDC;
+  --wear-straw: #E6C883;
+  --wear-shade: #B34C39;
+  /* Ánimo, de 1 a 5: un solo tono que se llena. La cara y el nombre dicen lo mismo. */
+  --mood-1: #DCE6E1;
+  --mood-2: #C6DFCE;
+  --mood-3: #AED7BA;
+  --mood-4: #8CC79F;
+  --mood-5: #5FAE7E;
+  /* Flores del invernadero, junto con las telas. Lo seco es pardo, no gris: sigue siendo una planta. */
+  --bloom-lilac: #A893DC;
+  --bloom-rose: #E48BA6;
+  --bloom-dry: #A8927A;
+}
+
+:root {
+  --text-title: 1.65rem;
+  --text-head: 1.2rem;
+  --text-body: 1rem;
+  --text-note: .88rem;
+  --tap: 44px;
+  --hairline: .5px;
+  --gap-1: 4px;
+  --gap-2: 8px;
+  --gap-3: 16px;
+  --gap-4: 24px;
+  --gap-5: 40px;
+  --edge: 20px;
+  --round-control: 12px;
+  --round-group: 14px;
+  --round-sheet: 22px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  /* Resortes. Sin `linear()`, la curva más parecida. */
+  --ease-spring-snappy: cubic-bezier(.3, 1.25, .5, 1);
+  --ease-spring-soft: cubic-bezier(.22, 1, .36, 1);
+  --ease-bounce-gentle: cubic-bezier(.34, 1.56, .64, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring-snappy: linear(0, .006 1.5%, .028 3.5%, .065 5.5%, .112 7.5%, .227 11.5%, .559 22%, .658 25.5%, .744 29%, .808 32%, .871 35.5%, .915 38.5%, .955 42%, .99 46%, 1.013 50%, 1.029 54.5%, 1.037 59.5%, 1.035 69.5%, 1);
+    --ease-spring-soft: linear(0, .016 2.5%, .039 4%, .079 6%, .166 9.5%, .454 20%, .539 23.5%, .614 27%, .679 30.5%, .735 34%, .782 37.5%, .827 41.5%, .871 46.5%, .905 51.5%, .932 57%, .954 63%, .981 76.5%, 1);
+    --ease-bounce-gentle: linear(0, .006 1%, .036 2.5%, .068 3.5%, .13 5%, .205 6.5%, .29 8%, .594 13%, .71 15%, .84 17.5%, .929 19.5%, 1.003 21.5%, 1.062 23.5%, 1.107 25.5%, 1.143 28%, 1.163 31.5%, 1.155 35%, 1.13 38.5%, 1.019 50.5%, .992 55%, .978 59.5%, .975 67%, 1.002 89%, 1);
+  }
+}
+/* Los ambientes editoriales titulan con la serifa del teléfono: no se descarga nada. */
+[data-palette='linen'],
+[data-palette='ink'] {
+  --font-head: ui-serif, 'New York', 'Iowan Old Style', Georgia, 'Noto Serif', serif;
+}
+
+html {
+  font-size: 100%;
+}
+/* iPhone: la raíz sigue el tamaño de texto elegido en el sistema. */
+@supports (-webkit-touch-callout: none) and (font: -apple-system-body) {
+  html {
+    font: -apple-system-body;
+  }
+}

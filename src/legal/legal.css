@@ -1,0 +1,80 @@
+/* La política y los términos, dentro de la app y en sus páginas públicas. Una columna: las tablas se vuelven fichas. */
+.legal {
+  overflow-wrap: anywhere;
+}
+.legal :is(p, li, td) {
+  line-height: 1.55;
+}
+.legal > section,
+.legal > nav {
+  margin-top: 28px;
+}
+.legal section h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+}
+.legal section > * + * {
+  margin-top: 10px;
+}
+.legal ul,
+.legal nav ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.legal nav a,
+.legal a {
+  color: var(--accent);
+}
+.legal nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.legal .menor {
+  color: var(--ink-2);
+  font-size: var(--text-note);
+}
+.legal .corto {
+  padding: 16px;
+  border-radius: var(--round-group);
+  background: var(--press);
+}
+.legal mark {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--press);
+  color: var(--ink);
+  font-weight: 600;
+}
+.legal table,
+.legal tbody,
+.legal tr,
+.legal td {
+  display: block;
+}
+.legal thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.legal tr {
+  padding: 12px 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.legal td {
+  padding: 0;
+}
+.legal td + td {
+  margin-top: 4px;
+}
+.legal td:first-child {
+  font-weight: 600;
+}
+.legal td + td::before {
+  content: attr(data-l) ': ';
+  color: var(--ink-2);
+}

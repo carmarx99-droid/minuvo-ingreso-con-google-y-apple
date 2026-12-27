@@ -1,0 +1,106 @@
+/* Panel de administración. Solo lo descarga quien administra. */
+.admin-sum {
+  gap: 14px;
+}
+.admin-main strong {
+  display: block;
+  font-size: 3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -.03em;
+}
+.admin-sum dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: 12px 8px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: var(--hairline) solid var(--line);
+}
+.admin-sum dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.admin-sum dt {
+  color: var(--ink-2);
+  font-size: var(--text-note);
+}
+.admin-sum dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.admin-person h3,
+.admin-event,
+.admin-events p,
+.admin-state p {
+  overflow-wrap: anywhere;
+}
+.admin-person h4 {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-note);
+  font-weight: 600;
+}
+.admin-person .btn[data-kind='danger'] {
+  margin-left: -18px;
+}
+.admin-on {
+  color: var(--accent);
+  font-weight: 600;
+}
+.admin-access {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 0;
+  border-block: var(--hairline) solid var(--line);
+  list-style: none;
+  font-size: var(--text-note);
+}
+.admin-events li,
+.admin-state li {
+  padding: 12px 16px;
+}
+.admin-events li + li,
+.admin-state li + li {
+  border-top: var(--hairline) solid var(--line);
+}
+.admin-event {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.admin-event span {
+  color: var(--ink-2);
+}
+.admin-events li[data-warn] .admin-event span {
+  color: var(--danger);
+  font-weight: 600;
+}
+.admin-state li {
+  position: relative;
+  padding-inline-start: 42px;
+}
+/* Lleno es listo, vacío es que falta: se distingue sin depender del color. */
+.admin-state li::before {
+  position: absolute;
+  top: 18px;
+  left: 16px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--control);
+  border-radius: 50%;
+  content: '';
+}
+.admin-state li[data-ok='true']::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.admin-links {
+  display: grid;
+  gap: 10px;
+}

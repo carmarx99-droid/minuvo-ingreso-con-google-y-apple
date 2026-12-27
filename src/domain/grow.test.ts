@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addDays, answer, dueCards, isSameEveryDay, MODULES, parseCards, pathView, POSTCARDS, postcardFor, questsDone, questsOf, sortPaths,
+  type CardAnswer, type DayFacts, type ModuleId, type PathStepDone, type PostcardId,
+} from './index.ts';
+
+const HOY = '2026-12-25';
+const step = (id: string, title = id) => ({ id, title, action: '', why: '' });
+const path = (ids: string[], started_on: string | null = '2026-12-20', id: string | null = 'p') => ({ id, steps: ids.map((i) => step(i)), started_on });
+const did = (step_id: string, local_date: string, path_id = 'p') => ({ path_id, step_id, local_date }) as PathStepDone;
+
+describe('caminos', () => {
+  it('el paso de hoy es el primero sin hacer, y faltar no lo reinicia', () => {
+    const p = path(['a', 'b', 'c']);
+    expect(pathView(p, [], HOY)).toMatchObject({ next: { id: 'a', day: 1 }, count: 0, doneToday: false, finished: false });
+    const v = pathView(p, [did('a', '2026-12-20'), did('b', '2026-12-21')], HOY); // cuatro días después
+    expect(v).toMatchObject({ next: { id: 'c', day: 3 }, count: 2, doneToday: false });
+  });
+  it('editar, mover, quitar o agregar pasos conserva lo hecho', () => {
+    const done = [did('a', '2026-12-20'), did('b', HOY)];
+    expect(pathView(path(['b', 'x', 'a', 'c']), done, HOY)).toMatchObject({ next: { id: 'x', day: 2 }, count: 2, doneToday: true });
+    expect(pathView(path(['b', 'c']), done, HOY)).toMatchObject({ next: { id: 'c' }, count: 1 });
+    expect(pathView(path(['a', 'b']), done, HOY)).toMatchObject({ next: null, finished: true });
+    expect(pathView(path(['a', 'b', 'nuevo']), done, HOY).finished).toBe(false); // alargarlo lo reabre
+  });
+  it('un ejemplo sin tocar y un camino vacío no rompen nada', () => {
+    expect(pathView(path(['a'], null, null), [did('a', HOY)], HOY).count).toBe(0);
+    expect(pathView(path([]), [], HOY)).toMatchObject({ next: null, finished: false });
+  });
+  it('primero el que se movió más recientemente; los terminados no estorban', () => {
+    const ps = [path(['a'], '2026-12-01', '1'), path(['a', 'b'], '2026-12-02', '2'), path(['a', 'b'], '2026-12-24', '3'), path(['a'], null, null)];
+    const { active, rest } = sortPaths(ps, [did('a', '2026-12-01', '1'), did('a', HOY, '2')], HOY);
+    expect(active.map((p) => p.id)).toEqual(['2', '3']);
+    expect(rest.map((p) => p.id)).toEqual(['1', null]);
+  });
+  it('reconoce cuando todos los días piden lo mismo', () => {
+    expect(isSameEveryDay([step('a', 'Caminar'), step('b', 'Caminar')])).toBe(true);
+    expect(isSameEveryDay([step('a', 'Caminar'), { ...step('b', 'Caminar'), why: 'x' }])).toBe(false);
+    expect(isSameEveryDay([step('a', 'Caminar')])).toBe(false);
+  });
+});
+
+describe('repaso', () => {
+  const play = (answers: CardAnswer[]) => {
+    let m = { box: 0, due_on: HOY }, day = HOY;
+    return answers.map((a) => { m = answer(m, a, day); const wait = (Date.parse(m.due_on) - Date.parse(day)) / 864e5; day = m.due_on; return wait; });
+  };
+  it('si la sabe, se aleja: 1, 3, 7, 16, 35 y 70 días', () => {
+    expect(play(['good', 'good', 'good', 'good', 'good', 'good', 'good'])).toEqual([1, 3, 7, 16, 35, 70, 70]);
+  });
+  it('si le cuesta vuelve mañana sin perder lo que llevaba; si no la sabe, hoy mismo y desde el principio', () => {
+    expect(play(['good', 'good', 'hard', 'good'])).toEqual([1, 3, 1, 7]);
+    expect(play(['good', 'good', 'again', 'good', 'good'])).toEqual([1, 3, 0, 1, 3]);
+  });
+  it('las que acaba de no saber van al final, y las del futuro no salen', () => {
+    const c = (id: string, due_on: string, updated_at = '1') => ({ id, due_on, created_at: id, updated_at });
+    const cards = [c('a', HOY, '9'), c('b', HOY), c('c', addDays(HOY, 1)), c('d', '2026-12-01'), c('e', HOY, '8')];
+    expect(dueCards(cards, new Set(['a', 'e']), HOY).map((x) => x.id)).toEqual(['d', 'b', 'e', 'a']);
+  });
+  it('lee una tarjeta por línea con los separadores de siempre', () => {
+    expect(parseCards('I changed my mind. = Cambié de opinión.\n\n  dog\tperro \nCapital de Francia | París\nwell-known - muy conocido\nsin separador\n= vacía')).toEqual({
+      cards: [
+        { front: 'I changed my mind.', back: 'Cambié de opinión.' }, { front: 'dog', back: 'perro' },
+        { front: 'Capital de Francia', back: 'París' }, { front: 'well-known', back: 'muy conocido' },
+      ],
+      skipped: 2,
+    });
+    expect(parseCards('a = b = c').cards).toEqual([{ front: 'a', back: 'b = c' }]);
+  });
+});
+
+describe('misiones del día', () => {
+  const facts: DayFacts = {
+    done: 0, pending: 5, lowEnergy: false, rested: false, missionDone: false, focusMinutes: 0, breathed: false, routines: 0,
+    pathSteps: 0, reviewed: 0, cardsToday: 8, closed: false,
+  };
+  const all = new Set<ModuleId>(MODULES.map((m) => m.id));
+  const days = Array.from({ length: 120 }, (_, i) => addDays(HOY, i));
+  const NEEDS: Record<string, ModuleId> = { mission: 'mission', focus: 'timer', breathe: 'breathe', routine: 'routines', path: 'paths', review: 'review', closing: 'closing' };
+
+  it('son tres distintas, cambian de un día a otro y todas salen alguna vez', () => {
+    const seen = new Set<string>();
+    for (const d of days) {
+      const ids = questsOf(d, all, facts).map((q) => q.id);
+      expect(new Set(ids).size).toBe(3);
+      ids.forEach((id) => seen.add(id));
+    }
+    expect(seen.size).toBe(8);
+  });
+  it('ninguna pide un módulo apagado', () => {
+    for (const off of Object.values(NEEDS)) {
+      const active = new Set([...all].filter((m) => m !== off));
+      for (const d of days) for (const q of questsOf(d, active, facts)) expect(NEEDS[q.id]).not.toBe(off);
+    }
+    expect(questsOf(HOY, new Set(['postcards']), facts).map((q) => q.id)).toEqual(['actions']);
+  });
+  it('piden lo posible: menos en un día bajo, nada en descanso y sin tarjetas no hay repaso', () => {
+    expect(questsOf(HOY, new Set(), facts)[0]).toMatchObject({ goal: 2, have: 0 });
+    expect(questsOf(HOY, new Set(), { ...facts, lowEnergy: true })[0]).toMatchObject({ goal: 1 });
+    expect(questsOf(HOY, new Set(), { ...facts, pending: 1 })[0]).toMatchObject({ goal: 1 });
+    expect(questsOf(HOY, all, { ...facts, rested: true })).toEqual([]);
+    const cards = new Set<ModuleId>(['review']);
+    expect(questsOf(HOY, cards, { ...facts, cardsToday: 0 }).map((q) => q.id)).not.toContain('review');
+    expect(questsOf(HOY, cards, { ...facts, cardsToday: 2, reviewed: 2 })[1]).toMatchObject({ id: 'review', goal: 2, done: true });
+  });
+  it('cumplirlas no las cambia', () => {
+    const before = questsOf(HOY, all, facts).map((q) => q.id);
+    const after = questsOf(HOY, all, { ...facts, done: 5, pending: 0, missionDone: true, focusMinutes: 40.7, breathed: true, routines: 1, pathSteps: 1, reviewed: 9, closed: true });
+    expect(after.map((q) => q.id)).toEqual(before);
+    expect(questsDone(after)).toBe(true);
+    expect(questsDone([])).toBe(false);
+  });
+  it('llegan primero las postales que faltan, y con el álbum completo la menos visitada', () => {
+    const owned = new Map<PostcardId, number>();
+    for (let i = 0; i < POSTCARDS.length; i++) {
+      const p = postcardFor(addDays(HOY, i), owned);
+      expect(owned.has(p)).toBe(false);
+      owned.set(p, 1);
+    }
+    const again = postcardFor(addDays(HOY, 12), owned);
+    owned.set(again, 2);
+    expect(postcardFor(addDays(HOY, 13), owned)).not.toBe(again);
+  });
+});

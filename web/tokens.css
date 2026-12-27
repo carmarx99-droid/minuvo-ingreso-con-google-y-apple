@@ -1,0 +1,33 @@
+/* Colores del sitio. El resto viene de src/ui/tokens.css: la página y la app comparten paleta. */
+@font-face {
+  font-family: 'Gabarito';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('gabarito.woff2') format('woff2');
+}
+:root {
+  --campo: #0E4B32;
+  --campo-hondo: #0A3A26;
+  --campo-tinta: #F3FAF5;
+  --campo-suave: #CDE6D4;
+  --flor: #F0B06C;
+  --flor-tinta: #2A1804;
+  --banda: #E3F2E7;
+  --hoja: #FFFFFF;
+  --falta: #FFE38A;
+  --falta-tinta: #3A2C00;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --campo: #0C3524;
+    --campo-hondo: #08271A;
+    --banda: #12211A;
+    --hoja: #191D22;
+  }
+}
+:root[data-theme='dark'] {
+  --campo: #0C3524;
+  --campo-hondo: #08271A;
+  --banda: #12211A;
+  --hoja: #191D22;
+}

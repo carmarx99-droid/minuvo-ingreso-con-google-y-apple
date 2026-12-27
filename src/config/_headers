@@ -1,0 +1,26 @@
+# Encabezados del hosting (Netlify; Cloudflare Pages usa el mismo formato).
+# scripts/serve.mjs lee este archivo, así que las pruebas corren con las mismas reglas.
+# vite.config.ts pone la dirección de la nube en %CONNECT% y lo deja en dist/_headers.
+
+/*
+  Content-Security-Policy: default-src 'self'; connect-src %CONNECT%; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/index.html
+  Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: no-cache
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/audio/*
+  Content-Type: audio/mp4
+  Cache-Control: no-cache

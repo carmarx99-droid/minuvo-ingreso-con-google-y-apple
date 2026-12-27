@@ -1,0 +1,37 @@
+import type { Instant } from './model.ts';
+import { activeModules, type ModuleId, type ModulePrefs } from './modules.ts';
+
+/** Lo que nunca se cobra: Hoy entero, el temporizador y Respira. Tareas, hábitos, copia y cuenta no son módulos: también son gratis. */
+export const FREE: ReadonlySet<ModuleId> = new Set(['coach', 'mission', 'closing', 'inbox', 'timer', 'breathe']);
+
+/** Lo que el servidor dice de una compra. Se guarda en el teléfono para que sirva sin internet. */
+export interface Plan {
+  source: 'hotmart' | 'app_store' | 'google_play' | 'manual';
+  kind: 'one_time' | 'subscription';
+  state: 'active' | 'past_due' | 'canceled' | 'revoked';
+  /** null: para siempre. */
+  valid_until: Instant | null;
+  /** Próximo cobro; solo si la suscripción está al día. */
+  renews_at: Instant | null;
+}
+const isOneOf = <T extends string>(options: readonly T[], v: unknown): v is T => (options as readonly unknown[]).includes(v);
+const moment = (v: unknown): Instant | null => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? new Date(v).toISOString() : null);
+
+/** Tolera un dato de otra versión: si algo no cuadra, no hay plan. */
+export function readPlan(raw: unknown): Plan | null {
+  const r = raw as Partial<Record<keyof Plan, unknown>> | null;
+  if (typeof r !== 'object' || r === null) return null;
+  if (!isOneOf(['hotmart', 'app_store', 'google_play', 'manual'], r.source) || !isOneOf(['one_time', 'subscription'], r.kind) || !isOneOf(['active', 'past_due', 'canceled', 'revoked'], r.state)) return null;
+  const valid_until = moment(r.valid_until);
+  if (r.valid_until != null && !valid_until) return null;
+  return { source: r.source, kind: r.kind, state: r.state, valid_until, renews_at: moment(r.renews_at) };
+}
+/** Cancelada o con un cobro pendiente sigue abierta hasta la fecha pagada. */
+export const isOpen = (plan: Plan | null, now: Instant): boolean =>
+  plan !== null && plan.state !== 'revoked' && (plan.valid_until === null || plan.valid_until > now);
+
+/** Los módulos que se ven. Sin Plus, los demás se esconden y su contenido se conserva, como al apagarlos. */
+export function openModules(prefs: ModulePrefs, locked: boolean): ReadonlySet<ModuleId> {
+  const on = activeModules(prefs);
+  return locked ? new Set([...on].filter((id) => FREE.has(id))) : on;
+}

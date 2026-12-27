@@ -1,0 +1,50 @@
+/* «Tu año con 10 minutos». También la usa la página de venta. */
+.sim {
+  display: grid;
+  gap: 14px;
+}
+.sim-title {
+  font-size: var(--text-head);
+}
+.sim .segment {
+  padding-inline: 7px;
+}
+.sim-spans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sim-spans li {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  text-align: center;
+}
+.sim-plant {
+  display: grid;
+  align-items: end;
+  height: 90px;
+  margin-bottom: 6px;
+}
+.sim-plant .plant {
+  transform: scale(var(--g));
+  transform-origin: 50% 97%;
+  transition: transform .5s var(--ease-spring-snappy);
+}
+.sim-spans strong {
+  font-size: min(1.75rem, 7.4vw);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+.sim-unit {
+  color: var(--ink-2);
+  font-size: min(var(--text-note), 3.5vw);
+}
+.sim-story {
+  font-weight: 600;
+  text-wrap: pretty;
+}

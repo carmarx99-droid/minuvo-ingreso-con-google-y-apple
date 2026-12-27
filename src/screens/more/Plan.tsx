@@ -1,0 +1,130 @@
+import { useState } from 'react';
+import { MANAGE_URL } from '../../config/plans.ts';
+import { account, useAccount } from '../../data/account.ts';
+import type { AppData } from '../../data/hooks.ts';
+import { clock, repo } from '../../data/store.ts';
+import { BUILT, FREE, levelOf, localDateOf, TABS, type Plan as PlanData } from '../../domain/index.ts';
+import { es, plainDate } from '../../i18n/es.ts';
+import { Button } from '../../ui/Button.tsx';
+import { Field } from '../../ui/Field.tsx';
+import { Row } from '../../ui/Row.tsx';
+import { Sheet } from '../../ui/Sheet.tsx';
+import { useShell } from '../shared.ts';
+import { Buy, Guarantee, PlanCards, Renewal, type Billing } from './Offers.tsx';
+import { useTask } from './task.ts';
+
+const t = es.plan;
+const day = (at: string) => plainDate(localDateOf(at, clock.timeZone), clock.today());
+
+/** Una línea que dice cómo está la compra. */
+function status({ source, kind, state, valid_until, renews_at }: PlanData, plus: boolean): string {
+  if (state === 'revoked') return source === 'manual' ? t.closed : t.refunded;
+  if (!plus) return t.ended;
+  if (valid_until === null) return t.forever;
+  if (kind === 'one_time') return t.until(day(valid_until));
+  if (state === 'canceled') return t.canceled(day(valid_until));
+  return state === 'past_due' || !renews_at ? t.pastDue(day(valid_until)) : t.renews(day(renews_at));
+}
+
+export function Plan({ data: { plan, plus, modules }, onAccount }: { data: AppData; onAccount: () => void }) {
+  const { notify, run } = useShell();
+  const { user, busy } = useAccount();
+  const [other, setOther] = useState(false);
+  const [billing, setBilling] = useState<Billing>('year');
+  /** Plus abre los módulos, pero la persona sigue eligiendo cuáles ve: aquí los enciende todos de una vez. */
+  const showAll = () => run(async () => {
+    await repo.setProfile({ modules: { level: 'full', changes: {} } });
+    notify(t.allShown, () => run(() => repo.setProfile({ modules })));
+  });
+  /** Si ya está, lo dice la app entera, con «Mostrar todo» a mano. */
+  const check = async () => { if (!(await account.checkPlan())) notify(t.none); };
+  return (
+    <main className="page">
+      {plan && (
+        <section>
+          {plus && <h2>{t.have}</h2>}
+          <p>{status(plan, plus)}</p>
+          {plan.source === 'hotmart' && plan.kind === 'subscription' && <Link to={MANAGE_URL}>{t.manage}</Link>}
+        </section>
+      )}
+      {plus && levelOf(modules) !== 'full' && (
+        <section>
+          <p>{t.all}</p>
+          <Button kind="primary" wide onPress={showAll}>{t.showAll}</Button>
+          <p className="note">{t.allNote}</p>
+        </section>
+      )}
+      {!plus && (
+        <>
+          <section>
+            {!plan && <p>{t.intro}</p>}
+            <PlanCards value={billing} onChange={setBilling} />
+            <Buy plan={billing} />
+            <Renewal plan={billing} />
+            <Guarantee />
+            <p className="note">{user ? t.buyNote(user.email) : t.buyAny}</p>
+          </section>
+          <section>
+            <h2 className="quiet-head">{t.bought}</h2>
+            <ul className="group">
+              {user ? (
+                <>
+                  <Row title={busy ? t.checking : t.check} onOpen={() => { void check(); }} />
+                  <Row title={t.other} onOpen={() => setOther(true)} />
+                </>
+              ) : <Row title={t.enter} onOpen={onAccount} />}
+            </ul>
+          </section>
+          <section>
+            <h2 className="quiet-head">{t.opens}</h2>
+            {TABS.map((tab) => {
+              const list = BUILT.filter((m) => m.tab === tab && !FREE.has(m.id));
+              return list.length > 0 && <ul key={tab} className="group" aria-label={es.tabs[tab]}>{list.map((m) => <Row key={m.id} title={es.modules[m.id][0]} note={es.modules[m.id][1]} />)}</ul>;
+            })}
+            <p className="note">{t.lockedNote}</p>
+          </section>
+        </>
+      )}
+      <Sheet open={other} title={t.otherTitle} onClose={() => setOther(false)}>
+        {user && <OtherEmail mine={user.email} onDone={() => { setOther(false); notify(t.joined); }} />}
+      </Sheet>
+    </main>
+  );
+}
+
+/** Sale de la app. En el iPhone instalado se abre encima y se vuelve con «Listo». */
+function Link({ to, children }: { to: string; children: string }) {
+  return <a className="btn" data-kind="plain" data-wide href={to} target="_blank" rel="noopener noreferrer">{children}</a>;
+}
+
+function OtherEmail({ mine, onDone }: { mine: string; onDone: () => void }) {
+  const [email, setEmail] = useState('');
+  const [sent, setSent] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const { busy, error, setError, go } = useTask();
+  const send = () => {
+    const to = email.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(to)) return setError(es.account.emailWrong);
+    if (to === mine.toLowerCase()) return setError(t.same);
+    go(async () => { await account.provePurchase(to); setSent(to); });
+  };
+  const join = () => {
+    if (!sent) return;
+    if (!code.includes('token') && code.replace(/\D/g, '').length < 6) return setError(es.account.codeMissing);
+    go(async () => { if (await account.takePurchase(sent, code)) onDone(); else setError(t.noPurchase); });
+  };
+  return sent ? (
+    <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); join(); }}>
+      <p>{es.account.codeNote(sent)}</p>
+      <Field key="code" label={es.account.code} inputMode="numeric" autoComplete="one-time-code" value={code} onChange={setCode} enterKeyHint="go" hint={es.account.codeSpam} {...(error ? { error } : {})} />
+      <Button kind="primary" wide submit disabled={busy}>{busy ? t.checking : t.join}</Button>
+      <Button kind="text" disabled={busy} onPress={() => { setSent(null); setCode(''); setError(null); }}>{es.account.otherEmail}</Button>
+    </form>
+  ) : (
+    <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <p>{t.otherNote}</p>
+      <Field key="email" label={t.otherEmail} type="email" placeholder={es.account.emailExample} value={email} onChange={setEmail} maxLength={200} enterKeyHint="send" {...(error ? { error } : {})} />
+      <Button kind="primary" wide submit disabled={busy}>{busy ? es.account.sending : es.account.send}</Button>
+    </form>
+  );
+}

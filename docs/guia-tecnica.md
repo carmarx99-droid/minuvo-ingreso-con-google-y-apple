@@ -1,0 +1,239 @@
+# Guía del proyecto
+
+App de crecimiento personal serena y local-first. Fase 1: PWA con React, TypeScript y Dexie; Supabase para cuenta y sincronización; venta por Hotmart.
+Promesa: siempre hay una acción de 2 minutos o menos. Nunca se castiga un día perdido.
+El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ningún otro archivo.
+
+## Comandos
+- Desarrollo: `npm run dev`
+- Compilar: `npm run build`
+- Tipos: `npm run typecheck`
+- Lint: `npm run lint`
+- Pruebas: `npm test`
+- Todo lo anterior: `npm run check` (debe pasar antes de cada commit)
+- Servir `dist` como el hosting: `npm run preview`
+- Navegador, sobre la compilación real: `npm run e2e` o solo una parte, `npm run e2e -- hoy modulos` (usa Chrome instalado). Todas corren con Plus abierto (`e2e/plus.ts`), menos `cobro`, `entrada`, `legal`, `promesas` y `sitio`.
+- Cuenta y dos teléfonos: `npm run e2e -- sync` (levanta la nube local de `scripts/cloud.mjs`: Postgres 16 instalado y los servicios de Supabase, sin Docker)
+- Entrada: `npm run e2e -- entrada` (nube local, con un Google simulado en `/_google`). Las demás pruebas la saltan con `sinEntrada`.
+- Conectores: `npm run e2e -- conectores` (también levanta la nube local; los webhooks no salen, se leen en `/_hooks`)
+- Reglas del cobro: `npm run test:hotmart`. De punta a punta: `npm run e2e -- cobro`
+- Autorizaciones y páginas legales: `npm run e2e -- legal`. Panel de administración, y que nadie más pueda usarlo: `npm run e2e -- admin`
+- Sitio de venta y páginas legales: `npm run web` (en `web/dist`), `npm run web -- --publicar` (falla si falta un dato), `npm run e2e -- sitio`
+- Muestra de componentes: `npm run dev` y abrir `/gallery.html`
+- Iconos: `node scripts/icons.mjs`
+- Sonidos: `python3 scripts/sounds.py` (numpy y ffmpeg); se crean desde cero, sin licencias
+- Ambientes, escenas y movimiento: `npm run e2e -- luz`. Captura de texto: `npm run e2e -- captura`
+
+## Estructura
+- `src/config/`: marca, nube, planes y `launch.ts`, lo único que se llena para vender.
+- `src/legal/`: política de datos y términos. Un solo texto para la app, sus dos páginas públicas y el sitio de venta.
+- `src/domain/`: reglas puras. Sin React, DOM, red ni reloj; la fecha entra como parámetro. Lo exige ESLint.
+- `src/ui/`: tokens y componentes base.
+- `src/i18n/es.ts`: textos.
+- `src/content/`: ideas, versiones mínimas y ejemplos de rutinas, caminos, identidades, metas y preguntas. Textos para cualquiera: sin datos de una persona en particular.
+- `src/data/`: Dexie, cola de envío, copia de seguridad y sincronización. Solo escriben `repo.ts` y `sync.ts`.
+- `src/screens/`: pantallas; componen, no calculan. `entry/` es lo primero que se ve; `today/`, `focus/`, `grow/`, `progress/` y `more/` llevan las partes de su pestaña.
+- `src/session/`: la sesión que corre. `engine.ts` es la única puerta: guarda y acomoda sonido, pantalla encendida y avisos.
+- `src/gallery/`: muestra de componentes; no entra en la compilación.
+- `web/`: página de venta y páginas legales. Se generan como HTML estático con las constantes, los módulos y los dibujos de la app. `vida.js` mueve las entradas y la sala de muestra. Un dato legal vacío esconde su frase; `legal.js` la completa con lo escrito en Administración.
+- `supabase/`: tablas, funciones y plantilla del correo. Sus pruebas corren con `npm test`, en una base en memoria.
+
+## Datos
+- El cliente crea los UUID. Nunca usar el reloj como identificador.
+- `item_logs` y `day_states` usan UUID v5 a partir de su clave y el día local.
+- Borrar es poner `deleted_at`. No hay `DELETE` desde el cliente.
+- Toda escritura actualiza `updated_at` y entra en la cola en la misma transacción.
+- Los días son fechas locales (`YYYY-MM-DD`) en la zona de la persona.
+- Días y pausas de un hábito cambian solo con `changeSchedule`: guarda desde cuándo rige y no reescribe el pasado.
+- El `id` del perfil, los días, las postales, las revisiones y los ejemplos depende de la persona: al unir una cuenta los recalcula `ownedBy`.
+- Nunca editar una migración ya aplicada; crear otra. Vale también para las versiones de Dexie.
+- Una transacción de Dexie recibe siempre una función `async`; si no, se cierra antes de tiempo.
+- `energy` es la de la mañana y decide cuántas acciones se ven; `closing_energy` es la del cierre. No mezclarlas.
+- El cierre pertenece al día anterior hasta las 03:00 (`closingDay`).
+- La copia de seguridad se revisa entera antes de escribir, combina por `updated_at` y nunca borra. Una columna nueva se suma en `SHAPE`; una tabla nueva, además, en `LATER`.
+- Lo que se necesita al instante al cerrar la app va en `phoneStore` (`data/phone.ts`), no en Dexie.
+- `ROUTINES` y `PATHS` son ejemplos: se guardan recién cuando la persona los cambia, los empieza o los quita. No renombrar `template` ni el `id` de un paso.
+
+## Interfaz
+- Área táctil mínima: 44 x 44 px.
+- Todo control tiene nombre accesible y estados presionado, foco visible y desactivado.
+- El texto de ejemplo no reemplaza la etiqueta.
+- Tamaños de letra en rem, con los tokens `--text-*`.
+- Colores solo en `tokens.css`; la excepción son los paisajes de `ui/postcards.tsx`, que no llevan texto. Contraste de texto 4,5:1 o más; una prueba lo mide en los diez bloques.
+- Superficies opacas siempre: nada se mezcla con el texto. `data-readable` refuerza el texto secundario y las líneas.
+- Separar con espacio; si hace falta una línea, `--hairline`.
+- Respetar zonas seguras y `prefers-reduced-motion`.
+- Un aviso con Deshacer va por `notify`; con una hoja abierta se dibuja adentro, porque el navegador bloquea lo de afuera.
+- Acción reversible: hacer y ofrecer Deshacer. Confirmar solo lo irreversible.
+
+## Luz y movimiento
+- Un ambiente es un bloque `[data-palette]` en `tokens.css`, y todos definen los mismos nombres. «Luz del Día» son cinco (`hourOf`, `domain/light.ts`) y cambia sola con la hora. Uno nuevo se suma en `AMBIENTS`, en `tokens.css`, en `es.look.ambients` y en la restricción de `profiles.ambient`.
+- `data-palette` y `data-tone` los pone solo `applyAppearance`. Sirven también en un elemento suelto: así se pintan las muestras de Apariencia.
+- Las escenas (`ui/scenes.tsx`) son la cabecera de Hoy: capas SVG con los colores del ambiente. El sol y la luna salen de `sunAt`; lo que se enciende, de `lightsOf`. El montículo lleva el color de la página. Sin Brote no hay escena.
+- El encabezado de Hoy es la parte alta del cielo: su texto se mide sobre `--sky-top`, y en «Cielo Nocturno» usa `--night-ink`.
+- Lo que se mueve solo dura menos de un minuto. Todo es CSS, sin librerías.
+- Curvas: `--ease-spring-snappy` para lo que se toca o se desliza, `--ease-spring-soft` para lo que llega, `--ease-bounce-gentle` solo para celebrar. Se hunde en 110 ms y vuelve con resorte.
+- Cambiar de pantalla, abrir una hoja o cambiar de ambiente pasa por `morph` (`ui/motion.ts`). El cambio se aplica un instante después: si dos dependen entre sí, van en la misma llamada. `keepTouch` entrega el toque que caiga en medio.
+- `useThumb` mide la opción elegida para deslizar el indicador; se usa en `Segments` y `TabBar`.
+- Celebración: pétalos y un aviso, solo cuando el día ya cuenta o cuando sube `weekUp`, los días activos de los últimos siete. Un día en blanco no la devuelve a cero.
+
+## Producto
+- Brote viene encendido en versión serena; `style: 'text'` lo apaga. Es decorativo: todo lo que comunica está también en texto.
+- El guardarropa (`domain/wardrobe.ts`) se gana con lo acumulado. Nada se compra, se sortea ni se pierde, y ninguna meta pide días seguidos.
+- Un accesorio nuevo lleva regla, dibujo en `ui/accessories.tsx` y nombre en `es.ts`; su `id` no se renombra. Las animaciones van en CSS y respetan `prefers-reduced-motion`.
+- Una acción visible primero; lo demás, plegado.
+- Toda función nueva es un módulo de `domain/modules.ts`, con pestaña y nivel. Se muestra solo con `built: true`, nombre y descripción en `es.ts`.
+- Una pestaña aparece solo si tiene un módulo encendido. Apagar esconde; no borra.
+- Con todo encendido, Hoy muestra sin deslizar la acción, «Hecho», «Solo 2 min» y la misión, con un solo botón principal. Lo mide `modulos.spec.ts`.
+- El coach son reglas locales (`domain/coach.ts`): una frase de 60 caracteres o menos, sin red.
+- Sin rachas que vuelvan a cero, listas vencidas ni mensajes de culpa. La única consecuencia de la app es la de «Boca abajo», que la persona enciende.
+- Cada fila de la tabla de planes (`es.entry.offer.rows`) dice qué módulos la cumplen, y una prueba exige que coincida con `FREE`. `npm run e2e -- promesas` abre todo lo prometido, gratis y con Plus.
+- Textos en español neutro de Latinoamérica, de tú.
+
+## Entrada
+- Tres pasos en `screens/entry/`: bienvenida, recorrido y planes. `firstStage` decide una sola vez al abrir: quien ya tiene algo, una sesión o el recorrido hecho va directo a Hoy. Entrar a una cuenta con datos también salta el resto; con Plus, se saltan los planes.
+- Todo funciona sin internet, salvo entrar a una cuenta. Siempre hay cómo seguir: «Explorar sin cuenta», «Saltar» y «Continuar con la versión gratis».
+- La escena es una sola: `--e` (0 a 1) lleva el cielo y el sol. En la bienvenida la mueve la energía; en el recorrido, el dedo; en los planes ya es de día. El texto va sobre el cielo: cada color nuevo se mide en `tokens.test.ts`.
+- La energía elegida espera en `entrySaved` y se guarda al llegar a Hoy. Si no se tocó el control, no se guarda nada.
+- Cada lámina se puede probar y dice algo que la app hace de verdad. No avanzan solas, y el sonido se calla al pasar.
+- Hoy sin nada muestra `today/First.tsx`: se toca una categoría y sale una sola idea, con tres opciones exactas: «Empezar (2 min)», «Otra idea» y «Escribir la mía». Con lo primero creado no vuelve nunca, ni al quitarlo todo (`started`).
+
+## Entrar con Google o Apple
+- Los tres botones están siempre. Google y Apple se encienden en Supabase; `data/providers.ts` lo pregunta en `/auth/v1/settings`, y uno apagado lo dice en la misma pantalla.
+- Antes de salir pregunta a la función `health` si la dirección de la app está en Redirect URLs. Si no está, no sale: Supabase dejaría a la persona en la Site URL, que de fábrica es `http://localhost:3000`.
+- El correo pide volver a la app (`emailRedirectTo`). El enlace entra solo en el teléfono que pidió el código para ese mismo correo; en otro se pregunta antes (`LinkIn`), porque cualquiera puede mandar un enlace así.
+- PKCE propio (`data/pkce.ts`): el secreto queda en el teléfono, vale 15 minutos y un solo uso. Un código que esta app no pidió se ignora.
+- iPhone instalado: salir de la página abre una ventana que no comparte la sesión, así que se usa `window.open` directo desde el toque; esa ventana guarda la sesión y la app la recoge (`Returned`, `adopt`). No poner nada asíncrono antes de abrirla. El correo con código es el camino que no depende de esto.
+- `takeArrival` lee la dirección antes que `takeLink`: los dos la limpian.
+- Los íconos oficiales van en `public/providers/` y se nombran en `config/providers.ts`; no dibujarlos.
+
+## Enfoque
+- Las reglas están en `domain/focus.ts` y guardan horas, no contadores: cerrar la app no desajusta el tiempo.
+- Modo estricto: más de 15 segundos fuera seca la planta de esa sesión. El tiempo sigue, los minutos cuentan y la mascota no cambia. No tiene pausa.
+- Modo «Boca abajo» (`run.box`): siempre es estricto. `armed` no cuenta; `down` cuenta y oscurece; `up` es que lo levantó o salió: el tiempo se detiene, suena la alarma y pregunta; `held` sigue sin voltear. Volver nunca cuesta. Las reglas están en `focus.ts` y el sensor en `session/facedown.ts`: sin sensor o sin permiso empieza como estricto, sin errores.
+- Terminar antes en «Boca abajo» (`finish`) no termina: abre la salida (`quit_at`). Sin consecuencias, tras la espera de 5 o 10 minutos con la app a la vista (`wait`, `waited`) o con el desbloqueo consciente (un minuto de aire y una frase). «Salir ya» (`giveUp`) siempre está: seca la planta y deja a la mascota sin fuerza por hoy (`session/wilt.ts`). Volver tiene que ser siempre lo más fácil.
+- Sin fuerza dura ese día, o hasta completar una sesión; seguir la que dejó lo deshace. No baja la etapa ni quita nada. En «Solo texto» la consecuencia es solo la planta.
+- La alarma (`session/alarm.ts`, `chime.ts`) es lo único con Web Audio: se calcula en el teléfono, se desbloquea en el toque de «Empezar» y suena aunque el iPhone esté en silencio. Con la pantalla bloqueada o en otra app, iPhone la calla y sigue al volver.
+- iPhone pide el permiso del sensor en cada visita y solo desde un toque: se pide al encender el modo y al empezar. Lo que mide no se guarda.
+- Terminar una sesión o un paso nunca marca un hábito solo: lo pide o lo confirma la persona.
+- iPhone: un solo `<audio>` con un archivo en bucle, `src` puesto justo antes de `play()` y siempre desde un toque. Nada de Web Audio para lo que acompaña: se corta al bloquear.
+- Los sonidos se leen completos y se usan como Blob: Safari rechaza la copia sin conexión si los pide por partes.
+- El sonido puede fallar sin aviso; el tiempo nunca depende de él, y la pantalla dice qué pasó.
+
+## Enfoque en grupo
+- Crear una sala es de Plus y pide sesión: lo decide `room_open` en la base (`plus_open`), y la pantalla solo lo refleja. Unirse es gratis y sin cuenta. Los gestos de la mascota son gratis.
+- Sala de 2 a 6 teléfonos: código de cinco letras y apodo. Reglas en `domain/room.ts`; la red, en `data/room.ts`; quién manda qué y cuándo, en `session/room.ts` (pregunta cada 2 segundos; sin Realtime ni librerías).
+- Cada teléfono corre su propia sesión (`run.room`) con las reglas de «Boca abajo»; la sala solo dice cuándo empezar y cómo van los demás. Sin señal, el tiempo sigue igual.
+- `armed` con sala no empieza al voltearlo: marca `flat` y espera. Empieza con todos boca abajo, o con «Empezar ya» de quien la creó.
+- Levantarlo inclina solo su planta. «Salir ya» marchita la planta de la sala para todos, nunca la mascota de los demás. Seguir la sesión la revive.
+- Las plantas respiran juntas porque la animación arranca según la hora del servidor (`--at`), no porque viaje cada movimiento.
+- `room_join`, `room_sync` y `room_leave` son las únicas funciones que se llaman sin sesión, además de `launch_settings`. La llave de cada teléfono nunca sale en lo que ve la sala. Todo se borra a las 24 horas (`room_sweep`, con pg_cron): la política lo promete.
+- El enlace usa `room`, no `code`: ese lo leen Google y Apple.
+
+## Gestos de la mascota
+- `Pet` es la mascota que se toca: cinco gestos (`data-move`, 0 a 4), nunca el mismo dos veces seguidas; sin fuerza, solo los tranquilos. Con movimiento reducido responde con un guiño quieto.
+- En Hoy, tocarla la saluda. El guardarropa se abre en Más y desde el aviso «Tengo algo nuevo».
+
+## Captura
+- `domain/capture.ts` lee una frase con reglas, sin red ni IA. Ante la duda devuelve null y queda el formulario de siempre: una regla nueva lleva su prueba, y la lista de «sin una pista segura» no puede romperse.
+- Vive en «Agregar» y en Pendientes, siempre con la vista previa antes de guardar. En Pendientes no se propone una tarea sin fecha: ahí se anota para después.
+- «Sin ganas» o «estoy cansado» no crean nada: ofrecen la versión mínima de hoy o respirar.
+
+## Crecer
+- Un camino avanza por pasos, no por fechas: faltar días no lo reinicia. Lo hecho se une al `id` del paso, así que editar, mover o alargar lo conserva.
+- Repaso: 1, 3, 7, 16, 35 y 70 días. «No la supe» vuelve en la misma tanda; «Me costó», mañana y sin perder lo ganado. Tandas de 20.
+- Misiones (`domain/missions.ts`): hasta tres, salen de la fecha y solo de módulos encendidos, y no cambian durante el día. Una regla nueva declara su `module`.
+- La postal llega sola al completarlas, una por día. Deshacer una acción no la quita. El aviso es un punto en la pestaña; no interrumpe.
+- Nada de esto aparece en Hoy.
+
+## Progreso
+- Solo lee: no crea datos, salvo la identidad de un hábito. Las cuentas están en `domain/stats.ts` y usan `allItems`, con lo quitado: quitar un hábito no borra lo que se hizo.
+- Cumplimiento de un día: hechos sobre los que tocaban. Con energía baja o en descanso basta uno; descansar sin hacer nada no cuenta, y hoy no resta.
+- «Días buenos» habla con 14 días de cada lado y una prueba estadística. Cambiarla exige que las dos pruebas de azar de `stats.test.ts` sigan bajo 8 %. Siempre dice que ir juntos no prueba una causa.
+- El mejor día se nombra desde la cuarta semana y solo si se separa del resto.
+- Los votos de una identidad son todas las marcas de sus hábitos: suben y no vuelven a cero. El texto lo escribe la persona.
+- La semana va de lunes a domingo. Lunes y martes se muestra la que terminó. Sus láminas no avanzan solas.
+- Los colores del año son `--year-0` a `--year-5`: un solo tono. Todo gráfico se puede leer también como texto.
+
+- El simulador (`domain/simulator.ts`) es una estimación prudente y siempre dice con qué cuenta (`simulator.basis`). Lo comparten Progreso, el recorrido y la página de venta (`web/anio.ts`); sus textos van en `i18n/simulator.ts`.
+
+## Más
+- Calendario: una fecha es algo que pasa; una tarea, algo por hacer. La fecha se dice en Hoy solo ese día, en una línea bajo el encabezado.
+- Una tarea con fecha aparece cuando llega, va primera y no se esconde tras «Listo por hoy» ese mismo día. Si se pasó, sigue primera, sin marca de vencida.
+- La vista de semana (`weekPlan`) mueve tareas en un toque. Lo que quedó de antes aparece hoy, una sola vez.
+- En el calendario se puede marcar un día pasado; uno futuro, no.
+- Metas (`domain/goals.ts`): un número, pasos o ambos; con número, manda el número. Lo del hábito se cuenta desde sus marcas, no se copia. Llegar no la marca sola: lo dice la persona.
+- `changeGoal` recibe una función sobre lo guardado: dos toques seguidos suman los dos.
+- Revisión semanal: se guarda mientras se escribe. La respuesta con id `next` vuelve en la revisión siguiente; no renombrar los `id` de `content/questions.ts`. El aviso es un punto en Más, solo el día elegido.
+
+## Conectores
+- Es un módulo de Más (`connectors`), de Plus. Todo se maneja en Más > Conectores; en Calendario, tareas, Repaso, Revisión y el cierre ya guardado hay como mucho un botón de texto. Hoy no cambia: lo mide `conectores.spec.ts`.
+- Dos grupos: los que trabajan en el teléfono (`.ics` suelto, Markdown, Anki, enlaces) no usan cuenta ni red; el calendario automático y el webhook necesitan cuenta y nacen apagados.
+- `domain/ics.ts` no importa nada: lo usan la app y la función `calendar`. Escribe la zona completa con sus cambios de hora; un 29 de febrero se repite el último día del mes, como en la app.
+- La llave del calendario la crea el servidor (`set_feed`), va en la dirección y es el único permiso. Por eso el feed lleva solo títulos, días y horas: no sumar porqués, notas ni ánimo. No registrarla en consola; aun así, Supabase anota las direcciones visitadas y las ve quien administra el proyecto. Sin Plus responde vacío, no con error.
+- Enlaces (`domain/links.ts`): preparan algo y la persona lo termina. Ninguno guarda, borra ni inicia una sesión: cualquier página puede llevar a uno. Uno nuevo se suma en `Link`, en `linkTo` y en la guía.
+- En iPhone, Atajos abre Safari, que no comparte datos con la app instalada. Sin cuenta en Safari, `Away` lo explica antes de anotar.
+- Webhook: los avisos nacen solo en `repo.ts` (`tell`), en la misma transacción, y esperan en `hooks`, que no se sincroniza. Salen a los 8 segundos, cuando ya no se puede deshacer, o al cerrar la app. Tres intentos y tres días como máximo, sin mostrar errores.
+- La app nunca llama a la dirección de la persona: la función `relay` le pregunta a la base cuál es (`use_hook`), rechaza redes internas y redirecciones, y no devuelve lo que respondió el servicio. `connect-src` sigue cerrado.
+- Un aviso nuevo se suma en `HookEvent`, en `read` de `relay/handler.ts`, en la lista «Qué envía» y en `src/legal/documents.tsx`. Nunca lleva ánimo, energía, notas ni respuestas.
+- Repaso y Anki: 5000 tarjetas por archivo; se importan las tarjetas, no su progreso. `.apkg` no se abre.
+
+## Cuenta y nube
+- La cuenta es opcional: se ofrece en la entrada y en Más, y nunca aparece en Hoy. Sin ella no sale nada del teléfono ni se carga `cloud.ts`.
+- `data/sync.ts` envía la cola y luego trae por `rev`. Gana la edición más reciente de cada fila; lo ganado y las postales suman (`keepBoth`). Lo que llega se guarda de una vez.
+- Los archivos de `supabase/migrations` llevan la versión con que se instalaron en el proyecto real; uno instalado ya no se edita, se agrega otro.
+- Una columna o tabla nueva se crea primero en el servidor, después en la app. La tabla entra en `sync_tables()` y en `TABLES`, en el mismo orden.
+- Una fila que el servidor rechaza queda en la cola con `attempts` y no frena a las demás. Los límites de los campos no superan los del SQL.
+- La cuenta cuyos datos guarda el teléfono es `meta.account`; sigue al cerrar sesión. Entrar con otra pregunta antes de mezclar.
+- `rev` se asigna con un candado por persona: no quitarlo de `sync_touch`, o traer cambios podría saltarse filas.
+- `config/cloud.ts` lleva la dirección y la clave pública. Una clave `sb_secret_` detiene la compilación.
+
+## Autorizaciones
+- Antes de crear una cuenta, `Ways` abre `Agree`: mayoría de edad con términos, y tratamiento de datos. Nada viene marcado. Lo sensible (ánimo, energía, notas y revisión semanal) va aparte y es opcional; la ley prohíbe condicionar algo a esos datos.
+- La prueba queda en `consents`, un renglón por decisión, con fecha y texto (`legal/version.ts`). Cambiar esa versión vuelve a preguntar a todos: hacerlo solo si cambia algo que necesite autorización nueva.
+- La base no acepta una fila sin la autorización que le toca (`need_consent`). Una tabla nueva con algo sensible se suma en `SENSITIVE` (`data/repo.ts`) y en ese disparador.
+- Sin autorizar lo sensible, sus filas se quedan en el teléfono y salen de la cola. Al autorizar, `share` sube lo que ya había; al retirar, `set_sensitive(false)` lo borra de la nube.
+- Quien no ha respondido ve `AskSensitive` una vez, al abrir el cierre, las notas o la revisión.
+
+## Administración
+- Más > Administración sale solo si `my_account()` dice `admin`. Eso solo la muestra: cada función `admin_*` empieza por `require_admin()`, y las tablas no se pueden leer ni escribir directo.
+- El rol está en `staff.is_admin`, falso por defecto. Solo se da con `make_admin('correo')` desde el editor SQL de Supabase.
+- `admin_launch` guarda los enlaces de Hotmart y los datos de quien responde. La base solo acepta enlaces de hotmart.com. Se leen con `launch_settings()`, sin sesión, y mandan sobre `config/launch.ts`.
+- Quitar Plus cierra los accesos; no borra nada ni cancela el cobro en Hotmart.
+- Todo cambio queda en `admin_log`.
+
+## Cobro
+- Gratis: todo Hoy con su cierre, el temporizador y Respira (`FREE`, en `domain/access.ts`). Lo demás pide Plus, también en la base (`plus_open`). Plus se ofrece al final de la entrada, una vez, y en Más; nunca dentro de una acción. Perderlo esconde módulos; no borra ni bloquea la copia de seguridad.
+- Los enlaces de pago los usan la entrada, Más > Plus y el sitio. Si falta uno, `Buy` lo dice y deja seguir; nunca hay un botón muerto. La primera compra en un teléfono confirma los 18 años. Las cuentas del ahorro salen de `domain/prices.ts`, redondeadas en contra.
+- El Pase Fundador es opcional: `founder` y `founder_price` en `launch.ts` o en Administración. Sin enlace no aparece en ninguna parte. En la base es una compra única, sin fecha final.
+- El plan se pregunta con `my_plan()` después de sincronizar y se guarda en `meta.plan`; sin internet vale hasta su fecha.
+- `functions/hotmart`: compara el Hottok antes de leer, descarta documento, dirección, teléfono y nombre, y llama a `process_hotmart_event` con la clave del servidor. No lleva dependencias.
+- Compra y suscripción van por funciones separadas del SQL: una compra es una transacción; una suscripción, el código del suscriptor, que se extiende con cada cobro y tiene 7 días de gracia.
+- Todo resultado conocido responde 200, también `unknown_offer`: Hotmart apaga un webhook que devuelve errores. 500 solo cuando conviene que reintente.
+- Una oferta nueva se registra en `hotmart_offers`; lo vendido antes de registrarla se aplica solo.
+- `review` lo mira una persona: reembolso parcial, reclamo, contracargo ganado o devolución de un cobro anterior. No se automatiza.
+- Al cambiar una función (`hotmart`, `calendar`, `relay`, `health`), desplegarla con `verify_jwt` apagado y comparar con la copia del proyecto. `calendar` y `relay` suben también los archivos de `src` que importan, con la misma ruta.
+
+## Sitio y textos legales
+- Los datos del negocio van en `config/launch.ts` o en Administración; los precios, en `PRICES` (`config/plans.ts`). Las cuentas del ahorro se calculan, no se escriben.
+- La garantía (`GUARANTEE_DAYS`) y los precios deben coincidir con Hotmart.
+- Sin testimonios, cifras de usuarios ni urgencias que no sean reales. Junto al precio mensual equivalente va siempre lo que se cobra y cuándo.
+- Si la app empieza a guardar un dato nuevo, a usar otro proveedor o a cambiar un plazo, se actualiza `src/legal/documents.tsx` en el mismo cambio.
+- Lo que promete la política tiene que existir en la app. Las páginas `privacidad.html` y `terminos.html` van dentro del paquete de la app; `legal/fill.js` les pone los datos de Administración al abrirse.
+- Capturas: `npm run preview` y `node web/capturas.ts <carpeta>`, después de cualquier prueba de navegador.
+
+## Publicación
+- `src/config/_headers` define los encabezados del hosting; vite.config.ts agrega la nube y `scripts/serve.mjs` los aplica en las pruebas. Otro servicio externo se suma en `connect-src`.
+- Se sube el contenido de `dist` en un ZIP con `index.html` en la raíz. Cambiar la dirección del sitio deja los datos de cada teléfono en la dirección anterior.
+- En iPhone, Safari y la app instalada no comparten datos.
+
+## Seguridad
+- RLS en toda tabla nueva, con prueba de acceso cruzado.
+- La clave de servicio y el Hottok viven solo en los secretos de Supabase.
+- `entitlements` se escribe solo desde `process_hotmart_event` y las funciones de administración.
+- No registrar correos ni contenido personal en consola.
+
+## Forma de trabajo
+- Un hito a la vez; no empezar el siguiente sin aprobación.
+- Regla de dominio nueva: primero la prueba.
+- Producto para cualquier persona: ni código, ni textos, ni pruebas llevan datos de alguien real, y no hay conexión con otros proyectos.

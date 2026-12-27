@@ -1,0 +1,273 @@
+/* La cabecera de Brote: un paisaje de papel que termina en la página.
+   Se mueve menos de un minuto y descansa: una pantalla abierta no gasta batería por adorno. */
+.scene {
+  position: relative;
+  height: 236px;
+  background: linear-gradient(var(--sky-top), var(--sky-end) 78%);
+}
+.scene[data-scene='night'] {
+  background: linear-gradient(var(--night-top), var(--night-end));
+}
+.scene-art {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.scene-layer {
+  position: absolute;
+  inset: auto 0 -1px;
+  width: 100%;
+  height: calc(100% + 24px);
+}
+@media (min-width: 900px) {
+  .scene {
+    height: 280px;
+  }
+}
+
+/* El sol o la luna, donde van a esta hora. */
+.orb {
+  position: absolute;
+  left: calc(12% + var(--sx) * 76%);
+  top: calc(118px - var(--sy) * 94px);
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 0 calc(12px + var(--p) * 10px) var(--glow), 0 0 0 calc(30px + var(--p) * 26px) color-mix(in srgb, var(--glow) 45%, transparent);
+  transition: box-shadow 1.2s var(--ease-spring-soft);
+}
+.scene[data-moon] .orb {
+  width: 36px;
+  height: 36px;
+  background: radial-gradient(circle at 34% 40%, var(--night-ink) 0 60%, color-mix(in srgb, var(--night-ink) 82%, var(--night-far)) 62%);
+}
+.scene[data-moon] .orb {
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--night-ink) 12%, transparent), 0 0 0 calc(22px + var(--p) * 18px) color-mix(in srgb, var(--night-ink) 6%, transparent);
+}
+/* Al marcar algo, la luz sube una vez y vuelve. */
+.shine {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 78% at 50% 78%, var(--glow), transparent);
+  opacity: 0;
+  animation: shine 1.3s ease-out;
+}
+.scene[data-scene='night'] .shine {
+  background: radial-gradient(ellipse 60% 70% at 50% 80%, color-mix(in srgb, var(--brote-bloom) 42%, transparent), transparent);
+}
+@keyframes shine {
+  22% {
+    opacity: 1;
+  }
+}
+
+/* Lo que se enciende con el progreso. */
+.lit {
+  opacity: 0;
+  transform: scale(.25);
+  transition: transform .8s var(--ease-bounce-gentle), opacity .22s ease;
+}
+.lit[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Invernadero */
+.glass {
+  fill: color-mix(in srgb, var(--frame) 30%, transparent);
+  stroke: var(--frame);
+  stroke-width: 5;
+}
+.ribs {
+  stroke: var(--frame);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: .8;
+}
+
+/* Estanque */
+.ripple {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: ripple 6s ease-out 8;
+}
+@keyframes ripple {
+  from {
+    transform: scale(.2);
+    opacity: .9;
+  }
+  70%, to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.floats {
+  animation: floats 7s ease-in-out 7;
+}
+@keyframes floats {
+  50% {
+    transform: translate(3px, 1.6px);
+  }
+}
+
+/* Cielo */
+.star {
+  animation: twinkle 5s ease-in-out 10;
+}
+@keyframes twinkle {
+  50% {
+    opacity: .35;
+  }
+}
+.point {
+  opacity: .3;
+  transition: opacity .5s ease;
+}
+.point[data-on] {
+  opacity: 1;
+}
+.link {
+  opacity: .75;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset .7s var(--ease-spring-soft);
+}
+.link[data-on] {
+  stroke-dashoffset: 0;
+}
+.fly {
+  animation: fly 6s ease-in-out 8;
+}
+@keyframes fly {
+  25% {
+    transform: translate(5px, -7px);
+  }
+  50% {
+    opacity: .45;
+    transform: translate(-3px, -11px);
+  }
+  75% {
+    transform: translate(-7px, -4px);
+  }
+}
+.shooting {
+  stroke-dasharray: 30 200;
+  stroke-dashoffset: 30;
+  animation: shooting 1.4s var(--ease-spring-soft) .4s;
+}
+@keyframes shooting {
+  to {
+    stroke-dashoffset: -70;
+  }
+}
+
+/* Bosque: la niebla se abre al avanzar. */
+.near {
+  fill: color-mix(in srgb, var(--hill) 72%, var(--ink));
+}
+[data-tone='dark'] .near {
+  fill: color-mix(in srgb, var(--hill) 62%, var(--bg));
+}
+.fog {
+  position: absolute;
+  inset: auto -20% 52px;
+  height: 96px;
+  background: radial-gradient(ellipse 30% 50% at 26% 50%, var(--mist), transparent), radial-gradient(ellipse 34% 46% at 72% 54%, var(--mist), transparent), linear-gradient(transparent, var(--mist) 60%, transparent);
+  opacity: calc(.8 - var(--p) * .55);
+  transition: opacity 1.4s var(--ease-spring-soft);
+  animation: fog 26s ease-in-out 2;
+}
+.fog[data-at='2'] {
+  bottom: 14px;
+  height: 78px;
+  animation-duration: 34s;
+  animation-direction: reverse;
+}
+@keyframes fog {
+  50% {
+    transform: translateX(7%);
+  }
+}
+
+/* Confeti de pétalos: salen de Brote y caen sobre la página. */
+.petals {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  z-index: 4;
+  pointer-events: none;
+}
+.petals > i {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 100% 0 100% 40%;
+  background: var(--brote-leaf);
+  opacity: 0;
+  animation: petal 2.1s cubic-bezier(.2, .7, .4, 1);
+}
+.petals > [data-kind='1'] { background: var(--bloom-rose); }
+.petals > [data-kind='2'] { width: 8px; height: 8px; border-radius: 50%; background: var(--wear-mustard); }
+.petals > [data-kind='3'] { background: var(--bloom-lilac); }
+.petals > [data-kind='4'] { width: 9px; height: 15px; background: var(--brote); }
+.petals > [data-kind='5'] { background: var(--brote-bloom); }
+@keyframes petal {
+  from {
+    transform: scale(.3);
+    opacity: 1;
+  }
+  26% {
+    transform: translate(calc(var(--px) * .62), var(--py)) rotate(calc(var(--spin) * .4));
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--px), var(--fall)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+/* Profundidad: las capas del fondo se quedan un poco atrás al bajar. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scene:not([data-still]) .scene-layer,
+    .scene:not([data-still]) .orb {
+      animation: sink linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 240px;
+    }
+    .scene-layer[data-depth='1'],
+    .orb {
+      --sink: 64px;
+    }
+    .scene-layer[data-depth='2'] {
+      --sink: 40px;
+    }
+    .scene-layer[data-depth='3'] {
+      --sink: 18px;
+    }
+    .scene-layer[data-depth='4'] {
+      --sink: 0px;
+    }
+  }
+}
+@keyframes sink {
+  to {
+    transform: translateY(var(--sink));
+  }
+}
+
+.scene[data-still] * {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

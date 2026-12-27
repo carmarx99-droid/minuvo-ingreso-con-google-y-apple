@@ -1,0 +1,8 @@
+/// <reference types="vite/client" />
+/// <reference types="vite-plugin-pwa/client" />
+/** Versión y día de compilación; la pone vite.config.ts. */
+declare const __BUILD__: string;
+/** Dirección y clave pública de la nube; vacías si no hay. La pone vite.config.ts. */
+declare const __CLOUD__: { url: string; key: string };
+/** Los enlaces de pago y quién responde por los datos. La pone vite.config.ts desde `config/launch.ts`. */
+declare const __LAUNCH__: { year: string; month: string; founder: string; founder_price: number; owner: Record<'name' | 'nit' | 'city' | 'address' | 'phone' | 'email' | 'since' | 'site', string> };
