@@ -735,7 +735,7 @@ test.describe('rutinas', () => {
     await expect(page.getByLabel('Paso 1', { exact: true })).toHaveValue('Apagar pantallas');
     await boton(page, 'Guardar').tap();
     await boton(page, /^Antes de dormir/).tap();
-    await expect(page.locator('.steps li')).toHaveText(['Apagar pantallas2 min', 'Lavar la taza5 min']);
+    await expect(page.locator('.routine-steps li')).toHaveText(['Apagar pantallas2 min', 'Lavar la taza5 min']);
     await boton(page, 'Editar').tap();
     await boton(page, 'Quitar').tap();
     await expect(boton(page, /^Antes de dormir/)).toHaveCount(0);
