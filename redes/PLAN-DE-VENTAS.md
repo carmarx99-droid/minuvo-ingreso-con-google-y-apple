@@ -51,6 +51,7 @@ Usa el **mismo usuario** en todas. Prueba en este orden y quédate con el primer
 *Google Business (el del mapa) no aplica: es para negocios que atienden en persona.*
 
 ## 2. Qué publicar y cuándo
+**El calendario vigente está en `instagram/GUIA-INSTAGRAM.md`.** La tabla de abajo es la primera versión.
 Mismo video en Instagram (Reel), TikTok, Facebook y YouTube Shorts. Hora para empezar: **7 p. m.**; luego usa la hora que te muestren tus estadísticas.
 
 | Día | Archivo | Texto |

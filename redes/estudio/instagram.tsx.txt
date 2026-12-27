@@ -1,0 +1,67 @@
+import { renderToStaticMarkup as r } from 'react-dom/server';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { Brote } from './ui/Brote.tsx';
+import { RecapPlant } from './ui/RecapPlant.tsx';
+import type { RecapPlant as P } from './domain/index.ts';
+const S = '/tmp/claude-0/s/051668647228/scratchpad/ig/';
+const pl = (id: P, w: number) => r(<RecapPlant id={id} width={w} />);
+const br = (w: number, face?: number, wearing: object = {}, stage = 4) => r(<Brote still stage={stage as 4} mood={'calm' as never} bloom size={w} {...(face ? { face } : {})} look={{ tint: 'mint' as never, wearing: wearing as never }} />);
+const C = { v: ['#0E4B32', '#1B6A49', '#F3FAF5', '#F0B06C'], n: ['#F0B06C', '#F4C48F', '#2A1608', '#9A3412'], r: ['#F6BFCB', '#F9D2DB', '#35101C', '#A81C4B'], m: ['#C6B6EE', '#D6CAF4', '#1F1240', '#5B2BB0'], a: ['#CFE5F2', '#E0EFF8', '#0F2A38', '#17694A'], o: ['#1E1433', '#2F2150', '#F6F1FF', '#F0B06C'] } as const;
+type K = keyof typeof C;
+const pag = (id: string, k: K, body: string, cls = '') => `<section id="${id}" class="${cls}" style="background:${C[k][0]};color:${C[k][2]};--acc:${C[k][3]};--halo:${C[k][1]}"><i class="halo"></i>${body}</section>`;
+// Portadas: todo dentro del recorte central de la cuadrícula.
+const por = (id: string, k: K, t: string, fig: string) => pag(id, k, `<div class="pt"><h1>${t}</h1></div><div class="pf">${fig}</div>`, 'por');
+const des = (id: string, k: K, fig: string) => pag(id, k, `<div class="df">${fig}</div>`, 'des');
+const his = (id: string, k: K, t: string, sub: string, body: string) => pag(id, k, `<div class="ht"><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${body}`, 'his');
+const tel = (img: string) => `<div class="tel"><img src="${img}.png"></div>`;
+const fig = (f: string) => `<div class="hf">${f}</div>`;
+const lista = (xs: string[][]) => `<ul>${xs.map(([a, b]) => `<li><b>${a}</b>${b ? `<span>${b}</span>` : ''}</li>`).join('')}</ul>`;
+const enlace = (t: string) => `<div class="cta">${t}</div>`;
+it('x', () => {
+  const out = [
+    por('p01', 'n', 'Otra vez dejé mi meta <em>a medias</em>', br(560, 2)),
+    por('p02', 'v', '¿Qué llevas semanas <em>posponiendo?</em>', pl('sprout', 540)),
+    por('p03', 'r', '¿Tu app de hábitos <em>te regaña?</em>', br(560, 1, { head: 'straw' })),
+    por('p04', 'a', 'Hoy no tengo <em>energía para nada</em>', br(600, 2, {}, 1)),
+    por('p06', 'm', 'Tu meta no necesita <em>motivación</em>', pl('bamboo', 500)),
+    por('p07', 'v', 'Así se ve <em>un año</em> de tu vida', pl('sunflower', 500)),
+    por('p08', 'n', 'Fallaste ayer. <em>¿Y qué?</em>', pl('cactus', 500)),
+    por('p09', 'm', 'Estudien juntos <em>aunque estén lejos</em>', `<div class="tres">${pl('sprout', 280)}${pl('oak', 330)}${pl('fern', 280)}</div>`),
+    por('p10', 'o', '<em>«Mañana</em> empiezo»', pl('moonflower', 500)),
+    por('p11', 'v', '¿Agarras el celular <em>cada 5 minutos?</em>', pl('oak', 500)),
+    por('p12', 'n', 'Instálala <em>sin App Store</em>', br(560, 5)),
+    des('d1', 'v', pl('sprout', 430)), des('d2', 'n', pl('bamboo', 400)), des('d3', 'r', br(430, 5)), des('d4', 'm', pl('sunflower', 390)), des('d5', 'a', pl('vine', 400)),
+    his('h1-1', 'v', '¿Otra app de hábitos <em>abandonada?</em>', 'No eres tú. Pedía demasiado.', fig(br(620, 2))),
+    his('h1-2', 'v', 'Minuvo te da <em>una sola cosa</em> para hoy', 'Una versión que cabe en dos minutos.', tel('hoy')),
+    his('h1-3', 'v', 'Ponla en tu <em>pantalla de inicio</em>', '', lista([['iPhone', 'Abre app.minuvo.app en Safari, toca Compartir y luego «Agregar a inicio».'], ['Android', 'Ábrela en Chrome, toca los tres puntos y luego «Instalar app» o «Agregar a pantalla principal».']])),
+    his('h1-4', 'v', 'Empieza gratis, <em>sin crear cuenta</em>', '', fig(pl('sprout', 560)) + enlace('minuvo.app')),
+    his('h2-1', 'n', 'Abres y ya sabes <em>por dónde empezar</em>', 'Dices cómo estás de energía y la lista se acorta.', tel('hoy')),
+    his('h2-2', 'n', 'Te concentras y <em>crece una planta</em>', 'Con lluvia, olas o río. Boca abajo, te avisa si levantas el celular.', tel('enfoque')),
+    his('h2-3', 'n', 'Siembras una meta, <em>un paso al día</em>', 'Si faltas, el camino te espera.', tel('crecer')),
+    his('h2-4', 'n', 'Miras <em>todo lo que hiciste</em>', 'El año en píxeles es parte de Plus.', tel('progreso')),
+    his('h3-1', 'r', 'Este es <em>Brote</em>', 'Te acompaña. No te regaña.', fig(br(640, 5))),
+    his('h3-2', 'r', 'No lo toques <em>cinco veces</em>', 'Se queja.', `<div class="gr"><b>¡Ya!</b><b>¡Auch!</b><b>¡Oye!</b></div>` + fig(br(600, 1))),
+    his('h3-3', 'r', 'Vístelo <em>a tu gusto</em>', 'Sus accesorios se ganan con lo que haces. No se compran.', fig(br(620, 4, { head: 'straw', neck: 'scarf' }))),
+    his('h4-1', 'm', 'Lo de cada día <em>es gratis</em>', 'Sin límite de tiempo y sin tarjeta.', lista([['Hábitos y tareas'], ['Temporizador con sonidos'], ['Respira'], ['Un camino a la vez y tu jardín'], ['Brote']])),
+    his('h4-2', 'm', 'Plus <em>abre el resto</em>', '', lista([['Crear salas de enfoque', 'Para dos a seis personas'], ['Todos los caminos que quieras'], ['Rutinas guiadas'], ['Tu año en píxeles'], ['Repaso con tarjetas']])),
+    his('h4-3', 'm', 'US$39 <em>al año</em>', 'Unos 11 centavos de dólar al día. O US$6.99 al mes.', fig(pl('sunflower', 540)) + '<p class="pie">Se renueva sola hasta que canceles. En Hotmart ves el total en tu moneda antes de pagar.</p>'),
+    his('h4-4', 'm', '¿Y si <em>no es para ti?</em>', '', lista([['15 días de garantía', 'Pides la devolución de tu primer pago en Hotmart.'], ['Cancelas cuando quieras', 'Desde tus compras en Hotmart. Plus sigue abierto hasta el final de lo que pagaste.']]) + enlace('minuvo.app')),
+  ].join('');
+  writeFileSync(S + 'ig.html', '<meta charset="utf-8"><style>@font-face{font-family:G;src:url(file://' + process.cwd() + '/node_modules/@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2);font-weight:400 900}' + readFileSync('src/ui/tokens.css', 'utf8') + readFileSync('src/ui/components.css', 'utf8') + `
+*{box-sizing:border-box}html,body{margin:0;background:#fff;font-family:G!important}section{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:G;text-align:center}
+h1{font-family:G;font-weight:800;line-height:1.02;letter-spacing:-1.5px;text-wrap:balance;margin:0;color:inherit}em{font-style:normal;color:var(--acc)}
+.halo{position:absolute;left:-200px;top:760px;width:1480px;height:1480px;border-radius:50%;background:var(--halo);opacity:.6}
+.pt{position:absolute;left:100px;right:100px;top:330px;height:430px;display:flex;align-items:center;justify-content:center}.pt h1{font-size:122px}
+.pf{position:absolute;left:0;right:0;bottom:330px;display:flex;justify-content:center;align-items:end}.pf>svg,.pf>.tres{transform:scale(1.13);transform-origin:50% 100%}.pf svg,.hf svg,.df svg{display:block;overflow:visible}
+.tres{display:flex;gap:10px;align-items:end}
+.des .halo{display:none}.df{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.ht{position:absolute;left:100px;right:100px;top:270px}.ht h1{font-size:104px}.ht p{font-size:48px;line-height:1.25;font-weight:550;margin:28px 0 0;text-wrap:balance}
+.hf{position:absolute;left:0;right:0;bottom:400px;display:flex;justify-content:center}
+.tel{position:absolute;left:210px;top:740px;width:660px;height:1400px;border-radius:84px;background:#0b0f0d;padding:18px;box-shadow:0 40px 90px #0005}.tel img{width:624px;height:1248px;border-radius:68px;display:block}
+ul{position:absolute;left:100px;right:100px;top:700px;margin:0;padding:0;list-style:none;display:grid;gap:26px}li{background:#fff;color:#14251d;border-radius:40px;padding:34px 44px;text-align:left}li b{display:block;font-size:52px;line-height:1.1;font-weight:750}li span{display:block;font-size:40px;line-height:1.3;margin-top:10px;font-weight:500}
+.cta{position:absolute;left:50%;transform:translateX(-50%);bottom:270px;background:#F0B06C;color:#2A1608;font-size:60px;font-weight:800;border-radius:99px;padding:24px 64px;white-space:nowrap}
+.pie{position:absolute;left:110px;right:110px;bottom:270px;font-size:36px;line-height:1.3;font-weight:550;margin:0}
+.gr{position:absolute;left:90px;right:90px;top:640px;height:260px}.gr b{position:absolute;background:#fff;color:#35101C;font-size:62px;font-weight:800;border-radius:40px;padding:18px 36px}.gr b:nth-child(1){left:0;top:80px;transform:rotate(-6deg)}.gr b:nth-child(2){left:320px;top:0}.gr b:nth-child(3){right:0;top:100px;transform:rotate(6deg)}
+</style>` + out);
+});
