@@ -1,5 +1,5 @@
 import type { AnyPath, AppData } from '../../data/hooks.ts';
-import { activeDates, companion, type PathView, type PlantSize } from '../../domain/index.ts';
+import { activeDates, companion, flowerFor, type PathView, type PlantSize } from '../../domain/index.ts';
 import { Brote } from '../../ui/Brote.tsx';
 import { Plant } from '../../ui/Plant.tsx';
 import { useRise } from '../../ui/useRise.ts';
@@ -57,7 +57,7 @@ export function Trail({ view, path: { color, started_on }, data, week }: { view:
         })}
       </g>
       <g className="trail-plant" style={{ transform: `translate(${pot.x - PLANT / 2}px, ${pot.y - (PLANT * 104) / 60 + 3}px)` }}>
-        <Plant size={plantFor(all)} grown={view.count / all} width={PLANT} />
+        <Plant size={plantFor(all)} grown={view.count / all} flower={flowerFor(all)} width={PLANT} />
       </g>
       {data.style === 'companion' && on && (
         <g className="trail-pet" style={{ transform: `translate(${at.x - (BROTE * 0.72) / 2}px, ${at.y - BROTE - 1}px)` }}>

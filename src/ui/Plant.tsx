@@ -17,13 +17,16 @@ export interface PlantProps {
   bloom?: number;
   dry?: boolean;
   width?: number;
+  /** Cuánto mide la flor. Con esto siempre florece al terminar de crecer, también la más chica. */
+  flower?: number;
 }
 /** La planta de una sesión. Decorativa: los minutos y si se secó van siempre en texto. */
-export function Plant({ size, grown = 1, bloom = 0, dry, width = 44 }: PlantProps) {
+export function Plant({ size, grown = 1, bloom = 0, dry, width = 44, flower }: PlantProps) {
   const g = 0.14 + 0.86 * Math.min(1, Math.max(0, grown)); // al empezar ya asoma
   const stem = STEM[size];
   const top = (at: number) => GROUND - stem * g * at;
   const leaves = Array.from({ length: Math.max(2, Math.floor(stem / SPACING)) }, (_, i) => ({ at: 1 - (i * SPACING) / stem, side: i % 2 ? -1 : 1 })).filter((l) => l.at > 0.15);
+  const spots = flower && !FLOWERS[size].length ? FLOWERS[3] : FLOWERS[size];
   const flowers = dry ? 0 : Math.max(0, (g - 0.86) / 0.14);
   return (
     <svg className="plant" data-dry={dry || undefined} data-bloom={bloom} viewBox="0 0 60 104" width={width} height={(width * 104) / 60} aria-hidden="true">
@@ -43,8 +46,8 @@ export function Plant({ size, grown = 1, bloom = 0, dry, width = 44 }: PlantProp
               style={{ transform: `translate(30px, ${top(at)}px) scale(${side * open}, ${open}) rotate(${droop}deg)` }} />
           );
         })}
-        {FLOWERS[size].map(([at, x], i) => (
-          <g key={i} className="plant-part" fill="var(--bloom)" style={{ transform: `translate(${30 + x}px, ${top(at) - (x ? 8 : 5)}px) scale(${flowers * (x ? 0.72 : 1)})` }}>
+        {spots.map(([at, x], i) => (
+          <g key={i} className="plant-part" fill="var(--bloom)" style={{ transform: `translate(${30 + x}px, ${top(at) - (x ? 8 : 5)}px) scale(${flowers * (x ? 0.72 : 1) * (flower ?? 1)})` }}>
             {PETALS.map((a) => <circle key={a} r="5" cy="-5.5" transform={`rotate(${a})`} />)}
             <circle r="3.2" fill="var(--surface)" />
           </g>

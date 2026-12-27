@@ -142,7 +142,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 ## Crecer
 - Empieza por lo de la persona: `Seed.tsx` pregunta qué quiere lograr, en cuántos días y su primer paso. Nada viene escrito; los ejemplos se tocan y se cambian (`ui/Ideas.tsx`, rotan menos de un minuto). Los caminos de ejemplo van plegados en «¿Sin ideas? Mira ejemplos».
 - El primer paso se repite cada día (`sow`). «Cambiar lo que sigue» (`reword`) toca solo lo que falta y pide lo mismo; lo hecho no cambia. Los días iguales seguidos se muestran juntos (`stretches`).
-- El camino dibujado (`Trail.tsx`) es decorativo: el día y los pasos van siempre en texto al lado.
+- El camino dibujado (`Trail.tsx`) es decorativo: el día y los pasos van siempre en texto al lado. La planta crece con cada paso y siempre termina en flor; un camino más largo da una más grande (`flowerFor`).
 - Gratis hay un camino en marcha a la vez (`mayStart` en `domain/access.ts`); terminarlo o dejarlo para después abre lugar. Es una regla de la app: la nube guarda los caminos de cualquier cuenta.
 - Un camino avanza por pasos, no por fechas: faltar días no lo reinicia. Lo hecho se une al `id` del paso, así que editar, mover o alargar lo conserva.
 - Repaso: 1, 3, 7, 16, 35 y 70 días. «No la supe» vuelve en la misma tanda; «Me costó», mañana y sin perder lo ganado. Tandas de 20.

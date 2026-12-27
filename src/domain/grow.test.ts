@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addDays, answer, dueCards, isSameEveryDay, MODULES, parseCards, pathView, POSTCARDS, postcardFor, questsDone, questsOf, reword, sortPaths, sow, stretches, waited,
+  addDays, answer, dueCards, flowerFor, isSameEveryDay, MODULES, parseCards, pathView, POSTCARDS, postcardFor, questsDone, questsOf, reword, sortPaths, sow, stretches, waited,
   type CardAnswer, type DayFacts, type ModuleId, type PathStepDone, type PostcardId,
 } from './index.ts';
 
@@ -49,6 +49,11 @@ describe('sembrar una meta', () => {
     expect(at(HOY, [])).toBe(false);
     expect(at(null, [])).toBe(false);
     expect(at('2026-12-01', [did('a', '2026-12-02'), did('b', '2026-12-03')])).toBe(false);
+  });
+  it('todo camino termina en flor, y uno más largo da una más grande', () => {
+    const sizes = [2, 7, 14, 21, 30].map(flowerFor);
+    expect(sizes.every((s, i) => s > (sizes[i - 1] ?? 0.5))).toBe(true);
+    expect(flowerFor(60)).toBe(1.5);
   });
   it('junta los días seguidos que piden lo mismo', () => {
     const parts = stretches([step('a', 'Correr'), step('b', 'Correr'), step('c', 'Descansar'), step('d', 'Correr')]);

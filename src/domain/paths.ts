@@ -56,6 +56,9 @@ export function reword(steps: readonly PathStep[], id: string, title: string, do
   return steps.map((s, i) => (i >= from && (end < 0 || i < end) && !done.has(s.id) ? { ...s, title: text } : s));
 }
 
+/** El tamaño de la flor que espera al final: un camino más largo da una más grande. De 0,65 con 7 días a 1,5 con 46 o más. */
+export const flowerFor = (days: number): number => Math.min(1.5, 0.5 + days / 46);
+
 /** Pasó más de un día sin un paso: se le recibe sin contarle los días. */
 export function waited({ started_on }: Pick<Path, 'started_on'>, { steps, next }: PathView, today: LocalDate): boolean {
   if (started_on === null || !next) return false;
