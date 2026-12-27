@@ -11,12 +11,13 @@ import { Petals } from '../../ui/Petals.tsx';
 import { PostcardArt } from '../../ui/postcards.tsx';
 import { Row } from '../../ui/Row.tsx';
 import { useRise } from '../../ui/useRise.ts';
+import { RecapBanner } from '../recap/Recap.tsx';
 import { Garden, type Bloom } from './Garden.tsx';
 import { PathCard, pathKey } from './PathCard.tsx';
 import { Sample } from './Sample.tsx';
 import { Seed } from './Seed.tsx';
 
-export type GrowPage = 'path' | 'review' | 'cards' | 'postcards' | 'anki';
+export type GrowPage = 'path' | 'review' | 'cards' | 'postcards' | 'anki' | 'recap';
 export interface GrowProps {
   today: LocalDate;
   data: AppData;
@@ -49,6 +50,7 @@ export function Grow({ today, data, style, quests, onPath, onNewPath, onNewCards
         </section>
       )}
       {active.has('paths') && <Paths today={today} data={data} onPath={onPath} onNew={onNewPath} onPlan={onPlan} />}
+      {active.has('recap') && <RecapBanner today={today} data={data} onOpen={() => onPage('recap')} />}
       {active.has('paths') && <Garden flowers={flowers} onOpen={onFlower} />}
       {active.has('review') && <Review today={today} data={data} onPage={onPage} onNew={onNewCards} />}
       {active.has('postcards') && <Travel today={today} data={data} quests={quests} onPage={onPage} onPostcard={onPostcard} onQuest={onQuest} />}

@@ -34,7 +34,7 @@ test.describe('niveles', () => {
     for (const f of filas) await expect(page.getByText(f, { exact: true })).toHaveCount(0);
     await boton(page, 'Completa').tap();
     for (const f of filas) await expect(page.getByText(f, { exact: true })).toBeVisible();
-    await expect(boton(page, /^Elegir uno por uno 22 de 22/)).toBeVisible();
+    await expect(boton(page, /^Elegir uno por uno 23 de 23/)).toBeVisible();
     await boton(page, 'Mínima').tap();
     for (const f of filas) await expect(page.getByText(f, { exact: true })).toHaveCount(0);
     await boton(page, /^Elegir uno por uno/).tap();

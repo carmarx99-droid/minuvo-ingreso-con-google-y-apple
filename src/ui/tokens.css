@@ -441,6 +441,19 @@
   --bloom-lilac: #A893DC;
   --bloom-rose: #E48BA6;
   --bloom-dry: #A8927A;
+  /* Láminas del resumen para compartir: siempre iguales, en cualquier ambiente. Cada una con su tinta. */
+  --recap-1: #0E4634;
+  --recap-1-ink: #FFF6E3;
+  --recap-2: #F8CF66;
+  --recap-2-ink: #2A1B05;
+  --recap-3: #FF9A7B;
+  --recap-3-ink: #2B0D06;
+  --recap-4: #C6B6F7;
+  --recap-4-ink: #1D1240;
+  --recap-5: #202C5E;
+  --recap-5-ink: #FDF3DC;
+  --recap-6: #CDEBD0;
+  --recap-6-ink: #0E3B2C;
 }
 
 :root {

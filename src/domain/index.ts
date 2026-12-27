@@ -30,3 +30,5 @@ export * from './stats.ts';
 export * from './today.ts';
 export * from './wardrobe.ts';
 export * from './garden.ts';
+export * from './recap.ts';
+export * from './rating.ts';

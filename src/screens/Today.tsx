@@ -15,6 +15,7 @@ import { Petals } from '../ui/Petals.tsx';
 import { Row } from '../ui/Row.tsx';
 import { Scene } from '../ui/scenes.tsx';
 import { Segments } from '../ui/Segments.tsx';
+import { RateCard } from './rating/Rating.tsx';
 import { useShell } from './shared.ts';
 import { Closing } from './today/Closing.tsx';
 import { MissionRow } from './today/Mission.tsx';
@@ -45,6 +46,7 @@ export interface TodayProps {
   quick: boolean;
   /** null si Conectores está apagado. */
   onExport: ((day: LocalDate) => void) | null;
+  onRate: (stars: number) => void;
 }
 export interface Evening {
   night: LocalDate;
@@ -52,7 +54,7 @@ export interface Evening {
 }
 
 /** App la monta con `key={today}`: al cambiar el día empieza de cero. */
-export function Today({ today, time, data, style, wilted, scene, onAdd, onDress, onEdit, onMission, onInbox, timer, onTimer, evening: chosen, onEvening, quick, onExport }: TodayProps) {
+export function Today({ today, time, data, style, wilted, scene, onAdd, onDress, onEdit, onMission, onInbox, timer, onTimer, evening: chosen, onEvening, quick, onExport, onRate }: TodayProps) {
   const { notify, run } = useShell();
   const { active } = data;
   const [goal, setGoal] = useState(() => (quick ? data.logs.filter((l) => l.local_date === today).length + 1 : 1));
@@ -287,6 +289,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           </ul>
         </section>
       )}
+      {settled && logsToday.length > 0 && <RateCard since={data.since} activeDays={dates.size} today={today} onRate={onRate} />}
       {!closing && view.phase === 'open' && day?.energy != null && !askEnergy && (
         <Button kind="text" onPress={() => setAskEnergy(true)}>{t.energyIs(es.energy[day.energy])}</Button>
       )}

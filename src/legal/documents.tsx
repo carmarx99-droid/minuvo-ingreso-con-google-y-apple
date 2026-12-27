@@ -50,7 +50,7 @@ export const DocBody = ({ doc }: { doc: Doc }) => (
 export const PRIVACY: Doc = {
   title: 'Política de tratamiento de datos personales',
   short: [
-      'Sin cuenta, lo que escribes se queda en tu teléfono y no lo recibimos. La excepción es el apodo que uses en «Enfoque en grupo», que se borra en un día.',
+      'Sin cuenta, lo que escribes se queda en tu teléfono y no lo recibimos. Las excepciones son el apodo que uses en «Enfoque en grupo», que se borra en un día, y la calificación que decidas enviarnos.',
       'Con cuenta, lo guardamos en la nube solo para sincronizar tus equipos y para los conectores que enciendas.',
     'Tu ánimo, tu energía y tus notas suben solo si lo autorizas aparte. Es opcional.',
       'No vendemos tus datos, no hay anuncios y no usamos rastreadores.',
@@ -74,6 +74,7 @@ export const PRIVACY: Doc = {
         ['Tu apodo, el código de la sala y si sigues en el enfoque', 'Con o sin cuenta, solo si entras a un «Enfoque en grupo»', 'Mostrarlos a las personas de esa sala'],
         ['Tu correo', 'Al crear una cuenta', 'Enviarte el código de entrada e identificar tu cuenta'],
         ['Tu correo, tu nombre y, en el caso de Google, tu foto', 'Si eliges entrar con Google o Apple', 'Identificar tu cuenta. La app usa solo el correo'],
+        ['La imagen de tu resumen', 'Con o sin cuenta, si la compartes', 'Nada: se crea en tu dispositivo y va solo a donde tú la envíes'],
         ['Las fotos que pones en tu jardín', 'Con o sin cuenta', 'Nada: se guardan solo en tu dispositivo y en la copia que tú descargues'],
         ['Hábitos, tareas, metas, caminos con sus notas, fechas, rutinas, tarjetas, sesiones y ajustes, como tu zona horaria', 'Con cuenta', 'Guardarlos y mostrarlos igual en tus equipos'],
         ['Ánimo, energía, cosas buenas del día, notas y respuestas de tu revisión semanal', 'Con cuenta, solo si lo autorizas aparte', 'Mostrártelos en tus equipos, con tu progreso'],
@@ -81,6 +82,7 @@ export const PRIVACY: Doc = {
         ['El enlace privado de tu calendario, la dirección de tu webhook y cuántos avisos salieron en el día', 'Con cuenta, si enciendes esos conectores', 'Mostrar tus fechas en tu calendario y avisar a tu automatización'],
         ['Correo de la compra, número de transacción, plan, valor, tipo de medio de pago, estado y fechas', 'Al comprar Plus', 'Abrir Plus, atender devoluciones y cumplir deberes contables'],
         ['Dirección IP, tipo de navegador y hora de conexión', 'Al usar el sitio o la nube', 'Seguridad y funcionamiento. Los registran nuestros proveedores'],
+        ['Tus estrellas, tu reseña, si permites mostrarla y la versión de la app', 'Con o sin cuenta, solo si calificas la app y tocas Enviar', 'Mejorar la app y, solo si lo permites, mostrar tu reseña en este sitio sin tu nombre. No guardamos de quién es'],
         ['Lo que nos escribes', 'Al pedir ayuda', 'Responderte y dejar constancia'],
       ]} />
       <p>El pago lo haces en Hotmart. No recibimos los datos de tu tarjeta, y el nombre, el documento, la dirección y el teléfono que Hotmart nos envía con cada venta se descartan al llegar, sin guardarlos.</p>
@@ -137,6 +139,7 @@ export const PRIVACY: Doc = {
     <ul>
       <li><strong>Tu cuenta y su contenido:</strong> hasta que la borres. En Más, Cuenta, Borrar mi cuenta, se eliminan de la nube en ese momento. Lo que está en tu dispositivo lo quitas tú.</li>
       <li><strong>Salas de «Enfoque en grupo»:</strong> se borran solas, con sus apodos, unas 24 horas después de abrirse.</li>
+      <li><strong>Tu calificación:</strong> hasta que la borres, en Más, Calificar {APP_NAME}, desde el mismo dispositivo con que la enviaste.</li>
       <li><strong>Datos de compra:</strong> mientras dure la suscripción y después el tiempo que exijan las normas contables y tributarias.</li>
       <li><strong>Registros técnicos:</strong> el plazo corto que aplique cada proveedor.</li>
       <li><strong>Mensajes de ayuda:</strong> mientras se atienden y el tiempo necesario para probar la respuesta.</li>

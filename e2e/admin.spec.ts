@@ -5,7 +5,7 @@ import { ambiente, boton, guardado, irA, letraGrande, primeraAccion, sinCortes, 
 import { alDia, CLAVE, correoGratis, correoNuevo, creaCuenta, NUBE, telefono } from './nube.ts';
 
 const FUNCIONES: [string, object][] = [
-  ['admin_overview', {}], ['admin_find', { q: 'ejemplo' }], ['admin_plus', { mail: 'x@ejemplo.test', until: '2027-06-01T00:00:00Z' }], ['admin_revoke', { mail: 'x@ejemplo.test' }], ['admin_events', {}], ['admin_launch', { p: { year: null } }],
+  ['admin_overview', {}], ['admin_find', { q: 'ejemplo' }], ['admin_plus', { mail: 'x@ejemplo.test', until: '2027-06-01T00:00:00Z' }], ['admin_revoke', { mail: 'x@ejemplo.test' }], ['admin_events', {}], ['admin_ratings', {}], ['admin_launch', { p: { year: null } }],
 ];
 const llama = (nombre: string, cuerpo: object, llave: string | null) =>
   fetch(`${NUBE}/rest/v1/rpc/${nombre}`, { method: 'POST', body: JSON.stringify(cuerpo), headers: { apikey: CLAVE, 'Content-Type': 'application/json', ...(llave ? { Authorization: `Bearer ${llave}` } : {}) } });
@@ -39,7 +39,7 @@ test('una cuenta normal no ve el panel ni puede llamarlo, aunque hable directo c
   expect((await llama('make_admin', { email: 'x@ejemplo.test' }, llave)).status).toBeGreaterThanOrEqual(400);
   expect((await llama('gift_plus', { email: 'x@ejemplo.test' }, llave)).status).toBeGreaterThanOrEqual(400);
   const [cabeza, yo] = [{ apikey: CLAVE, Authorization: `Bearer ${llave}`, 'Content-Type': 'application/json' }, await page.evaluate(() => (JSON.parse(localStorage.getItem('app.session')!) as { user: { id: string } }).user.id)];
-  for (const tabla of ['staff', 'admin_log', 'hotmart_events', 'app_config']) expect((await fetch(`${NUBE}/rest/v1/${tabla}?select=*`, { headers: cabeza })).status, tabla).toBe(403);
+  for (const tabla of ['staff', 'admin_log', 'hotmart_events', 'app_config', 'ratings']) expect((await fetch(`${NUBE}/rest/v1/${tabla}?select=*`, { headers: cabeza })).status, tabla).toBe(403);
   expect((await fetch(`${NUBE}/rest/v1/staff`, { method: 'POST', headers: cabeza, body: JSON.stringify({ user_id: yo, is_admin: true }) })).status).toBe(403);
   expect((await fetch(`${NUBE}/rest/v1/entitlements`, { method: 'POST', headers: cabeza, body: JSON.stringify({ user_id: yo, buyer_email: 'x@ejemplo.test', source: 'manual', kind: 'one_time', ref: 'x', state: 'active' }) })).status).toBe(403);
   expect(await (await llama('i_am_admin', {}, llave)).json()).toBe(false);
@@ -184,3 +184,25 @@ for (const [nombre, prepara] of [['claro', null], ['oscuro', (p: Page) => ambien
     await revisa('datos');
   });
 }
+
+test('una reseña llega al panel sin decir de quién es, y se puede borrar', async ({ browser }) => {
+  const texto = `Me ayuda a empezar ${randomUUID().slice(0, 6)}`;
+  const page = await telefono(browser);
+  await primeraAccion(page);
+  await irA(page, /^Calificar/);
+  await page.getByRole('radio', { name: '4 estrellas' }).check();
+  await page.getByLabel(/^Tu reseña/).fill(texto);
+  await boton(page, 'Enviar').tap();
+  await expect(page.getByText('Gracias. La leemos de verdad.')).toBeVisible();
+  const panel = await telefono(browser);
+  await enPanel(panel);
+  await boton(panel, 'Estado').or(panel.getByRole('radio', { name: 'Estado' })).first().tap();
+  const fila = panel.getByRole('listitem').filter({ hasText: texto });
+  await expect(fila).toContainText('4 estrellas');
+  await expect(fila).toContainText('No la publiques: no dio permiso');
+  await boton(page, 'Cerrar').last().tap();
+  await irA(page, /^Calificar/);
+  await boton(page, 'Borrar mi calificación').tap();
+  await expect(page.getByText('Calificación borrada')).toBeVisible();
+  await expect(boton(page, /^Calificar \S+$/)).toBeVisible();
+});

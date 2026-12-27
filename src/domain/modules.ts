@@ -23,6 +23,7 @@ export const MODULES = [
   { id: 'routines', tab: 'focus', built: true },
   { id: 'greenhouse', tab: 'focus', built: true },
   { id: 'paths', tab: 'grow', essential: true, built: true },
+  { id: 'recap', tab: 'grow', essential: true, built: true },
   { id: 'review', tab: 'grow', built: true },
   { id: 'postcards', tab: 'grow', built: true },
   { id: 'week', tab: 'progress', essential: true, built: true },

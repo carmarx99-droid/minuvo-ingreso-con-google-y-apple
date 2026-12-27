@@ -1,5 +1,7 @@
 import { hasCloud, useAccount } from '../../data/account.ts';
+import { APP_NAME } from '../../config/brand.ts';
 import type { AppData } from '../../data/hooks.ts';
+import { rating } from '../../data/rating.ts';
 import { repo } from '../../data/store.ts';
 import { BUILT, daysBetween, hadLife, levelOf, LEVELS, localDateOf, reviewWeek, upcoming, type LocalDate, type ModulePrefs } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
@@ -28,12 +30,14 @@ export interface MoreProps {
   onPage: (page: MorePage) => void;
   onInbox: () => void;
   onDress: () => void;
+  onRate: () => void;
 }
 
-export function More({ today, timeZone, data, look, onPage, onInbox, onDress }: MoreProps) {
+export function More({ today, timeZone, data, look, onPage, onInbox, onDress, onRate }: MoreProps) {
   const { notify, run } = useShell();
   const { active, modules } = data;
   const account = useAccount();
+  const { stars: rated } = rating.use();
   const level = levelOf(modules);
   const setLevel = (next: ModulePrefs, text?: string) => run(async () => {
     await repo.setProfile({ modules: next });
@@ -89,6 +93,7 @@ export function More({ today, timeZone, data, look, onPage, onInbox, onDress }: 
             : active.has('connectors') && <Row icon={<PlugIcon />} title={es.connectors.title} {...(connected ? { value: es.connectors.active(connected) } : {})} onOpen={() => onPage('connectors')} />}
           <Row icon={<SaveIcon />} title={es.backup.title}
             value={data.backupAt ? es.backup.ago(daysBetween(localDateOf(data.backupAt, timeZone), today)) : es.backup.never} onOpen={() => onPage('backup')} />
+          {rating.on && <Row icon={<StarIcon />} title={es.rating.row(APP_NAME)} {...(rated !== null ? { value: es.rating.stars(rated) } : {})} onOpen={onRate} />}
           <Row icon={<InfoIcon />} title={es.look.status} onOpen={() => onPage('status')} />
           {account.admin && <Row icon={<ShieldIcon />} title={es.admin.title} onOpen={() => onPage('admin')} />}
         </ul>

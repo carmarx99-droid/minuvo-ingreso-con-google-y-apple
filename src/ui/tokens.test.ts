@@ -40,6 +40,10 @@ describe.each(modes)('contraste en %s', (_, t) => {
   });
 });
 
+it.each([1, 2, 3, 4, 5, 6])('la lámina %i del resumen se lee', (n) => {
+  expect(contrast(parseHex(base[`recap-${n}`]!), parseHex(base[`recap-${n}-ink`]!))).toBeGreaterThanOrEqual(7);
+});
+
 it('ningún ambiente oscuro es negro plano', () => {
   for (const p of palettes.filter((x) => toneOf(x) === 'dark')) {
     const [r, g, b] = parseHex(of(p)['bg']!);

@@ -6,9 +6,10 @@ import { clock, repo } from './data/store.ts';
 import {
   activeDates, companion, datesOn, elapsed, isReviewDay, levelOf, paletteOf, pendingOn, questsDone, questsOf, reviewWeek, sortPaths, TABS, visibleTabs,
   type Card, type DateMark, type Goal, type Identity, type LocalDate, type Item, type Postcard, type QuestId, type System, type TabId,
-  flowersOf,
+  flowersOf, RECAP_DAYS,
 } from './domain/index.ts';
 import { es, longDate } from './i18n/es.ts';
+import { APP_NAME } from './config/brand.ts';
 import { stayHere, type Opened } from './link.ts';
 import { Away } from './screens/Away.tsx';
 import { Entry } from './screens/entry/Entry.tsx';
@@ -54,6 +55,8 @@ import { usePages } from './screens/pages.ts';
 import { IdentityEditor } from './screens/progress/Identity.tsx';
 import { Progress, type ProgressPage } from './screens/progress/Progress.tsx';
 import { Week } from './screens/progress/Week.tsx';
+import { RateForm } from './screens/rating/Rating.tsx';
+import { Recap } from './screens/recap/Recap.tsx';
 import { ShellContext, type Shell } from './screens/shared.ts';
 import { Today, type Evening } from './screens/Today.tsx';
 import { First } from './screens/today/First.tsx';
@@ -84,7 +87,7 @@ type Page = FocusPage | GrowPage | ProgressPage | MorePage;
 type Panel = { kind: 'item'; item: Item | null; start?: Planned } | { kind: 'path'; path: AnyPath | null } | { kind: 'card'; card: Card | null } | { kind: 'postcard'; postcard: Postcard } |
   { kind: 'identity'; identity: Identity | null } | { kind: 'date'; mark: DateMark | null; day: LocalDate; draft?: Pick<DateMark, 'title' | 'at_time' | 'yearly'> } | { kind: 'goal'; goal: Goal | null } |
   { kind: 'routine'; routine: AnyRoutine | null } | { kind: 'system'; system: System | null } | { kind: 'inbox'; text: string } | { kind: 'export'; day: LocalDate } | { kind: 'away' } |
-  { kind: 'flower'; id: string } | { kind: 'companion' | 'mission' | 'level' | 'target' | 'questions' };
+  { kind: 'flower'; id: string } | { kind: 'rate'; stars: number | null } | { kind: 'companion' | 'mission' | 'level' | 'target' | 'questions' };
 
 /** Va dentro del encabezado: al cambiar su cielo, la franja del teléfono lo sigue. */
 function Strip() {
@@ -366,7 +369,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   const titles: Record<Page, string> = {
     path: path?.name ?? '', review: es.review.title, cards: es.review.cards, postcards: es.postcards.title,
-    week: es.week.page, breathe: es.breathe.title, routines: es.routines.title, greenhouse: es.greenhouse.title, group: es.group.title,
+    recap: es.recap.title, week: es.week.page, breathe: es.breathe.title, routines: es.routines.title, greenhouse: es.greenhouse.title, group: es.group.title,
     browse: data.active.has('systems') ? es.browse.withSystems : es.browse.title,
     calendar: es.calendar.title, goals: es.goals.title, goal: goal?.name ?? '', weekly: es.weekly.title,
     modules: es.more.one, plan: es.plan.title, look: es.look.title, account: es.account.title, backup: es.backup.title, status: es.look.status,
@@ -380,6 +383,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     cards: () => <Cards today={today} cards={data.cards} onEdit={(card) => setPanel({ kind: 'card', card })} onNew={newCards}
       onAnki={data.active.has('connectors') ? () => push('anki') : null} />,
     postcards: () => <Postcards postcards={data.postcards} onOpen={seePostcard} />,
+    recap: () => <Recap today={today} data={data} style={look.style} />,
     week: () => <Week today={today} data={data} style={look.style} onAdjust={edit} onDone={back} />,
     breathe: () => <Breathe onStart={() => goTo('focus')} />,
     routines: () => <Routines today={today} data={data} onEdit={(routine) => setPanel({ kind: 'routine', routine })} onStart={() => goTo('focus')} />,
@@ -446,12 +450,12 @@ export function App({ opened = null }: { opened?: Opened | null }) {
                   onNewCards={newCards} onPage={push} onPostcard={seePostcard} onQuest={goToQuest} onPlan={() => push('plan')} onFlower={seeFlower} />
               : tab === 'progress' ? <Progress today={today} data={data} onPage={push} onIdentity={(identity) => setPanel({ kind: 'identity', identity })}
                   onHabit={(name, minutes) => setPanel({ kind: 'item', item: null, start: { kind: 'habit', title: name, full: `${name} ${minutes} min`, weekdays: [0, 1, 2, 3, 4, 5, 6], minutes } })} />
-              : tab === 'more' ? <More today={today} timeZone={clock.timeZone} data={data} look={look} onPage={push} onInbox={inbox} onDress={dress} />
+              : tab === 'more' ? <More today={today} timeZone={clock.timeZone} data={data} look={look} onPage={push} onInbox={inbox} onDress={dress} onRate={() => setPanel({ kind: 'rate', stars: null })} />
                 : <Today key={today} today={today} time={time} data={data} style={look.style} wilted={wilted} scene={look.scene} onAdd={add} onDress={dress} onEdit={edit}
                     onMission={() => setPanel({ kind: 'mission' })} onInbox={inbox} evening={evening} onEvening={setEvening}
                     quick={quick} onExport={data.active.has('connectors') ? (day) => setPanel({ kind: 'export', day }) : null}
                     timer={!data.active.has('timer') ? null : isActive(run) ? 'running' : 'ready'}
-                    onTimer={twoMinutes} />}
+                    onTimer={twoMinutes} onRate={(stars) => setPanel({ kind: 'rate', stars })} />}
 
           {bar && <TabBar tabs={tabs} current={tab} onChange={goTo} />}
         </>
@@ -533,6 +537,10 @@ export function App({ opened = null }: { opened?: Opened | null }) {
               rested: day?.rested ?? false, wilted,
             })} />
           )}
+        </Sheet>
+        <Sheet open={panel?.kind === 'rate'} title={es.rating.ask(APP_NAME)} onClose={close}>
+          {panel?.kind === 'rate' && <RateForm stars={panel.stars} onClose={close}
+            onRecap={data.active.has('recap') && activeDates(data.logs).size >= RECAP_DAYS ? () => { close(); goTo('grow'); push('recap'); } : null} />}
         </Sheet>
         <Sheet open={panel?.kind === 'level'} title={es.more.askTitle} onClose={doneLevel}>
           {panel?.kind === 'level' && (

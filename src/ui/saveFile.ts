@@ -13,11 +13,27 @@ export async function saveFile(name: string, text: string, type = 'application/j
       if (e instanceof DOMException && e.name === 'AbortError') return false;
     }
   }
+  download(file);
+  return true;
+}
+/** Una imagen para presumir: con el menú de compartir del teléfono, donde salen sus redes. Donde no hay, se descarga. */
+export async function shareFile(file: File): Promise<'shared' | 'saved' | 'canceled'> {
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return 'shared';
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return 'canceled';
+    }
+  }
+  download(file);
+  return 'saved';
+}
+function download(file: File) {
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = name;
+  link.download = file.name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  return true;
 }

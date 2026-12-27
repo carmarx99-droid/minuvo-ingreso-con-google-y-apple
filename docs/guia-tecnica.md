@@ -153,6 +153,18 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - La postal llega sola al completarlas, una por día. Deshacer una acción no la quita. El aviso es un punto en la pestaña; no interrumpe.
 - Nada de esto aparece en Hoy.
 
+## Tu resumen
+- Módulo `recap` de Crecer, gratis: el resumen del mes y del año, hecho para presumir. Las cuentas y la planta que toca salen de `domain/recap.ts`; las láminas, de `screens/recap/cards.ts`.
+- La lámina es un lienzo de 1080 x 1920 (`draw.ts`): lo que se ve es la misma imagen que se comparte. Se crea en el teléfono y nada se envía.
+- Nunca lleva ánimo, energía, notas ni fotos. Lo que la persona escribió (hábito, metas) se puede ocultar con una casilla y no sale en la última lámina.
+- Ninguna planta es mejor que otra y ninguna se pierde. Una nueva lleva regla, dibujo en `ui/RecapPlant.tsx` y texto en `es.recap.plants`.
+- Los colores son `--recap-1` a `--recap-6`, cada uno con su tinta; `tokens.test.ts` mide el contraste.
+
+## Calificar
+- Se ofrece en una tarjeta al final de Hoy, con el día ya hecho, desde el día 7 y con 3 días activos (`mayAsk`). «Ahora no» la calla 60 días, y al segundo, para siempre. Nunca es una ventana encima. En Más está siempre.
+- Se envía sin sesión y sin decir de quién es (`send_rating`). El `id` al azar queda en el teléfono y solo sirve para cambiarla o borrarla.
+- Se leen en Administración, Estado. Publicar solo las que traen permiso; a todos se les pregunta igual, sin importar las estrellas.
+
 ## Progreso
 - Solo lee: no crea datos, salvo la identidad de un hábito. Las cuentas están en `domain/stats.ts` y usan `allItems`, con lo quitado: quitar un hábito no borra lo que se hizo.
 - Cumplimiento de un día: hechos sobre los que tocaban. Con energía baja o en descanso basta uno; descansar sin hacer nada no cuenta, y hoy no resta.

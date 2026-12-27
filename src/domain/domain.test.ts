@@ -150,10 +150,10 @@ describe('constancia de 30 días', () => {
 describe('módulos', () => {
   const on = (prefs: ModulePrefs) => [...activeModules(prefs)];
   const at = (level: Level, changes: ModulePrefs['changes'] = {}): ModulePrefs => ({ level, changes });
-  it('son 22: ninguno en mínima, 10 en esencial y todos en completa', () => {
-    expect(MODULES).toHaveLength(22);
-    expect(new Set(MODULES.map((m) => m.id)).size).toBe(22);
-    expect(MODULES.filter((m) => 'essential' in m)).toHaveLength(10);
+  it('son 23: ninguno en mínima, 11 en esencial y todos en completa', () => {
+    expect(MODULES).toHaveLength(23);
+    expect(new Set(MODULES.map((m) => m.id)).size).toBe(23);
+    expect(MODULES.filter((m) => 'essential' in m)).toHaveLength(11);
     expect(on(at('minimal'))).toEqual([]);
     expect(on(at('full'))).toEqual(BUILT.map((m) => m.id));
   });

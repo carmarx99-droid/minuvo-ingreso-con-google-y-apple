@@ -41,7 +41,7 @@ test.describe('la pestaña', () => {
     await expect(page.getByRole('navigation')).toHaveCount(0);
     await boton(page, 'Completa').tap();
     await irA(page, /^Elegir uno por uno/);
-    for (const m of ['Tus caminos', 'Repaso', 'Postales de viaje']) await page.getByRole('checkbox', { name: m }).tap();
+    for (const m of ['Tus caminos', 'Tu resumen', 'Repaso', 'Postales de viaje']) await page.getByRole('checkbox', { name: m }).tap();
     await expect(pestanas(page)).toHaveText(['Hoy', 'Enfoque', 'Progreso', 'Más']);
   });
 });

@@ -21,6 +21,11 @@ export const adm = {
   stats: { users: 'Usuarios', grace: 'En gracia', canceled: 'Cancelados', refunded: 'Reembolsos' },
   unclaimed: (n: number) => `${many(n, 'compra espera', 'compras esperan')} a que su dueño entre con el correo con que pagó.`,
   waiting: (n: number) => `${many(n, 'aviso de Hotmart necesita', 'avisos de Hotmart necesitan')} que lo mires en Avisos.`,
+  ratings: 'Calificaciones',
+  noRatings: 'Todavía no hay calificaciones.',
+  mean: (mean: string, n: number) => `${mean} de 5, en ${many(n, 'calificación', 'calificaciones')}`,
+  mayShow: 'Permite mostrarla en la página, sin nombre',
+  mayNotShow: 'No la publiques: no dio permiso',
   refresh: 'Actualizar',
   retry: 'Intentar otra vez',
 

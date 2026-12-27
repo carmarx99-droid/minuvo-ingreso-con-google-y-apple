@@ -5,6 +5,7 @@ import { adm as t } from '../../../i18n/admin.ts';
 import { Button } from '../../../ui/Button.tsx';
 import { copyText } from '../../../ui/copyText.ts';
 import { useShell } from '../../shared.ts';
+import { Ratings } from './Ratings.tsx';
 import { useRemote } from './shared.ts';
 
 interface Health { returns: boolean | null; hotmart?: 'ready' | 'no_token' | 'down'; site?: string | null }
@@ -51,6 +52,7 @@ export function State() {
           <Button kind="text" onPress={() => { void copyText(`${home()}**`).then((ok) => notify(ok ? t.copied : t.copyFailed)); }}>{t.copyBack}</Button>
         </div>
       </section>
+      <Ratings />
       <section>
         <h2 className="quiet-head">{t.links}</h2>
         <div className="admin-links">
