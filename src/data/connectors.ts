@@ -1,3 +1,4 @@
+import { APP_NAME } from '../config/brand.ts';
 import { hookUrl, sortHooks, type Instant } from '../domain/index.ts';
 import type { Cloud, Problem, Relayed } from './cloud.ts';
 import { CLOUD } from './session.ts';
@@ -32,6 +33,14 @@ export function readHookLast(raw: unknown): HookLast | null {
 }
 export const feedUrl = (token: string): string => `${CLOUD?.url}/functions/v1/calendar/${token}.ics`;
 
+/** Abren el calendario de cada quien con la suscripción ya puesta: solo falta aceptar. */
+export const subscribeUrl = (app: 'apple' | 'google' | 'outlook', url: string): string => {
+  const webcal = url.replace(/^https?:/, 'webcal:');
+  if (app === 'apple') return webcal;
+  if (app === 'google') return `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
+  return `https://outlook.live.com/calendar/0/addfromweb?${new URLSearchParams({ url, name: APP_NAME }).toString()}`;
+};
+
 const save = (change: Partial<Connectors>) => db.transaction('rw', db.meta, async () => {
   const old = readConnectors((await db.meta.get('connectors'))?.value);
   await db.meta.put({ key: 'connectors', value: { ...old, ...change } });
@@ -46,7 +55,12 @@ export const connectors = {
     const old = (await db.meta.get('connectors'))?.value;
     if (old === undefined ? now.feed || now.hook : JSON.stringify(old) !== JSON.stringify(now)) await db.meta.put({ key: 'connectors', value: now });
   },
-  setFeed: async (cloud: Cloud, on: boolean): Promise<void> => { await save({ feed: await cloud.setFeed(on) }); },
+  /** Devuelve la llave nueva; null: quedó apagado. */
+  setFeed: async (cloud: Cloud, on: boolean): Promise<string | null> => {
+    const feed = await cloud.setFeed(on);
+    await save({ feed });
+    return feed;
+  },
   setHook: async (cloud: Cloud, hook: string | null, on: boolean): Promise<void> => {
     await cloud.setHook(hook, on);
     await save({ hook, on: on && hook !== null });

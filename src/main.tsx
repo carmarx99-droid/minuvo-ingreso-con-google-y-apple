@@ -4,10 +4,11 @@ import { App } from './App.tsx';
 import { account } from './data/account.ts';
 import { takeArrival } from './data/providers.ts';
 import { takeLink } from './link.ts';
-import { startPwa } from './pwa.ts';
+import { keepFresh, startPwa } from './pwa.ts';
 import { Returned } from './screens/entry/Returned.tsx';
 import { FailureBoundary } from './screens/Failure.tsx';
-import { startSessions } from './session/engine.ts';
+import { seat } from './data/room.ts';
+import { currentRun, isActive, startSessions } from './session/engine.ts';
 import { startRooms } from './session/room.ts';
 import { applyAppearance, loadAppearance } from './ui/appearance.ts';
 import { keepTouch } from './ui/motion.ts';
@@ -28,6 +29,7 @@ const apart = arrival?.apart ? arrival.finish() : null;
 if (!apart) {
   startSessions();
   startRooms();
+  keepFresh(() => isActive(currentRun()) || seat.get() !== null, !arrival && !opened);
   void account.start().then(() => { if (arrival && !arrival.apart) arrival.finish(); });
 }
 // Safari en iPhone solo muestra el estado :active si la página escucha toques.

@@ -339,8 +339,18 @@ test.describe('con cuenta', () => {
     await expect(hoja(page)).toBeHidden();
 
     await conector(page, /^Calendario automático/);
-    await boton(page, 'Crear mi enlace').tap();
-    await expect(page.getByText('Enlace creado')).toBeVisible();
+    // Un solo toque: crea la llave y abre Google con la suscripción ya puesta.
+    await page.context().route(/calendar\.google\.com/, (r) => r.fulfill({ body: 'Google' }));
+    const abre = page.context().waitForEvent('page');
+    await boton(page, 'Conectar con Google').tap();
+    const google = await abre;
+    await google.waitForURL(/calendar\.google\.com/);
+    expect(new URL(google.url()).searchParams.get('cid')).toMatch(/^webcal:\/\/localhost:54321\/functions\/v1\/calendar\/[0-9a-f]{64}\.ics$/);
+    await google.close();
+    await expect(page.getByRole('link', { name: 'Conectar con mi iPhone' })).toHaveAttribute('href', /^webcal:/);
+    await expect(page.getByRole('link', { name: 'Conectar con Outlook' })).toHaveAttribute('href', /^https:\/\/outlook\.live\.com\//);
+    await sinFallas(page, 'calendario conectado');
+    await boton(page, 'Más opciones').tap();
     await sinFallas(page, 'calendario encendido');
     await boton(page, 'Copiar enlace').tap();
     const enlace = await copiado(page);
@@ -356,6 +366,7 @@ test.describe('con cuenta', () => {
     const otro = await telefono(browser);
     await entraDeNuevo(otro, correo);
     await conector(otro, /^Calendario automático.*Encendido$/);
+    await boton(otro, 'Más opciones').tap();
     await expect(otro.locator('.code')).toHaveText(enlace);
 
     await boton(page, 'Regenerar enlace').tap();
@@ -368,7 +379,7 @@ test.describe('con cuenta', () => {
     expect((await feed(nuevo))[0]).toBe(200);
     await boton(page, 'Apagar').tap();
     await hoja(page).getByRole('button', { name: 'Apagar' }).tap();
-    await expect(boton(page, 'Crear mi enlace')).toBeVisible();
+    await expect(boton(page, 'Conectar con Google')).toBeVisible();
     expect((await feed(nuevo))[0]).toBe(404);
   });
 
@@ -441,7 +452,7 @@ test.describe('con cuenta', () => {
     await boton(page, 'Enviar prueba').tap();
     await expect(page.getByRole('alert')).toHaveText('Sin conexión. Intenta otra vez cuando tengas internet.');
     await conector(page, /^Calendario automático/);
-    await boton(page, 'Crear mi enlace').tap();
+    await boton(page, 'Conectar con Google').tap();
     await expect(page.getByRole('alert')).toHaveText('Sin conexión. Intenta otra vez cuando tengas internet.');
     for (const fila of [/^Atajos/, /^Notion/, /^Anki/]) {
       await conector(page, fila);

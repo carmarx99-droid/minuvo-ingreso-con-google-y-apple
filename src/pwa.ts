@@ -7,7 +7,7 @@ let pending: InstallPrompt | null = null;
 
 /** Se llama una vez al arrancar: el aviso de instalación puede llegar antes que la interfaz. */
 export function startPwa(): void {
-  // Una versión nueva espera a que se cierre la app; nunca recarga a mitad de una edición.
+  // Cuándo entra una versión nueva lo decide `keepFresh`; nunca a mitad de una edición.
   registerSW({ onRegisterError: () => undefined });
   addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -47,11 +47,49 @@ export async function appStatus(): Promise<AppStatus> {
   return { version: __BUILD__, installed: installMode() === 'installed', offline: Boolean(worker?.active), kept: kept ?? false, update: Boolean(worker?.waiting && worker.active) };
 }
 
-/** Solo cuando la persona lo pide: recarga la app. Lo guardado no cambia. */
+/** La pide la persona, o `keepFresh` cuando no hay nada a medias: recarga la app. Lo guardado no cambia. */
 export async function applyUpdate(): Promise<void> {
   const worker = await navigator.serviceWorker.getRegistration();
   navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
   worker?.waiting?.postMessage({ type: 'SKIP_WAITING' });
+}
+
+/** Menos que esto es ir y volver: nadie quiere que la app parpadee. */
+const AWAY = 60_000;
+/** Algo a medio escribir o una hoja abierta: recargar lo perdería. */
+const WRITING = 'dialog[open], textarea, select, input:not([type="checkbox"], [type="radio"], [type="range"])';
+
+/**
+ * Pone la versión nueva sola, al abrir la app o al volver a ella. Solo si la persona no ha tocado nada todavía
+ * y no hay nada a medias; si no, queda lista para la próxima vez que vuelva.
+ */
+export function keepFresh(busy: () => boolean, atStart: boolean): void {
+  const workers = navigator.serviceWorker as ServiceWorkerContainer | undefined;
+  if (!workers) return;
+  let touched = false, left = 0, changed = false, asked = false;
+  const free = () => !touched && !busy() && document.visibilityState === 'visible' && !document.querySelector(WRITING);
+  const renew = async () => {
+    const worker = await workers.getRegistration().catch(() => undefined);
+    if (!worker?.active) return;
+    if (!worker.waiting && !changed) {
+      await worker.update().catch(() => undefined); // sin internet, sigue con lo que hay
+      await installed(worker.installing);
+    }
+    if (asked || !free()) return;
+    if (changed) return location.reload(); // otra ventana ya la puso
+    if (!worker.waiting) return;
+    asked = true;
+    await applyUpdate();
+  };
+  for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { touched = true; }, { capture: true, passive: true });
+  if (workers.controller) workers.addEventListener('controllerchange', () => { changed = true; });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { left = Date.now(); return; }
+    if (!left || Date.now() - left < AWAY) return;
+    touched = false;
+    void renew();
+  });
+  if (atStart) void renew();
 }
 
 export async function install(): Promise<void> {
