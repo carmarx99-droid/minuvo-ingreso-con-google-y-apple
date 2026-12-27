@@ -26,7 +26,23 @@ body{background:var(--bg,#0E4B32);color:var(--ink,#F3FAF5);transition:background
 .paso{position:absolute;left:90px;right:90px;top:640px;display:flex;flex-direction:column;gap:34px;z-index:3}
 .paso>div{background:#fff;color:#122019;border-radius:44px;padding:40px 46px;font-size:54px;font-weight:700;line-height:1.12;display:flex;gap:36px;align-items:center;animation:in .55s both}
 .paso svg{width:96px;height:96px;flex:none;stroke:#17694A;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#all{position:fixed;inset:0;overflow:clip}</style><div id=all><div id=halo></div><div id=txt></div><div id=cam><div id=tel><div id=pan><iframe name=app></iframe></div></div><div id=dedo></div></div><div id=pasos></div>
+#all{position:fixed;inset:0;overflow:clip}
+#tel{transition:transform .9s cubic-bezier(.2,.9,.2,1),opacity .4s}body.sala #tel{opacity:0;transform:translateY(160px)}
+#sala{position:absolute;left:40px;right:40px;top:640px;display:flex;justify-content:space-between;z-index:3;opacity:0;transform:translateY(80px);transition:.5s}body.sala #sala{opacity:1;transform:none}
+.uno{width:322px;display:flex;flex-direction:column;align-items:center;position:relative}
+.uno .m{height:430px;display:flex;align-items:end;transform-origin:50% 100%;transition:transform .8s cubic-bezier(.2,.9,.25,1.2);animation:res 2.6s ease-in-out infinite}.uno .m img{height:auto;width:270px;display:block}
+@keyframes res{50%{scale:1.03 .98}}
+.uno b{font-size:54px;font-weight:800;margin-top:18px}
+.cel{width:200px;height:372px;border-radius:44px;background:#2A1B55;margin-top:40px;position:relative;box-shadow:0 26px 50px #1f144044;transition:transform .7s cubic-bezier(.2,.9,.25,1.2),background .3s;transform-origin:50% 100%}
+.cel::before{content:"";position:absolute;left:20px;top:20px;width:74px;height:74px;border-radius:24px;background:#3D2A78}.cel::after{content:"";position:absolute;left:32px;top:32px;width:24px;height:24px;border-radius:50%;background:#C9B8EE;box-shadow:26px 26px 0 #C9B8EE}
+.uno span{font-size:38px;font-weight:650;margin-top:30px;height:96px;line-height:1.15;text-align:center;opacity:.9}
+.ola{position:absolute;left:50%;top:700px;width:240px;height:240px;margin:-120px;border-radius:50%;border:12px solid #D9482F;opacity:0;pointer-events:none}
+.uno.alza .m{transform:rotate(15deg);animation:none}.uno.alza .cel{transform:translateY(-46px) rotate(-9deg);animation:vib .12s linear infinite}
+@keyframes vib{50%{margin-left:7px}}
+.uno.alza .ola{animation:ola 1s ease-out infinite}.uno.alza .ola+.ola{animation-delay:.5s}.uno.alza span{color:#A3270F;opacity:1}
+.uno.oye .ola{border-color:#5B2FB0;border-width:7px;animation:olita 1.4s ease-out infinite}.uno.oye .ola+.ola{animation-delay:.7s}
+@keyframes ola{from{opacity:1;transform:scale(.7)}to{opacity:0;transform:scale(1.9)}}@keyframes olita{from{opacity:.75;transform:scale(.7)}to{opacity:0;transform:scale(1.3)}}
+</style><div id=all><div id=halo></div><div id=txt></div><div id=cam><div id=tel><div id=pan><iframe name=app></iframe></div></div><div id=dedo></div></div><div id=pasos></div><div id=sala><div class=uno id=u1><div class=m><img src=g1.png></div><b>Ana</b><i class=ola></i><i class=ola></i><div class=cel></div><span></span></div><div class=uno id=u2><div class=m><img src=g2.png></div><b>Leo</b><i class=ola></i><i class=ola></i><div class=cel></div><span></span></div><div class=uno id=u3><div class=m><img src=g3.png></div><b>Tú</b><i class=ola></i><i class=ola></i><div class=cel></div><span></span></div></div>
 <div id=fin><img src=icons/icon-512.png><b>Minuvo</b><p id=fp></p><i>minuvo.app</i><small id=fs></small></div></div>
 <script>
 const $=i=>document.getElementById(i);
@@ -36,4 +52,6 @@ window.color=(o)=>{for(const k in o)document.body.style.setProperty('--'+k,o[k])
 window.toque=(x,y)=>{const d=$('dedo');d.classList.remove('t');d.offsetWidth;d.style.left=202+x*1.7334+'px';d.style.top=580+y*1.7334+'px';d.classList.add('t')};
 window.fin=(p,s)=>{$('fp').textContent=p;$('fs').textContent=s;$('fin').classList.add('on')};
 window.pasos=(h)=>$('pasos').innerHTML=h;
+window.sala=(on)=>document.body.classList.toggle('sala',on);
+window.est=(i,c,t,img)=>{const u=$('u'+i);u.className='uno '+c;u.querySelector('span').textContent=t;if(img)u.querySelector('img').src=img+'.png'};
 </script>

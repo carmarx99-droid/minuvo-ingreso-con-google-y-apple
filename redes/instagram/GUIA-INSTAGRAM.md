@@ -20,7 +20,7 @@ Una destacada es una historia que no se borra. **Primero se sube la historia y d
 | Destacada | Historias |
 |---|---|
 | Empieza aquí | 1-historia-1, 2, 3 y 4 |
-| Cómo va | 2-historia-1, 2, 3 y 4 |
+| Cómo va | 2-historia-1, 2, 3, 4 y 5 |
 | Brote | 3-historia-1, 2 y 3 |
 | Precios | 4-historia-1, 2, 3 y 4 |
 
@@ -57,7 +57,8 @@ Instagram pone la más nueva a la izquierda. Créalas **al revés**, para que «
 ¿Cuál meta dejaste a medias este año? 🌱
 Siémbrala otra vez, con un paso que dé risa.
 
-Empieza gratis: enlace en el perfil.
+Empieza gratis, con un camino a la vez. Plus es opcional.
+Enlace en el perfil.
 
 #hábitos #metas2027 #propósitos #productividad
 ```
@@ -68,6 +69,8 @@ Lo que llevas semanas dejando para después cabe en dos minutos.
 
 ¿Qué estás posponiendo? Te respondo con el primer paso 👇
 
+Esto es gratis. Plus es opcional.
+
 #procrastinación #hábitos #productividad
 ```
 
@@ -75,6 +78,8 @@ Lo que llevas semanas dejando para después cabe en dos minutos.
 ```
 Aquí el que se queja es él.
 Tócalo cinco veces y cuéntame qué te dijo 😂
+
+Brote es gratis. Plus es opcional.
 
 #hábitos #apps #humor #productividad
 ```
@@ -85,6 +90,8 @@ Hay días en que no das más. En esos, con una cosa basta.
 Y descansar también vale.
 
 ¿Con cuánta energía llegaste hoy, del 1 al 10?
+
+Esto es gratis. Plus es opcional.
 
 #autocuidado #hábitos #sinculpa
 ```
@@ -107,6 +114,8 @@ Tu meta de 2027 no necesita motivación. Necesita un primer paso ridículamente 
 
 Escribe tu meta y te digo cuál sería el tuyo 👇
 
+Gratis, un camino a la vez. Con Plus, todos los que quieras.
+
 #metas2027 #propósitos #añonuevo
 ```
 
@@ -116,6 +125,8 @@ Cada cuadrito es un día. ¿Cómo quieres que se vea tu 2027?
 
 Guárdalo y vuelve en diciembre.
 
+Tu año en cuadritos es parte de Plus. Empezar en Minuvo es gratis.
+
 #añonuevo #2027 #hábitos
 ```
 
@@ -124,6 +135,8 @@ Guárdalo y vuelve en diciembre.
 Día 2 y ya fallaste. Tranqui: aquí nada vuelve a cero.
 
 Mándaselo a quien ya abandonó sus propósitos 😅
+
+Empezar es gratis. El año en cuadritos es parte de Plus.
 
 #propósitos #hábitos #sinculpa
 ```
@@ -141,7 +154,8 @@ Unirse a la sala es gratis. Crearla es de Plus.
 ```
 Hoy es EL lunes. ¿Empiezas o esperas al otro?
 
-Gratis para empezar: enlace en el perfil.
+Empieza gratis. Si quieres más, existe Plus.
+Enlace en el perfil.
 
 #lunes #metas2027 #disciplina #hábitos
 ```
@@ -152,6 +166,8 @@ Pon lluvia, deja el celular boca abajo y mira qué crece.
 
 Guárdalo para tu próxima sesión de estudio 🌧️
 
+El temporizador es gratis. Plus es opcional.
+
 #concentración #estudiar #enfoque
 ```
 
@@ -160,6 +176,8 @@ Guárdalo para tu próxima sesión de estudio 🌧️
 No hace falta App Store. Así la pones en tu pantalla de inicio.
 
 Guárdalo y hazlo ahora, que son segundos 📲
+
+Instalarla es gratis. Plus es opcional.
 
 #apps #iphone #android #productividad
 ```
