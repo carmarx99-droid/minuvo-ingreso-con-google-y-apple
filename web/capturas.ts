@@ -50,9 +50,10 @@ for (const tema of ['light', 'dark'] as const) {
   await foto('crecer');
   await irAEnfoque(page);
   await boton(page, 'Lluvia').tap();
-  await boton(page, /^Empezar/).tap();
-  await page.clock.fastForward('16:00');
-  await foto('enfoque');
+  await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); scrollTo(0, 0); });
+  await foto('enfoque'); // la pantalla tal como se abre: Brote, Boca abajo y En grupo a la vista
+  await boton(page, /Boca abajo/).tap();
+  await foto('enfoque-boca-abajo');
   await contexto.close();
 }
 await navegador.close();
