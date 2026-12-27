@@ -141,7 +141,8 @@ test.describe('caminos', () => {
     await boton(page, 'Hice mi paso').tap();
     await boton(page, 'Hacer otro hoy').tap();
     await boton(page, 'Hice mi paso').tap();
-    await boton(page, /^Corto.*Terminado$/).tap();
+    await boton(page, 'Corto').tap(); // su flor, en el jardín
+    await boton(page, 'Ver el camino').tap();
     await expect(page.getByRole('heading', { name: 'Camino terminado' })).toBeVisible();
     await boton(page, 'Empezar de nuevo').tap();
     await expect(page.getByText('0 de 2 pasos')).toBeVisible();
@@ -155,7 +156,8 @@ test.describe('caminos', () => {
     await boton(page, 'Editar').tap();
     await boton(page, 'Quitar').tap();
     await expect(page.getByRole('heading', { level: 1, name: 'Crecer' })).toBeVisible();
-    await expect(boton(page, /^Corto/)).toHaveCount(0);
+    await expect(boton(page, /^Corto/)).toHaveCount(1); // la flor de la primera vez no se toca
+    await expect(boton(page, 'Corto')).toHaveCount(1);
     await boton(page, 'Deshacer').tap();
     await expect(boton(page, /^Corto.*1 de 2 pasos$/)).toBeVisible();
     // Un ejemplo quitado no vuelve solo.
@@ -170,6 +172,42 @@ test.describe('caminos', () => {
     await expect(boton(page, /^Constancia sin culpa/)).toBeVisible();
     await expect(boton(page, /^Volver a un idioma/)).toHaveCount(0);
   });
+});
+
+test('la flor guarda foto, fecha y nota; todo sigue ahí al volver', async ({ page }) => {
+  await enCrecer(page);
+  await crear(page);
+  await page.getByLabel('Nombre').fill('Corto');
+  await page.getByLabel('¿Qué harás cada día?').fill('Respirar');
+  await page.getByLabel('Cuántos días').selectOption('1');
+  await boton(page, 'Guardar y empezar').tap();
+  await expect(page.getByText('Cuando termines un camino, su flor queda plantada aquí.')).toBeVisible();
+  await boton(page, 'Hice mi paso').tap();
+  await expect(page.getByText('1 flor', { exact: true })).toBeVisible();
+  await boton(page, 'Corto').tap();
+  const hoja = page.getByRole('dialog', { name: 'Corto' });
+  await expect(hoja.getByText(/^Lo lograste el \d+ de \S+ de 20\d\d$/)).toBeVisible();
+  const foto = hoja.locator('input[type=file]');
+  await foto.setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no es una foto') });
+  await expect(hoja.getByText(/^No pudimos abrir esa imagen/)).toBeVisible();
+  await foto.setInputFiles('public/icons/icon-192.png');
+  const imagen = hoja.getByRole('img', { name: 'Tu foto de Corto' });
+  await expect(imagen).toBeVisible();
+  expect(await imagen.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(192);
+  await boton(page, 'Escribir una nota').tap();
+  await page.getByLabel('Nombre de la flor').fill('Respiré');
+  await page.getByLabel('Tu nota').fill('Con calma');
+  await boton(page, 'Guardar').tap();
+  await expect(page.getByRole('dialog', { name: 'Respiré' }).getByText('Con calma')).toBeVisible();
+  await page.reload();
+  await irACrecer(page);
+  await boton(page, 'Respiré').tap();
+  await expect(page.getByRole('img', { name: 'Tu foto de Respiré' })).toBeVisible();
+  await expect(page.getByText('Con calma')).toBeVisible();
+  await boton(page, 'Quitar foto').tap();
+  await expect(page.getByRole('img', { name: 'Tu foto de Respiré' })).toHaveCount(0);
+  await boton(page, 'Deshacer').tap();
+  await expect(page.getByRole('img', { name: 'Tu foto de Respiré' })).toBeVisible();
 });
 
 test.describe('sembrar una meta', () => {

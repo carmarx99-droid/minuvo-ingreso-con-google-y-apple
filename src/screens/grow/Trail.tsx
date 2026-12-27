@@ -1,5 +1,5 @@
 import type { AnyPath, AppData } from '../../data/hooks.ts';
-import { activeDates, companion, flowerFor, type PathView, type PlantSize } from '../../domain/index.ts';
+import { activeDates, companion, flowerFor, TINTS, type PathView, type PlantSize, type Tint } from '../../domain/index.ts';
 import { Brote } from '../../ui/Brote.tsx';
 import { Plant } from '../../ui/Plant.tsx';
 import { useRise } from '../../ui/useRise.ts';
@@ -10,6 +10,9 @@ const WIDTH = 320, FIRST = 61, GAP = 33, ROW = 62, HEAD = 58;
 const BROTE = 46, PLANT = 40;
 /** La planta que espera al final: un camino más largo da una más grande. */
 export const plantFor = (days: number): PlantSize => (days <= 7 ? 2 : days <= 14 ? 3 : days <= 21 ? 4 : 5);
+
+/** La flor toma su color del camino. */
+export const bloomOf = (color: Tint): number => TINTS.indexOf(color) % 5;
 
 /** Dónde va cada piedra. Las filas van y vuelven, como un sendero en una ladera; `-1` es la entrada. */
 function spot(i: number) {
@@ -42,7 +45,7 @@ export function Trail({ view, path: { color, started_on }, data, week }: { view:
   const pot = { x: end.x + (lastRow % 2 ? -GAP : GAP), y: HEAD + lastRow * ROW + 12 };
   const on = started_on !== null;
   return (
-    <svg className="trail" viewBox={`0 0 ${WIDTH} ${HEAD + lastRow * ROW + 24}`} aria-hidden="true">
+    <svg className="trail" viewBox={`0 0 ${WIDTH} ${HEAD + lastRow * ROW + (data.look.name ? 30 : 24)}`} aria-hidden="true">
       <g data-tint={color}>
         {steps.slice(1).map((s, i) => <path key={s.id} className="trail-link" d={link(i, i + 1)} data-on={(s.done !== null && steps[i]!.done !== null) || undefined} />)}
         {steps.map((s, i) => {
@@ -57,12 +60,13 @@ export function Trail({ view, path: { color, started_on }, data, week }: { view:
         })}
       </g>
       <g className="trail-plant" style={{ transform: `translate(${pot.x - PLANT / 2}px, ${pot.y - (PLANT * 104) / 60 + 3}px)` }}>
-        <Plant size={plantFor(all)} grown={view.count / all} flower={flowerFor(all)} width={PLANT} />
+        <Plant size={plantFor(all)} grown={view.count / all} flower={flowerFor(all)} bloom={bloomOf(color)} width={PLANT} />
       </g>
       {data.style === 'companion' && on && (
         <g className="trail-pet" style={{ transform: `translate(${at.x - (BROTE * 0.72) / 2}px, ${at.y - BROTE - 1}px)` }}>
           <g className="trail-pet-size"><Brote {...companion({ activeDays: activeDates(data.logs).size, doneToday: view.doneToday ? 1 : 0, rested: false })} stage={1} bloom={false}
-            look={data.look} size={BROTE} cheer={cheer} /></g>
+            size={BROTE} cheer={cheer} /></g>
+          {data.look.name && <text className="trail-name" x={(BROTE * 0.72) / 2} y={BROTE + 21}>{data.look.name}</text>}
         </g>
       )}
     </svg>

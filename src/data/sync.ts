@@ -1,7 +1,7 @@
 import type { UUID } from '../domain/index.ts';
 import { isRow } from './backup.ts';
 import type { AllRows, AppDb, OutboxEntry, Rows, SyncTable } from './db.ts';
-import { keepBoth, ownedBy, SENSITIVE, TABLES, type Clock } from './repo.ts';
+import { keepBoth, ownedBy, pathMoves, SENSITIVE, TABLES, type Clock } from './repo.ts';
 
 export type Change = [table: string, row: Record<string, unknown>];
 export type Refused = [table: string, id: string, code: string];
@@ -50,7 +50,7 @@ const depart = (table: SyncTable, row: AnyRow): Change =>
   [table, JSON.parse(JSON.stringify(table === 'items' ? { history: null, ...row } : row, clean)) as Change[1]];
 
 export function createSync(db: AppDb, clock: Pick<Clock, 'now'>, remote: Remote, gate = OPEN) {
-  const tx = <R>(work: () => Promise<R>) => db.transaction('rw', [...TABLES.map((t) => db[t]), db.outbox, db.hooks, db.meta], async () => work());
+  const tx = <R>(work: () => Promise<R>) => db.transaction('rw', [...TABLES.map((t) => db[t]), db.outbox, db.hooks, db.meta, db.photos], async () => work());
   const at = (table: SyncTable) => db.table<AnyRow, UUID>(table);
   const queue = (table: SyncTable, id: UUID) => db.outbox.put({ table, id, queued_at: clock.now(), attempts: 0 });
   const meta = async (key: string) => (await db.meta.get(key))?.value;
@@ -126,7 +126,7 @@ export function createSync(db: AppDb, clock: Pick<Clock, 'now'>, remote: Remote,
     });
 
   const readAll = async () => Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t, await at(t).toArray()] as const))) as unknown as AllRows;
-  const wipe = async () => { for (const table of [...TABLES, 'outbox', 'hooks']) await db.table(table).clear(); };
+  const wipe = async () => { for (const table of [...TABLES, 'outbox', 'hooks', 'photos']) await db.table(table).clear(); };
   /** Lo que es de la cuenta y no del teléfono. */
   const forget = async () => { await db.hooks.clear(); await db.meta.bulkDelete(['plan', 'connectors', 'hook_last', 'shared']); };
 
@@ -151,8 +151,12 @@ export function createSync(db: AppDb, clock: Pick<Clock, 'now'>, remote: Remote,
     join: async (account: Account, how: 'add' | 'replace'): Promise<void> => {
       const { rows, cursor } = await fetchSince(0);
       await tx(async () => {
-        const local = how === 'add' ? ownedBy(account.id, await readAll()) : null;
+        const before = how === 'add' ? await readAll() : null;
+        const local = before && ownedBy(account.id, before);
+        const moved = pathMoves(account.id, before?.paths ?? []);
+        const photos = before ? await db.photos.toArray() : [];
         await wipe();
+        await db.photos.bulkPut(photos.map((p) => ({ ...p, id: moved.get(p.id) ?? p.id })));
         for (const [table, row] of rows) await at(table).put(row);
         for (const table of TABLES) for (const ours of local?.[table] ?? []) {
           const theirs = await at(table).get(ours.id);

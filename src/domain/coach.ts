@@ -34,3 +34,13 @@ export function coachCue(c: CoachContext): CoachCue {
 /** La frase cambia de un día a otro, pero no mientras miras la pantalla. */
 export const pickOfDay = <T>(options: readonly T[], day: LocalDate): T =>
   options[Math.round(Date.parse(`${day}T00:00:00Z`) / 86_400_000) % options.length]!;
+
+/** La mascota dice algo en tres momentos del día. La madrugada todavía es noche. */
+export const MOMENTS = ['morning', 'noon', 'night'] as const;
+export type Moment = (typeof MOMENTS)[number];
+export const momentOf = (time: LocalTime): Moment => (time < '05:00' || time >= '18:30' ? 'night' : time < '12:00' ? 'morning' : 'noon');
+
+/** Toques seguidos que aguanta antes de quejarse. */
+export const PATIENCE = 5;
+/** Qué queja toca con este toque: ninguna antes del quinto, y después cambia cada dos para alcanzar a leerla. */
+export const cryAt = (taps: number, options: number): number | null => (taps < PATIENCE ? null : Math.floor((taps - PATIENCE) / 2) % options);

@@ -1,8 +1,9 @@
-import { useState, type CSSProperties } from 'react';
+import { use, useState, type CSSProperties } from 'react';
 import { clock } from '../data/store.ts';
 import { isIn, isLost, isParty, TINTS, type Member, type Room } from '../domain/index.ts';
 import { es } from '../i18n/es.ts';
 import { Brote } from './Brote.tsx';
+import { OwnLook } from './ownLook.ts';
 import { Plant } from './Plant.tsx';
 
 const t = es.group;
@@ -15,6 +16,7 @@ const moodOf = (m: Member) => (m.state === 'out' ? 'wilted' : m.state === 'done'
 /** Las plantas de la sala, unidas por una raíz que se ilumina cuando las dos siguen en el enfoque. `offset`: lo que separa este reloj del de la sala. */
 export function Linked({ room, offset, move, pets }: { room: Room; offset: number; move: number | null; /** Falso en «Solo texto»: plantas en vez de mascotas. */ pets: boolean }) {
   const [at] = useState(() => `${-Math.round((Date.parse(clock.now()) + offset) % CYCLE)}ms`);
+  const own = use(OwnLook).name;
   const { members } = room;
   const n = members.length;
   const party = isParty(room);
@@ -37,10 +39,10 @@ export function Linked({ room, offset, move, pets }: { room: Room; offset: numbe
       {members.map((m) => (
         <li key={m.seat} className="linked-seat" data-state={m.state} data-lost={isLost(m) || undefined}>
           <div className="linked-pet">
-            {pets ? <Brote stage={2} mood={moodOf(m)} bloom={m.state === 'done'} look={{ tint: TINTS[(m.seat - 1) % TINTS.length]!, wearing: {} }} size={SIZE[n] ?? 56} cheer={party ? 1 : 0} move={m.state === 'out' ? null : move} />
+            {pets ? <Brote stage={2} mood={moodOf(m)} bloom={m.state === 'done'} {...(m.me ? {} : { look: { tint: TINTS[(m.seat - 1) % TINTS.length]!, wearing: {} } })} size={SIZE[n] ?? 56} cheer={party ? 1 : 0} move={m.state === 'out' ? null : move} />
               : <Plant size={2} bloom={m.seat % 5} dry={m.state === 'out'} width={40} />}
           </div>
-          <strong>{m.me ? t.me : m.name}</strong>
+          <strong>{m.me ? (pets && own ? t.mine(own) : t.me) : m.name}</strong>
           <span>{isLost(m) ? t.quiet : t.states[m.state]}</span>
         </li>
       ))}

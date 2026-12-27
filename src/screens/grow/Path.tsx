@@ -18,7 +18,11 @@ import { Trail } from './Trail.tsx';
 const t = es.paths;
 
 /** Un camino por dentro: el paso de hoy y todos los demás. */
-export function PathPage({ path, data, today, onEdit }: { path: AnyPath; data: AppData; today: LocalDate; onEdit: () => void }) {
+export function PathPage({ path, data, today, onEdit, onFlower, onShow }: {
+  path: AnyPath; data: AppData; today: LocalDate; onEdit: () => void; onFlower: () => void;
+  /** Cambia el camino que se ve aquí mismo. */
+  onShow: (path: AnyPath) => void;
+}) {
   const { notify, run } = useShell();
   const [open, setOpen] = useState<string | null>(null);
   const view = pathView(path, data.pathSteps, today);
@@ -38,7 +42,7 @@ export function PathPage({ path, data, today, onEdit }: { path: AnyPath; data: A
       </section>
       <section className="path-now">
         {!on && !free ? <p className="note">{t.busy}</p> : !on ? <Button kind="primary" wide onPress={() => run(() => setStarted(today))}>{t.start}</Button>
-          : view.finished ? <><h2>{t.finishedTitle}</h2><p className="note">{t.finishedNote}</p></>
+          : view.finished ? <><h2>{t.finishedTitle}</h2><p className="note">{t.finishedNote}</p><Button kind="primary" wide onPress={onFlower}>{es.garden.see}</Button></>
             : id && <PathToday path={{ ...path, id }} data={data} today={today} heading="h2" />}
       </section>
       {!isSameEveryDay(path.steps) && (
@@ -75,6 +79,13 @@ export function PathPage({ path, data, today, onEdit }: { path: AnyPath; data: A
           <Button onPress={onEdit}>{t.edit}</Button>
           {id && view.count > 0 && free && (
             <Button onPress={() => run(async () => {
+              if (view.finished) {
+                // La flor ya plantada se queda: se siembra otro igual.
+                const again = await repo.savePath({ name: path.name, note: path.note, color: path.color, steps: path.steps.map(({ title, action, why }) => ({ title, action, why })), started_on: today });
+                onShow(again);
+                notify(t.restarted, () => run(async () => { onShow(path); await repo.removePath(again); }));
+                return;
+              }
               const undo = await repo.restartPath(id);
               notify(t.restarted, () => run(undo));
             })}>{t.restart}</Button>

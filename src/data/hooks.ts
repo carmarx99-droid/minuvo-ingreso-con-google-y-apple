@@ -30,7 +30,7 @@ const byPosition = <T extends { position: number }>(rows: T[]) => rows.sort((a, 
 
 /** Los ejemplos se ven hasta que la persona los cambia o los quita; no ocupan nada antes. */
 export type AnyRoutine = Pick<Routine, 'name' | 'steps' | 'template'> & { id: string | null };
-export type AnyPath = Pick<Path, 'name' | 'note' | 'color' | 'steps' | 'started_on' | 'template'> & { id: string | null };
+export type AnyPath = Pick<Path, 'name' | 'note' | 'color' | 'steps' | 'started_on' | 'template' | 'memory'> & { id: string | null };
 type Example = { id: string | null; template: string | null };
 function withExamples<R extends Example>(examples: readonly Omit<R, 'id'>[], saved: (R & { position: number; deleted_at: string | null })[]): R[] {
   const touched = new Map(saved.filter((r) => r.template !== null).map((r) => [r.template, r]));

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BUILT, COACH_CUES, COACH_MAX, FREE } from '../domain/index.ts';
+import { THOUGHTS } from '../content/thoughts.ts';
+import { BUILT, COACH_CUES, COACH_MAX, cryAt, FREE, MOMENTS, momentOf, PATIENCE } from '../domain/index.ts';
 import { es } from './es.ts';
 
 it('cada frase del coach cabe en dos líneas y hay varias por situación', () => {
@@ -35,5 +36,23 @@ describe('lo que prometen los planes', () => {
   });
   it('nada promete que la mascota nunca se marchita', () => {
     expect(JSON.stringify(es)).not.toMatch(/nunca se marchita/);
+  });
+});
+
+describe('la voz de la mascota', () => {
+  it('tres semanas sin repetir en cada momento, y todas caben', () => {
+    for (const m of MOMENTS) {
+      expect(new Set(THOUGHTS[m]).size, m).toBe(21);
+      for (const line of THOUGHTS[m]) expect(line.length, line).toBeLessThanOrEqual(COACH_MAX);
+    }
+  });
+  it('mañana, mediodía y noche; la madrugada es noche', () => {
+    expect(['04:59', '05:00', '11:59', '12:00', '18:29', '18:30', '23:59'].map(momentOf)).toEqual(['night', 'morning', 'morning', 'noon', 'noon', 'night', 'night']);
+  });
+  it('aguanta cuatro toques, se queja desde el quinto y siempre tiene qué decir', () => {
+    const n = es.companion.cries.length;
+    expect(cryAt(PATIENCE - 1, n)).toBeNull();
+    expect([5, 6, 7, 8].map((k) => cryAt(k, n))).toEqual([0, 0, 1, 1]);
+    for (let k = 5; k < 60; k++) expect(es.companion.cries[cryAt(k, n)!]).toBeTruthy();
   });
 });

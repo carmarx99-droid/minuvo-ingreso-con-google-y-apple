@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { THOUGHTS } from '../content/thoughts.ts';
 import type { AppData } from '../data/hooks.ts';
 import { repo } from '../data/store.ts';
 import {
   activeDates, addDays, closingDay, coachCue, companion, dayView, isBack, lightsOf, weekUp, pendingOn, pickOfDay, sizeFor, splitMission,
   type DoneLevel, type Energy, type Item, type LocalDate, type LocalTime, type Scene as SceneId, type Style,
+  momentOf,
 } from '../domain/index.ts';
 import { es, longDate } from '../i18n/es.ts';
 import { Pet } from '../ui/Pet.tsx';
@@ -59,6 +61,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
   const [open, setOpen] = useState(false);
   const [cheer, setCheer] = useState(0);
   const [party, setParty] = useState(0);
+  const [crying, setCrying] = useState(false);
   /** Lo último que marcó: su visto llega con rebote. */
   const [fresh, setFresh] = useState<string | null>(null);
   const [askEnergy, setAskEnergy] = useState(false);
@@ -208,7 +211,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
     <main>
       {style === 'companion' && (
         <Scene id={scene} lit={lit} time={time} cheer={cheer}>
-          <Pet className="companion-figure" name={data.look.name} {...figure} look={data.look} cheer={cheer} size={112} {...feel} />
+          <Pet className="companion-figure" onCry={setCrying} {...figure} cheer={cheer} size={112} {...feel} />
           {party > 0 && <Petals key={party} />}
           {news.length > 0 && !closing && (
             <button type="button" className="bubble" onClick={onDress}>
@@ -216,6 +219,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
               <span>{news.length === 1 ? es.companion.pieces[news[0]!.id] : es.companion.newsMany(news.length)}</span>
             </button>
           )}
+          {active.has('coach') && !crying && (news.length === 0 || closing) && <p className="bubble" data-thought>{pickOfDay(THOUGHTS[momentOf(time)], today)}</p>}
         </Scene>
       )}
       <div className="page">

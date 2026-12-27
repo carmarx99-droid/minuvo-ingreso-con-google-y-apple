@@ -492,6 +492,7 @@ export const es = {
     plants: 'Las plantas de la sala',
     touch: 'Saludar a la sala',
     me: 'Tú',
+    mine: (name: string) => `${name} (tú)`,
     states: { here: 'Llegó', ready: 'Todo listo', down: 'Boca abajo', held: 'En el enfoque', up: 'Lo levantó', part: 'Terminó antes', out: 'Salió', done: 'Terminó' } satisfies Record<SeatState, string>,
     quiet: 'Sin señal',
     all: 'Están unidos: respiran a la vez.',
@@ -555,6 +556,32 @@ export const es = {
     dried: 'Se secó, y sus minutos cuentan',
   },
 
+  garden: {
+    title: 'Tu jardín',
+    count: (n: number) => plural(n, 'flor', 'flores'),
+    empty: 'Cuando termines un camino, su flor queda plantada aquí.',
+    hint: 'Toca una flor para ver su foto y su historia.',
+    see: 'Guardar el recuerdo',
+    on: (day: string) => `Lo lograste el ${day}`,
+    steps: (n: number) => (n === 1 ? 'Con 1 paso' : `Paso a paso, ${n} en total`),
+    photoOf: (name: string) => `Tu foto de ${name}`,
+    add: 'Poner una foto',
+    change: 'Cambiar foto',
+    remove: 'Quitar foto',
+    loading: 'Guardando la foto…',
+    photoSaved: 'Foto guardada',
+    photoGone: 'Foto quitada',
+    failed: 'No pudimos abrir esa imagen. Prueba con otra foto.',
+    write: 'Escribir una nota',
+    edit: 'Editar nombre y nota',
+    name: 'Nombre de la flor',
+    note: 'Tu nota',
+    noteExample: 'Cómo te sentiste, quién estaba, qué aprendiste',
+    saved: 'Recuerdo guardado',
+    private: 'La foto se queda en este teléfono: no se sube a la nube. Para no perderla, haz una copia de seguridad en Más.',
+    path: 'Ver el camino',
+  },
+
   paths: {
     title: 'Tus caminos',
     /** Sembrar una meta: tres preguntas y listo. */
@@ -597,9 +624,8 @@ export const es = {
     another: 'Hacer otro hoy',
     startValue: 'Empezar',
     start: 'Empezar este camino',
-    finished: 'Terminado',
     finishedTitle: 'Camino terminado',
-    finishedNote: 'Diste todos los pasos. Puedes repetirlo o alargarlo cuando quieras.',
+    finishedNote: 'Diste todos los pasos. Su flor ya está en tu jardín.',
     steps: 'Los pasos',
     create: 'Crear un camino',
     createNote: 'Con todos los detalles, día por día',
@@ -1087,6 +1113,9 @@ export const es = {
     defaultName: 'Brote',
     greet: (name: string) => `Saludar a ${name}`,
     wilted: (name: string) => `Saludar a ${name}. Hoy está sin fuerza`,
+    /** Con muchos toques seguidos, en orden. */
+    cries: ['¡Ya!', '¡Auch!', '¡Oye!', '¡Cosquillas no!', 'Ya, ya, ya…', '¡Me mareo!', '¿Y si mejor un abrazo?', '¡Auxilio!'],
+    forgives: 'Ya pasó. Te quiero igual',
     news: 'Tengo algo nuevo',
     newsMany: (n: number) => `${n} cosas para ponerme`,
     owned: 'Lo que tiene',
@@ -1474,7 +1503,7 @@ export const es = {
     never: 'Nunca',
     ago: (days: number) => (days <= 0 ? 'Hoy' : days === 1 ? 'Ayer' : `Hace ${days} días`),
     note: 'Todo se guarda solo en este teléfono. Una copia te cubre si lo pierdes o lo cambias.',
-    noteCloud: 'Tu cuenta ya guarda todo en la nube. Una copia es un respaldo extra, en un archivo tuyo.',
+    noteCloud: 'Tu cuenta guarda todo en la nube, menos las fotos de tu jardín. Una copia las incluye, en un archivo tuyo.',
     make: 'Guardar una copia',
     made: 'Copia guardada',
     makeHint: 'Es un archivo con todo lo tuyo. Déjalo en Archivos, en la nube o envíatelo.',
@@ -1495,6 +1524,8 @@ export const longDate = (day: string) =>
   new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 const part = (day: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es', { ...options, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+/** «28 de diciembre de 2026» */
+export const fullDate = (day: string) => part(day, { day: 'numeric', month: 'long', year: 'numeric' });
 /** «Del 21 al 27 de diciembre», «Del 28 de diciembre al 3 de enero» */
 export const dateRange = (from: string, to: string) =>
   `Del ${part(from, from.slice(0, 7) === to.slice(0, 7) ? { day: 'numeric' } : { day: 'numeric', month: 'long' })} al ${part(to, { day: 'numeric', month: 'long' })}`;

@@ -60,6 +60,31 @@ describe('unir un teléfono con una cuenta', () => {
     expect(await a.db.day_states.toArray()).toMatchObject([{ energy: 'high' }]);
     expect((await a.db.path_steps.toArray()).map((s) => s.deleted_at !== null)).toEqual([true]);
   });
+  it('la nota de una flor viaja; su foto se queda aquí y sigue a su camino', async () => {
+    const a = await phone();
+    const path = await a.repo.savePath({ name: 'Camino', note: '', color: 'sky', template: 'x', steps: [{ id: 'uno', title: 'Uno', action: '', why: '' }] });
+    await a.repo.rememberPath(path.id, { name: 'Mi flor', memory: ' Lo logré ' });
+    await a.repo.setPhoto(path.id, 'data:image/jpeg;base64,AAAA');
+    await a.join();
+    const [mine] = await a.db.paths.toArray();
+    expect(mine).toMatchObject({ name: 'Mi flor', memory: 'Lo logré' });
+    expect(mine!.id).not.toBe(path.id);
+    expect(await a.db.photos.toArray()).toEqual([{ id: mine!.id, image: 'data:image/jpeg;base64,AAAA' }]);
+    expect(JSON.stringify((await server.pull(ana.id)).rows)).not.toContain('data:image');
+    const b = await phone();
+    await b.join();
+    expect(await b.db.paths.toArray()).toMatchObject([{ name: 'Mi flor', memory: 'Lo logré' }]);
+    expect(await b.db.photos.count()).toBe(0);
+    // Editar el camino no borra la nota; quitarlo se lleva la foto, y deshacer la devuelve.
+    await a.repo.savePath({ ...mine!, note: 'otra' });
+    expect(await a.db.paths.toArray()).toMatchObject([{ memory: 'Lo logré' }]);
+    const undo = await a.repo.removePath(mine!);
+    expect(await a.db.photos.count()).toBe(0);
+    await undo();
+    expect(await a.db.photos.count()).toBe(1);
+    await a.sync.erase();
+    expect(await a.db.photos.count()).toBe(0);
+  });
   it('un teléfono nuevo recibe todo, y manda el perfil de la cuenta', async () => {
     const a = await phone();
     await a.repo.addHabit(leer);

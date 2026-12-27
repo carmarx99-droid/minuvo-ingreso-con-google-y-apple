@@ -1,5 +1,5 @@
 import { POSTCARDS, readAmbient, readLook, readModules, readQuestions, readReviewDay, readScene, TINTS, type Item } from '../domain/index.ts';
-import type { AllRows, AppDb, Rows, SyncTable } from './db.ts';
+import type { AllRows, AppDb, Photo, Rows, SyncTable } from './db.ts';
 import { TABLES, type Repo } from './repo.ts';
 
 /** Sube solo si el formato deja de poder leerse. */
@@ -10,7 +10,7 @@ export async function makeBackup(db: AppDb, now: string): Promise<string> {
   await db.transaction('r', TABLES.map((t) => db[t]), async () => {
     for (const table of TABLES) rows[table] = await db[table].toArray();
   });
-  return JSON.stringify({ kind: 'backup', format: FORMAT, made_at: now, rows });
+  return JSON.stringify({ kind: 'backup', format: FORMAT, made_at: now, rows, photos: await db.photos.toArray() });
 }
 
 type Json = Record<string, unknown>;
@@ -50,7 +50,7 @@ const SHAPE: Record<SyncTable, Record<string, (v: unknown) => boolean>> = {
     strict: oneOf(true, false), dried: oneOf(true, false),
   },
   paths: {
-    name: isText, note: isText, color: oneOf(...TINTS), started_on: orNull(isDay), position: Number.isFinite, template: orNull(isText),
+    name: isText, note: isText, color: oneOf(...TINTS), memory: (v) => v === undefined || isText(v), started_on: orNull(isDay), position: Number.isFinite, template: orNull(isText),
     steps: (v) => Array.isArray(v) && v.every((x) => isObject(x) && ['id', 'title', 'action', 'why'].every((k) => isText(x[k]))),
   },
   path_steps: { path_id: isText, step_id: isText, local_date: isDay },
@@ -90,10 +90,18 @@ export function readBackup(source: unknown): AllRows {
   return { ...all, items: all.items.map((i) => ({ ...i, identity: i.identity ?? null }) as Item), profiles: all.profiles.map((p) => ({ ...p, ambient: readAmbient(p.ambient), scene: readScene(p.scene), companion: readLook(p.companion), modules: readModules(p.modules), review_day: readReviewDay(p.review_day), review_questions: readQuestions(p.review_questions) })) };
 }
 
+/** Las fotos del jardín. Una que no se pueda mostrar se deja pasar: no vale perder la copia por ella. */
+const readPhotos = (source: unknown): Photo[] => {
+  const list = isObject(source) ? source['photos'] : null;
+  return !Array.isArray(list) ? [] : list.flatMap((p) => (isObject(p) && typeof p['id'] === 'string' && typeof p['image'] === 'string'
+    && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p['image']) ? [{ id: p['id'], image: p['image'] }] : []));
+};
+
 /** Lee una copia de esta app y la suma a lo que hay. */
 export async function importFile(repo: Repo, json: string): Promise<{ items: number; logs: number }> {
-  const rows = readBackup(JSON.parse(json));
-  await repo.merge(rows);
+  const source: unknown = JSON.parse(json);
+  const rows = readBackup(source);
+  await repo.merge(rows, readPhotos(source));
   const live = (list: { deleted_at: string | null }[]) => list.filter((x) => x.deleted_at === null).length;
   return { items: live(rows.items), logs: live(rows.item_logs) };
 }

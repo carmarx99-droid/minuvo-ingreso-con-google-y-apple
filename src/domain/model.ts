@@ -172,6 +172,8 @@ export interface Path extends Synced {
   position: number;
   /** De qué ejemplo salió; null si lo creó la persona. */
   template: string | null;
+  /** La nota de su flor en el jardín. Los caminos anteriores no la traen. */
+  memory?: string;
 }
 export interface PathStepDone extends Synced {
   path_id: UUID;

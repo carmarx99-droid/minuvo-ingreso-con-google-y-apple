@@ -35,10 +35,19 @@ export interface OutboxEntry {
   attempts: number;
 }
 
+export interface Photo {
+  /** El del camino. */
+  id: UUID;
+  /** Un JPEG como `data:`. */
+  image: string;
+}
+
 /** Un aviso para el webhook, que espera su turno. No se sincroniza: cada teléfono envía lo que se hizo en él. */
 export type HookRow = HookEvent & { id: string; ready_at: Instant; attempts: number };
 
 export type AppDb = Dexie & { [T in SyncTable]: EntityTable<Rows[T], 'id'> } & {
+  /** Las fotos del jardín, por camino. No salen del teléfono salvo en la copia de seguridad. */
+  photos: EntityTable<Photo, 'id'>;
   outbox: Table<OutboxEntry, [SyncTable, UUID]>;
   hooks: EntityTable<HookRow, 'id'>;
   /** Datos de este teléfono que no se sincronizan. */
@@ -94,5 +103,7 @@ export function openDb(name = STORAGE_PREFIX): AppDb {
   // 9: ambiente y escena.
   db.version(9).stores({}).upgrade((tx) =>
     tx.table<Partial<Profile>>('profiles').toCollection().modify((p) => { p.ambient ??= 'daylight'; p.scene ??= 'greenhouse'; }));
+  // 10: las fotos del jardín.
+  db.version(10).stores({ photos: 'id' });
   return db;
 }

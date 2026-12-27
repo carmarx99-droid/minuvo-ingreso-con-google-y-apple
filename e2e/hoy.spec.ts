@@ -192,6 +192,15 @@ test.describe('Brote', () => {
     await expect(boton(otra, 'Saludar a Pepe')).toBeVisible();
     await expect(brote(otra)).toHaveAttribute('data-tint', 'lilac');
     await expect(brote(otra)).toHaveAttribute('data-wearing', 'scarf');
+    // La misma en toda la app, con su nombre debajo.
+    for (const donde of ['Enfoque', 'Crecer', 'Más']) {
+      await irA(otra, donde);
+      const suya = otra.locator('main .brote').first();
+      await expect(suya, donde).toHaveAttribute('data-tint', 'lilac');
+      await expect(suya, donde).toHaveAttribute('data-wearing', 'scarf');
+      await expect(otra.locator('main').getByText('Pepe', { exact: true }).first(), donde).toBeVisible();
+    }
+    await irAHoy(otra);
     await irA(otra, 'Más');
     await otra.getByRole('main').getByRole('button', { name: /^Pepe/ }).tap();
     await otra.getByRole('dialog').getByRole('button', { name: /^Bufanda/ }).tap();
@@ -367,4 +376,24 @@ test.describe('accesibilidad', () => {
       await recorre(page, (donde) => sinCortes(page, donde));
     });
   }
+});
+
+test('la mascota piensa algo distinto en la mañana, al mediodía y en la noche, y se queja si la tocan mucho', async ({ page }) => {
+  await primeraAccion(page);
+  await boton(page, /^Tengo algo nuevo/).tap();
+  await boton(page, 'Cerrar').tap();
+  const idea = page.locator('.bubble[data-thought]');
+  const vistas = new Set<string>();
+  for (const hora of ['08:00', '13:00', '16:00', '21:00']) {
+    await pasaA(page, `2026-12-26T${hora}:00-05:00`);
+    await expect(idea).toBeVisible();
+    vistas.add((await idea.textContent())!);
+  }
+  expect(vistas.size).toBe(3); // la una y las cuatro son el mismo momento
+  const toca = page.locator('.companion-figure .pet'), queja = page.locator('.pet-says');
+  for (let i = 0; i < 4; i++) await toca.tap();
+  await expect(queja).toBeEmpty();
+  await toca.tap();
+  await expect(queja).toHaveText('¡Ya!');
+  await expect(idea).toHaveCount(0);
 });

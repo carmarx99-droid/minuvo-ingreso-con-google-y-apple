@@ -4,6 +4,7 @@ import { es } from '../../i18n/es.ts';
 import { Brote } from '../../ui/Brote.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { BackIcon } from '../../ui/icons.tsx';
+import { PetName } from '../../ui/PetName.tsx';
 import { Company, Effort, Growth, Guilt } from './Demos.tsx';
 import { Ground, sky } from './Scene.tsx';
 
@@ -76,6 +77,7 @@ export function Tour({ style, title, onBack, onDone }: { style: Style; title: Re
       </div>
       <Ground>
         {style === 'companion' && <Brote stage={at as 0 | 1 | 2 | 3} mood={MOODS[at]!} bloom={at === 3} cheer={cheer} size={140} />}
+        {style === 'companion' && <PetName />}
       </Ground>
       <div className="entry-foot">
         <Button kind="primary" wide onPress={() => go(at + 1)}>{at === SLIDES.length - 1 ? t.end : t.next}</Button>

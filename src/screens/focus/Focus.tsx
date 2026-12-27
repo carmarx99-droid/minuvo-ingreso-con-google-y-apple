@@ -50,7 +50,7 @@ export function Focus({ data, target, wilted, onTarget, onPage }: FocusProps) {
           <section className="session">
             <div className="focus-pair">
               <Plant size={plantSize(minutes * 60)} width={76} />
-              {data.style === 'companion' && <Pet name={data.look.name} {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted })} look={data.look} size={84} />}
+              {data.style === 'companion' && <Pet {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted })} size={84} />}
             </div>
             <p className="clock">{minutes}:00</p>
             <Button kind="text" onPress={onTarget}>{target ? t.for(target.title) : t.choose}</Button>

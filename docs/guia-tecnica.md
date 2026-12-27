@@ -131,6 +131,8 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - El enlace usa `room`, no `code`: ese lo leen Google y Apple.
 
 ## Gestos de la mascota
+- Es la misma en toda la app: `Brote` toma color y accesorios del contexto `OwnLook` y solo recibe `look` para dibujar otra (el guardarropa, los demás en una sala). `PetName` pone el nombre debajo, si la persona le puso uno.
+- Piensa algo en la mañana, al mediodía y en la noche (`momentOf`, `content/thoughts.ts`): 21 frases por momento, una al día. Se apaga con «Frase del coach». Desde el quinto toque seguido se queja (`cryAt`).
 - `Pet` es la mascota que se toca: cinco gestos (`data-move`, 0 a 4), nunca el mismo dos veces seguidas; sin fuerza, solo los tranquilos. Con movimiento reducido responde con un guiño quieto.
 - En Hoy, tocarla la saluda. El guardarropa se abre en Más y desde el aviso «Tengo algo nuevo».
 
@@ -143,6 +145,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Empieza por lo de la persona: `Seed.tsx` pregunta qué quiere lograr, en cuántos días y su primer paso. Nada viene escrito; los ejemplos se tocan y se cambian (`ui/Ideas.tsx`, rotan menos de un minuto). Los caminos de ejemplo van plegados en «¿Sin ideas? Mira ejemplos».
 - El primer paso se repite cada día (`sow`). «Cambiar lo que sigue» (`reword`) toca solo lo que falta y pide lo mismo; lo hecho no cambia. Los días iguales seguidos se muestran juntos (`stretches`).
 - El camino dibujado (`Trail.tsx`) es decorativo: el día y los pasos van siempre en texto al lado. La planta crece con cada paso y siempre termina en flor; un camino más largo da una más grande (`flowerFor`).
+- «Tu jardín» (gratis) sale de los caminos terminados (`flowersOf`); repetir uno siembra otro y la flor se queda. El nombre y la nota (`paths.memory`) se sincronizan. La foto vive en la tabla local `photos`: achicada, sin ubicación, nunca sube a la nube y sí va en la copia de seguridad.
 - Gratis hay un camino en marcha a la vez (`mayStart` en `domain/access.ts`); terminarlo o dejarlo para después abre lugar. Es una regla de la app: la nube guarda los caminos de cualquier cuenta.
 - Un camino avanza por pasos, no por fechas: faltar días no lo reinicia. Lo hecho se une al `id` del paso, así que editar, mover o alargar lo conserva.
 - Repaso: 1, 3, 7, 16, 35 y 70 días. «No la supe» vuelve en la misma tanda; «Me costó», mañana y sin perder lo ganado. Tandas de 20.

@@ -6,6 +6,7 @@ import { clock, repo } from './data/store.ts';
 import {
   activeDates, companion, datesOn, elapsed, isReviewDay, levelOf, paletteOf, pendingOn, questsDone, questsOf, reviewWeek, sortPaths, TABS, visibleTabs,
   type Card, type DateMark, type Goal, type Identity, type LocalDate, type Item, type Postcard, type QuestId, type System, type TabId,
+  flowersOf,
 } from './domain/index.ts';
 import { es, longDate } from './i18n/es.ts';
 import { stayHere, type Opened } from './link.ts';
@@ -19,6 +20,7 @@ import { Greenhouse } from './screens/focus/Greenhouse.tsx';
 import { RoutineEditor, Routines } from './screens/focus/Routines.tsx';
 import { Session, TabClock } from './screens/focus/Session.tsx';
 import { Grow, type GrowPage } from './screens/grow/Grow.tsx';
+import { Memory, type Bloom } from './screens/grow/Garden.tsx';
 import { PathEditor, PathPage } from './screens/grow/Path.tsx';
 import { pathKey } from './screens/grow/PathCard.tsx';
 import { Postcards, PostcardView } from './screens/grow/Postcards.tsx';
@@ -69,6 +71,7 @@ import { morph } from './ui/motion.ts';
 import { Sheet } from './ui/Sheet.tsx';
 import { SheetNotice } from './ui/sheetNotice.ts';
 import { TabBar } from './ui/TabBar.tsx';
+import { OwnLook } from './ui/ownLook.ts';
 import { Toast, type Notice } from './ui/Toast.tsx';
 
 /** Solo lo descarga quien administra. */
@@ -81,7 +84,7 @@ type Page = FocusPage | GrowPage | ProgressPage | MorePage;
 type Panel = { kind: 'item'; item: Item | null; start?: Planned } | { kind: 'path'; path: AnyPath | null } | { kind: 'card'; card: Card | null } | { kind: 'postcard'; postcard: Postcard } |
   { kind: 'identity'; identity: Identity | null } | { kind: 'date'; mark: DateMark | null; day: LocalDate; draft?: Pick<DateMark, 'title' | 'at_time' | 'yearly'> } | { kind: 'goal'; goal: Goal | null } |
   { kind: 'routine'; routine: AnyRoutine | null } | { kind: 'system'; system: System | null } | { kind: 'inbox'; text: string } | { kind: 'export'; day: LocalDate } | { kind: 'away' } |
-  { kind: 'companion' | 'mission' | 'level' | 'target' | 'questions' };
+  { kind: 'flower'; id: string } | { kind: 'companion' | 'mission' | 'level' | 'target' | 'questions' };
 
 /** Va dentro del encabezado: al cambiar su cielo, la franja del teléfono lo sigue. */
 function Strip() {
@@ -103,6 +106,8 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   /** Para qué es la sesión: undefined propone la misión del día. */
   const [target, setTarget] = useState<string | null | undefined>(undefined);
   const [openPath, setOpenPath] = useState<string | null>(null);
+  /** Uno recién guardado, que todavía no llega en los datos. */
+  const [nextPath, setNextPath] = useState<string | null>(null);
   const [openGoal, setOpenGoal] = useState<string | null>(null);
   const [panel, showPanel] = useState<Panel | null>(null);
   const setPanel = useCallback((next: Panel | null) => morph('sheet', () => showPanel(next)), []);
@@ -246,6 +251,10 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   const earned = data !== undefined && entry === 'off' && started && data.active.has('postcards') && questsDone(quests) && !data.postcards.some((p) => p.dates.includes(today));
   useEffect(() => { if (earned) shell.run(() => repo.receivePostcard(today)); }, [earned, today, shell]);
 
+  if (nextPath !== null && data?.paths.some((p) => pathKey(p) === nextPath)) {
+    setNextPath(null);
+    setOpenPath(nextPath);
+  }
   // Se quitó el camino que se estaba mirando.
   const path = data?.paths.find((p) => pathKey(p) === openPath);
   const goal = data?.goals.find((g) => g.id === openGoal);
@@ -338,6 +347,9 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   const seeGoal = (g: Goal) => { setOpenGoal(g.id); push('goal'); };
   const newCards = () => setPanel({ kind: 'card', card: null });
   const seePostcard = (postcard: Postcard) => setPanel({ kind: 'postcard', postcard });
+  const flowers = () => flowersOf(data.paths, data.pathSteps, today);
+  const seeFlower = (flower: Bloom) => setPanel({ kind: 'flower', id: flower.path.id });
+  const flower = panel?.kind === 'flower' ? flowers().find((f) => f.path.id === panel.id) : undefined;
   /** Lleva a donde se cumple cada misión. */
   const goToQuest = (id: QuestId) => {
     if (id === 'review') return push('review');
@@ -362,7 +374,8 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     anki: es.connectors.anki.title, webhook: es.connectors.webhook.title, admin: es.admin.title,
   };
   const pages: Record<Page, () => React.ReactNode> = {
-    path: () => path && <PathPage path={path} data={data} today={today} onEdit={() => setPanel({ kind: 'path', path })} />,
+    path: () => path && <PathPage path={path} data={data} today={today} onEdit={() => setPanel({ kind: 'path', path })}
+      onFlower={() => { const f = flowers().find((x) => x.path.id === path.id); if (f) seeFlower(f); }} onShow={(p) => setNextPath(pathKey(p))} />,
     review: () => <Review today={today} data={data} onDone={back} />,
     cards: () => <Cards today={today} cards={data.cards} onEdit={(card) => setPanel({ kind: 'card', card })} onNew={newCards}
       onAnki={data.active.has('connectors') ? () => push('anki') : null} />,
@@ -396,6 +409,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   return (
     <ShellContext value={shell}>
+    <OwnLook value={data.look}>
       {entry !== 'off' ? <Entry stage={entry} style={look.style} toast={!panel && toast} onStage={setEntry} onDone={leaveEntry} /> : (
         <>
           <header className="top bar" data-page={inner || undefined} data-sky={sky}>
@@ -429,7 +443,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
                     onClose={() => { session.close(); setTarget(undefined); if (run.level === 'micro') goTo('today'); }} />
                 : <Focus data={data} wilted={wilted} target={aim} onTarget={() => setPanel({ kind: 'target' })} onPage={push} />)
               : tab === 'grow' ? <Grow today={today} data={data} style={look.style} quests={quests} onPath={seePath} onNewPath={() => setPanel({ kind: 'path', path: null })}
-                  onNewCards={newCards} onPage={push} onPostcard={seePostcard} onQuest={goToQuest} onPlan={() => push('plan')} />
+                  onNewCards={newCards} onPage={push} onPostcard={seePostcard} onQuest={goToQuest} onPlan={() => push('plan')} onFlower={seeFlower} />
               : tab === 'progress' ? <Progress today={today} data={data} onPage={push} onIdentity={(identity) => setPanel({ kind: 'identity', identity })}
                   onHabit={(name, minutes) => setPanel({ kind: 'item', item: null, start: { kind: 'habit', title: name, full: `${name} ${minutes} min`, weekdays: [0, 1, 2, 3, 4, 5, 6], minutes } })} />
               : tab === 'more' ? <More today={today} timeZone={clock.timeZone} data={data} look={look} onPage={push} onInbox={inbox} onDress={dress} />
@@ -459,6 +473,9 @@ export function App({ opened = null }: { opened?: Opened | null }) {
         </Sheet>
         <Sheet open={panel?.kind === 'postcard'} title={panel?.kind === 'postcard' ? es.postcards.places[panel.postcard.postcard][0] : ''} onClose={close}>
           {panel?.kind === 'postcard' && <PostcardView postcard={panel.postcard} onClose={close} />}
+        </Sheet>
+        <Sheet open={flower !== undefined} title={flower?.path.name ?? ''} onClose={close}>
+          {flower && <Memory key={flower.path.id} flower={flower} onPath={() => { close(); if (page !== 'path') seePath(flower.path); }} />}
         </Sheet>
         <Sheet open={panel?.kind === 'identity'} title={panel?.kind === 'identity' && panel.identity ? es.identity.editTitle : es.identity.newTitle} onClose={close}>
           {panel?.kind === 'identity' && <IdentityEditor identity={panel.identity} data={data} onClose={close} />}
@@ -532,6 +549,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
         <LinkIn />
       </SheetNotice>
       {!panel && entry === 'off' && toast}
+    </OwnLook>
     </ShellContext>
   );
 }

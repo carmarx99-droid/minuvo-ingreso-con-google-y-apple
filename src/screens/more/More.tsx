@@ -80,7 +80,7 @@ export function More({ today, timeZone, data, look, onPage, onInbox, onDress }: 
         <h2 className="quiet-head">{t.app}</h2>
         <ul className="group">
           {look.style === 'companion' && (
-            <Row icon={<span className="row-pet"><Brote stage={0} mood="calm" bloom={false} still size={30} look={{ tint: data.look.tint, wearing: {} }} /></span>}
+            <Row icon={<span className="row-pet"><Brote stage={0} mood="calm" bloom={false} still size={30} /></span>}
               title={data.look.name || es.companion.defaultName} {...(worn ? { value: es.companion.pieces[worn] } : {})} onOpen={onDress} />
           )}
           <Row icon={<LookIcon />} title={es.look.title} value={es.look.ambients[look.ambient][0]} onOpen={() => onPage('look')} />

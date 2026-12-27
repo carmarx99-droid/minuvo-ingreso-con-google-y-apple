@@ -29,3 +29,4 @@ export * from './simulator.ts';
 export * from './stats.ts';
 export * from './today.ts';
 export * from './wardrobe.ts';
+export * from './garden.ts';

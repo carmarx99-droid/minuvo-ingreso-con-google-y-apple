@@ -7,6 +7,7 @@ import { es } from '../../i18n/es.ts';
 import { install, installMode } from '../../pwa.ts';
 import { Brote } from '../../ui/Brote.tsx';
 import { Button } from '../../ui/Button.tsx';
+import { PetName } from '../../ui/PetName.tsx';
 import { Ways } from '../more/Ways.tsx';
 import { Ground, sky, useSkyBar } from './Scene.tsx';
 import { entrySaved } from './stage.ts';
@@ -46,6 +47,7 @@ export function Welcome({ style, title, onEmail, onIos, onExplore }: {
         </div>
         <Ground>
           {style === 'companion' && <Brote stage={0} mood={MOODS[energy]} bloom={energy === 'high'} droop={Math.max(0, 1 - level / 50)} cheer={cheer} size={236} />}
+          {style === 'companion' && <PetName />}
         </Ground>
       </div>
       <div className="entry-panel">

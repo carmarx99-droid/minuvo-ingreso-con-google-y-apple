@@ -9,6 +9,7 @@ import { Button } from '../../ui/Button.tsx';
 import { Field } from '../../ui/Field.tsx';
 import { Ideas } from '../../ui/Ideas.tsx';
 import { calm } from '../../ui/motion.ts';
+import { PetName } from '../../ui/PetName.tsx';
 import { Plant } from '../../ui/Plant.tsx';
 import { Segments } from '../../ui/Segments.tsx';
 import { useShell } from '../shared.ts';
@@ -49,8 +50,8 @@ export function Seed({ data, today, more, onSown }: { data: AppData; today: Loca
     <form ref={card} className="card seed" noValidate onSubmit={(e) => { e.preventDefault(); if (ready) plant(); else forward(); }}>
       <div className="seed-top" aria-hidden="true">
         {data.style === 'companion' && (
-          <Brote {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false })} look={data.look} size={84} cheer={cheer}
-            {...(ready ? { face: 5 } : named ? { face: 4 } : {})} move={goal.length > 0 && asked === 1 ? 4 : null} />
+          <div className="own-pet"><Brote {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false })} size={84} cheer={cheer}
+            {...(ready ? { face: 5 } : named ? { face: 4 } : {})} move={goal.length > 0 && asked === 1 ? 4 : null} /><PetName /></div>
         )}
         {named && data.style === 'companion' && <span key={asked + (named.length > 5 ? 1 : 0)} className="seed-says">{t.heard[ready || asked === 3 ? 2 : named.length > 5 ? 1 : 0]}</span>}
         <Plant size={plantFor(Number(days ?? 7))} grown={ready ? 0.8 : asked === 3 ? 0.55 : asked === 2 ? 0.35 : Math.min(0.25, named.length / 60)} width={46} />

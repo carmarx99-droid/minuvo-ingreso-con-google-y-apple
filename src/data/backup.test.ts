@@ -68,6 +68,17 @@ describe('copia de seguridad', () => {
   });
   const copy = () => makeBackup(a.db, '2026-12-25T16:00:00Z');
 
+  it('trae las fotos del jardín a su camino, y una dañada no estorba', async () => {
+    const [from] = (await a.db.paths.toArray()).filter((p) => p.template);
+    const image = 'data:image/jpeg;base64,AAAA';
+    await a.repo.setPhoto(from!.id, image);
+    const file = JSON.parse(await makeBackup(a.db, HOY)) as { photos: object[] };
+    file.photos.push({ id: 'x', image: 'https://otro.test/a.jpg' }, { id: 3 });
+    const b = await phone();
+    await importFile(b.repo, JSON.stringify(file));
+    const [to] = (await b.db.paths.toArray()).filter((p) => p.template);
+    expect(await b.db.photos.toArray()).toEqual([{ id: to!.id, image }]);
+  });
   it('en otro teléfono deja exactamente lo mismo', async () => {
     const b = await phone(); // su perfil es más nuevo, pero está sin estrenar
     expect(await importFile(b.repo, await copy())).toEqual({ items: 2, logs: 1 });

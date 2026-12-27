@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { AnyPath, AppData } from '../../data/hooks.ts';
 import {
-  addDays, BATCH, daysBetween, dueCards, mayStart, minutesFor, pathView, POSTCARDS, questsDone, sortPaths,
+  addDays, BATCH, daysBetween, dueCards, flowersOf, mayStart, minutesFor, pathView, POSTCARDS, questsDone, sortPaths,
   type LocalDate, type Postcard, type Quest, type QuestId, type Style,
 } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
@@ -11,6 +11,7 @@ import { Petals } from '../../ui/Petals.tsx';
 import { PostcardArt } from '../../ui/postcards.tsx';
 import { Row } from '../../ui/Row.tsx';
 import { useRise } from '../../ui/useRise.ts';
+import { Garden, type Bloom } from './Garden.tsx';
 import { PathCard, pathKey } from './PathCard.tsx';
 import { Sample } from './Sample.tsx';
 import { Seed } from './Seed.tsx';
@@ -28,10 +29,12 @@ export interface GrowProps {
   onPostcard: (postcard: Postcard) => void;
   onQuest: (id: QuestId) => void;
   onPlan: () => void;
+  onFlower: (flower: Bloom) => void;
 }
 
 /** La pestaña Crecer. Muestra solo los módulos encendidos. */
-export function Grow({ today, data, style, quests, onPath, onNewPath, onNewCards, onPage, onPostcard, onQuest, onPlan }: GrowProps) {
+export function Grow({ today, data, style, quests, onPath, onNewPath, onNewCards, onPage, onPostcard, onQuest, onPlan, onFlower }: GrowProps) {
+  const flowers = flowersOf(data.paths, data.pathSteps, today);
   const { active } = data;
   const fresh = active.has('postcards') ? data.postcards.find((p) => !p.seen) : undefined;
   return (
@@ -46,6 +49,7 @@ export function Grow({ today, data, style, quests, onPath, onNewPath, onNewCards
         </section>
       )}
       {active.has('paths') && <Paths today={today} data={data} onPath={onPath} onNew={onNewPath} onPlan={onPlan} />}
+      {active.has('paths') && <Garden flowers={flowers} onOpen={onFlower} />}
       {active.has('review') && <Review today={today} data={data} onPage={onPage} onNew={onNewCards} />}
       {active.has('postcards') && <Travel today={today} data={data} quests={quests} onPage={onPage} onPostcard={onPostcard} onQuest={onQuest} />}
     </main>
@@ -59,13 +63,15 @@ function Paths({ today, data, onPath, onNew, onPlan }: { today: LocalDate; data:
   const [examples, setExamples] = useState(false);
   const { active, rest } = sortPaths(data.paths, data.pathSteps, today);
   const [first, ...others] = active;
-  const own = rest.filter((p) => p.id !== null), untouched = rest.filter((p) => p.id === null);
+  const bloomed = rest.filter((p) => p.id !== null && pathView(p, data.pathSteps, today).finished);
+  // Los terminados viven en el jardín.
+  const own = rest.filter((p) => p.id !== null && !bloomed.includes(p)), untouched = rest.filter((p) => p.id === null);
   const free = mayStart(active, null, data.locked);
-  const party = useRise(own.filter((p) => pathView(p, data.pathSteps, today).finished).length);
+  const party = useRise(bloomed.length);
   const value = (p: AnyPath) => {
     const view = pathView(p, data.pathSteps, today);
     if (p.started_on === null) return view.count ? t.count(view.count, view.steps.length) : t.startValue;
-    return view.next ? t.day(view.next.day, view.steps.length) : t.finished;
+    return view.next ? t.day(view.next.day, view.steps.length) : t.count(view.count, view.steps.length);
   };
   const row = (p: AnyPath) => <Row key={pathKey(p)} title={p.name} {...(p.id === null ? { note: p.note } : {})} value={value(p)} onOpen={() => onPath(p)} />;
   return (

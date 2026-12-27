@@ -131,6 +131,7 @@
 /* Brote se para en el montículo, al centro del paisaje. */
 .scene > .companion-figure {
   position: absolute;
+  z-index: 1;
   bottom: 42px;
   left: 50%;
   translate: -50% 0;
@@ -140,13 +141,6 @@
 }
 .scene + .page > .focus {
   text-align: start;
-}
-.companion-figure {
-  padding: 0;
-  border: 0;
-  border-radius: var(--round-group);
-  background: transparent;
-  cursor: pointer;
 }
 .companion-figure:active .brote {
   transform: scale(1.03, .94);
@@ -174,8 +168,14 @@
   font-size: var(--text-note);
   animation: bubble-in .5s var(--ease-spring-snappy) .5s backwards;
 }
-.bubble:active {
+button.bubble:active {
   background: var(--press);
+}
+.bubble[data-thought] {
+  margin: 0;
+  max-width: min(10.5rem, 100% - 24px, max(50% - 34px, 8.5rem));
+  pointer-events: none;
+  cursor: default;
 }
 .bubble strong {
   color: var(--accent);
@@ -1162,6 +1162,71 @@ select.field-input {
 }
 .mail > .btn {
   grid-column: 1 / -1;
+}
+.garden {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6rem), 1fr));
+  gap: 14px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.garden-flower {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  min-height: var(--tap);
+  padding: 6px 2px;
+  border: 0;
+  border-radius: var(--round-control);
+  background: transparent;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.garden-flower:active {
+  background: var(--press);
+}
+.garden-flower strong {
+  max-width: 100%;
+  font-size: var(--text-note);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.memory-photo {
+  display: block;
+  width: 100%;
+  max-height: 56vh;
+  border-radius: var(--round-group);
+  background: var(--press);
+  object-fit: contain;
+}
+.memory-flower {
+  display: grid;
+  justify-items: center;
+}
+.memory-day {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+}
+.memory-day > span {
+  display: grid;
+}
+.memory-note {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.trail-name {
+  fill: var(--ink-2);
+  font-size: .7rem;
+  font-weight: 600;
+  text-anchor: middle;
 }
 .album {
   display: grid;

@@ -9,6 +9,7 @@ import { Brote } from '../../ui/Brote.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { BackIcon, ForwardIcon } from '../../ui/icons.tsx';
 import { MoodFace } from '../../ui/Mood.tsx';
+import { PetName } from '../../ui/PetName.tsx';
 import { Plant } from '../../ui/Plant.tsx';
 
 const t = es.week;
@@ -133,7 +134,7 @@ function slidesOf(w: WeekView, data: AppData, style: Style, onAdjust: (habit: Ha
 
 function Pet({ data, style, rested = false }: { data: AppData; style: Style; rested?: boolean }) {
   if (style !== 'companion') return null;
-  return <Brote {...companion({ activeDays: activeDates(data.logs).size, doneToday: rested ? 0 : 1, rested })} look={data.look} size={150} />;
+  return <div className="own-pet"><Brote {...companion({ activeDays: activeDates(data.logs).size, doneToday: rested ? 0 : 1, rested })} size={150} /><PetName /></div>;
 }
 
 /** Cuánto se hizo cada día y la cara de ese día. Cada columna también se lee como texto. */

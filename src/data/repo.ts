@@ -6,7 +6,7 @@ import {
   type ScheduleStep, type System, type Task, type UUID, type WeeklyReview,
 } from '../domain/index.ts';
 import { suggestMicro } from '../content/library.ts';
-import { EMPTY_DAY, type AllRows, type AppDb, type Rows, type SyncTable } from './db.ts';
+import { EMPTY_DAY, type AllRows, type AppDb, type Photo, type Rows, type SyncTable } from './db.ts';
 
 /** Espacio de nombres de los UUID v5. No cambiarlo: dos teléfonos dejarían de coincidir. */
 const NAMESPACE = 'c0a6f7a2-5b1e-4d0b-9a35-2f0c7f1d8e64';
@@ -21,13 +21,17 @@ const ownId = (user: UUID) => ({
 });
 const stepId = (path_id: UUID, step_id: string) => derivedId('step', path_id, step_id);
 
+/** Los caminos que salieron de un ejemplo cambian de identificador con la persona. */
+export const pathMoves = (user_id: UUID, paths: Path[]): Map<UUID, UUID> =>
+  new Map(paths.flatMap((p) => (p.template ? [[p.id, ownId(user_id).path(p.template)] as const] : [])));
+
 /**
  * Las mismas filas, a nombre de otra persona. El perfil, los días, las postales, las revisiones y los ejemplos
  * cambian de identificador, y los pasos de un ejemplo lo siguen.
  */
 export function ownedBy(user_id: UUID, rows: AllRows): AllRows {
   const own = ownId(user_id);
-  const moved = new Map(rows.paths.flatMap((p) => (p.template ? [[p.id, own.path(p.template)] as const] : [])));
+  const moved = pathMoves(user_id, rows.paths);
   const to = <T extends { id: UUID }>(list: T[], id: (row: T) => UUID = (row) => row.id) => list.map((row) => ({ ...row, id: id(row), user_id }));
   return {
     profiles: to(rows.profiles, () => user_id),
@@ -121,7 +125,7 @@ export const SENSITIVE: SyncTable[] = ['day_states', 'notes', 'weekly_reviews'];
 /** La única puerta de escritura. Cada cambio y su entrada en la cola van en la misma transacción. */
 export function createRepo(db: AppDb, clock: Clock) {
   // Dexie solo mantiene viva la transacción si recibe una función async.
-  const tx = <R>(work: () => Promise<R>) => db.transaction('rw', [...TABLES.map((t) => db[t]), db.outbox, db.hooks, db.meta], async () => work());
+  const tx = <R>(work: () => Promise<R>) => db.transaction('rw', [...TABLES.map((t) => db[t]), db.outbox, db.hooks, db.meta, db.photos], async () => work());
 
   /** Hasta que haya cuenta, las filas usan un identificador propio de este teléfono. */
   async function userId(): Promise<UUID> {
@@ -401,6 +405,7 @@ export function createRepo(db: AppDb, clock: Clock) {
         steps: input.steps.map((s) => ({ id: s.id ?? v4(), title: s.title.trim(), action: s.action.trim(), why: s.why.trim() })),
         started_on: input.started_on === undefined ? (old?.started_on ?? null) : input.started_on,
         position: old?.position ?? (await nextPosition('paths')), template: old?.template ?? template, deleted_at: null,
+        ...(old?.memory === undefined ? {} : { memory: old.memory }),
       };
       return save('paths', draft);
     }),
@@ -408,13 +413,22 @@ export function createRepo(db: AppDb, clock: Clock) {
     removePath: (path: PathInput) => tx(async () => {
       const id = path.id ?? (await pathId(path.template ?? ''));
       const old = await db.paths.get(id);
+      const photo = await db.photos.get(id);
+      await db.photos.delete(id);
       if (old) await patch('paths', id, { deleted_at: clock.now() });
       else {
         const steps = path.steps.map((s) => ({ ...s, id: s.id ?? v4() }));
         await save('paths', { id, name: path.name, note: path.note, color: path.color, steps, started_on: null, position: 0, template: path.template ?? null, deleted_at: clock.now() });
       }
-      return () => tx(() => patch('paths', id, { deleted_at: null }));
+      return () => tx(async () => {
+        await patch('paths', id, { deleted_at: null });
+        if (photo) await db.photos.put(photo);
+      });
     }),
+    /** Lo que se recuerda de una meta cumplida. */
+    rememberPath: (id: UUID, { name, memory }: { name: string; memory: string }) => tx(() => patch('paths', id, { name: name.trim(), memory: memory.trim() })),
+    /** Pone, cambia o quita (null) la foto de una flor. Se queda en este teléfono. */
+    setPhoto: (id: UUID, image: string | null) => tx(async () => { await (image === null ? db.photos.delete(id) : db.photos.put({ id, image })); }),
     doStep: (path_id: UUID, step_id: string, day: LocalDate = clock.today()) => tx(() => {
       const draft: Draft<PathStepDone> = { id: stepId(path_id, step_id), path_id, step_id, local_date: day, deleted_at: null };
       return save('path_steps', draft);
@@ -541,10 +555,15 @@ export function createRepo(db: AppDb, clock: Clock) {
      * Suma una copia a lo que hay: de cada fila queda la edición más reciente y nada se borra.
      * Lo que depende de la persona toma la identidad de este teléfono, para no duplicarlo.
      */
-    merge: (rows: AllRows) => tx(async () => {
+    merge: (rows: AllRows, photos: Photo[] = []) => tx(async () => {
       const user_id = await userId();
       const fresh = (await db.items.count()) === 0; // teléfono sin estrenar: manda el perfil de la copia
       const own = ownedBy(user_id, rows);
+      const moved = pathMoves(user_id, rows.paths);
+      for (const p of photos) {
+        const id = moved.get(p.id) ?? p.id;
+        if (!(await db.photos.get(id))) await db.photos.put({ id, image: p.image }); // la de aquí manda
+      }
       for (const table of TABLES) {
         const store = db.table<Rows[typeof table], UUID>(table);
         for (const row of own[table]) {

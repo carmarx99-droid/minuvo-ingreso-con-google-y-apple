@@ -85,7 +85,7 @@ function Quit({ run, data }: { run: Run; data: AppData }) {
     <main className="page">
       <section className="session">
         <Ring value={1 - left / run.wait} tone={ready ? undefined : 'alert'}>
-          {pet ? <span className="ring-pet"><Pet name={data.look.name} {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted: !ready })} look={{ tint: data.look.tint, wearing: {} }} size={128} /></span>
+          {pet ? <span className="ring-pet"><Pet {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted: !ready })} size={128} /></span>
             : <span className="ring-icon"><FaceDownIcon /></span>}
         </Ring>
         <h2 ref={heading} tabIndex={-1}>{ready ? q.ready : q.warn(pet)}</h2>

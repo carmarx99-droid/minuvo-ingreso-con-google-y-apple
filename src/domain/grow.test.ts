@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addDays, answer, dueCards, flowerFor, isSameEveryDay, MODULES, parseCards, pathView, POSTCARDS, postcardFor, questsDone, questsOf, reword, sortPaths, sow, stretches, waited,
+  addDays, answer, dueCards, flowerFor, flowersOf, isSameEveryDay, MODULES, parseCards, pathView, POSTCARDS, postcardFor, questsDone, questsOf, reword, sortPaths, sow, stretches, waited,
   type CardAnswer, type DayFacts, type ModuleId, type PathStepDone, type PostcardId,
 } from './index.ts';
 
@@ -153,5 +153,15 @@ describe('misiones del día', () => {
     const again = postcardFor(addDays(HOY, 12), owned);
     owned.set(again, 2);
     expect(postcardFor(addDays(HOY, 13), owned)).not.toBe(again);
+  });
+});
+
+describe('el jardín', () => {
+  const step = (id: string) => ({ id, title: 'x', action: '', why: '' });
+  const done = (path_id: string, step_id: string, local_date: string) => ({ path_id, step_id, local_date }) as PathStepDone;
+  const paths = [{ id: 'b', name: 'B', steps: [step('1'), step('2')] }, { id: 'a', name: 'A', steps: [step('3')] }, { id: 'c', name: 'C', steps: [step('4'), step('5')] }, { id: null, name: 'D', steps: [step('6')] }];
+  it('una flor por camino terminado, en el orden en que florecieron y con el día del último paso', () => {
+    const all = [done('b', '2', '2027-01-03'), done('b', '1', '2027-01-09'), done('a', '3', '2027-01-02'), done('c', '4', '2027-01-04')];
+    expect(flowersOf(paths, all, '2027-02-01').map((f) => [f.path.id, f.on, f.days])).toEqual([['a', '2027-01-02', 1], ['b', '2027-01-09', 2]]);
   });
 });
