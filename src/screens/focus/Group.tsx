@@ -137,7 +137,7 @@ export function Lobby({ data, onReady }: { data: AppData; onReady?: () => void }
 function Garden({ live, room, data }: { live: Live; room: Room; data: AppData }) {
   const last = useRef<number | null>(null);
   return (
-    <div className="garden">
+    <div className="room-garden">
       <Linked key={live.offset} room={room} offset={live.offset} move={live.move} pets={data.style === 'companion'} />
       {data.style === 'companion' && (
         <button type="button" className="garden-touch" aria-label={t.touch} onClick={() => { last.current = nextMove(last.current); group.touch(last.current); }} />

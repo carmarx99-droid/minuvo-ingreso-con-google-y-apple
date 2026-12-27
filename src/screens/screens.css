@@ -628,7 +628,7 @@ select.field-input {
   letter-spacing: .12em;
   text-indent: .12em;
 }
-.garden {
+.room-garden {
   position: relative;
   width: 100%;
   padding-block: 10px;
@@ -750,14 +750,14 @@ select.field-input {
   }
 }
 
-.steps {
+.routine-steps {
   display: grid;
   gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.steps > li {
+.routine-steps > li {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;

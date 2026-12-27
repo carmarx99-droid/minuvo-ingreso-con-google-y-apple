@@ -40,7 +40,7 @@ export function Routines({ today, data, onEdit, onStart }: RoutinesProps) {
               return (
                 <Row key={key} title={routine.name} note={t.steps(routine.steps.length, routine.steps.reduce((n, s) => n + s.minutes, 0))}
                   {...(done.has(routine.name) ? { value: t.doneToday } : {})} expanded={open === key} onOpen={() => setOpen(open === key ? null : key)}>
-                  <ol className="steps">
+                  <ol className="routine-steps">
                     {routine.steps.map((s, i) => <li key={i}><span>{s.title}</span><span className="note">{es.focus.time(s.minutes)}</span></li>)}
                   </ol>
                   <div className="actions">

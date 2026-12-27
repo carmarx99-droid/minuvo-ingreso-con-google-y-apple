@@ -4,6 +4,7 @@ import { clock } from '../data/store.ts';
 import { inLobby, isOver, newsOf, seatOf, type News, type Room, type SeatState } from '../domain/index.ts';
 import { setAlarm } from './alarm.ts';
 import { currentRun, isActive, onRun, session } from './engine.ts';
+import { nudge } from './facedown.ts';
 
 /** Lo que este teléfono sabe de su sala. Se pregunta cada dos segundos; no se guarda. */
 export interface Live {
@@ -54,6 +55,7 @@ function murmur() {
   const mine = currentRun();
   if (!isActive(mine) || !mine.box || mine.box === 'up' || mine.box === 'armed') return; // ya suena la suya
   setAlarm('soft');
+  nudge(); // boca abajo nadie mira la pantalla: donde se puede, también vibra
   clearTimeout(quiet);
   quiet = setTimeout(() => { if (currentRun()?.box !== 'up') setAlarm('off'); }, MURMUR);
 }

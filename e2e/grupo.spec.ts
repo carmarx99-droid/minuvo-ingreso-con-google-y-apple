@@ -4,8 +4,10 @@ import { correoGratis, correoNuevo, creaCuenta, telefono } from './nube.ts';
 
 /** Un sensor que obedece a la prueba, y cuántas alarmas suenan. */
 const conSensor = (page: Page) => page.addInitScript(() => {
-  const w = window as unknown as { voltear: (beta: number) => void; alarmas: Set<unknown> };
+  const w = window as unknown as { voltear: (beta: number) => void; alarmas: Set<unknown>; vibra: number };
   w.alarmas = new Set();
+  w.vibra = 0;
+  Object.defineProperty(navigator, 'vibrate', { value: () => { w.vibra++; return true; }, configurable: true });
   const proto = AudioBufferSourceNode.prototype;
   const start = Object.getOwnPropertyDescriptor(proto, 'start')!.value as (...a: number[]) => void;
   proto.start = function (...a: number[]) { if (this.loop) w.alarmas.add(this); return start.apply(this, a); };
@@ -60,6 +62,10 @@ test('dos teléfonos: empiezan juntos, se avisan, vuelven y celebran a la vez', 
   await pasa(los, 2100);
   await expect(puesto(ana, 'Beto')).toBeVisible();
   await expect(puesto(beto, 'Ana')).toBeVisible();
+  // Las plantas van al centro y a lo ancho, no apretadas a un lado.
+  const caja = (await ana.locator('.linked').boundingBox())!, ancho = ana.viewportSize()!.width;
+  expect(caja.width).toBeGreaterThan(200);
+  expect(Math.abs(caja.x + caja.width / 2 - ancho / 2)).toBeLessThan(4);
   await sinFallas(ana, 'la espera');
   await sinCortes(ana, 'la espera');
 
@@ -84,6 +90,8 @@ test('dos teléfonos: empiezan juntos, se avisan, vuelven y celebran a la vez', 
   }
 
   // Beto lo levanta: suena la suya, y a Ana le llega el aviso sin perder nada.
+  const vibra = () => ana.evaluate(() => (window as unknown as { vibra: number }).vibra);
+  const antes = await vibra();
   await voltear(beto, 40);
   await expect(beto.getByRole('alert')).toHaveText('Todavía no terminas');
   await expect(beto.getByText('Tu sala ya lo sabe. Al volver, la luz los une otra vez.')).toBeVisible();
@@ -91,6 +99,7 @@ test('dos teléfonos: empiezan juntos, se avisan, vuelven y celebran a la vez', 
   await expect(ana.getByText('Beto levantó el teléfono. Su planta se inclina hasta que vuelva.')).toBeAttached();
   await expect(puesto(ana, 'Beto')).toHaveAttribute('data-state', 'up');
   expect(await ana.evaluate(() => (window as unknown as { alarmas: Set<unknown> }).alarmas.size)).toBeGreaterThan(0);
+  expect(await vibra()).toBeGreaterThan(antes);
   expect(await luces(ana)).toBe(0);
   await expect(ana.locator('.brote[data-mood="wilted"], .plant[data-dry]')).toHaveCount(0);
   await expect(ana.getByRole('timer')).toHaveText(/^14:\d\d$/);

@@ -75,5 +75,5 @@ export function stopFacing() {
   told = candidate = null;
   set('off');
 }
-/** Un toque en la mano. iPhone no lo permite desde la web: ahí avisan la luz y el texto. */
+/** Un toque en la mano. iPhone no lo permite desde la web: ahí avisan el sonido, la luz y el texto. */
 export const nudge = (): void => { try { navigator.vibrate?.([70, 60, 70]); } catch { /* bloqueado por el navegador */ } };

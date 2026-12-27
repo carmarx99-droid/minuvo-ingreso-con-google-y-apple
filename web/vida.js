@@ -39,7 +39,7 @@
     if (arriba) leo.dataset.state = 'up'; else delete leo.dataset.state;
     leo.querySelector('span').textContent = arriba ? 'Lo levantó' : 'En el enfoque';
     for (const l of luces) l.toggleAttribute('data-on', !arriba);
-    dice.textContent = arriba ? 'Leo levantó el teléfono. Su planta se inclina hasta que vuelva; la tuya sigue contigo.' : 'Volvió. Están unidos otra vez.';
+    dice.textContent = arriba ? 'A Leo le suena la alarma y su planta se inclina. A los demás les suena un aviso bajito.' : 'Volvió. Están unidos otra vez.';
     levantar.textContent = arriba ? 'Ponerlo boca abajo otra vez' : 'Levantar el teléfono de Leo';
   });
 }

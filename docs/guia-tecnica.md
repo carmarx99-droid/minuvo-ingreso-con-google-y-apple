@@ -125,7 +125,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Sala de 2 a 6 teléfonos: código de cinco letras y apodo. Reglas en `domain/room.ts`; la red, en `data/room.ts`; quién manda qué y cuándo, en `session/room.ts` (pregunta cada 2 segundos; sin Realtime ni librerías).
 - Cada teléfono corre su propia sesión (`run.room`) con las reglas de «Boca abajo»; la sala solo dice cuándo empezar y cómo van los demás. Sin señal, el tiempo sigue igual.
 - `armed` con sala no empieza al voltearlo: marca `flat` y espera. Empieza con todos boca abajo, o con «Empezar ya» de quien la creó.
-- Levantarlo inclina solo su planta. «Salir ya» marchita la planta de la sala para todos, nunca la mascota de los demás. Seguir la sesión la revive.
+- Al levantarlo suena la alarma de quien lo hizo y se inclina solo su planta; a los demás les suena un aviso bajito de 4 segundos y, en Android, vibra. «Salir ya» marchita la planta de la sala para todos, nunca la mascota de los demás. Seguir la sesión la revive.
 - Las plantas respiran juntas porque la animación arranca según la hora del servidor (`--at`), no porque viaje cada movimiento.
 - `room_join`, `room_sync` y `room_leave` son las únicas funciones que se llaman sin sesión, además de `launch_settings`. La llave de cada teléfono nunca sale en lo que ve la sala. Todo se borra a las 24 horas (`room_sweep`, con pg_cron): la política lo promete.
 - El enlace usa `room`, no `code`: ese lo leen Google y Apple.

@@ -21,7 +21,7 @@ for (const tema of ['light', 'dark'] as const) {
   // La mascota de esta persona: con su nombre y lo que se ganó.
   await irAHoy(page);
   await boton(page, /^Tengo algo nuevo/).tap();
-  await page.getByRole('dialog').getByRole('button', { name: /^Bufanda/ }).tap();
+  for (const pieza of [/^Corona de flores/, /^Medalla/, /^Regadera/]) await page.getByRole('dialog').getByRole('button', { name: pieza }).tap();
   await page.getByLabel('Nombre').fill('Nilo');
   await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).tap();
   await page.waitForTimeout(6000);

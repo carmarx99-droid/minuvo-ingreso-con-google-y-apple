@@ -1,6 +1,6 @@
 import { APP_NAME, APP_TAGLINE } from '../src/config/brand.ts';
 import { LIBRARY } from '../src/content/library.ts';
-import { BUILT, FREE, LIMITS, SIM, TABS, usd, type Tint } from '../src/domain/index.ts';
+import { BUILT, FREE, LIMITS, SIM, TABS, usd, type CompanionLook, type Tint } from '../src/domain/index.ts';
 import { es } from '../src/i18n/es.ts';
 import { Brote } from '../src/ui/Brote.tsx';
 import { simulator } from '../src/i18n/simulator.ts';
@@ -25,12 +25,12 @@ const DIAS: [pasa: string, hace: string][] = [
 const IDEAS_ANIO = [simulator.guides.read, simulator.guides.language, ...simulator.ideas.slice(0, 3)];
 const MOMENTOS: [foto: string, alt: string, titulo: string, texto: string][] = [
   ['hoy', 'La pantalla Hoy con una acción, «Dar una vuelta corta», y los botones Hecho, Iniciar 2 min, Otra y Hoy descanso', 'Por la mañana, una acción', 'Abres y ya sabes por dónde empezar. Si no te sirve, tocas «Otra». Y «Hoy descanso» también vale.'],
-  ['enfoque', 'El temporizador con nueve minutos por delante y una planta creciendo', 'Al concentrarte, compañía', 'Un temporizador con lluvia, olas o río. Mientras sigues, crece una planta. Y si lo pones boca abajo, te avisa cuando lo levantas.'],
-  ['crecer', 'La pestaña Crecer: una meta escrita por la persona, con su camino de piedras, la mascota avanzando y el jardín debajo', 'Siembra tu meta', 'Escribe qué quieres lograr, elige en cuántos días y da un paso cada vez. Si faltas, el camino te espera. Un camino a la vez es gratis; con Plus, todos los que quieras y tarjetas de repaso.'],
+  ['enfoque', 'La pantalla Enfoque: 25 minutos, la planta junto a la mascota, los botones «Modo caja / Boca abajo» y «En grupo», la duración, los sonidos y Empezar', 'Al concentrarte, compañía', 'Un temporizador con lluvia, olas o río. Mientras sigues, crece una planta. Y si lo pones boca abajo, te avisa cuando lo levantas. Solo o en grupo.'],
+  ['crecer', 'La pestaña Crecer: una meta escrita por la persona, con su camino de piedras, la mascota avanzando y la invitación al resumen «¿qué planta eres?»', 'Siembra tu meta', 'Escribe qué quieres lograr, elige en cuántos días y da un paso cada vez. Si faltas, el camino te espera. Un camino a la vez es gratis; con Plus, todos los que quieras y tarjetas de repaso.'],
   ['progreso', 'El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor', 'De noche, un minuto', 'Anotas cómo estuviste y tres cosas buenas. Con Plus, tu año va tomando color.'],
 ];
 /** La sala de muestra: las mismas plantas unidas que se ven en la app. */
-const SALA: [nombre: string, color: Tint][] = [['Ana', 'green'], ['Leo', 'sky'], ['Tú', 'lilac']];
+const SALA: [nombre: string, color: Tint, puesto: CompanionLook['wearing']][] = [['Ana', 'green', { face: 'glasses' }], ['Leo', 'sky', { head: 'beanie' }], ['Tú', 'lilac', { neck: 'bowtie' }]];
 const PREGUNTAS: [string, string][] = [
   ['¿Está en la App Store o en Google Play?', `Todavía no. ${APP_NAME} se instala desde el navegador. En iPhone: Safari, Compartir, Agregar a inicio. En Android, Chrome te ofrece instalarla. Queda con su ícono y abre sin internet.`],
   ['¿Cómo se activa Plus después de pagar?', 'Entras a la app con el correo de tu compra: con Google, si es de Google, o con un código que te llega ahí. Plus se abre solo. Si pagaste con otro correo, lo unes en Más, Plus.'],
@@ -118,10 +118,10 @@ export function Venta() {
                   return <g key={n}><path d={raiz} /><path d={raiz} className="linked-light" data-on="true" /></g>;
                 })}
               </svg>
-              {SALA.map(([nombre, tint]) => (
+              {SALA.map(([nombre, tint, wearing]) => (
                 <li key={nombre} className="linked-seat">
                   <button type="button" className="linked-pet" aria-label={`Saludar a la planta de ${nombre === 'Tú' ? 'ti' : nombre}`}>
-                    <Brote stage={2} mood="calm" bloom={false} look={{ tint, wearing: {} }} size={96} />
+                    <Brote stage={2} mood="calm" bloom={false} look={{ tint, wearing }} size={96} />
                   </button>
                   <strong>{nombre}</strong>
                   <span>En el enfoque</span>

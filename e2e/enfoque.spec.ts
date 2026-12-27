@@ -681,6 +681,9 @@ test.describe('rutinas', () => {
     await enEnfoque(page, 'Completa');
     await boton(page, /^Rutinas guiadas/).tap();
     await boton(page, /^Mañana tranquila/).tap();
+    // Los minutos van en la misma línea que su paso.
+    const paso = page.locator('.routine-steps > li').first(), [titulo, minutos] = [(await paso.locator('span').first().boundingBox())!, (await paso.locator('.note').boundingBox())!];
+    expect(minutos.x).toBeGreaterThan(titulo.x + titulo.width);
     await boton(page, 'Editar').tap();
     await page.getByLabel('Hábito que marca el paso 2').selectOption({ label: 'Leer 15 minutos' });
     await boton(page, 'Guardar').tap();
