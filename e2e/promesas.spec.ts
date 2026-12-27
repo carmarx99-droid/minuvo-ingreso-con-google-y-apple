@@ -44,6 +44,14 @@ test.describe('en la versión gratis', () => {
     await expect(page.getByText('Inhala')).toBeVisible();
     await boton(page, 'Terminar').tap();
     await boton(page, 'Listo').tap();
+    // Un camino con su propia meta.
+    await page.getByRole('navigation').getByRole('button', { name: 'Crecer' }).tap();
+    await page.getByLabel('¿Qué quieres lograr?').fill('Terminar mi libro');
+    await boton(page, 'Seguir').tap();
+    await boton(page, '21').tap();
+    await page.getByLabel('¿Cuál es tu primer paso?').fill('Escribir una frase');
+    await boton(page, 'Sembrar mi meta').tap();
+    await expect(boton(page, /^Terminar mi libro Día 1 de 21/)).toBeVisible();
     // Ambientes y paisajes, cuenta y copia.
     await irA(page, /^Apariencia/);
     for (const [ambiente] of Object.values(es.look.ambients)) await page.getByRole('radio', { name: new RegExp(`^${ambiente}`) }).or(boton(page, new RegExp(`^${ambiente}`))).first().tap();
@@ -103,7 +111,7 @@ test.describe('con Plus', () => {
       systems: async () => { await irA(page, /sistemas/); await expect(boton(page, /sistema/i).first()).toBeVisible(); },
     };
     for (const id of ['calendar', 'goals', 'weekly'] as const) abre[id] = async () => { await irA(page, new RegExp(`^${nombre(id)}`)); await expect(titulo(page)).toHaveText(nombre(id)); };
-    for (const id of ['paths', 'review', 'postcards'] as const) abre[id] = async () => { await pestana('Crecer'); await expect(main.getByText(nombre(id)).first()).toBeVisible(); };
+    for (const id of ['review', 'postcards'] as const) abre[id] = async () => { await pestana('Crecer'); await expect(main.getByText(nombre(id)).first()).toBeVisible(); };
     for (const id of ['week', 'pixels', 'simulator', 'patterns', 'rhythm', 'identity'] as const) abre[id] = async () => { await pestana('Progreso'); await expect(main.getByText(nombre(id)).first()).toBeVisible(); };
     expect(Object.keys(abre).sort()).toEqual([...DE_PLUS].sort());
     for (const id of DE_PLUS) await test.step(nombre(id), abre[id]!);

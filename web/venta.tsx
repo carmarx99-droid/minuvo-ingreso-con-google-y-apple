@@ -1,6 +1,6 @@
 import { APP_NAME, APP_TAGLINE } from '../src/config/brand.ts';
 import { LIBRARY } from '../src/content/library.ts';
-import { AIMS, BUILT, FREE, SIM, TABS, usd, type Tint } from '../src/domain/index.ts';
+import { BUILT, FREE, LIMITS, SIM, TABS, usd, type Tint } from '../src/domain/index.ts';
 import { es } from '../src/i18n/es.ts';
 import { Brote } from '../src/ui/Brote.tsx';
 import { simulator } from '../src/i18n/simulator.ts';
@@ -20,10 +20,12 @@ const DIAS: [pasa: string, hace: string][] = [
   ['Tienes cuarenta pendientes', 'Ves una sola acción a la vez. El resto espera guardado, sin fechas vencidas en rojo.'],
   ['Hoy no tienes energía', 'Dices cómo estás y la lista se acorta. En un día bajo, con una basta.'],
 ];
+/** Ejemplos para tocar y cambiar; las dos guías de la app van primero. */
+const IDEAS_ANIO = [simulator.guides.read, simulator.guides.language, ...simulator.ideas.slice(0, 3)];
 const MOMENTOS: [foto: string, alt: string, titulo: string, texto: string][] = [
   ['hoy', 'La pantalla Hoy con una acción, «Dar una vuelta corta», y los botones Hecho, Iniciar 2 min, Otra y Hoy descanso', 'Por la mañana, una acción', 'Abres y ya sabes por dónde empezar. Si no te sirve, tocas «Otra». Y «Hoy descanso» también vale.'],
   ['enfoque', 'El temporizador con nueve minutos por delante y una planta creciendo', 'Al concentrarte, compañía', 'Un temporizador con lluvia, olas o río. Mientras sigues, crece una planta. Y si lo pones boca abajo, te avisa cuando lo levantas.'],
-  ['crecer', 'La pestaña Crecer, con caminos de un paso al día para elegir', 'Cuando quieras más, un camino', 'Retos de un paso al día, a tu manera. Con Plus, sin límite y con tarjetas de repaso para lo que estudias.'],
+  ['crecer', 'La pestaña Crecer: una meta escrita por la persona, con su camino de piedras y Brote avanzando', 'Siembra tu meta', 'Escribe qué quieres lograr, elige en cuántos días y da un paso cada vez. Si faltas, el camino te espera. Un camino a la vez es gratis; con Plus, todos los que quieras y tarjetas de repaso.'],
   ['progreso', 'El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor', 'De noche, un minuto', 'Anotas cómo estuviste y tres cosas buenas. Con Plus, tu año va tomando color.'],
 ];
 /** La sala de muestra: las mismas plantas unidas que se ven en la app. */
@@ -135,15 +137,19 @@ export function Venta() {
           <p className="entrada">{simulator.note}</p>
         </div>
         <div className="sim tarjeta-anio" data-simulador>
-          <div className="fichas" role="group" aria-label={simulator.aim}>
-            {AIMS.map((a, n) => <button key={a} type="button" aria-pressed={n === 0} data-aim={a}>{simulator.aims[a]}</button>)}
+          <div className="lo-tuyo">
+            <label htmlFor="lo-tuyo">{simulator.ask}</label>
+            <input id="lo-tuyo" type="text" maxLength={LIMITS.name} placeholder={simulator.example} autoComplete="off" />
+          </div>
+          <div className="fichas" role="group" aria-label={simulator.examples}>
+            {IDEAS_ANIO.map((a) => <button key={a.name} type="button" aria-pressed="false">{a.name}</button>)}
           </div>
           <div className="slider">
             <div className="head-line"><label htmlFor="minutos">{simulator.minutes}</label><span className="slider-text" aria-hidden="true">{simulator.each(SIM.start)}</span></div>
             <input id="minutos" type="range" min={SIM.min} max={SIM.max} defaultValue={SIM.start} aria-valuetext={simulator.each(SIM.start)} style={{ '--v': `${((SIM.start - SIM.min) / (SIM.max - SIM.min)) * 100}%` } as React.CSSProperties} />
           </div>
-          <Spans aim="read" minutes={SIM.start} />
-          <p className="menor" data-base>{simulator.basis.read}</p>
+          <Spans of={{ name: '', measure: null }} minutes={SIM.start} />
+          <p className="menor" data-base>{simulator.basis(null, false)}</p>
         </div>
       </section>
 

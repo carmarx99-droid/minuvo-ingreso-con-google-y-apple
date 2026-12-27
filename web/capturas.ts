@@ -7,7 +7,7 @@ import { historial, llenar } from '../e2e/progreso-datos.ts';
  * Corre después de una prueba de navegador, que deja listo un teléfono con Plus: `npm run preview` y node web/capturas.ts <carpeta>
  */
 const [carpeta = '/tmp'] = process.argv.slice(2);
-const navegador = await chromium.launch({ channel: 'chrome' });
+const navegador = await chromium.launch(process.env['CI'] ? {} : { channel: 'chrome' });
 for (const tema of ['light', 'dark'] as const) {
   const contexto = await navegador.newContext({ baseURL: 'http://localhost:4173/', storageState: 'node_modules/.cache/plus.json', viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, hasTouch: true, locale: 'es-CO', timezoneId: 'America/Bogota' });
   await reloj(contexto);
@@ -24,6 +24,15 @@ for (const tema of ['light', 'dark'] as const) {
   await irAProgreso(page);
   await foto('progreso');
   await page.getByRole('navigation').getByRole('button', { name: 'Crecer' }).tap();
+  // Una meta escrita por la persona, con unos días ya caminados.
+  await page.getByLabel('¿Qué quieres lograr?').fill('Correr 5 km');
+  await boton(page, 'Seguir').tap();
+  await boton(page, '14').tap();
+  await page.getByLabel('¿Cuál es tu primer paso?').fill('Trotar hasta el parque');
+  await boton(page, 'Sembrar mi meta').tap();
+  for (let i = 0; i < 4; i++) { await boton(page, 'Hice mi paso').tap(); await boton(page, 'Hacer otro hoy').tap(); }
+  await page.waitForTimeout(6500);
+  await page.evaluate(() => scrollTo(0, 0));
   await foto('crecer');
   await irAEnfoque(page);
   await boton(page, 'Lluvia').tap();

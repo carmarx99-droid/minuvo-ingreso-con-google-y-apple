@@ -24,10 +24,11 @@ const coma = (n: number) => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',
 const semana = (f: { local_date: string }) => f.local_date >= '2026-12-21';
 
 test.describe('tu año con 10 minutos', () => {
-  test('el resultado cambia con el objetivo y los minutos, y se vuelve un hábito', async ({ page }) => {
+  test('Leer e Idioma son guías que se pueden cambiar', async ({ page }) => {
     await enProgreso(page, 'Esencial');
     const plazo = (n: number) => page.locator('.sim-spans li').nth(n);
     await expect(titulo(page, 'Tu año con 10 minutos')).toBeVisible();
+    await boton(page, 'Leer').tap();
     await expect(plazo(2)).toContainText('2.920');
     await expect(page.getByText('Al cabo del año, unos 11 libros y 61 horas de lectura.')).toBeVisible();
     const minutos = page.getByLabel('Minutos al día');
@@ -35,16 +36,43 @@ test.describe('tu año con 10 minutos', () => {
     await minutos.fill('60');
     await expect(titulo(page, 'Tu año con 60 minutos')).toBeVisible();
     await expect(plazo(0)).toContainText('1.440');
-    await boton(page, 'Ejercicio').tap();
-    await expect(plazo(2)).toContainText('1.830');
-    await expect(plazo(2)).toContainText('km');
-    await expect(page.getByText('Estimado caminando a 5 km por hora.')).toBeVisible();
-    await minutos.fill('20');
-    await boton(page, 'Empezar: ejercicio 20 min al día').tap();
-    await expect(page.getByLabel('¿Qué quieres hacer?')).toHaveValue('Moverme 20 min');
+    await minutos.fill('10');
+    await boton(page, 'Cambiar cómo se cuenta').tap();
+    await page.getByLabel('Cuántas').fill('4');
+    await expect(plazo(2)).toContainText('1.460');
+    await expect(page.getByText('Estimado con 4 páginas cada 10 minutos y libros de 250.')).toBeVisible();
+    await page.getByLabel('Cámbiale el nombre a tu gusto').fill('Leer la Biblia');
+    await expect(boton(page, 'Empezar: leer la Biblia 10 min al día')).toBeVisible();
+    await boton(page, 'Volver a la guía').tap();
+    await expect(page.getByLabel('Cámbiale el nombre a tu gusto')).toHaveValue('Leer');
+    await expect(plazo(2)).toContainText('2.920');
+  });
+
+  test('primero lo propio, con su medida, se recuerda y se vuelve un hábito', async ({ page }) => {
+    await enProgreso(page, 'Esencial');
+    const plazo = (n: number) => page.locator('.sim-spans li').nth(n);
+    await expect(plazo(2)).toContainText('horas');
+    await expect(boton(page, /^Empezar:/)).toHaveCount(0); // falta decir qué
+    await page.getByLabel('¿Qué te gustaría hacer un rato cada día?').fill('Tocar guitarra');
+    await page.getByLabel('Minutos al día').fill('22');
+    await expect(page.getByText('Al cabo del año, 134 horas de tocar guitarra.')).toBeVisible();
+    await boton(page, 'Contarlo a mi manera').tap();
+    await page.getByLabel('De qué').fill('canciones');
+    await page.getByLabel('Cada cuántos minutos').fill('30');
+    await expect(plazo(2)).toContainText('268');
+    await expect(plazo(2)).toContainText('canciones');
+    await boton(page, 'Listo').tap();
+    await boton(page, 'Idioma').tap();
+    await boton(page, 'Lo mío').tap();
+    await expect(plazo(2)).toContainText('268'); // probar una guía no borra lo suyo
+    await page.reload();
+    await irAProgreso(page);
+    await expect(page.getByLabel('¿Qué te gustaría hacer un rato cada día?')).toHaveValue('Tocar guitarra');
+    await boton(page, 'Empezar: tocar guitarra 22 min al día').tap();
+    await expect(page.getByLabel('¿Qué quieres hacer?')).toHaveValue('Tocar guitarra 22 min');
     await boton(page, 'Guardar').tap();
     await expect(page.getByRole('dialog')).toBeHidden();
-    expect(await guardado(page, 'items')).toEqual(expect.arrayContaining([expect.objectContaining({ title: 'Moverme 20 min', kind: 'habit' })]));
+    expect(await guardado(page, 'items')).toEqual(expect.arrayContaining([expect.objectContaining({ title: 'Tocar guitarra 22 min', kind: 'habit' })]));
   });
 });
 

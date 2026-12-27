@@ -342,8 +342,9 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   const goToQuest = (id: QuestId) => {
     if (id === 'review') return push('review');
     if (id === 'path') {
-      const next = sortPaths(data.paths, data.pathSteps, today).active[0] ?? data.paths[0];
-      return next ? seePath(next) : setPanel({ kind: 'path', path: null });
+      const next = sortPaths(data.paths, data.pathSteps, today).active[0];
+      // Sin camino en marcha, la pregunta para sembrar uno está en esta misma pestaña.
+      return next ? seePath(next) : document.querySelector<HTMLInputElement>('.seed input')?.focus();
     }
     const focus = id === 'focus' || id === 'breathe' || id === 'routine';
     goTo(focus ? 'focus' : 'today');
@@ -428,9 +429,9 @@ export function App({ opened = null }: { opened?: Opened | null }) {
                     onClose={() => { session.close(); setTarget(undefined); if (run.level === 'micro') goTo('today'); }} />
                 : <Focus data={data} wilted={wilted} target={aim} onTarget={() => setPanel({ kind: 'target' })} onPage={push} />)
               : tab === 'grow' ? <Grow today={today} data={data} style={look.style} quests={quests} onPath={seePath} onNewPath={() => setPanel({ kind: 'path', path: null })}
-                  onNewCards={newCards} onPage={push} onPostcard={seePostcard} onQuest={goToQuest} />
+                  onNewCards={newCards} onPage={push} onPostcard={seePostcard} onQuest={goToQuest} onPlan={() => push('plan')} />
               : tab === 'progress' ? <Progress today={today} data={data} onPage={push} onIdentity={(identity) => setPanel({ kind: 'identity', identity })}
-                  onHabit={(aim, minutes) => setPanel({ kind: 'item', item: null, start: { kind: 'habit', title: es.simulatorHabits[aim], full: `${es.simulatorHabits[aim]} ${minutes} min`, weekdays: [0, 1, 2, 3, 4, 5, 6], minutes } })} />
+                  onHabit={(name, minutes) => setPanel({ kind: 'item', item: null, start: { kind: 'habit', title: name, full: `${name} ${minutes} min`, weekdays: [0, 1, 2, 3, 4, 5, 6], minutes } })} />
               : tab === 'more' ? <More today={today} timeZone={clock.timeZone} data={data} look={look} onPage={push} onInbox={inbox} onDress={dress} />
                 : <Today key={today} today={today} time={time} data={data} style={look.style} wilted={wilted} scene={look.scene} onAdd={add} onDress={dress} onEdit={edit}
                     onMission={() => setPanel({ kind: 'mission' })} onInbox={inbox} evening={evening} onEvening={setEvening}

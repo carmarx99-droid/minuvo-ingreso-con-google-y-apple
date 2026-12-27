@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { LIBRARY } from '../../content/library.ts';
 import type { Sound } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
+import { simulator } from '../../i18n/simulator.ts';
 import { play, prepare, silence, useSound } from '../../session/sound.ts';
 import { BoltIcon, CalendarIcon, CardsIcon, CheckIcon, PiecesIcon } from '../../ui/icons.tsx';
 import { Plant } from '../../ui/Plant.tsx';
@@ -110,7 +111,7 @@ export function Growth({ active }: DemoProps) {
             </g>
           ))}
         </svg>
-      ) : <Simulator fixed="read" />}
+      ) : <Simulator of={simulator.guides.read} />}
       {view === 'year' && (
         <>
           <p className="note">{t.progress.yearNote}</p>

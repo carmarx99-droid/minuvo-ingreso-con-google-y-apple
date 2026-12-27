@@ -1,29 +1,60 @@
-import type { Aim, Outcome, Span } from '../domain/simulator.ts';
+import type { Activity, Pace, Outcome, PlanId, Span } from '../domain/simulator.ts';
 
 const number = (n: number) => new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(n);
+/** Va en medio de una frase: «Tocar guitarra» pasa a «tocar guitarra», y una sigla se queda como está. */
+const inside = (name: string) => { const n = name.trim(); return /^\p{Lu}\p{Lu}/u.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1); };
+const minutesText = (n: number) => (n === 1 ? 'cada minuto' : `cada ${number(n)} minutos`);
+
 /** Aparte de `es.ts`: también los usa la página de venta, que no carga la app. */
 export const simulator = {
   title: (minutes: number) => `Tu año con ${minutes} minutos`,
-  note: 'Mueve el tiempo y mira a dónde llega algo pequeño que se repite.',
+  note: 'Escribe lo tuyo, mueve el tiempo y mira a dónde llega algo pequeño que se repite.',
   aim: 'Qué quieres hacer',
-  aims: { read: 'Leer', language: 'Idioma', move: 'Ejercicio', meditate: 'Meditar', create: 'Crear' } satisfies Record<Aim, string>,
+  plans: { own: 'Lo mío', read: 'Leer', language: 'Idioma' } satisfies Record<PlanId, string>,
+  ask: '¿Qué te gustaría hacer un rato cada día?',
+  askGuide: 'Cámbiale el nombre a tu gusto',
+  example: 'Tocar guitarra',
+  examples: 'Ejemplos para empezar',
+  /** Para tocar y cambiar. Las que tienen una medida conocida ya la traen. */
+  ideas: [
+    { name: 'Tocar guitarra', measure: null },
+    { name: 'Caminar', measure: { count: 5, every: 60, unit: 'km' } },
+    { name: 'Meditar', measure: { count: 6, every: 1, unit: 'respiraciones' } },
+    { name: 'Estar con mis hijos', measure: null },
+    { name: 'Escribir', measure: { count: 15, every: 1, unit: 'palabras' } },
+    { name: 'Dibujar', measure: { count: 1, every: 30, unit: 'dibujos' } },
+    { name: 'Hacer ejercicio', measure: null },
+    { name: 'Cocinar algo nuevo', measure: { count: 1, every: 60, unit: 'recetas' } },
+    { name: 'Montar mi negocio', measure: null },
+  ] satisfies Activity[] as Activity[],
+  guides: {
+    read: { name: 'Leer', measure: { count: 8, every: 10, unit: 'páginas' } },
+    language: { name: 'Practicar otro idioma', measure: { count: 5, every: 10, unit: 'palabras' } },
+  } satisfies Record<Exclude<PlanId, 'own'>, Activity>,
   minutes: 'Minutos al día',
   each: (minutes: number) => `${minutes} min`,
   spans: { month: 'En 1 mes', half: 'En 6 meses', year: 'En 1 año' } satisfies Record<Span, string>,
-  units: { read: 'páginas', language: 'palabras', move: 'km', meditate: 'respiraciones', create: 'palabras' } satisfies Record<Aim, string>,
-  story: (aim: Aim, { hours, whole }: Outcome): string => {
-    const time = `${number(hours)} horas`;
-    if (aim === 'read') return whole ? `Al cabo del año, unos ${whole} libros y ${time} de lectura.` : `Al cabo del año, ${time} de lectura.`;
-    if (aim === 'create') return whole ? `Al cabo del año, un borrador del largo de ${whole === 1 ? 'una novela corta' : `${whole} novelas cortas`}.` : `Al cabo del año, ${time} dedicadas a lo tuyo.`;
-    return `Al cabo del año, ${time} ${{ language: 'de práctica', move: 'en movimiento', meditate: 'de calma' }[aim]}.`;
+  unit: (measure: Pace | null) => measure?.unit ?? 'horas',
+  story: (name: string, measure: Pace | null, { hours, main, books }: Outcome): string => {
+    const time = `${number(hours)} horas`, what = inside(name);
+    if (books) return `Al cabo del año, unos ${books} ${books === 1 ? 'libro' : 'libros'} y ${time} de lectura.`;
+    if (!what) return `Al cabo del año, ${time} para lo que tú elijas.`;
+    return measure ? `Al cabo del año, cerca de ${number(main)} ${measure.unit} y ${time} de ${what}.` : `Al cabo del año, ${time} de ${what}.`;
   },
-  basis: {
-    read: 'Estimado con 8 páginas cada 10 minutos y libros de 250.',
-    language: 'Estimado con 5 palabras nuevas cada 10 minutos, contando lo que repasas.',
-    move: 'Estimado caminando a 5 km por hora.',
-    meditate: 'Estimado con 6 respiraciones por minuto.',
-    create: 'Estimado con 15 palabras por minuto, sin corregir.',
-  } satisfies Record<Aim, string>,
-  start: (aim: Aim, minutes: number) => `Empezar: ${simulator.aims[aim].toLowerCase()} ${minutes} min al día`,
+  basis: (measure: Pace | null, books: boolean) => (measure
+    ? `Estimado con ${number(measure.count)}${measure.count === 1 ? '' : ` ${measure.unit}`} ${minutesText(measure.every)}${books ? ' y libros de 250' : ''}.`
+    : 'Solo cuenta el tiempo: esos minutos, todos los días.'),
+  pace: 'Cambiar cómo se cuenta',
+  paceAdd: 'Contarlo a mi manera',
+  paceHint: 'Por ejemplo: 1 canción cada 60 minutos.',
+  count: 'Cuántas',
+  unitLabel: 'De qué',
+  unitExample: 'canciones',
+  every: 'Cada cuántos minutos',
+  onlyHours: 'Contar solo horas',
+  ready: 'Listo',
+  reset: 'Volver a la guía',
+  start: (name: string, minutes: number) => `Empezar: ${inside(name)} ${minutes} min al día`,
+  inside,
   number,
 };

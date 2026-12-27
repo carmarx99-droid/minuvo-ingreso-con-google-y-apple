@@ -22,8 +22,8 @@ test.describe('el plan', () => {
   test('gratis queda Hoy completo, y Plus solo se ofrece en Más', async ({ browser }) => {
     const page = await telefono(browser, VENTA);
     await primeraAccion(page);
-    expect(await barra(page)).toEqual(['Hoy', 'Enfoque', 'Más']);
-    for (const pestana of ['Hoy', 'Enfoque']) {
+    expect(await barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
+    for (const pestana of ['Hoy', 'Enfoque', 'Crecer']) {
       await page.getByRole('navigation').getByRole('button', { name: pestana }).tap();
       await expect(page.getByRole('main')).toBeVisible();
       await expect(page.getByText(/Plus|precio|comprar/i)).toHaveCount(0);
@@ -46,7 +46,7 @@ test.describe('el plan', () => {
     await page.getByRole('radio', { name: /Plan mensual/ }).tap();
     await expect(page.getByRole('link', { name: 'Continuar con el plan mensual' })).toHaveAttribute('href', 'https://pay.hotmart.com/prueba?off=mensual');
     await expect(page.getByText(/US\$6\.99 cada mes hasta que canceles/)).toBeVisible();
-    await expect(page.getByText('Tus caminos')).toBeVisible();
+    await expect(page.getByText('Repaso', { exact: true })).toBeVisible();
     await expect(page.getByText('Temporizador', { exact: true })).toHaveCount(0);
     await page.getByRole('banner').getByRole('button', { name: 'Más' }).tap();
     await boton(page, /^Elegir uno por uno/).tap();
@@ -97,7 +97,7 @@ test.describe('el plan', () => {
     await hotmart(purchase('PURCHASE_REFUNDED', { day: 351, tx, email: correo, status: 'REFUNDED' }));
     await irA(page, /^Cuenta/);
     await boton(page, 'Sincronizar ahora').tap();
-    await expect.poll(() => barra(page)).toEqual(['Hoy', 'Enfoque', 'Más']);
+    await expect.poll(() => barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
     await irAPlus(page);
     await expect(page.getByText('Tu compra se devolvió. Lo que guardaste sigue aquí.')).toBeVisible();
     expect(await guardado(page, 'goals')).toHaveLength(1);
@@ -176,7 +176,7 @@ test.describe('el plan', () => {
     await expect.poll(() => barra(page)).toContain('Crecer');
     await boton(page, 'Cerrar sesión').tap();
     await boton(page, 'Dejar mis datos en este teléfono').tap();
-    await expect.poll(() => barra(page)).toEqual(['Hoy', 'Enfoque', 'Más']);
+    await expect.poll(() => barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
     expect(await guardado(page, 'items')).toHaveLength(1);
   });
 
@@ -204,7 +204,7 @@ test.describe('el plan', () => {
 test('sin los enlaces de Hotmart el botón avisa con calma y nada se rompe', async ({ browser }) => {
   const page = await telefono(browser);
   await primeraAccion(page);
-  expect(await barra(page)).toEqual(['Hoy', 'Enfoque', 'Más']);
+  expect(await barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
   await irAPlus(page);
   await page.getByRole('radio', { name: /Plan mensual/ }).tap();
   await boton(page, 'Continuar con el plan mensual').tap();

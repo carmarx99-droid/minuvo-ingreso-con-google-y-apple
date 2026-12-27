@@ -1,14 +1,19 @@
+import { useState } from 'react';
 import type { AnyPath, AppData } from '../../data/hooks.ts';
 import {
-  addDays, BATCH, daysBetween, dueCards, minutesFor, pathView, POSTCARDS, questsDone, sortPaths,
+  addDays, BATCH, daysBetween, dueCards, mayStart, minutesFor, pathView, POSTCARDS, questsDone, sortPaths,
   type LocalDate, type Postcard, type Quest, type QuestId, type Style,
 } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { Button } from '../../ui/Button.tsx';
 import { CheckIcon, MailIcon } from '../../ui/icons.tsx';
+import { Petals } from '../../ui/Petals.tsx';
 import { PostcardArt } from '../../ui/postcards.tsx';
 import { Row } from '../../ui/Row.tsx';
+import { useRise } from '../../ui/useRise.ts';
 import { PathCard, pathKey } from './PathCard.tsx';
+import { Sample } from './Sample.tsx';
+import { Seed } from './Seed.tsx';
 
 export type GrowPage = 'path' | 'review' | 'cards' | 'postcards' | 'anki';
 export interface GrowProps {
@@ -22,10 +27,11 @@ export interface GrowProps {
   onPage: (page: GrowPage) => void;
   onPostcard: (postcard: Postcard) => void;
   onQuest: (id: QuestId) => void;
+  onPlan: () => void;
 }
 
 /** La pestaña Crecer. Muestra solo los módulos encendidos. */
-export function Grow({ today, data, style, quests, onPath, onNewPath, onNewCards, onPage, onPostcard, onQuest }: GrowProps) {
+export function Grow({ today, data, style, quests, onPath, onNewPath, onNewCards, onPage, onPostcard, onQuest, onPlan }: GrowProps) {
   const { active } = data;
   const fresh = active.has('postcards') ? data.postcards.find((p) => !p.seen) : undefined;
   return (
@@ -39,30 +45,44 @@ export function Grow({ today, data, style, quests, onPath, onNewPath, onNewCards
           </div>
         </section>
       )}
-      {active.has('paths') && <Paths today={today} data={data} onPath={onPath} onNew={onNewPath} />}
+      {active.has('paths') && <Paths today={today} data={data} onPath={onPath} onNew={onNewPath} onPlan={onPlan} />}
       {active.has('review') && <Review today={today} data={data} onPage={onPage} onNew={onNewCards} />}
       {active.has('postcards') && <Travel today={today} data={data} quests={quests} onPage={onPage} onPostcard={onPostcard} onQuest={onQuest} />}
     </main>
   );
 }
 
-function Paths({ today, data, onPath, onNew }: { today: LocalDate; data: AppData; onPath: GrowProps['onPath']; onNew: () => void }) {
+/** Primero lo de la persona: su camino en marcha, o la pregunta para sembrar uno. Los ejemplos esperan cerrados. */
+function Paths({ today, data, onPath, onNew, onPlan }: { today: LocalDate; data: AppData; onPath: GrowProps['onPath']; onNew: () => void; onPlan: () => void }) {
   const t = es.paths;
+  const [more, setMore] = useState(false);
+  const [examples, setExamples] = useState(false);
   const { active, rest } = sortPaths(data.paths, data.pathSteps, today);
   const [first, ...others] = active;
+  const own = rest.filter((p) => p.id !== null), untouched = rest.filter((p) => p.id === null);
+  const free = mayStart(active, null, data.locked);
+  const party = useRise(own.filter((p) => pathView(p, data.pathSteps, today).finished).length);
   const value = (p: AnyPath) => {
     const view = pathView(p, data.pathSteps, today);
     if (p.started_on === null) return view.count ? t.count(view.count, view.steps.length) : t.startValue;
     return view.next ? t.day(view.next.day, view.steps.length) : t.finished;
   };
+  const row = (p: AnyPath) => <Row key={pathKey(p)} title={p.name} {...(p.id === null ? { note: p.note } : {})} value={value(p)} onOpen={() => onPath(p)} />;
   return (
-    <section>
+    <section className="trail-box">
       <h2 className="quiet-head">{t.title}</h2>
-      {first?.id ? <PathCard key={first.id} path={{ ...first, id: first.id }} data={data} today={today} onOpen={() => onPath(first)} /> : <p className="note">{t.intro}</p>}
+      {party > 0 && <Petals key={party} />}
+      {first?.id && <PathCard key={first.id} path={{ ...first, id: first.id }} data={data} today={today} onOpen={() => onPath(first)} />}
+      {free && (!first || more) && <Seed data={data} today={today} more={first !== undefined} onSown={() => setMore(false)} />}
       <ul className="group">
-        {[...others, ...rest].map((p) => <Row key={pathKey(p)} title={p.name} {...(first ? {} : { note: p.note || t.length(p.steps.length) })} value={value(p)} onOpen={() => onPath(p)} />)}
-        <Row title={t.create} onOpen={onNew} />
+        {/* Los que quedaron de cuando había Plus esperan aquí, con todo lo suyo. */}
+        {others.map((p) => (data.locked ? <Row key={pathKey(p)} title={p.name} value={es.plan.title} onOpen={onPlan} /> : row(p)))}
+        {own.map(row)}
+        {free && first && !more && <Row title={t.seed.askMore} onOpen={() => setMore(true)} />}
+        {free ? <Row title={t.create} note={t.createNote} onOpen={onNew} /> : <Row title={t.moreTitle} value={es.plan.title} onOpen={onPlan} />}
+        {untouched.length > 0 && <Row title={t.examples} onOpen={() => setExamples(!examples)} expanded={examples}><p className="note">{t.examplesNote}</p></Row>}
       </ul>
+      {examples && <ul className="group seed-in" aria-label={t.examplesLabel}>{untouched.map(row)}</ul>}
     </section>
   );
 }
@@ -74,7 +94,7 @@ function Review({ today, data: { active, cards, reviews }, onPage, onNew }: { to
   return (
     <section>
       <h2 className="quiet-head">{t.title}</h2>
-      {cards.length === 0 && <p className="note">{t.empty}</p>}
+      {cards.length === 0 && <Sample />}
       <ul className="group">
         {due > 0 && <Row title={t.due(due)} value={t.time(minutesFor(due))} onOpen={() => onPage('review')} />}
         {cards.length > 0 && due === 0 && <Row title={t.none} note={t.next(t.in(daysBetween(today, next)))} />}

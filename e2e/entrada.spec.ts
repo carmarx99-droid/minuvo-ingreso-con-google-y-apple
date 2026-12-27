@@ -189,7 +189,7 @@ test.describe('planes', () => {
     await boton(page, 'Continuar con el plan mensual').tap();
     await boton(page, 'Seguir con lo gratis').tap();
     await enHoy(page);
-    await expect(page.getByRole('navigation').getByRole('button')).toHaveText(['Hoy', 'Enfoque', 'Más']);
+    await expect(page.getByRole('navigation').getByRole('button')).toHaveText(['Hoy', 'Enfoque', 'Crecer', 'Más']);
   });
 
   test('quien ya compró lo dice y llega a su plan', async ({ browser }) => {

@@ -1,8 +1,8 @@
 import type { Instant } from './model.ts';
 import { activeModules, type ModuleId, type ModulePrefs } from './modules.ts';
 
-/** Lo que nunca se cobra: Hoy entero, el temporizador y Respira. Tareas, hábitos, copia y cuenta no son módulos: también son gratis. */
-export const FREE: ReadonlySet<ModuleId> = new Set(['coach', 'mission', 'closing', 'inbox', 'timer', 'breathe']);
+/** Lo que nunca se cobra: Hoy entero, el temporizador, Respira y un camino a la vez (`mayStart`). Tareas, hábitos, copia y cuenta no son módulos: también son gratis. */
+export const FREE: ReadonlySet<ModuleId> = new Set(['coach', 'mission', 'closing', 'inbox', 'timer', 'breathe', 'paths']);
 
 /** Lo que el servidor dice de una compra. Se guarda en el teléfono para que sirva sin internet. */
 export interface Plan {
@@ -35,3 +35,7 @@ export function openModules(prefs: ModulePrefs, locked: boolean): ReadonlySet<Mo
   const on = activeModules(prefs);
   return locked ? new Set([...on].filter((id) => FREE.has(id))) : on;
 }
+
+/** Gratis hay un camino en marcha a la vez; terminarlo o dejarlo para después abre lugar para otro. Con Plus, los que quiera. */
+export const mayStart = (active: readonly { id: string | null }[], id: string | null, locked: boolean): boolean =>
+  !locked || active.every((p) => p.id !== null && p.id === id);

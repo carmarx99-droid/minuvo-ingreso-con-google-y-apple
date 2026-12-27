@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addDays, answer, dueCards, isSameEveryDay, MODULES, parseCards, pathView, POSTCARDS, postcardFor, questsDone, questsOf, sortPaths,
+  addDays, answer, dueCards, isSameEveryDay, MODULES, parseCards, pathView, POSTCARDS, postcardFor, questsDone, questsOf, reword, sortPaths, sow, stretches, waited,
   type CardAnswer, type DayFacts, type ModuleId, type PathStepDone, type PostcardId,
 } from './index.ts';
 
@@ -37,6 +37,34 @@ describe('caminos', () => {
     expect(isSameEveryDay([step('a', 'Caminar'), step('b', 'Caminar')])).toBe(true);
     expect(isSameEveryDay([step('a', 'Caminar'), { ...step('b', 'Caminar'), why: 'x' }])).toBe(false);
     expect(isSameEveryDay([step('a', 'Caminar')])).toBe(false);
+  });
+});
+
+describe('sembrar una meta', () => {
+  it('al volver después de faltar se le recibe; al día siguiente, terminado o sin empezar, no', () => {
+    const at = (started_on: string | null, done: ReturnType<typeof did>[]) => { const p = path(['a', 'b'], started_on); return waited(p, pathView(p, done, HOY), HOY); };
+    expect(at('2026-12-20', [])).toBe(true);
+    expect(at('2026-12-20', [did('a', '2026-12-23')])).toBe(true);
+    expect(at('2026-12-20', [did('a', '2026-12-24')])).toBe(false);
+    expect(at(HOY, [])).toBe(false);
+    expect(at(null, [])).toBe(false);
+    expect(at('2026-12-01', [did('a', '2026-12-02'), did('b', '2026-12-03')])).toBe(false);
+  });
+  it('junta los días seguidos que piden lo mismo', () => {
+    const parts = stretches([step('a', 'Correr'), step('b', 'Correr'), step('c', 'Descansar'), step('d', 'Correr')]);
+    expect(parts.map((p) => [p.from, p.steps.length])).toEqual([[1, 2], [3, 1], [4, 1]]);
+  });
+  it('el primer paso se repite cada día, entre 1 y 60 días', () => {
+    expect(sow('  Correr 1 km ', 21)).toHaveLength(21);
+    expect(sow('Correr 1 km', 21)[20]).toEqual({ title: 'Correr 1 km', action: '', why: '' });
+    expect([sow('x', 0).length, sow('x', 900).length]).toEqual([1, 60]);
+  });
+  it('cambiar lo que sigue no toca lo hecho y vale para los días que vienen', () => {
+    const steps = [step('a', 'Correr'), step('b', 'Correr'), step('c', 'Correr')];
+    expect(reword(steps, 'b', ' Correr 2 km ', new Set(['a'])).map((s) => s.title)).toEqual(['Correr', 'Correr 2 km', 'Correr 2 km']);
+    expect(reword(steps, 'b', '   ', new Set(['a']))).toEqual(steps);
+    expect(reword(steps, 'b', 'X', new Set(['a', 'c'])).map((s) => s.title)).toEqual(['Correr', 'X', 'Correr']);
+    expect(reword([step('a'), step('b'), step('c')], 'b', 'X', new Set()).map((s) => s.title)).toEqual(['a', 'X', 'c']);
   });
 });
 

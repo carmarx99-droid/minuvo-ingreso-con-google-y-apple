@@ -48,3 +48,18 @@
   font-weight: 600;
   text-wrap: pretty;
 }
+.sim-mine,
+.sim-pace {
+  display: grid;
+  gap: 10px;
+}
+.sim-pace {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-control);
+}
+.sim-pace-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  gap: 10px;
+}

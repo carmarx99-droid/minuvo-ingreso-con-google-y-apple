@@ -56,7 +56,7 @@ test('busca un correo, le da Plus, lo extiende y lo quita sin borrar nada', asyn
   const pestanas = () => clienta.getByRole('navigation').getByRole('button').allTextContents();
   const sincroniza = async () => { await irA(clienta, /^Cuenta/); await boton(clienta, 'Sincronizar ahora').tap(); await alDia(clienta); };
   // Sigue con el almacenamiento de Plus de las pruebas hasta la primera sincronización.
-  await expect.poll(pestanas).toEqual(['Hoy', 'Enfoque', 'Más']);
+  await expect.poll(pestanas).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
 
   await enPanel(panel);
   await busca(panel, 'ab');
@@ -88,7 +88,7 @@ test('busca un correo, le da Plus, lo extiende y lo quita sin borrar nada', asyn
   await panel.getByRole('dialog').getByRole('button', { name: 'Quitar Plus' }).tap();
   await expect(ficha.getByText('Sin Plus')).toBeVisible();
   await sincroniza();
-  await expect.poll(pestanas).toEqual(['Hoy', 'Enfoque', 'Más']);
+  await expect.poll(pestanas).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
   expect(await guardado(clienta, 'items')).toHaveLength(1);
   await irA(clienta, /^Plus/);
   await expect(clienta.getByText('Tu acceso a Plus se cerró. Lo que guardaste sigue aquí.')).toBeVisible();

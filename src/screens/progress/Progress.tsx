@@ -1,13 +1,11 @@
 import { useMemo } from 'react';
 import type { AppData } from '../../data/hooks.ts';
-import { featuredWeek, indexPast, weekView, type Aim, type Identity, type LocalDate } from '../../domain/index.ts';
+import { featuredWeek, indexPast, weekView, type Identity, type LocalDate } from '../../domain/index.ts';
 import { dateRange, es } from '../../i18n/es.ts';
-import { simulator } from '../../i18n/simulator.ts';
 import { PlayIcon } from '../../ui/icons.tsx';
-import { Button } from '../../ui/Button.tsx';
 import { Row } from '../../ui/Row.tsx';
-import { Simulator } from '../../ui/Simulator.tsx';
 import { Identities } from './Identity.tsx';
+import { MyYear } from './MyYear.tsx';
 import { Patterns } from './Patterns.tsx';
 import { RhythmCard } from './Rhythm.tsx';
 import { Year } from './Year.tsx';
@@ -19,7 +17,7 @@ export interface ProgressProps {
   onPage: (page: ProgressPage) => void;
   onIdentity: (identity: Identity | null) => void;
   /** Convierte lo simulado en un hábito. */
-  onHabit: (aim: Aim, minutes: number) => void;
+  onHabit: (name: string, minutes: number) => void;
 }
 
 /** La pestaña Progreso. Solo lee: resume lo que producen las otras. Muestra los módulos encendidos. */
@@ -41,7 +39,7 @@ export function Progress({ today, data, onPage, onIdentity, onHabit }: ProgressP
       {active.has('simulator') && (
         <section>
           <div className="card">
-            <Simulator onStart={(aim, minutes) => <Button wide onPress={() => onHabit(aim, minutes)}>{simulator.start(aim, minutes)}</Button>} />
+            <MyYear onHabit={onHabit} />
           </div>
         </section>
       )}

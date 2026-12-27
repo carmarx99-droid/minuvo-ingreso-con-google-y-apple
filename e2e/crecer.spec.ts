@@ -9,6 +9,17 @@ async function enCrecer(page: Page, nivel: 'Esencial' | 'Completa' = 'Esencial')
   if (nivel !== 'Esencial') await irA(page, nivel);
   await irACrecer(page);
 }
+const ejemplos = (page: Page) => boton(page, '¿Sin ideas? Mira ejemplos').tap();
+const crear = (page: Page) => boton(page, /^Crear un camino/).tap();
+/** Las tres preguntas, de principio a fin. */
+async function siembra(page: Page, meta: string, dias: string, paso: string) {
+  await page.getByLabel(/^¿Qué (más )?quieres lograr\?$/).fill(meta);
+  await boton(page, 'Seguir').tap();
+  await boton(page, dias).tap();
+  await page.getByLabel('¿Cuál es tu primer paso?').fill(paso);
+  await boton(page, 'Sembrar mi meta').tap();
+  await expect(page.getByRole('status').getByText('Meta sembrada')).toBeVisible();
+}
 const pasos = async (page: Page) => (await guardado<{ step_id: string; local_date: string; deleted_at: string | null }>(page, 'path_steps')).filter((s) => s.deleted_at === null);
 const dia = (n: number) => `2026-12-${n}T10:00:00-05:00`;
 
@@ -38,11 +49,12 @@ test.describe('la pestaña', () => {
 test.describe('caminos', () => {
   test('un paso al día; faltar tres días no lo reinicia', async ({ page }) => {
     await enCrecer(page);
+    await ejemplos(page);
     await boton(page, /^Constancia sin culpa/).tap();
     await boton(page, 'Empezar este camino').tap();
     await page.goBack();
     await expect(page.getByRole('heading', { name: 'Elegir uno' })).toBeVisible();
-    await expect(page.locator('main .btn[data-kind=primary]')).toHaveCount(1);
+    await expect(page.locator('main .btn[data-kind=primary]')).toHaveCount(1); // sembrar otro espera plegado
     await boton(page, 'Hice mi paso').tap();
     await expect(page.getByText('Mañana sigue: cuándo y dónde')).toBeVisible();
     await expect(boton(page, 'Hice mi paso')).toHaveCount(0);
@@ -61,6 +73,7 @@ test.describe('caminos', () => {
 
   test('editar textos, orden y duración conserva los pasos hechos', async ({ page }) => {
     await enCrecer(page);
+    await ejemplos(page);
     await boton(page, /^Recuperar la atención/).tap();
     await boton(page, 'Empezar este camino').tap();
     await boton(page, 'Hice mi paso').tap();
@@ -86,12 +99,13 @@ test.describe('caminos', () => {
     await page.reload();
     await irACrecer(page);
     await expect(boton(page, /^Menos teléfono 1 de 7 pasos/)).toBeVisible();
+    await ejemplos(page);
     await expect(boton(page, /^Recuperar la atención/)).toHaveCount(0); // el ejemplo es el mismo, cambiado
   });
 
   test('se crea uno propio de 30 días con un solo texto, y luego se puede variar', async ({ page }) => {
     await enCrecer(page);
-    await boton(page, 'Crear un camino').tap();
+    await crear(page);
     await boton(page, 'Guardar y empezar').tap();
     await expect(page.getByText('Escribe un nombre.')).toBeVisible();
     await expect(page.getByText('Escribe qué harás.')).toBeVisible();
@@ -103,7 +117,7 @@ test.describe('caminos', () => {
     await expect(boton(page, /^Caminar cada día Día 1 de 30/)).toBeVisible();
     await boton(page, 'Hice mi paso').tap();
     await boton(page, /^Caminar cada día/).tap();
-    await expect(page.locator('.dots i')).toHaveCount(30);
+    await expect(page.locator('.trail .stone')).toHaveCount(30);
     await expect(page.getByRole('heading', { name: 'Los pasos' })).toHaveCount(0); // treinta filas iguales no dicen nada
     await boton(page, 'Editar').tap();
     await page.getByLabel('Cuántos días').selectOption('3');
@@ -119,7 +133,7 @@ test.describe('caminos', () => {
 
   test('se termina, se repite, se deja para después y se quita, siempre con vuelta atrás', async ({ page }) => {
     await enCrecer(page);
-    await boton(page, 'Crear un camino').tap();
+    await crear(page);
     await page.getByLabel('Nombre').fill('Corto');
     await page.getByLabel('¿Qué harás cada día?').fill('Respirar');
     await page.getByLabel('Cuántos días').selectOption('2');
@@ -145,18 +159,97 @@ test.describe('caminos', () => {
     await boton(page, 'Deshacer').tap();
     await expect(boton(page, /^Corto.*1 de 2 pasos$/)).toBeVisible();
     // Un ejemplo quitado no vuelve solo.
+    await ejemplos(page);
     await boton(page, /^Volver a un idioma/).tap();
     await boton(page, 'Editar').tap();
     await boton(page, 'Quitar').tap();
     await expect(page.getByRole('heading', { level: 1, name: 'Crecer' })).toBeVisible();
     await page.reload();
     await irACrecer(page);
+    await ejemplos(page);
     await expect(boton(page, /^Constancia sin culpa/)).toBeVisible();
     await expect(boton(page, /^Volver a un idioma/)).toHaveCount(0);
   });
 });
 
+test.describe('sembrar una meta', () => {
+  test('tres preguntas con lo de la persona, un paso al día y lo que sigue se cambia', async ({ page }) => {
+    await enCrecer(page);
+    await expect(boton(page, 'Seguir')).toHaveCount(0);
+    await boton(page, 'Hablar inglés sin pena').tap(); // un ejemplo llena el campo, y se puede cambiar
+    await expect(page.getByLabel('¿Qué quieres lograr?')).toHaveValue('Hablar inglés sin pena');
+    await page.getByLabel('¿Qué quieres lograr?').fill('Hablar inglés con mi jefe');
+    await boton(page, 'Seguir').tap();
+    await boton(page, '7').tap();
+    await expect(boton(page, 'Sembrar mi meta')).toHaveCount(0); // el primer paso lo dice la persona
+    await boton(page, 'Di tres palabras en voz alta').tap();
+    await boton(page, 'Sembrar mi meta').tap();
+    await expect(boton(page, /^Hablar inglés con mi jefe Día 1 de 7/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Di tres palabras en voz alta' })).toBeVisible();
+    await expect(page.locator('.trail .stone')).toHaveCount(7);
+    await expect(page.locator('.trail-pet')).toHaveCount(1);
+    await boton(page, 'Hice mi paso').tap();
+    await expect(page.locator('.trail .stone[data-on]')).toHaveCount(1);
+    await boton(page, 'Cambiar lo que sigue').tap();
+    await page.getByLabel('¿Qué sigue ahora?').fill('Grabarme un minuto');
+    await boton(page, 'Guardar').tap();
+    await expect(page.getByText('Mañana sigue: grabarme un minuto')).toBeVisible();
+    await boton(page, 'Deshacer').tap();
+    await expect(page.getByText('Mañana sigue: di tres palabras en voz alta')).toBeVisible();
+    await pasaA(page, dia(29));
+    await irACrecer(page);
+    await expect(page.getByText('Aquí te esperaba, justo donde lo dejaste.')).toBeVisible();
+    await expect(boton(page, /^Hablar inglés con mi jefe Día 2 de 7/)).toBeVisible();
+    // Con Plus se puede llevar otro a la vez.
+    await boton(page, '¿Qué más quieres lograr?').tap();
+    await siembra(page, 'Dormir mejor', '14', 'Dejar el teléfono lejos');
+    await expect(boton(page, /^Dormir mejor/)).toBeVisible();
+    await expect(boton(page, /^Hablar inglés con mi jefe/)).toBeVisible();
+    await boton(page, 'Deshacer').tap();
+    await expect(boton(page, /^Dormir mejor/)).toHaveCount(0);
+  });
+});
+
+test.describe('en la versión gratis', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test('hay un camino a la vez; terminarlo o dejarlo para después abre lugar', async ({ page }) => {
+    await primeraAccion(page);
+    await expect(pestanas(page)).toHaveText(['Hoy', 'Enfoque', 'Crecer', 'Más']);
+    await irACrecer(page);
+    await expect(page.getByRole('heading', { name: 'Repaso' })).toHaveCount(0);
+    await siembra(page, 'Correr 5 km', '7', 'Trotar hasta la esquina');
+    await expect(page.getByLabel(/quieres lograr/)).toHaveCount(0);
+    await expect(boton(page, /^Crear un camino/)).toHaveCount(0);
+    // Un ejemplo se puede mirar, pero espera su turno.
+    await ejemplos(page);
+    await boton(page, /^Constancia sin culpa/).tap();
+    await expect(page.getByText(/^Gratis llevas un camino a la vez/)).toBeVisible();
+    await expect(boton(page, 'Empezar este camino')).toHaveCount(0);
+    await page.goBack();
+    await boton(page, 'Hice mi paso').tap();
+    await boton(page, /^Correr 5 km/).tap();
+    await boton(page, 'Dejar para después').tap();
+    await page.goBack();
+    await expect(page.getByLabel('¿Qué quieres lograr?')).toBeVisible();
+    await expect(boton(page, /^Correr 5 km 1 de 7 pasos/)).toBeVisible(); // no se pierde
+    await boton(page, /^Correr 5 km 1 de 7/).tap();
+    await boton(page, 'Empezar este camino').tap();
+    await page.goBack();
+    await boton(page, /^Llevar varios caminos a la vez/).tap();
+    await expect(page.getByRole('heading', { level: 1, name: 'Plus' })).toBeVisible();
+  });
+});
+
 test.describe('repaso', () => {
+  test('sin tarjetas, una de muestra se voltea al tocarla', async ({ page }) => {
+    await enCrecer(page, 'Completa');
+    const muestra = page.locator('.sample-card');
+    const frente = await muestra.innerText();
+    await muestra.tap();
+    await expect(muestra).not.toHaveText(frente);
+    expect(await guardado(page, 'cards')).toEqual([]); // es solo una muestra
+  });
+
   const lineas = 'I changed my mind = Cambié de opinión\nIt depends = Depende\nAs far as I know\tQue yo sepa\nsuelta';
   async function conTarjetas(page: Page) {
     await enCrecer(page, 'Completa');
@@ -337,6 +430,7 @@ test('todo Crecer funciona sin conexión y viaja en la copia', async ({ page, br
   await sinRed(page);
   await page.reload();
   await irACrecer(page);
+  await ejemplos(page);
   await boton(page, /^Preparar una etapa nueva/).tap();
   await boton(page, 'Empezar este camino').tap();
   await boton(page, 'Hice mi paso').tap();
@@ -363,6 +457,7 @@ test('todo Crecer funciona sin conexión y viaja en la copia', async ({ page, br
   await irACrecer(nuevo);
   // Otro teléfono tiene otra identidad: el camino y su paso hecho deben seguir juntos.
   await expect(boton(nuevo, /^Mudanza 1 de 7 pasos/)).toBeVisible();
+  await ejemplos(nuevo);
   await expect(boton(nuevo, /^Preparar una etapa nueva/)).toHaveCount(0);
   await expect(boton(nuevo, 'Tus tarjetas 1')).toBeVisible();
   await otro.close();
@@ -373,12 +468,23 @@ test.describe('accesibilidad', () => {
   async function recorre(page: Page, revisa: (donde: string) => Promise<void>) {
     await enCrecer(page, 'Completa');
     await revisa('crecer vacío');
+    await page.locator('.sample-card').tap();
+    await page.getByLabel('¿Qué quieres lograr?').fill('Aprender a tocar el violonchelo');
+    await boton(page, 'Seguir').tap();
+    await boton(page, '14').tap();
+    await revisa('sembrando, con ideas');
+    await page.getByLabel('¿Cuál es tu primer paso?').fill('Escuchar una canción');
+    await revisa('lista para sembrar');
+    await ejemplos(page);
+    await revisa('ejemplos abiertos');
     await boton(page, /^Recuperar la atención/).tap();
     await expect(page.locator('.pushed')).toBeVisible();
     await revisa('camino sin empezar');
     await boton(page, 'Empezar este camino').tap();
     await revisa('camino');
     await boton(page, 'Hice mi paso').tap();
+    await boton(page, 'Cambiar lo que sigue').tap();
+    await revisa('cambiar lo que sigue');
     await boton(page, 'Poner distancia').tap();
     await revisa('paso hecho');
     await boton(page, 'Editar').tap();
@@ -386,7 +492,7 @@ test.describe('accesibilidad', () => {
     await revisa('editor de camino');
     await boton(page, 'Cerrar').tap();
     await page.goBack();
-    await boton(page, 'Crear un camino').tap();
+    await crear(page);
     await revisa('camino nuevo');
     await boton(page, 'Cerrar').tap();
     await boton(page, 'Agregar tarjetas').tap();

@@ -1,4 +1,4 @@
-import { chromium } from '/home/user/minuvo/node_modules/@playwright/test/index.mjs';
+import { chromium } from '/home/user/minuvo-ingreso-con-google-y-apple/node_modules/@playwright/test/index.mjs';
 const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1080,height:1080}}); await p.goto('http://localhost:4199/estudio.html');
 const f='<style>@font-face{font-family:G;src:url(gabarito.woff2);font-weight:400 900}*{margin:0;box-sizing:border-box}</style>';
 await p.setContent('<base href="http://localhost:4199/">'+f+'<img src=icons/maskable-512.png style="width:1080px;height:1080px;display:block">'); await p.waitForTimeout(500); await p.screenshot({path:'listos/perfil-minuvo.png'});

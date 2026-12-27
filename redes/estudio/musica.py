@@ -1,6 +1,6 @@
 import numpy as np,json,sys,wave
 SR=44100; v=sys.argv[1]; m=json.load(open(f'vid/{v}/t.json')); D=m['dur']; N=int(SR*(D+.1)); L=np.zeros(N);R=np.zeros(N); rng=np.random.default_rng(int(v))
-bpm=[0,96,88,80,72,92,84,100][int(v)]; tr=[0,0,-2,3,-4,2,-3,1][int(v)]; b=60/bpm
+bpm=[0,96,88,80,72,92,84,100,90][int(v)]; tr=[0,0,-2,3,-4,2,-3,1,0][int(v)]; b=60/bpm
 def f(n): return 440*2**((n+tr-69)/12)
 def put(t,s,g,pan=0):
     i=int(t*SR); s=s[:max(0,N-i)]; L[i:i+len(s)]+=s*g*(1-pan)*.7; R[i:i+len(s)]+=s*g*(1+pan)*.7

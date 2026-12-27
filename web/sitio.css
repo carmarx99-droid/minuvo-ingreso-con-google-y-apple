@@ -142,6 +142,10 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .anio h2 { margin-bottom: 14px; }
 .tarjeta-anio { gap: 20px; padding: clamp(20px, 3vw, 32px); border-radius: 26px; background: var(--banda); }
 .tarjeta-anio .fichas button:not([aria-pressed='true']) { background: var(--hoja); }
+.lo-tuyo { display: grid; gap: 8px; }
+.lo-tuyo label { font-weight: 600; font-size: 1.15rem; }
+.lo-tuyo input { width: 100%; min-height: 52px; padding: 12px 16px; border: 1.5px solid var(--control); border-radius: 14px; background: var(--hoja); color: inherit; font: 1.1rem/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.lo-tuyo input::placeholder { color: var(--ink-2); opacity: 1; }
 .sim-unit, .sim-spans .note { color: var(--ink-2); font-size: .94rem; }
 .sim-spans strong { font-family: 'Gabarito', system-ui, sans-serif; font-size: clamp(1.6rem, 1rem + 3vw, 2.4rem); }
 .head-line { display: flex; justify-content: space-between; gap: 12px; }

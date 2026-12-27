@@ -140,6 +140,10 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - «Sin ganas» o «estoy cansado» no crean nada: ofrecen la versión mínima de hoy o respirar.
 
 ## Crecer
+- Empieza por lo de la persona: `Seed.tsx` pregunta qué quiere lograr, en cuántos días y su primer paso. Nada viene escrito; los ejemplos se tocan y se cambian (`ui/Ideas.tsx`, rotan menos de un minuto). Los caminos de ejemplo van plegados en «¿Sin ideas? Mira ejemplos».
+- El primer paso se repite cada día (`sow`). «Cambiar lo que sigue» (`reword`) toca solo lo que falta y pide lo mismo; lo hecho no cambia. Los días iguales seguidos se muestran juntos (`stretches`).
+- El camino dibujado (`Trail.tsx`) es decorativo: el día y los pasos van siempre en texto al lado.
+- Gratis hay un camino en marcha a la vez (`mayStart` en `domain/access.ts`); terminarlo o dejarlo para después abre lugar. Es una regla de la app: la nube guarda los caminos de cualquier cuenta.
 - Un camino avanza por pasos, no por fechas: faltar días no lo reinicia. Lo hecho se une al `id` del paso, así que editar, mover o alargar lo conserva.
 - Repaso: 1, 3, 7, 16, 35 y 70 días. «No la supe» vuelve en la misma tanda; «Me costó», mañana y sin perder lo ganado. Tandas de 20.
 - Misiones (`domain/missions.ts`): hasta tres, salen de la fecha y solo de módulos encendidos, y no cambian durante el día. Una regla nueva declara su `module`.
@@ -155,7 +159,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - La semana va de lunes a domingo. Lunes y martes se muestra la que terminó. Sus láminas no avanzan solas.
 - Los colores del año son `--year-0` a `--year-5`: un solo tono. Todo gráfico se puede leer también como texto.
 
-- El simulador (`domain/simulator.ts`) es una estimación prudente y siempre dice con qué cuenta (`simulator.basis`). Lo comparten Progreso, el recorrido y la página de venta (`web/anio.ts`); sus textos van en `i18n/simulator.ts`.
+- El simulador (`domain/simulator.ts`) empieza por lo que la persona escribe: cuenta horas, o la medida que ella diga. Leer e Idioma son guías que se cambian. Siempre dice con qué cuenta (`simulator.basis`). Lo comparten Progreso (`MyYear.tsx`), el recorrido y la página de venta (`web/anio.ts`); sus textos van en `i18n/simulator.ts`. Lo último probado queda solo en el teléfono (`yearPlan.ts`).
 
 ## Más
 - Calendario: una fecha es algo que pasa; una tarea, algo por hacer. La fecha se dice en Hoy solo ese día, en una línea bajo el encabezado.
@@ -203,7 +207,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Todo cambio queda en `admin_log`.
 
 ## Cobro
-- Gratis: todo Hoy con su cierre, el temporizador y Respira (`FREE`, en `domain/access.ts`). Lo demás pide Plus, también en la base (`plus_open`). Plus se ofrece al final de la entrada, una vez, y en Más; nunca dentro de una acción. Perderlo esconde módulos; no borra ni bloquea la copia de seguridad.
+- Gratis: todo Hoy con su cierre, el temporizador, Respira y un camino a la vez en Crecer (`FREE` y `mayStart`, en `domain/access.ts`). Lo demás pide Plus, también en la base (`plus_open`). Plus se ofrece al final de la entrada, una vez, y en Más; nunca dentro de una acción. Perderlo esconde módulos; no borra ni bloquea la copia de seguridad.
 - Los enlaces de pago los usan la entrada, Más > Plus y el sitio. Si falta uno, `Buy` lo dice y deja seguir; nunca hay un botón muerto. La primera compra en un teléfono confirma los 18 años. Las cuentas del ahorro salen de `domain/prices.ts`, redondeadas en contra.
 - El Pase Fundador es opcional: `founder` y `founder_price` en `launch.ts` o en Administración. Sin enlace no aparece en ninguna parte. En la base es una compra única, sin fecha final.
 - El plan se pregunta con `my_plan()` después de sincronizar y se guarda en `meta.plan`; sin internet vale hasta su fecha.

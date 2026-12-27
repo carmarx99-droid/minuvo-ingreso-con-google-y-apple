@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import type { AnyPath, AppData } from '../../data/hooks.ts';
 import { repo } from '../../data/store.ts';
-import { isSameEveryDay, PATH_DAYS, pathView, type LocalDate, type PathStep, type Tint } from '../../domain/index.ts';
+import { isSameEveryDay, mayStart, PATH_DAYS, pathView, sortPaths, stretches, type LocalDate, type PathStep, type Tint } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Field } from '../../ui/Field.tsx';
 import { CloseIcon, UpIcon } from '../../ui/icons.tsx';
+import { Petals } from '../../ui/Petals.tsx';
 import { Row } from '../../ui/Row.tsx';
 import { Segments } from '../../ui/Segments.tsx';
 import { TintPicker } from '../../ui/TintPicker.tsx';
+import { useRise } from '../../ui/useRise.ts';
 import { useShell } from '../shared.ts';
-import { PathDots, PathToday } from './PathCard.tsx';
+import { PathToday } from './PathCard.tsx';
+import { Trail } from './Trail.tsx';
 
 const t = es.paths;
 
@@ -21,17 +24,20 @@ export function PathPage({ path, data, today, onEdit }: { path: AnyPath; data: A
   const view = pathView(path, data.pathSteps, today);
   const on = path.started_on !== null;
   const { id } = path;
+  const free = mayStart(sortPaths(data.paths, data.pathSteps, today).active, id, data.locked);
+  const party = useRise(view.finished ? 1 : 0);
   const setStarted = (started_on: LocalDate | null) => repo.savePath({ ...path, started_on });
 
   return (
     <main className="page">
-      <section>
+      <section className="trail-box">
         {path.note && <p>{path.note}</p>}
-        <PathDots view={view} path={path} />
+        <Trail view={view} path={path} data={data} />
+        {party > 0 && <Petals key={party} />}
         <p className="note">{on || view.count > 0 ? t.count(view.count, view.steps.length) : t.length(view.steps.length)}</p>
       </section>
       <section className="path-now">
-        {!on ? <Button kind="primary" wide onPress={() => run(() => setStarted(today))}>{t.start}</Button>
+        {!on && !free ? <p className="note">{t.busy}</p> : !on ? <Button kind="primary" wide onPress={() => run(() => setStarted(today))}>{t.start}</Button>
           : view.finished ? <><h2>{t.finishedTitle}</h2><p className="note">{t.finishedNote}</p></>
             : id && <PathToday path={{ ...path, id }} data={data} today={today} heading="h2" />}
       </section>
@@ -39,7 +45,10 @@ export function PathPage({ path, data, today, onEdit }: { path: AnyPath; data: A
         <section>
           <h2 className="quiet-head">{t.steps}</h2>
           <ul className="group">
-            {view.steps.map((s, i) => {
+            {stretches(view.steps).map(({ from, steps: [s, ...same] }) => {
+              if (!s) return null;
+              const i = from - 1;
+              if (same.length) return <Row key={s.id} title={s.title} note={t.span(from, from + same.length)} value={t.count([s, ...same].filter((x) => x.done !== null).length, same.length + 1)} />;
               const now = on && s.id === view.next?.id;
               return (
                 <Row key={s.id} title={s.title}
@@ -64,7 +73,7 @@ export function PathPage({ path, data, today, onEdit }: { path: AnyPath; data: A
       <section>
         <div className="actions">
           <Button onPress={onEdit}>{t.edit}</Button>
-          {id && view.count > 0 && (
+          {id && view.count > 0 && free && (
             <Button onPress={() => run(async () => {
               const undo = await repo.restartPath(id);
               notify(t.restarted, () => run(undo));

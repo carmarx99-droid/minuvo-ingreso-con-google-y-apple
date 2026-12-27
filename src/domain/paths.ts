@@ -1,3 +1,4 @@
+import { daysBetween } from './dates.ts';
 import type { LocalDate, Path, PathStep, PathStepDone, UUID } from './model.ts';
 
 export const PATH_DAYS = 60;
@@ -37,4 +38,38 @@ export function sortPaths<T extends Pick<Path, 'steps' | 'started_on'> & { id: U
   const moved = (p: T) => done.reduce((max, d) => (d.path_id === p.id && d.local_date > max ? d.local_date : max), p.started_on ?? '');
   const on = (p: T) => p.started_on !== null && !pathView(p, done, today).finished;
   return { active: paths.filter(on).sort((a, b) => (moved(a) < moved(b) ? 1 : moved(a) > moved(b) ? -1 : 0)), rest: paths.filter((p) => !on(p)) };
+}
+
+/** Un camino propio nace con el mismo paso todos los días; se va afinando mientras se camina. */
+export const sow = (step: string, days: number): { title: string; action: string; why: string }[] =>
+  Array.from({ length: Math.min(PATH_DAYS, Math.max(1, Math.round(days))) }, () => ({ title: step.trim(), action: '', why: '' }));
+
+/**
+ * Cambia lo que sigue: el paso `id` y los que vienen después mientras pidan lo mismo.
+ * Lo ya hecho no se toca, y en un camino con días distintos cambia solo ese día.
+ */
+export function reword(steps: readonly PathStep[], id: string, title: string, done: ReadonlySet<string>): PathStep[] {
+  const from = steps.findIndex((s) => s.id === id), was = steps[from], text = title.trim();
+  if (!was || !text) return [...steps];
+  const same = (s: PathStep) => s.title === was.title && s.action === was.action && s.why === was.why;
+  const end = steps.findIndex((s, i) => i > from && !same(s));
+  return steps.map((s, i) => (i >= from && (end < 0 || i < end) && !done.has(s.id) ? { ...s, title: text } : s));
+}
+
+/** Pasó más de un día sin un paso: se le recibe sin contarle los días. */
+export function waited({ started_on }: Pick<Path, 'started_on'>, { steps, next }: PathView, today: LocalDate): boolean {
+  if (started_on === null || !next) return false;
+  const last = steps.reduce<LocalDate>((max, s) => (s.done !== null && s.done > max ? s.done : max), started_on);
+  return daysBetween(last, today) > 1;
+}
+
+/** Los pasos seguidos que piden lo mismo, juntos: treinta filas iguales no dicen nada. */
+export function stretches<T extends Pick<PathStep, 'title' | 'action' | 'why'>>(steps: readonly T[]): { from: number; steps: T[] }[] {
+  const out: { from: number; steps: T[] }[] = [];
+  steps.forEach((s, i) => {
+    const last = out.at(-1), one = last?.steps[0];
+    if (last && one && one.title === s.title && one.action === s.action && one.why === s.why) last.steps.push(s);
+    else out.push({ from: i + 1, steps: [s] });
+  });
+  return out;
 }

@@ -1,5 +1,5 @@
 import { daysBetween, type Capture } from '../domain/index.ts';
-import type { AccessoryId, Aim, BuiltId, CoachCue, Energy, Level, Measure, PixelKind, PostcardId, QuestId, SeatState, Sound, TabId, Tint } from '../domain/index.ts';
+import type { AccessoryId, BuiltId, CoachCue, Energy, Level, Measure, PixelKind, PostcardId, QuestId, SeatState, Sound, TabId, Tint } from '../domain/index.ts';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -158,11 +158,12 @@ export const es = {
         ['Cierre del día', true, ['closing']],
         ['Temporizador con sonidos y Boca abajo', true, ['timer']],
         ['Respira', true, ['breathe']],
+        ['Tu meta en Crecer: un camino a la vez', true, ['paths']],
         ['Unirte a un enfoque en grupo', true, []],
         ['Ambientes, paisajes y tu cuenta en varios equipos', true, []],
         ['Crear salas de enfoque en grupo', false, []],
         ['Rutinas guiadas y tu invernadero', false, ['routines', 'greenhouse']],
-        ['Caminos sin límite, repaso y postales', false, ['paths', 'review', 'postcards']],
+        ['Todos los caminos que quieras, repaso y postales', false, ['review', 'postcards']],
         ['Progreso: tu semana, tu año, tu ritmo e identidad', false, ['week', 'pixels', 'simulator', 'patterns', 'rhythm', 'identity']],
         ['Calendario, metas, revisión semanal y sistemas', false, ['calendar', 'goals', 'weekly', 'systems']],
         ['5 conectores: calendario, Siri, Markdown para Notion, Anki y webhook', false, ['connectors']],
@@ -318,9 +319,6 @@ export const es = {
     edit: 'Cambiar algo',
     seeDay: 'Ver mi día',
   },
-
-  /** Cómo queda como hábito lo que se simuló. */
-  simulatorHabits: { read: 'Leer', language: 'Practicar otro idioma', move: 'Moverme', meditate: 'Meditar', create: 'Escribir' } satisfies Record<Aim, string>,
 
   /** Lo que se entiende de una frase, en una línea: «Detectado: Calendario · Viernes 15:00». */
   capture: {
@@ -559,10 +557,38 @@ export const es = {
 
   paths: {
     title: 'Tus caminos',
-    intro: 'Un paso al día. Si faltas, el camino espera donde lo dejaste.',
+    /** Sembrar una meta: tres preguntas y listo. */
+    seed: {
+      ask: '¿Qué quieres lograr?',
+      askMore: '¿Qué más quieres lograr?',
+      example: 'Escríbelo con tus palabras',
+      examples: 'Ejemplos para empezar',
+      ideas: ['Correr 5 km', 'Hablar inglés sin pena', 'Terminar mi libro', 'Dormir mejor', 'Aprender a cocinar', 'Montar mi negocio', 'Tocar una canción', 'Menos celular', 'Volver a dibujar'],
+      heard: ['Te escucho…', 'Me gusta', 'Eso se puede sembrar'],
+      next: 'Seguir',
+      days: '¿En cuántos días?',
+      daysNote: 'Son pasos, no fechas: si faltas un día, no pierdes nada.',
+      step: '¿Cuál es tu primer paso?',
+      stepExample: 'Algo pequeño que harías hoy',
+      stepHint: 'Se repite cada día y lo cambias cuando quieras.',
+      stepIdeas: 'Ideas, si te sirven',
+      small: ['Dedícale 10 minutos', 'Busca un ejemplo que te guste'],
+      sow: 'Sembrar mi meta',
+      sown: 'Meta sembrada',
+    },
+    missed: 'Aquí te esperaba, justo donde lo dejaste.',
+    changeNext: 'Cambiar lo que sigue',
+    nextStep: '¿Qué sigue ahora?',
+    changed: 'Paso cambiado',
+    examples: '¿Sin ideas? Mira ejemplos',
+    examplesLabel: 'Ejemplos de caminos',
+    examplesNote: 'Ábrelos y cámbiales lo que quieras.',
+    busy: 'Gratis llevas un camino a la vez. Para empezar este, termina el otro o déjalo para después.',
+    moreTitle: 'Llevar varios caminos a la vez',
     day: (n: number, all: number) => `Día ${n} de ${all}`,
     dayTitle: (n: number, all: number, title: string) => `Día ${n} de ${all}: ${lower(title)}`,
     count: (done: number, all: number) => `${done} de ${plural(all, 'paso', 'pasos')}`,
+    span: (a: number, b: number) => `Días ${a} a ${b}`,
     length: (n: number) => plural(n, 'día', 'días'),
     did: 'Hice mi paso',
     saved: 'Paso guardado',
@@ -576,6 +602,7 @@ export const es = {
     finishedNote: 'Diste todos los pasos. Puedes repetirlo o alargarlo cuando quieras.',
     steps: 'Los pasos',
     create: 'Crear un camino',
+    createNote: 'Con todos los detalles, día por día',
     edit: 'Editar',
     editTitle: 'Editar camino',
     restart: 'Empezar de nuevo',
@@ -611,7 +638,13 @@ export const es = {
   },
   review: {
     title: 'Repaso',
-    empty: 'Guarda lo que quieras recordar. Vuelve justo cuando empiezas a olvidarlo, cada vez más espaciado.',
+    empty: 'Guárdalo en una tarjeta y vuelve justo cuando empiezas a olvidarlo.',
+    ask: '¿Qué no quieres olvidar?',
+    flip: 'Toca la tarjeta para voltearla',
+    samples: [
+      ['¿Dónde guardé el pasaporte?', 'En el segundo cajón'], ['I changed my mind', 'Cambié de opinión'], ['¿Cuándo cumple papá?', 'El 14 de marzo'],
+      ['¿Qué dije que haría distinto?', 'Escuchar antes de responder'],
+    ],
     due: (n: number) => `${plural(n, 'tarjeta', 'tarjetas')} para hoy`,
     time: (n: number) => `${n} min`,
     none: 'Nada por repasar hoy',
@@ -1130,12 +1163,12 @@ export const es = {
     breathe: ['Respira', 'Una pausa guiada de 1, 3 o 5 minutos'],
     routines: ['Rutinas guiadas', 'Paso a paso, cada uno con su tiempo'],
     greenhouse: ['Tu invernadero', 'Las plantas que dejan tus sesiones'],
-    paths: ['Tus caminos', 'Retos de un paso al día, a tu manera'],
+    paths: ['Tus caminos', 'Siembra tu meta y da un paso al día'],
     review: ['Repaso', 'Tarjetas que vuelven justo a tiempo'],
     postcards: ['Postales de viaje', 'Tres misiones al día y una postal'],
     week: ['Tu semana en un minuto', 'Lo que hiciste, cómo estuviste y lo bueno que anotaste'],
     pixels: ['Tu año en píxeles', 'Tu ánimo y cada hábito, día por día'],
-    simulator: ['Tu año con 10 minutos', 'A dónde llega algo pequeño que se repite'],
+    simulator: ['Tu año con 10 minutos', 'A dónde llega lo que tú elijas, un rato cada día'],
     patterns: ['Qué va con tus días buenos', 'Habla solo cuando hay datos suficientes'],
     rhythm: ['Tu ritmo por día', 'Qué días cumples más'],
     identity: ['En quién te estás convirtiendo', 'Cada hábito cumplido es un voto'],

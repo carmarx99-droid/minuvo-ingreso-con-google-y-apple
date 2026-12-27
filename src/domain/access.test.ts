@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FREE, isOpen, openModules, readPlan, type Plan } from './access.ts';
+import { FREE, isOpen, mayStart, openModules, readPlan, type Plan } from './access.ts';
 import { activeModules, BUILT, visibleTabs, type ModulePrefs } from './modules.ts';
 
 const plan = (p: Partial<Plan> = {}): Plan => ({ source: 'hotmart', kind: 'subscription', state: 'active', valid_until: '2027-01-10T00:00:00.000Z', renews_at: null, ...p });
@@ -28,10 +28,18 @@ describe('sin Plus', () => {
     const open = openModules(full, true);
     expect([...open].sort()).toEqual([...FREE].sort());
     for (const m of BUILT.filter((b) => b.tab === 'today')) expect(open.has(m.id), m.id).toBe(true);
-    expect(visibleTabs(open)).toEqual(['today', 'focus', 'more']);
+    expect(visibleTabs(open)).toEqual(['today', 'focus', 'grow', 'more']);
     expect(openModules(full, false)).toEqual(activeModules(full));
   });
   it('en Mínima no aparece nada nuevo', () => {
     expect(openModules({ level: 'minimal', changes: {} }, true).size).toBe(0);
+  });
+  it('un camino a la vez: el que ya está en marcha sigue, y otro espera', () => {
+    const a = { id: 'a' };
+    expect(mayStart([], null, true)).toBe(true);
+    expect(mayStart([a], 'a', true)).toBe(true);
+    expect(mayStart([a], null, true)).toBe(false);
+    expect(mayStart([a], 'b', true)).toBe(false);
+    expect(mayStart([a, { id: 'b' }], 'c', false)).toBe(true);
   });
 });

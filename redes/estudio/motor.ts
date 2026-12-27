@@ -1,6 +1,6 @@
-import { chromium } from '/home/user/minuvo/node_modules/@playwright/test/index.mjs';
-import { reloj } from '/home/user/minuvo/e2e/ayuda.ts';
-import { historial, llenar } from '/home/user/minuvo/e2e/progreso-datos.ts';
+import { chromium } from '/home/user/minuvo-ingreso-con-google-y-apple/node_modules/@playwright/test/index.mjs';
+import { reloj } from '/home/user/minuvo-ingreso-con-google-y-apple/e2e/ayuda.ts';
+import { historial, llenar } from '/home/user/minuvo-ingreso-con-google-y-apple/e2e/progreso-datos.ts';
 import { ponPlus } from './plus.ts';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 export const S='/tmp/claude-0/s/051668647228/scratchpad', LENTO=3;
