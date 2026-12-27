@@ -8,8 +8,8 @@
  */
 export const PROVIDERS = ['google', 'apple'] as const;
 export type Provider = (typeof PROVIDERS)[number];
-/** Estos solo muestran su botón cuando Supabase dice que están activos: Apple cuesta y puede no estar nunca. Al encenderlo allá, aparece solo. */
-export const ONLY_IF_ON: ReadonlySet<Provider> = new Set(['apple']);
+/** Los que muestran su botón. Apple no está porque su cuenta es de pago: al encenderlo en Supabase, agregar 'apple' aquí y compilar. */
+export const SHOWN: readonly Provider[] = ['google'];
 
 /**
  * El ícono oficial de cada uno, bajado de su guía de marca y puesto en `public/providers/`.

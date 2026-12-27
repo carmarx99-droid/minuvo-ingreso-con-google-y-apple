@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ONLY_IF_ON, PROVIDER_ICONS, PROVIDERS, type Provider } from '../../config/providers.ts';
+import { PROVIDER_ICONS, SHOWN, type Provider } from '../../config/providers.ts';
 import { consent } from '../../data/consent.ts';
 import { login, useLogin, type Login } from '../../data/providers.ts';
 import { es } from '../../i18n/es.ts';
@@ -39,7 +39,7 @@ export function Ways({ onEmail }: { onEmail: () => void }) {
   const problem = problemText(now);
   return (
     <div className="ways">
-      {PROVIDERS.filter((p) => !ONLY_IF_ON.has(p) || now.on?.[p]).map((p) => {
+      {SHOWN.map((p) => {
         const icon = PROVIDER_ICONS[p];
         return (
           <Button key={p} wide disabled={busy} onPress={() => press(p)} {...(icon ? { icon: <img src={icon} alt="" width="20" height="20" /> } : {})}>

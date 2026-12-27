@@ -175,7 +175,7 @@ for (const [nombre, prepara] of [['claro', null], ['oscuro', (p: Page) => ambien
     await expect(page.getByText('Actualizar')).toBeVisible();
     await revisa('avisos');
     await page.getByRole('main').getByText('Estado', { exact: true }).tap();
-    const estado = page.locator('.admin-state li');
+    const estado = page.locator('.admin-state').first().locator('li'); // la segunda lista son las reseñas
     await expect(estado).toHaveText([/Avisos de compra de HotmartFunciona/, /Regreso a la app al entrarListo/, /Dirección general \(Site URL\)Todavía es http:\/\/localhost:4173/, /GoogleEncendido/, /AppleApagado en Supabase/]);
     await expect(page.getByRole('link', { name: 'Registro de avisos de Hotmart' })).toHaveAttribute('href', /^https:\/\/supabase\.com\/dashboard\/project\/.+\/functions\/hotmart\/logs$/);
     await revisa('estado');

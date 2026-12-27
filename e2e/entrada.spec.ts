@@ -37,6 +37,7 @@ test.describe('los tres pasos', () => {
     await page.goto('./');
     await expect(titulo(page, APP_TAGLINE)).toBeVisible();
     for (const via of ['Continuar con Google', 'Continuar con correo', 'Explorar sin cuenta']) await expect(boton(page, via)).toBeInViewport();
+    await expect(boton(page, /Apple/)).toHaveCount(0); // su cuenta es de pago: no se ofrece lo que no sirve
     await expect(page.getByRole('navigation')).toHaveCount(0);
 
     await boton(page, 'Explorar sin cuenta').tap();
@@ -311,17 +312,6 @@ test.describe('entrar', () => {
     await sinFallas(page, 'aviso');
     expect(page.url()).toBe('http://localhost:4173/');
     for (const via of ['Google', 'correo']) await expect(boton(page, `Continuar con ${via}`)).toBeEnabled();
-  });
-  test('Apple solo aparece si está encendido', async ({ browser }) => {
-    for (const apple of [false, true]) {
-      const page = await nuevo(browser);
-      await conProveedores(page, { google: true, apple, email: true });
-      const lista = page.waitForResponse(/settings/);
-      await page.goto('./');
-      await lista;
-      if (apple) await expect(boton(page, 'Continuar con Apple')).toBeInViewport();
-      else { await page.waitForTimeout(500); await expect(boton(page, 'Continuar con Apple')).toHaveCount(0); }
-    }
   });
 
   test('si la app no está entre las direcciones permitidas no sale: nadie termina en otra parte', async ({ browser }) => {
