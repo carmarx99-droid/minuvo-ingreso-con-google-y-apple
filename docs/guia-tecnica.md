@@ -99,7 +99,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Hoy sin nada muestra `today/First.tsx`: se toca una categoría y sale una sola idea, con tres opciones exactas: «Empezar (2 min)», «Otra idea» y «Escribir la mía». Con lo primero creado no vuelve nunca, ni al quitarlo todo (`started`).
 
 ## Entrar con Google o Apple
-- Los tres botones están siempre. Google y Apple se encienden en Supabase; `data/providers.ts` lo pregunta en `/auth/v1/settings`, y uno apagado lo dice en la misma pantalla.
+- Google y correo están siempre. Google y Apple se encienden en Supabase; `data/providers.ts` lo pregunta en `/auth/v1/settings`. Google apagado lo dice en la misma pantalla; el botón de Apple solo aparece si está encendido (`ONLY_IF_ON`).
 - Antes de salir pregunta a la función `health` si la dirección de la app está en Redirect URLs. Si no está, no sale: Supabase dejaría a la persona en la Site URL, que de fábrica es `http://localhost:3000`.
 - El correo pide volver a la app (`emailRedirectTo`). El enlace entra solo en el teléfono que pidió el código para ese mismo correo; en otro se pregunta antes (`LinkIn`), porque cualquiera puede mandar un enlace así.
 - PKCE propio (`data/pkce.ts`): el secreto queda en el teléfono, vale 15 minutos y un solo uso. Un código que esta app no pidió se ignora.

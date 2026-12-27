@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PROVIDER_ICONS, PROVIDERS, type Provider } from '../../config/providers.ts';
+import { ONLY_IF_ON, PROVIDER_ICONS, PROVIDERS, type Provider } from '../../config/providers.ts';
 import { consent } from '../../data/consent.ts';
 import { login, useLogin, type Login } from '../../data/providers.ts';
 import { es } from '../../i18n/es.ts';
@@ -14,7 +14,7 @@ export const problemText = ({ problem, provider }: Login): string | null => (pro
 type Way = Provider | 'email';
 const labelOf = (way: Way) => (way === 'email' ? t.email : t.with(t[way]));
 
-/** Las tres formas de entrar. Antes de la primera se pide la autorización de datos; si un proveedor no está activo, se dice aquí mismo. */
+/** Las formas de entrar. Antes de la primera se pide la autorización de datos; si un proveedor no está activo, se dice aquí mismo. */
 export function Ways({ onEmail }: { onEmail: () => void }) {
   const now = useLogin();
   const [asking, setAsking] = useState<Way | null>(null);
@@ -39,7 +39,7 @@ export function Ways({ onEmail }: { onEmail: () => void }) {
   const problem = problemText(now);
   return (
     <div className="ways">
-      {PROVIDERS.map((p) => {
+      {PROVIDERS.filter((p) => !ONLY_IF_ON.has(p) || now.on?.[p]).map((p) => {
         const icon = PROVIDER_ICONS[p];
         return (
           <Button key={p} wide disabled={busy} onPress={() => press(p)} {...(icon ? { icon: <img src={icon} alt="" width="20" height="20" /> } : {})}>

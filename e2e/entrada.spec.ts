@@ -36,7 +36,7 @@ test.describe('los tres pasos', () => {
     const page = await nuevo(browser);
     await page.goto('./');
     await expect(titulo(page, APP_TAGLINE)).toBeVisible();
-    for (const via of ['Continuar con Google', 'Continuar con Apple', 'Continuar con correo', 'Explorar sin cuenta']) await expect(boton(page, via)).toBeInViewport();
+    for (const via of ['Continuar con Google', 'Continuar con correo', 'Explorar sin cuenta']) await expect(boton(page, via)).toBeInViewport();
     await expect(page.getByRole('navigation')).toHaveCount(0);
 
     await boton(page, 'Explorar sin cuenta').tap();
@@ -299,15 +299,29 @@ test.describe('entrar', () => {
     await expect(titulo(page, 'Sin culpa')).toBeVisible();
   });
 
-  test('un proveedor sin activar lo dice aquí mismo, sin salir de la app', async ({ browser }) => {
+  /** Responde como Supabase con unos proveedores encendidos y otros no. */
+  const conProveedores = (page: Page, external: Record<string, boolean>) =>
+    page.route('**/auth/v1/settings', (r) => r.fulfill({ json: { external }, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' } }));
+  test('Google sin activar lo dice aquí mismo, sin salir de la app', async ({ browser }) => {
     const page = await nuevo(browser);
+    await conProveedores(page, { google: false, apple: false, email: true });
     await page.goto('./');
-    await boton(page, 'Continuar con Apple').tap();
-    await autoriza(page, 'Continuar con Apple');
-    await expect(page.getByRole('alert')).toHaveText('Entrar con Apple no está disponible en este momento. Usa tu correo: funciona igual.');
+    await conGoogle(page);
+    await expect(page.getByRole('alert')).toHaveText('Entrar con Google no está disponible en este momento. Usa tu correo: funciona igual.');
     await sinFallas(page, 'aviso');
     expect(page.url()).toBe('http://localhost:4173/');
-    for (const via of ['Google', 'Apple', 'correo']) await expect(boton(page, `Continuar con ${via}`)).toBeEnabled(); // los tres siguen a la vista
+    for (const via of ['Google', 'correo']) await expect(boton(page, `Continuar con ${via}`)).toBeEnabled();
+  });
+  test('Apple solo aparece si está encendido', async ({ browser }) => {
+    for (const apple of [false, true]) {
+      const page = await nuevo(browser);
+      await conProveedores(page, { google: true, apple, email: true });
+      const lista = page.waitForResponse(/settings/);
+      await page.goto('./');
+      await lista;
+      if (apple) await expect(boton(page, 'Continuar con Apple')).toBeInViewport();
+      else { await page.waitForTimeout(500); await expect(boton(page, 'Continuar con Apple')).toHaveCount(0); }
+    }
   });
 
   test('si la app no está entre las direcciones permitidas no sale: nadie termina en otra parte', async ({ browser }) => {
