@@ -155,6 +155,37 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .plant[data-bloom='3'] { --bloom: var(--bloom-lilac); }
 @media (min-width: 900px) { .anio { grid-template-columns: .8fr 1.2fr; } }
 
+/* ---------- Tu jardín y tu Brote ---------- */
+[hidden] { display: none !important; }
+.jardin { display: grid; gap: 32px 64px; align-items: center; }
+.jardin > * { min-width: 0; }
+.jardin-texto { display: grid; gap: 16px; }
+.jardin-muestra { display: grid; gap: 14px; padding: clamp(14px, 3vw, 28px); border-radius: 30px; background: var(--banda); }
+.recuerdos figure { margin: 0; padding: 10px 10px 18px; border-radius: 22px; background: var(--hoja); }
+.recuerdos svg { display: block; width: 100%; height: auto; border-radius: 14px; }
+.recuerdos figcaption { display: grid; gap: 4px; min-height: 8.2em; padding: 14px 10px 0; }
+.recuerdos strong { font: 650 1.4rem/1.15 'Gabarito', system-ui, sans-serif; }
+.recuerdos span { color: var(--ink-2); font-size: .97rem; }
+.recuerdos q { margin-top: 4px; font-size: 1.12rem; quotes: '«' '»'; }
+.flores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); gap: 6px; }
+.flores button { display: grid; align-content: end; justify-items: center; gap: 8px; min-width: 0; padding: 8px 4px 10px; border: 0; border-radius: 16px; background: transparent; color: inherit; font: 600 .97rem/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; }
+.flores button[aria-pressed='true'] { background: var(--hoja); box-shadow: inset 0 0 0 2px var(--accent); }
+.plant[data-bloom='2'] { --bloom: var(--wear-mustard); }
+.plant[data-bloom='4'] { --bloom: var(--bloom-rose); }
+.tu-brote { display: grid; gap: 32px 64px; align-items: center; }
+.tu-brote > * { min-width: 0; }
+.mio { display: grid; justify-items: center; align-content: end; gap: 10px; }
+.mio-dice { display: grid; place-content: center; width: min(100%, 19rem); min-height: 5.6rem; padding: 14px 20px; border-radius: 24px 24px 24px 6px; background: var(--hoja); font: 600 1.2rem/1.3 'Gabarito', system-ui, sans-serif; text-align: center; }
+.mio-dice[data-grito] { background: var(--ink); color: var(--hoja); font-size: 1.7rem; }
+.mio-toca { display: grid; align-items: end; justify-items: center; height: 212px; padding: 0; border: 0; border-radius: 30px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mio-nombre { font: 650 1.5rem/1.1 'Gabarito', system-ui, sans-serif; text-align: center; }
+.mio-controles { display: grid; gap: 18px; }
+.mio-fila { display: flex; flex-wrap: wrap; gap: 10px; }
+.mio-color { width: 46px; height: 46px; padding: 0; border: 3px solid var(--banda); border-radius: 50%; background: var(--brote); box-shadow: 0 0 0 1.5px var(--control); cursor: pointer; }
+.mio-color[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--accent); }
+.tu-brote .fichas button:not([aria-pressed='true']) { background: var(--hoja); }
+@media (min-width: 900px) { .jardin { grid-template-columns: .9fr 1.1fr; } .tu-brote { grid-template-columns: .85fr 1.15fr; } }
+
 /* ---------- Precios ---------- */
 .precios { display: grid; gap: 40px 64px; }
 .precios h2 { max-width: 18ch; margin-bottom: 28px; }
@@ -234,6 +265,8 @@ th { border-top: 0; color: var(--ink-2); font-weight: 600; }
   .barras div { transform-origin: 0 50%; transition: scale 1s cubic-bezier(.16, 1, .3, 1); }
   .barras[data-entra='no'] div { scale: 0 1; }
   .barras div[data-anual] { transition-delay: .25s; }
+  .recuerdos figure { animation: sube .5s cubic-bezier(.16, 1, .3, 1); }
+  .mio-dice[data-grito] { animation: grita .28s cubic-bezier(.16, 1, .3, 1); }
   details::details-content { height: 0; overflow: clip; transition: height .42s cubic-bezier(.2, .8, .2, 1), content-visibility .42s allow-discrete; }
   details[open]::details-content { height: auto; }
   summary::after { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
@@ -244,6 +277,7 @@ th { border-top: 0; color: var(--ink-2); font-weight: 600; }
   .caja > summary:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
 }
 @keyframes sube { from { opacity: 0; transform: translateY(22px); } }
+@keyframes grita { from { transform: scale(.8); } }
 @keyframes dibuja { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes amanece { from { opacity: 0; translate: 0 90px; } }
 @keyframes late { 50% { scale: 1.16; } }

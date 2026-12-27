@@ -22,7 +22,7 @@ export default ts.config(
       'no-console': 'error',
     },
   },
-  { files: ['web/demo.js', 'web/vida.js', 'web/vida.js', 'src/legal/fill.js'], ...ts.configs.disableTypeChecked },
+  { files: ['web/demo.js', 'web/vida.js', 'web/jardin.js', 'src/legal/fill.js'], ...ts.configs.disableTypeChecked },
   { files: ['scripts/**', 'e2e/**', 'web/capturas.ts', '*.config.*'], languageOptions: { globals: globals.node } },
   {
     // Las reglas de dominio son puras: mismo dato de entrada, mismo resultado.

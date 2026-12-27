@@ -6,6 +6,7 @@ import { Brote } from '../src/ui/Brote.tsx';
 import { simulator } from '../src/i18n/simulator.ts';
 import { Spans } from '../src/ui/Simulator.tsx';
 import { DATOS, FUNDADOR, GARANTIA_DIAS } from './datos.ts';
+import { Jardin, TuBrote } from './jardin.tsx';
 import { Cabecera, Empezar, Ir, Pie } from './partes.tsx';
 import { cuentas } from './precios.ts';
 
@@ -25,7 +26,7 @@ const IDEAS_ANIO = [simulator.guides.read, simulator.guides.language, ...simulat
 const MOMENTOS: [foto: string, alt: string, titulo: string, texto: string][] = [
   ['hoy', 'La pantalla Hoy con una acción, «Dar una vuelta corta», y los botones Hecho, Iniciar 2 min, Otra y Hoy descanso', 'Por la mañana, una acción', 'Abres y ya sabes por dónde empezar. Si no te sirve, tocas «Otra». Y «Hoy descanso» también vale.'],
   ['enfoque', 'El temporizador con nueve minutos por delante y una planta creciendo', 'Al concentrarte, compañía', 'Un temporizador con lluvia, olas o río. Mientras sigues, crece una planta. Y si lo pones boca abajo, te avisa cuando lo levantas.'],
-  ['crecer', 'La pestaña Crecer: una meta escrita por la persona, con su camino de piedras y Brote avanzando', 'Siembra tu meta', 'Escribe qué quieres lograr, elige en cuántos días y da un paso cada vez. Si faltas, el camino te espera. Un camino a la vez es gratis; con Plus, todos los que quieras y tarjetas de repaso.'],
+  ['crecer', 'La pestaña Crecer: una meta escrita por la persona, con su camino de piedras, la mascota avanzando y el jardín debajo', 'Siembra tu meta', 'Escribe qué quieres lograr, elige en cuántos días y da un paso cada vez. Si faltas, el camino te espera. Un camino a la vez es gratis; con Plus, todos los que quieras y tarjetas de repaso.'],
   ['progreso', 'El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor', 'De noche, un minuto', 'Anotas cómo estuviste y tres cosas buenas. Con Plus, tu año va tomando color.'],
 ];
 /** La sala de muestra: las mismas plantas unidas que se ven en la app. */
@@ -37,7 +38,7 @@ const PREGUNTAS: [string, string][] = [
   ['Si dejo de pagar, ¿pierdo lo mío?', 'No. Los módulos de Plus se esconden con lo que guardaste adentro y vuelven si regresas. Todo lo gratis sigue funcionando.'],
   ['¿Puedo pagar en mi moneda?', 'Hotmart reconoce tu país y te muestra el total en tu moneda y los medios de pago disponibles antes de que confirmes.'],
   ['¿Me manda recordatorios?', 'Por ahora no envía notificaciones. El temporizador suena mientras la app está abierta.'],
-  ['¿Y si cambio de teléfono?', 'Con una cuenta gratis, lo tuyo aparece en el nuevo; el ánimo, la energía y las notas, solo si autorizas guardarlos en la nube. Sin cuenta, guardas una copia en un archivo y la recuperas.'],
+  ['¿Y si cambio de teléfono?', 'Con una cuenta gratis, lo tuyo aparece en el nuevo; el ánimo, la energía y las notas, solo si autorizas guardarlos en la nube. Las fotos de tu jardín no se suben: pasan con la copia de seguridad, un archivo tuyo que también sirve si no tienes cuenta.'],
 ];
 
 export function Venta() {
@@ -99,6 +100,8 @@ export function Venta() {
         </div>
       </section>
 
+      <Jardin />
+
       <section className="campo seccion" id="en-grupo" aria-labelledby="grupo-titulo">
         <div className="ancho grupo">
           <div className="grupo-texto" data-entra>
@@ -153,17 +156,20 @@ export function Venta() {
         </div>
       </section>
 
+      <TuBrote />
+
       <section className="ancho seccion" aria-labelledby="trae">
         <h2 id="trae">Lo de cada día es gratis. Plus abre el resto</h2>
         <p className="entrada trae-nota">Abre cada una para ver todo lo que trae.</p>
         <div className="trae">
           <div className="gratis" data-entra>
-            <Desplegable titulo="Gratis" nota="Para tus días, sin límite de tiempo" cuantas={BUILT.filter((m) => FREE.has(m.id)).length + 5}>
+            <Desplegable titulo="Gratis" nota="Para tus días, sin límite de tiempo" cuantas={BUILT.filter((m) => FREE.has(m.id)).length + 6}>
               <ul>
                 <li><strong>Hábitos y tareas</strong> Todos los que quieras, cada uno con su versión de dos minutos</li>
                 {BUILT.filter((m) => FREE.has(m.id)).map((m) => <Modulo key={m.id} id={m.id} />)}
                 <li><strong>Unirte a un enfoque en grupo</strong> Con el código que te pasen y un apodo</li>
-                <li><strong>Brote</strong> Crece contigo y responde cuando lo tocas. Si prefieres solo texto, se apaga</li>
+                <li><strong>Tu jardín</strong> Una flor por cada meta cumplida, con tu foto, la fecha y una nota</li>
+                <li><strong>Brote</strong> Con tu nombre, color y accesorios, y una frase para cada momento del día. Si prefieres solo texto, se apaga</li>
                 <li><strong>Tu ambiente</strong> La luz cambia con la hora, o eliges entre cinco ambientes y cuatro paisajes</li>
                 <li><strong>Cuenta y copia</strong> Lo mismo en tu teléfono y tu tablet, o en un archivo tuyo</li>
               </ul>

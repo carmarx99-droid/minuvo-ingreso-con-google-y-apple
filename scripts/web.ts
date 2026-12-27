@@ -26,7 +26,7 @@ try {
     const { CLOUD_KEY: key, CLOUD_URL: url } = (await servidor.ssrLoadModule('/src/config/cloud.ts')) as { CLOUD_KEY: string; CLOUD_URL: string };
   writeFileSync(`${salida}legal.js`, lee('src/legal/fill.js').replace("'%CLOUD%'", JSON.stringify({ url, key })));
   writeFileSync(`${salida}_headers`, lee('web/_headers').replace('%CLOUD%', url));
-  for (const f of ['demo.js', 'vida.js', 'gabarito.woff2', 'img']) cpSync(`${raiz}web/${f}`, salida + f, { recursive: true });
+  for (const f of ['demo.js', 'vida.js', 'jardin.js', 'gabarito.woff2', 'img']) cpSync(`${raiz}web/${f}`, salida + f, { recursive: true });
   cpSync(`${raiz}public/icons/icon-192.png`, `${salida}icono.png`);
   process.stdout.write(huecos.length ? `Sitio listo. Sin mostrar todavía, ${huecos.length} datos que se llenan en Administración: ${huecos.map((k) => HUECOS[k]).join(', ')}\n` : 'Sitio listo para publicar\n');
 } finally {

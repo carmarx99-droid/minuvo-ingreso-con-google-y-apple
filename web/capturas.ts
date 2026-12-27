@@ -18,12 +18,26 @@ for (const tema of ['light', 'dark'] as const) {
   await irA(page, 'Completa');
   const datos = historial('2026-01-20');
   await llenar(page, { ...datos, item_logs: datos.item_logs.filter((l) => l.local_date !== '2026-12-25') });
+  // La mascota de esta persona: con su nombre y lo que se ganó.
   await irAHoy(page);
+  await boton(page, /^Tengo algo nuevo/).tap();
+  await page.getByRole('dialog').getByRole('button', { name: /^Bufanda/ }).tap();
+  await page.getByLabel('Nombre').fill('Nilo');
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).tap();
   await page.waitForTimeout(6000);
   await foto('hoy');
   await irAProgreso(page);
   await foto('progreso');
   await page.getByRole('navigation').getByRole('button', { name: 'Crecer' }).tap();
+  // Dos metas ya cumplidas, que son sus flores.
+  for (const [meta, dias] of [['Menos celular', '7'], ['Mi primera canción', '21']] as const) {
+    await page.getByLabel('¿Qué quieres lograr?').fill(meta);
+    await boton(page, 'Seguir').tap();
+    await boton(page, dias).tap();
+    await page.getByLabel('¿Cuál es tu primer paso?').fill('Diez minutos');
+    await boton(page, 'Sembrar mi meta').tap();
+    for (let i = 0; i < Number(dias); i++) { if (i) await boton(page, 'Hacer otro hoy').tap(); await boton(page, 'Hice mi paso').tap(); }
+  }
   // Una meta escrita por la persona, con unos días ya caminados.
   await page.getByLabel('¿Qué quieres lograr?').fill('Correr 5 km');
   await boton(page, 'Seguir').tap();
