@@ -2,7 +2,7 @@ import { T, W, H, FPS, esc, cam, luz, contra, sala, camara, mueveCam, render3D, 
 export * from './puente.ts';
 import { titulos, pintaTitulos, brote } from './capa.ts';
 import { PORTADA, sale0, preparaPortada, pintaPortada } from './portadas.ts';
-export const PERFIL = { alarma: { bpm: 140 }, guiada: { bpm: 108 }, silencio: { bpm: 84 }, aire: { bpm: 120 } } as const;
+export const PERFIL = { alarma: { bpm: 140 }, guiada: { bpm: 108 }, silencio: { bpm: 84 }, aire: { bpm: 120 } };
 export type Perfil = keyof typeof PERFIL;
 export type Son = [t: number, k: string, g: number, extra?: number];
 export interface Ctx { b: (n: number) => number; son: (t: number, k: string, g?: number, extra?: number) => void; golpe: (t: number, g?: number) => void; dur: number; pulso: number }
