@@ -55,7 +55,7 @@ export function Venta() {
               <Empezar />
               <a className="ir" data-tipo="linea" href="#precios">Ver precios</a>
             </div>
-            <p className="menor">Gratis, sin crear cuenta y sin tarjeta. Se abre en el navegador de tu iPhone o Android.</p>
+            <p className="menor">Empieza gratis, sin tarjeta. Con Plus se abre todo: {$.anio} al año. Se abre en el navegador de tu iPhone o Android.</p>
           </div>
           <section className="demo" aria-labelledby="demo-titulo" data-etapa="0">
             <div className="demo-brote" aria-hidden="true">
