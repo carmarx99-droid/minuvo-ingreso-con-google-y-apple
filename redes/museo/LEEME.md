@@ -4,7 +4,7 @@ Hace los 14 videos verticales de la semana del 29 de diciembre de 2026. No forma
 
 1. `node clips-a.ts nombre` y `node clips-b.ts nombre` graban la app real (hay que servir `dist` en el puerto 4311).
 2. `npm install` aquí instala three.js solo para esta carpeta. `bash arma.sh` arma el motor.
-3. `python3 -m http.server 4322` y `node render.mjs 01` hacen el video sin sonido. `--hoja 14` da una hoja de prueba y `--perfil alarma|guiada|silencio` cambia la velocidad.
+3. `python3 -m http.server 4322` y `node render.mjs 01` hacen el video sin sonido. `--hoja 14` da una hoja de prueba y `--perfil alarma|guiada|silencio` cambia la velocidad. `--final` rehace solo el cierre de un video que ya está en `salida/` y lo deja en `-arriba-mudo.mp4`.
 4. `bash une.sh 01` crea música y efectos y los une al video.
 5. `python voz.py 01 grabacion.m4a` pone una voz grabada: recorta silencios, limpia y sincroniza, sin acelerarla.
 
