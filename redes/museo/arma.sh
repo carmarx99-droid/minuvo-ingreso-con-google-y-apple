@@ -1,0 +1,1 @@
+NODE_PATH=/home/user/minuvo-ingreso-con-google-y-apple/node_modules npx esbuild src/main.ts --bundle --outfile=museo.js --log-level=error --jsx=automatic --define:process.env.NODE_ENV='"production"' --alias:three=/tmp/claude-0/s/051668647228/scratchpad/museo/node_modules/three
