@@ -3,7 +3,7 @@ import { reloj } from '/home/user/minuvo-ingreso-con-google-y-apple/e2e/ayuda.ts
 import { historial, llenar } from '/home/user/minuvo-ingreso-con-google-y-apple/e2e/progreso-datos.ts';
 import { ponPlus } from '../plus.ts';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
-const L=2, W=390, H=844;
+const L=+(process.env['LENTO']||2), W=390, H=844;
 type O={datos?:boolean,filtra?:(d:any)=>any,src?:string,hora?:string,antes?:(p:any,c:any)=>Promise<void>};
 /** Graba la app real a la mitad de la velocidad y anota cada toque (posición y segundo). */
 export async function clip(n:string,o:O,prep:(e:any)=>Promise<void>,f:(e:any)=>Promise<void>){

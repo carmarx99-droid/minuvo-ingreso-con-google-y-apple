@@ -55,6 +55,7 @@ export const cam = new T.PerspectiveCamera(28, W / H, .1, 40);
 export const luz = new T.SpotLight('#FFF1DC', 210, 22, .42, .75, 2); luz.position.set(2.2, 7.4, 5.2); luz.target.position.set(0, 1.3, 0); luz.castShadow = true; luz.shadow.mapSize.set(2048, 2048); luz.shadow.bias = -.0004; luz.shadow.normalBias = .02; luz.shadow.radius = 5; esc.add(luz, luz.target);
 export const contra = new T.PointLight('#FFFFFF', 22, 9, 2); contra.position.set(-2.6, 3.2, 1.2); esc.add(contra);
 export const PARED: Record<string, [pared: string, piso: string, tinta: string, acento: string]> = {
+  fucsia: ['#D4147A', '#8A0A4E', '#FFFFFF', '#FFE04A'], gris: ['#C3C9D3', '#838B99', '#1A2030', '#D81E2C'], durazno: ['#FFC49B', '#D98A57', '#3A1A08', '#FFFFFF'],
   terracota: ['#D9512C', '#8E2F18', '#FFF6EC', '#FFD25E'], lila: ['#B59BF0', '#7A5CC4', '#22104A', '#FFFFFF'], turquesa: ['#0F9DA6', '#086069', '#FFFFFF', '#FFD25E'], rosa: ['#F49AB4', '#C65A7C', '#3A0D1E', '#FFFFFF'], mostaza: ['#F2B01E', '#B87707', '#2B1A02', '#FFFFFF'],
   azul: ['#2456D6', '#14307F', '#FFFFFF', '#FFD25E'], ciruela: ['#4B1E5E', '#2A0F38', '#FFFFFF', '#FFB38A'], verde: ['#12714D', '#0A4530', '#FFFFFF', '#FFD25E'],
   cielo: ['#8CCBEB', '#4A93BB', '#0B2C3F', '#FFFFFF'], noche: ['#1B2A63', '#0F1840', '#FFFFFF', '#8ADBBB'], rojo: ['#C41F33', '#710E1C', '#FFFFFF', '#FFD25E'], lima: ['#B9D93B', '#7E9A16', '#1C2A04', '#FFFFFF'], crema: ['#F3E4CC', '#C9A678', '#2B1B12', '#17694A'],

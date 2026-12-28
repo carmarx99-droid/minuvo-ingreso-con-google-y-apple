@@ -160,8 +160,13 @@ def efecto(n, x, r, k0, idv, i):
     if n == 'latido': t = T(.45); q = lambda a: np.where(t>=a,np.sin(PI2*52*(t-a))*np.exp(-np.maximum(t-a,0)*22),0); return np.tanh(2.2*(q(0)+.75*q(.17))),0
     if n == 'vibra': t = T(.32); return filtra(np.sign(np.sin(PI2*158*t))*(.6+.4*np.sin(PI2*31*t)),(110,900),'band')*np.sin(np.pi*np.clip(t/.32,0,1))**.3*.6,.35
     if n == 'interruptor': t = T(.12); return filtra(ruido(len(t),r)*(np.exp(-t*300)+.8*np.where(t>.035,np.exp(-(t-.035)*260),0)),(900,6000),'band')*1.6+.5*np.sin(PI2*90*t)*np.exp(-t*40),0
+    if n == 'corcho': t = T(.3); return np.sin(PI2*np.cumsum(260+900*np.exp(-t*45))/SR)*np.exp(-t*20)+1.1*filtra(ruido(len(t),r)*np.exp(-t*90),(500,7000),'band'),0
+    if n == 'goma':  # globo que rechina: agarra y suelta
+        t = T(float(x or .4)); d = t[-1]; f = 520+380*(t/d)**1.5+60*np.sin(PI2*9*t); q = np.cumsum(f)/SR; s = 2*(q%1)-1; return filtra(s*(.55+.45*np.sign(np.sin(PI2*47*t))),(700,4200),'band')*np.sin(np.pi*np.clip(t/d,0,1))**.5,.1
+    if n in ('inhala','exhala'):
+        d = float(x or 4); t = T(d); k = t/d; z = ruido(len(t),r); a, c = filtra(z,(350,1100),'band'), filtra(z,(1100,3600),'band'); m = k if n == 'inhala' else 1-k; return (a*(1-m)+c*m)*(np.sin(np.pi*k**.8)**1.2 if n == 'inhala' else np.minimum(1,t/.12)*(1-k)**1.1)*.6,0
     raise SystemExit('falta el sonido '+n)
-NIVEL = {'golpe':.5,'aire':.42,'sube':.42,'vidrio':.34,'sello':.7,'brote':.72,'toque':.5,'hoja':.5,'cristal':.42,'tecla':.4,'tic':.32,'campana':.75,'alarma':.55,'ronca':.35,'latido':.9,'vibra':.55,'interruptor':.75}
+NIVEL = {'golpe':.5,'aire':.42,'sube':.42,'vidrio':.34,'sello':.7,'brote':.72,'toque':.5,'hoja':.5,'cristal':.42,'tecla':.4,'tic':.32,'campana':.75,'alarma':.55,'ronca':.35,'latido':.9,'vibra':.55,'interruptor':.75,'corcho':.7,'goma':.34,'inhala':.3,'exhala':.34}
 def arma(idv, perfil=None, voz=None):
     sal = f"salida/{idv}{'-'+perfil if perfil else ''}"; m = json.load(open(sal+'.json')); pf = m['perfil']; bpm = m['bpm']; dur = m['dur']; pulsos = round(dur*bpm/60); r = np.random.default_rng(7); L = int(dur*SR)
     M = (musica(pf, bpm, pulsos, idv) if perfil else __import__('pistas').musica(idv, bpm, pulsos)); aut = np.ones(L); M = M[:L].copy(); S = np.zeros((L,2)); A = np.zeros((L,2)); k0 = TONO[idv] if perfil else __import__('pistas').TONO[idv]

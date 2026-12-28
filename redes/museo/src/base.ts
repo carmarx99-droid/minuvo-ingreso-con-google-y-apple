@@ -1,7 +1,7 @@
 import { T, W, H, FPS, esc, cam, luz, contra, sala, camara, mueveCam, render3D, enfoque, tamano, lienzo, g2, mat, pieza, vitrina, pedestal, placa, letrero0, Telefono, cargaClip, clips, foto, aPantalla, lim, tramo, sale, ida, suave, salto, mez, azar, som, caja, tinta, ESC } from './puente.ts';
 export * from './puente.ts';
 import { titulos, pintaTitulos, brote } from './capa.ts';
-export const PERFIL = { alarma: { bpm: 140 }, guiada: { bpm: 108 }, silencio: { bpm: 84 } } as const;
+export const PERFIL = { alarma: { bpm: 140 }, guiada: { bpm: 108 }, silencio: { bpm: 84 }, aire: { bpm: 120 } } as const;
 export type Perfil = keyof typeof PERFIL;
 export type Son = [t: number, k: string, g: number, extra?: number];
 export interface Ctx { b: (n: number) => number; son: (t: number, k: string, g?: number, extra?: number) => void; golpe: (t: number, g?: number) => void; dur: number; pulso: number }

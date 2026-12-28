@@ -1,0 +1,7 @@
+import {clip} from './cap.ts';
+// `respira` se graba a velocidad real: LENTO=1 node clips-c.ts respira
+const solo=process.argv.slice(2); const J:[string,()=>Promise<void>][]=[
+['captura',()=>clip('captura',{datos:true,hora:'2027-01-03T11:30:00-05:00'},async e=>{await e.a.getByRole('button',{name:/Pendientes e ideas/}).first().tap();await e.p.waitForTimeout(900);await e.p.screenshot({path:'clips/captura-prep.png'});for(const x of ['Contestar ese correo','Arreglar la silla']){await e.a.getByLabel('Anota algo para después').fill(x);const s=e.b('Solo anotarlo');if(await s.count())await s.tap();else await e.b('Anotar').tap();await e.p.waitForTimeout(500)}await e.p.waitForTimeout(3500)},async e=>{await e.ya(400);await e.escribe('Anota algo para después','Llamar al banco mañana',75);await e.ya(700);await e.toca(e.b('Guardar'),1500);await e.escribe('Anota algo para después','Ordenar el clóset el sábado',55);await e.ya(700);await e.toca(e.b('Guardar'),1600)})],
+['respira',()=>clip('respira',{hora:'2027-01-03T18:30:00-05:00'},async e=>{await e.ve(/^Enfoque/);await e.p.waitForTimeout(500);await e.p.screenshot({path:'clips/respira-prep.png'});await e.a.getByRole('button',{name:/^Respira/}).first().tap();await e.p.waitForTimeout(900);await e.p.screenshot({path:'clips/respira-prep2.png'})},async e=>{await e.ya(500);await e.toca(e.b('Empezar'),500);await e.ya(22500)})],
+];
+await Promise.all(J.filter(([n])=>!solo.length||solo.includes(n)).map(([n,f])=>f().catch((x:any)=>console.log(n,'PREP',x.message.slice(0,300)))));

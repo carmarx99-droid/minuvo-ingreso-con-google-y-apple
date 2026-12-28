@@ -91,7 +91,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;p
 <script>{
 const V=/*V*/[],P=/*P*/[],D=/*D*/'';
 const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const nom={alarma:'Alarma',guiada:'Visita guiada',silencio:'Sala en silencio'};let g={};try{g=JSON.parse(localStorage.getItem('museo')||'{}')}catch{}g.pub??={};g.num??={};
+const nom={alarma:'Alarma',guiada:'Visita guiada',silencio:'Sala en silencio',aire:'Respiración'};let g={};try{g=JSON.parse(localStorage.getItem('museo')||'{}')}catch{}g.pub??={};g.num??={};
 const guarda=()=>{try{localStorage.setItem('museo',JSON.stringify(g))}catch{}};
 const copia=async(b,t)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch{b.textContent='Mantén oprimido el texto para copiarlo'}setTimeout(()=>b.textContent=o,1700)};
 $('salas').innerHTML=V.map(v=>`<a href="#v${v.id}"><img src="${v.img}" alt="Portada: ${e(v.gancho)}"><span>${e(v.dia)}, ${v.hora}</span></a>`).join('');
