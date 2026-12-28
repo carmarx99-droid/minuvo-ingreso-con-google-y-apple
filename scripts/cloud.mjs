@@ -2,6 +2,7 @@
 // Uso: node scripts/cloud.mjs [puerto]. Aplica supabase/migrations en una base vacía y la borra al salir.
 // Los correos no salen: el último de cada dirección se lee en /_mail?to=correo
 // «Google» es una página de mentira: pide un correo y devuelve a la app por el camino real del servicio de cuentas.
+// Google Calendar, Outlook y Notion son de mentira (supabase/tests/services.ts): lo que hay en ellos se lee en /_links, y /_links?quita=google retira el permiso.
 // Los webhooks tampoco: lo enviado a cada dirección se lee en /_hooks?to=dirección. Una que termine en /falla responde 500.
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash, createHmac } from 'node:crypto';
@@ -12,9 +13,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { createHandler as calendar } from '../supabase/functions/calendar/handler.ts';
+import { createHandler as connect } from '../supabase/functions/connect/handler.ts';
 import { createHandler as health } from '../supabase/functions/health/handler.ts';
 import { createHandler as hotmart } from '../supabase/functions/hotmart/handler.ts';
 import { createHandler as relay } from '../supabase/functions/relay/handler.ts';
+import { FAKE_KEYS, fakeServices } from '../supabase/tests/services.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const PORT = Number(process.argv[2] ?? 54321);
@@ -133,10 +136,12 @@ const serviceToken = `${claims}.${createHmac('sha256', SECRET).update(claims).di
 const log = (/** @type {string} */ line) => { process.stderr.write(`${line}\n`); };
 /** @type {Map<string, unknown[]>} */
 const hooks = new Map();
+const outside = fakeServices();
 /** @type {Record<string, (req: Request) => Promise<Response>>} */
 const functions = {
   hotmart: hotmart({ hottok: HOTTOK, url: here, secret: SECRET_KEY, log }),
   calendar: calendar({ url: here, secret: SECRET_KEY, log }),
+  connect: connect({ url: here, secret: SECRET_KEY, done: 'http://localhost:4173/', keys: FAKE_KEYS, log, send: outside.send }),
   health: health({ url: here, log }),
   relay: relay({
     url: here, log,
@@ -198,6 +203,11 @@ createServer((req, res) => {
   if (pathname === '/_template') return void res.end(`${readFileSync(join(ROOT, 'supabase/templates/code.html'), 'utf8')}<a href="{{ .ConfirmationURL }}">enlace</a>`); // el enlace, como en el correo que Supabase trae de fábrica
   if (pathname === '/_mail') return void res.end(mail.get(searchParams.get('to')?.toLowerCase() ?? '') ?? '');
   if (pathname === '/_hooks') return void res.end(JSON.stringify(hooks.get(searchParams.get('to') ?? '') ?? []));
+  if (pathname === '/_links') {
+    const gone = /** @type {import('../supabase/functions/connect/services.ts').Kind | null} */ (searchParams.get('quita'));
+    if (gone) outside.state.revoked.add(gone);
+    return void res.end(JSON.stringify({ google: outside.events('google'), outlook: outside.events('outlook'), notion: [...outside.pages.values()], ended: outside.state.ended }));
+  }
   if (pathname.startsWith('/_google/')) return void google(req, res, pathname.split('/').at(-1) ?? '', searchParams);
   // Google está activo y Apple no, para probar los dos casos.
   if (pathname === '/auth/v1/settings') return void res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"external":{"google":true,"apple":false,"email":true}}');

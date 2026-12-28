@@ -15,6 +15,7 @@ export function Connectors({ data: { connectors }, onPage }: { data: AppData; on
   const id = user?.id;
   // Puede haber encendido algo desde otro teléfono. Sin red vale lo último que se supo.
   useEffect(() => { if (id) account.connectors.refresh().catch(() => undefined); }, [id]);
+  const { links } = connectors;
   const state = (on: boolean) => (on ? t.on : t.off);
   return (
     <main className="page">
@@ -23,7 +24,7 @@ export function Connectors({ data: { connectors }, onPage }: { data: AppData; on
         <h2 className="quiet-head">{t.here}</h2>
         <ul className="group">
           <Row icon={<BoltIcon />} title={t.shortcuts.title} note={t.shortcuts.row} onOpen={() => onPage('shortcuts')} />
-          <Row icon={<TextIcon />} title={t.markdown.title} note={t.markdown.row} onOpen={() => onPage('markdown')} />
+          <Row icon={<TextIcon />} title={t.markdown.title} note={t.markdown.row} {...(links.notion ? { value: links.notion === 'on' ? t.permit.on : t.permit.off } : {})} onOpen={() => onPage('markdown')} />
           <Row icon={<CardsIcon />} title={t.anki.title} note={t.anki.row} onOpen={() => onPage('anki')} />
         </ul>
       </section>
@@ -31,7 +32,7 @@ export function Connectors({ data: { connectors }, onPage }: { data: AppData; on
         <section>
           <h2 className="quiet-head">{t.online}</h2>
           <ul className="group">
-            <Row icon={<CalendarIcon />} title={t.feed.title} note={t.feed.row} value={state(connectors.feed !== null)} onOpen={() => onPage('feed')} />
+            <Row icon={<CalendarIcon />} title={t.feed.title} note={t.feed.row} value={links.google === 'lost' || links.outlook === 'lost' ? t.permit.off : state(connectors.feed !== null || links.google === 'on' || links.outlook === 'on')} onOpen={() => onPage('feed')} />
             <Row icon={<LinkIcon />} title={t.webhook.title} note={t.webhook.row} value={state(connectors.on)} onOpen={() => onPage('webhook')} />
           </ul>
         </section>

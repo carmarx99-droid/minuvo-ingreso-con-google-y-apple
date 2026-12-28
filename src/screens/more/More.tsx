@@ -48,7 +48,8 @@ export function More({ today, timeZone, data, look, onPage, onInbox, onDress, on
   const goals = data.goals.filter((g) => g.achieved_on === null).length;
   const week = reviewWeek(today, data.reviewDay);
   const reviewed = data.weekly.some((r) => r.week === week && r.closed_at !== null);
-  const connected = Number(data.connectors.feed !== null) + Number(data.connectors.on);
+  const { feed, on, links } = data.connectors;
+  const connected = [feed !== null || links.google === 'on' || links.outlook === 'on', on, links.notion === 'on'].filter(Boolean).length;
   const worn = Object.values(data.look.wearing).at(-1);
 
   return (

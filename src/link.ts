@@ -24,3 +24,11 @@ export function takeLink(): Opened | null {
   // Una sala no guarda nada que haga falta en la app instalada: se puede usar en Safari.
   return link && { link, away: link.action !== 'group' && isIos() && installMode() !== 'installed' && savedUser() === null && !here.get() };
 }
+
+/** Google, Outlook o Notion la devolvió después de pedirle permiso: la función `connect` ya guardó todo, aquí solo se dice cómo salió. */
+export function takeLinked(): Promise<boolean> | null {
+  const said = /^#conectado=(listo|no)$/.exec(location.hash)?.[1];
+  if (!said) return null;
+  history.replaceState(history.state, '', location.pathname);
+  return Promise.resolve(said === 'listo');
+}

@@ -80,6 +80,7 @@ export const PRIVACY: Doc = {
         ['Ánimo, energía, cosas buenas del día, notas y respuestas de tu revisión semanal', 'Con cuenta, solo si lo autorizas aparte', 'Mostrártelos en tus equipos, con tu progreso'],
         ['Qué autorizaste, cuándo y con qué texto', 'Al crear la cuenta y cada vez que lo cambias', 'Poder probar tu autorización, como pide la ley'],
         ['El enlace privado de tu calendario, la dirección de tu webhook y cuántos avisos salieron en el día', 'Con cuenta, si enciendes esos conectores', 'Mostrar tus fechas en tu calendario y avisar a tu automatización'],
+        ['El permiso que das en Google Calendar, Outlook o Notion, guardado cifrado, y una marca de lo que ya se envió, sin su contenido', 'Con cuenta, si conectas esos servicios', 'Llevar tus fechas a tu calendario y tu revisión semanal a Notion'],
         ['Correo de la compra, número de transacción, plan, valor, tipo de medio de pago, estado y fechas', 'Al comprar Plus', 'Abrir Plus, atender devoluciones y cumplir deberes contables'],
         ['Dirección IP, tipo de navegador y hora de conexión', 'Al usar el sitio o la nube', 'Seguridad y funcionamiento. Los registran nuestros proveedores'],
         ['Tus estrellas, tu reseña, si permites mostrarla y la versión de la app', 'Con o sin cuenta, solo si calificas la app y tocas Enviar', 'Mejorar la app y, solo si lo permites, mostrar tu reseña en este sitio sin tu nombre. No guardamos de quién es'],
@@ -95,6 +96,7 @@ export const PRIVACY: Doc = {
       <ul>
         <li>Los pedimos aparte, con una casilla que nunca viene marcada. Si dices que no, la app funciona igual y se quedan solo en tu dispositivo.</li>
         <li>Si dices que sí, se guardan en tu cuenta con el único fin de mostrártelos a ti.</li>
+        <li>Si conectas Notion, tu revisión semanal y los días que envíes viajan a tu Notion con tu ánimo, tu energía y tus respuestas. Te lo decimos antes de conectarlo, y no lo guardamos.</li>
         <li>Cambias de opinión cuando quieras en Más, Cuenta. Al retirar el permiso se borran de la nube en ese momento.</li>
       </ul>
     </>
@@ -116,6 +118,7 @@ export const PRIVACY: Doc = {
         ['Netlify', 'Aloja la app y este sitio', 'Estados Unidos y su red mundial'],
         ['Hotmart', 'Procesa la compra, con su propia política de privacidad', 'Países Bajos, Brasil y otros países'],
         ['Google y Apple', 'Confirman quién eres, solo si eliges entrar con ellos y con su propia política de privacidad', 'Estados Unidos y otros países'],
+        ['Google Calendar, Outlook (Microsoft) y Notion', 'Reciben lo que la app escribe en tu cuenta de cada uno, solo si los conectas y con su propia política de privacidad', 'Estados Unidos y otros países'],
       ]} />
       <p>Los tres primeros tratan los datos por encargo nuestro y solo para esas tareas. También podemos entregar información a una autoridad cuando la ley nos obligue.</p>
       <p>Como los servidores están fuera de Colombia, al crear tu cuenta autorizas que tus datos se guarden y se procesen en esos países para prestarte el servicio.</p>
@@ -125,11 +128,14 @@ export const PRIVACY: Doc = {
     <>
       <p>Los conectores están apagados hasta que los enciendes, y cada uno se apaga cuando quieras en Más, Conectores.</p>
       <ul>
-        <li><strong>Calendario automático:</strong> crea un enlace secreto con los títulos, los días y las horas de tus fechas importantes, tus tareas con día y tus metas con fecha. Quien tenga el enlace puede verlos, así que compártelo con cuidado. Puedes cambiarlo o apagarlo, y el anterior deja de funcionar. La app de calendario donde lo agregues guarda su propia copia, con sus propias reglas.</li>
+        <li><strong>Google Calendar y Outlook:</strong> das el permiso en la página de cada uno y puedes quitarlo cuando quieras, aquí o allá. {APP_NAME} crea un calendario propio y escribe solo en él los títulos, los días y las horas de tus fechas importantes, tus tareas con día y tus metas con fecha. No lee tus otros calendarios. El permiso de Google alcanza únicamente ese calendario; el de Outlook es más amplio, porque Microsoft no ofrece uno más pequeño, y lo usamos solo para eso. Al desconectar, ese calendario se borra.</li>
+        <li><strong>Notion:</strong> das el permiso en su página y eliges qué puede ver. {APP_NAME} crea ahí una página con tu revisión semanal y con los días que decidas enviar, incluidos tu ánimo, tu energía y tus respuestas. Ese texto pasa por nuestro servidor sin guardarse. No leemos el contenido de tus otras páginas. Al desconectar, lo que ya está en Notion se queda allá.</li>
+        <li><strong>Enlace privado de calendario:</strong> crea un enlace secreto con los títulos, los días y las horas de tus fechas importantes, tus tareas con día y tus metas con fecha. Quien tenga el enlace puede verlos, así que compártelo con cuidado. Puedes cambiarlo o apagarlo, y el anterior deja de funcionar. La app de calendario donde lo agregues guarda su propia copia, con sus propias reglas.</li>
         <li><strong>Webhook:</strong> envía a la dirección que escribes el nombre de la acción o de la sesión que terminaste, los minutos y el día, o que guardaste el cierre. Nunca tu ánimo, tu energía, tus notas ni tus respuestas. No guardamos esos avisos, solo cuántos salieron en el día. Quien recibe la información en esa dirección responde por ella.</li>
         <li><strong>Archivos y enlaces</strong> (calendario de una sola fecha, Markdown, Anki, atajos): se crean en tu dispositivo y no pasan por nosotros.</li>
       </ul>
-      <p>Al apagar un conector o borrar tu cuenta, su enlace o su dirección se borran.</p>
+      <p>El uso y la transferencia de la información que {APP_NAME} recibe de las API de Google cumplen la <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Política de datos del usuario de los servicios API de Google</a>, incluidos sus requisitos de uso limitado.</p>
+      <p>Al apagar un conector o borrar tu cuenta, su enlace, su dirección o su permiso se borran de nuestra nube. Si borras la cuenta sin desconectar antes, el calendario que creamos se queda en tu Google o en tu Outlook: allá lo borras tú.</p>
     </>
     )],
     ['acceso', 'Quién puede ver lo que guardas', (

@@ -128,7 +128,7 @@ export function createSync(db: AppDb, clock: Pick<Clock, 'now'>, remote: Remote,
   const readAll = async () => Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t, await at(t).toArray()] as const))) as unknown as AllRows;
   const wipe = async () => { for (const table of [...TABLES, 'outbox', 'hooks', 'photos']) await db.table(table).clear(); };
   /** Lo que es de la cuenta y no del teléfono. */
-  const forget = async () => { await db.hooks.clear(); await db.meta.bulkDelete(['plan', 'connectors', 'hook_last', 'shared']); };
+  const forget = async () => { await db.hooks.clear(); await db.meta.bulkDelete(['plan', 'connectors', 'carried', 'noted', 'hook_last', 'shared']); };
 
   return {
     /** De qué cuenta es lo guardado aquí; null si nunca tuvo una. Sigue al cerrar sesión. */

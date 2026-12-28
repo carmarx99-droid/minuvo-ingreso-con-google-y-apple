@@ -4,8 +4,8 @@ import { useSyncExternalStore } from 'react';
 import { STORAGE_PREFIX } from '../config/brand.ts';
 import { isOpen, readPlan, type Instant } from '../domain/index.ts';
 import { LEGAL_VERSION } from '../legal/version.ts';
-import type { Cloud, Problem, Relayed, Tokens } from './cloud.ts';
-import { connectors } from './connectors.ts';
+import type { Cloud, LinkKind, Problem, Relayed, Tokens } from './cloud.ts';
+import { connectors, type Note } from './connectors.ts';
 import { consent } from './consent.ts';
 import { home } from './home.ts';
 import { phoneStore } from './phone.ts';
@@ -109,11 +109,16 @@ async function work(how?: 'add' | 'replace'): Promise<void> {
     await refreshPlan();
     if (known !== user.id) await refreshConnectors().then(() => { known = user.id; }, () => undefined);
   });
+  carry(); // aparte: lo que tarden Google u Outlook no detiene la sincronización
 }
 /** Una vez por visita y al abrir Conectores: lo que se enciende en otro teléfono vale también aquí. */
 let known: string | null = null;
 async function refreshConnectors(): Promise<void> {
   await connectors.refresh((await open()).cloud);
+}
+/** Lleva los cambios a los calendarios conectados. */
+function carry(): void {
+  void open().then(({ cloud }) => alone(async () => { if (state.user && state.owner?.id === state.user.id) await connectors.carry(cloud); }, 'links')).catch(() => undefined);
 }
 /** Pregunta por el plan. Si no se puede, vale el último que se supo: Plus sigue abierto sin internet. */
 async function refreshPlan(): Promise<void> {
@@ -271,7 +276,15 @@ export const account = {
   /** Pide un código a un correo que no es el de la cuenta. */
   provePurchase: async (email: string) => { await (await open()).cloud.sendCode(email, home()); },
   connectors: {
-    refresh: refreshConnectors,
+    refresh: async () => {
+      await refreshConnectors();
+      carry();
+    },
+    /** Lanza `CloudError` si no se pudo. */
+    doors: async () => connectors.doors((await open()).cloud),
+    unlink: async (kind: LinkKind) => connectors.unlink((await open()).cloud, kind),
+    note: async (doc: Note) => connectors.note((await open()).cloud, doc),
+    keepNoted: async (doc: Note) => { const { cloud } = await open(); await alone(() => connectors.keepNoted(cloud, doc), 'noted'); },
     /** Lanza `CloudError` si no se pudo. */
     setFeed: async (on: boolean) => connectors.setFeed((await open()).cloud, on),
     setHook: async (hook: string | null, on: boolean) => connectors.setHook((await open()).cloud, hook, on),

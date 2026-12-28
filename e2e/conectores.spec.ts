@@ -328,6 +328,7 @@ test.describe('con cuenta', () => {
   test('el calendario automático trae lo que cambia, se regenera y se apaga', async ({ browser }) => {
     const page = await telefono(browser);
     await permisos(page.context());
+    await page.context().route('**/functions/v1/connect', (r) => r.fulfill({ json: { result: 'ok', doors: {} } })); // como mientras no haya claves de Google ni de Microsoft
     await completa(page);
     const correo = correoNuevo();
     await creaCuenta(page, correo);
@@ -381,6 +382,105 @@ test.describe('con cuenta', () => {
     await hoja(page).getByRole('button', { name: 'Apagar' }).tap();
     await expect(boton(page, 'Conectar con Google')).toBeVisible();
     expect((await feed(nuevo))[0]).toBe(404);
+  });
+
+  /** Lo que hay de verdad en Google, Outlook y Notion (los de mentira de la nube local) con ese texto. */
+  const alla = async (texto: string) => {
+    const todo = (await (await fetch(`${NUBE}/_links`)).json()) as { google: { summary: string }[]; outlook: { subject: string }[]; notion: { title: string; body: string }[] };
+    return { google: todo.google.filter((e) => e.summary.includes(texto)).length, outlook: todo.outlook.filter((e) => e.subject.includes(texto)).length, notion: todo.notion.filter((p) => p.body.includes(texto)) };
+  };
+  /** Las páginas de permiso de cada servicio: un botón para aceptar y otro para cancelar. */
+  const permiso = (context: BrowserContext) => context.route(/accounts\.google\.com|login\.microsoftonline\.com|api\.notion\.com/, (r) => {
+    const q = new URL(r.request().url()).searchParams;
+    const vuelve = `${q.get('redirect_uri')}?state=${q.get('state')}`;
+    return r.fulfill({ contentType: 'text/html', body: `<a href="${vuelve}&code=codigo-bueno">Permitir</a> <a href="${vuelve}&error=access_denied">Cancelar</a>` });
+  });
+  async function permite(page: Page, control: string, respuesta: 'Permitir' | 'Cancelar') {
+    const abre = page.context().waitForEvent('page');
+    await boton(page, control).tap();
+    const otra = await abre;
+    const cierra = otra.waitForEvent('close');
+    await otra.getByRole('link', { name: respuesta }).tap();
+    if (respuesta === 'Permitir') return cierra; // dice «Listo» y se cierra sola
+    await expect(otra.getByRole('heading', { name: 'No se conectó' })).toBeVisible();
+    await sinFallas(otra, 'permiso cancelado');
+    await otra.close();
+  }
+
+  test('Google y Outlook se conectan con un toque y dar permiso, y siguen los cambios solos', async ({ browser }) => {
+    const page = await telefono(browser);
+    await permiso(page.context());
+    await completa(page);
+    const correo = correoNuevo();
+    await creaCuenta(page, correo);
+    const examen = `Examen ${correo.slice(0, 8)}`;
+    await irA(page, /^Calendario/);
+    await boton(page, 'Agregar a este día').tap();
+    await hoja(page).getByLabel('Nombre').fill(examen);
+    await boton(page, 'Guardar').tap();
+    await expect(hoja(page)).toBeHidden();
+
+    await conector(page, /^Calendario automático/);
+    await sinFallas(page, 'calendario por conectar');
+    await permite(page, 'Conectar con Google', 'Cancelar');
+    expect((await alla(examen)).google).toBe(0);
+    await permite(page, 'Conectar con Google', 'Permitir');
+    await expect(page.getByText('Google conectado. Tus fechas ya van en camino')).toBeVisible();
+    await expect(boton(page, /^Google Calendar.*Conectado$/)).toBeVisible();
+    await expect(boton(page, 'Conectar con Google')).toHaveCount(0);
+    await expect.poll(async () => (await alla(examen)).google).toBe(1);
+    await permite(page, 'Conectar con Outlook', 'Permitir');
+    await expect(boton(page, /^Outlook.*Conectado$/)).toBeVisible();
+    await expect.poll(async () => (await alla(examen)).outlook).toBe(1);
+    await sinFallas(page, 'calendarios conectados');
+    await expect(boton(page, 'Conectar con mi iPhone')).toBeVisible(); // lo demás sigue ahí
+
+    // Un cambio sale solo a los dos, sin tocar nada más.
+    await irA(page, /^Calendario/);
+    await boton(page, new RegExp(`^${examen}`)).first().tap();
+    await hoja(page).getByLabel('Nombre').fill(`${examen} final`);
+    await boton(page, 'Guardar').tap();
+    await expect.poll(async () => { const { google, outlook } = await alla(`${examen} final`); return [google, outlook]; }, { timeout: 15_000 }).toEqual([1, 1]);
+
+    // Otro teléfono de la misma persona los ve conectados, y desconectar borra el calendario de allá.
+    const otro = await telefono(browser);
+    await entraDeNuevo(otro, correo);
+    await conector(otro, /^Calendario automático.*Encendido$/);
+    await boton(otro, /^Google Calendar.*Conectado$/).tap();
+    await expect(hoja(otro).getByText('Se borra de Google el calendario', { exact: false })).toBeVisible();
+    await sinFallas(otro, 'desconectar');
+    await boton(otro, 'Desconectar').tap();
+    await expect(boton(otro, 'Conectar con Google')).toBeVisible();
+    expect(await alla(examen)).toMatchObject({ google: 0, outlook: 1 });
+  });
+
+  test('Notion se conecta con un toque, y la revisión semanal llega sola', async ({ browser }) => {
+    const page = await telefono(browser);
+    await permiso(page.context());
+    await completa(page, DATOS);
+    await creaCuenta(page, correoNuevo());
+    await conector(page, /^Notion/);
+    await expect(boton(page, 'Enviar a Notion')).toHaveCount(0);
+    await sinFallas(page, 'Notion por conectar');
+    await permite(page, 'Conectar con Notion', 'Permitir');
+    await expect(page.getByText('Notion conectado')).toBeVisible();
+    await sinFallas(page, 'Notion conectado');
+    await boton(page, 'Enviar a Notion').tap();
+    await expect(page.getByText('Listo. Ya está en Notion')).toBeVisible();
+
+    const frase = `Leí tres días ${correoNuevo().slice(0, 8)}`;
+    await irA(page, /^Revisión semanal/);
+    await boton(page, 'Empezar').tap();
+    for (;;) {
+      await main(page).getByRole('textbox').fill(frase);
+      const ultima = await boton(page, 'Terminar').isVisible();
+      await boton(page, ultima ? 'Terminar' : 'Siguiente').tap();
+      if (ultima) break;
+    }
+    await expect(boton(page, 'Enviar a Notion')).toBeVisible();
+    await page.clock.runFor(4000);
+    await expect.poll(async () => (await alla(frase)).notion.map((p) => p.title)).toEqual(['Revisión semanal, del 14 al 20 de diciembre de 2026']);
+    expect((await alla(frase)).notion[0]!.body).not.toMatch(/^# /); // el título ya es el nombre de la página
   });
 
   test('el webhook se prueba, avisa lo hecho, respeta Deshacer y espera sin internet', async ({ browser }) => {

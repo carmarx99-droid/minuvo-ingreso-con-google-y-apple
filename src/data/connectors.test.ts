@@ -8,8 +8,9 @@ const HOOK = 'https://hook.ejemplo.com/abc';
 const HOY = '2026-12-25';
 const at = (text: string) => vi.setSystemTime(new Date(`2026-12-${text}-05:00`));
 const relay = vi.fn<Cloud['relay']>();
+const link = vi.fn<Cloud['link']>();
 const cloud = {
-  relay, connectors: vi.fn<Cloud['connectors']>(), setHook: vi.fn<Cloud['setHook']>(() => Promise.resolve()), setFeed: vi.fn<Cloud['setFeed']>((on) => Promise.resolve(on ? 'a'.repeat(64) : null)),
+  relay, link, connectors: vi.fn<Cloud['connectors']>(), setHook: vi.fn<Cloud['setHook']>(() => Promise.resolve()), setFeed: vi.fn<Cloud['setFeed']>((on) => Promise.resolve(on ? 'a'.repeat(64) : null)),
 } as unknown as Cloud;
 const says = (result: Relayed['result'], status?: number) => relay.mockResolvedValue(status === undefined ? { result } : { result, status });
 const queue = () => db.hooks.toArray();
@@ -21,6 +22,7 @@ beforeEach(async () => {
   vi.stubEnv('TZ', 'America/Bogota');
   at('25T10:00:00');
   relay.mockReset();
+  link.mockReset();
   says('sent', 200);
   for (const t of db.tables) await t.clear();
   await repo.start();
@@ -154,7 +156,7 @@ describe('enviar', () => {
     await start();
     await connectors.setHook(cloud, HOOK, false);
     expect(await queue()).toEqual([]);
-    expect(await stored()).toEqual({ feed: null, hook: HOOK, on: false });
+    expect(await stored()).toEqual({ feed: null, hook: HOOK, on: false, links: {} });
   });
 });
 
@@ -165,16 +167,112 @@ it('guarda lo que dice la cuenta y conserva lo de los demás conectores', async 
   expect(await db.meta.get('connectors')).toBeUndefined();
   ask.mockResolvedValue({ feed: 'b'.repeat(64), hook: HOOK, on: true });
   await connectors.refresh(cloud);
-  expect(await stored()).toEqual({ feed: 'b'.repeat(64), hook: HOOK, on: true });
+  expect(await stored()).toEqual({ feed: 'b'.repeat(64), hook: HOOK, on: true, links: {} });
   await connectors.setFeed(cloud, true);
-  expect(await stored()).toEqual({ feed: 'a'.repeat(64), hook: HOOK, on: true });
+  expect(await stored()).toEqual({ feed: 'a'.repeat(64), hook: HOOK, on: true, links: {} });
   await connectors.setFeed(cloud, false);
-  expect(await stored()).toEqual({ feed: null, hook: HOOK, on: true });
+  expect(await stored()).toEqual({ feed: null, hook: HOOK, on: true, links: {} });
   ask.mockResolvedValue(null); // lo apagó todo desde otro teléfono
   await connectors.refresh(cloud);
-  expect(await stored()).toEqual({ feed: null, hook: null, on: false });
+  expect(await stored()).toEqual({ feed: null, hook: null, on: false, links: {} });
 });
 it('un dato raro cuenta como apagado', () => {
-  for (const raw of [null, undefined, 5, 'x', {}, { feed: 'corta', hook: 'http://x.com', on: true }, { hook: 'https://127.0.0.1/', on: true }]) expect(readConnectors(raw)).toEqual({ feed: null, hook: null, on: false });
+  for (const raw of [null, undefined, 5, 'x', {}, { feed: 'corta', hook: 'http://x.com', on: true }, { hook: 'https://127.0.0.1/', on: true }]) expect(readConnectors(raw)).toEqual({ feed: null, hook: null, on: false, links: {} });
   for (const raw of [null, undefined, {}, { at: 1, ok: true }]) expect(readHookLast(raw)).toBeNull();
+});
+
+describe('los que se conectan con permiso', () => {
+  const orders = () => link.mock.calls.map(([o]) => o.do);
+  const linked = (links: object) => db.meta.put({ key: 'connectors', value: { feed: null, hook: null, on: false, links } });
+  const back = (...parts: object[]) => { for (const calendars of parts) link.mockResolvedValueOnce({ result: 'ok', calendars }); };
+  const mark = (title: string) => repo.saveDate({ title, on_date: '2027-01-05', at_time: null, yearly: false });
+
+  it('lee solo lo que conoce', () => {
+    expect(readConnectors({ links: { google: 'on', notion: 'lost', outlook: 'x', dropbox: 'on' } }).links).toEqual({ google: 'on', notion: 'lost' });
+    expect(readConnectors({ links: 'no' }).links).toEqual({});
+  });
+  it('solo ofrece direcciones seguras de los que hay', async () => {
+    link.mockResolvedValueOnce({ result: 'ok', doors: { google: 'https://g.test/a', outlook: 'javascript:alert(1)' } });
+    expect(await connectors.doors(cloud)).toEqual({ google: 'https://g.test/a' });
+  });
+  it('sin ninguno conectado, o solo con Notion, no llama', async () => {
+    await mark('Examen');
+    await connectors.carry(cloud);
+    await linked({ notion: 'on', google: 'lost' });
+    await connectors.carry(cloud);
+    expect(link).not.toHaveBeenCalled();
+  });
+  it('lleva una vez cada cambio de lo que va al calendario, por partes si hace falta', async () => {
+    await linked({ google: 'on' });
+    back({ google: 'more' }, { google: 'ok' });
+    await connectors.carry(cloud);
+    expect(orders()).toEqual(['sync', 'sync']);
+    await habit(); // un hábito no va al calendario
+    await connectors.carry(cloud);
+    expect(orders()).toHaveLength(2);
+    back({ google: 'ok' }, { google: 'ok' }, { google: 'ok' });
+    await mark('Examen');
+    await connectors.carry(cloud);
+    await connectors.carry(cloud);
+    expect(orders()).toHaveLength(3);
+    const task = await repo.addTask({ title: 'Enviar', micro_action: 'Abrir', due_on: '2026-12-28' });
+    await connectors.carry(cloud);
+    expect(orders()).toHaveLength(4);
+    await repo.mark(task.id, 'full'); // hecha: sale del calendario
+    await connectors.carry(cloud);
+    expect(orders()).toHaveLength(5);
+    at('26T10:00:00');
+    back({ google: 'ok' });
+    await connectors.carry(cloud); // cada día, una mirada
+    expect(orders()).toHaveLength(6);
+  });
+  it('si falla espera diez minutos y no se queja; sin internet intenta en la próxima', async () => {
+    await linked({ google: 'on', outlook: 'on' });
+    back({ google: 'ok', outlook: 'retry' });
+    await connectors.carry(cloud);
+    await connectors.carry(cloud);
+    expect(orders()).toHaveLength(1);
+    at('25T10:11:00');
+    link.mockRejectedValueOnce({ problem: 'offline' });
+    await connectors.carry(cloud);
+    link.mockRejectedValueOnce({ problem: 'server' });
+    await connectors.carry(cloud);
+    await connectors.carry(cloud);
+    expect(orders()).toHaveLength(3);
+  });
+  it('si allá quitaron el permiso lo anota, y al conectar otra vez lleva todo', async () => {
+    await linked({ google: 'on', outlook: 'on' });
+    back({ google: 'lost', outlook: 'off' });
+    await connectors.carry(cloud);
+    expect((await stored()).links).toEqual({ google: 'lost' });
+    vi.mocked(cloud.connectors).mockResolvedValueOnce({ feed: null, hook: null, on: false, links: { google: 'on' } });
+    await connectors.refresh(cloud);
+    back({ google: 'ok' });
+    await connectors.carry(cloud);
+    expect(orders()).toEqual(['sync', 'sync']);
+  });
+  it('desconectar lo quita aquí, solo si el servidor pudo', async () => {
+    await linked({ google: 'on', notion: 'on' });
+    link.mockRejectedValueOnce({ problem: 'offline' });
+    await expect(connectors.unlink(cloud, 'google')).rejects.toEqual({ problem: 'offline' });
+    expect((await stored()).links).toEqual({ google: 'on', notion: 'on' });
+    link.mockResolvedValueOnce({ result: 'ok' });
+    await connectors.unlink(cloud, 'google');
+    expect((await stored()).links).toEqual({ notion: 'on' });
+  });
+  it('la revisión llega sola a Notion una vez, y otra si cambia', async () => {
+    await linked({ notion: 'on' });
+    const doc = { name: 'app-semana-2026-12-21.md', title: 'Revisión', body: 'Hola' };
+    link.mockResolvedValueOnce({ result: 'retry' }).mockResolvedValue({ result: 'ok' });
+    await connectors.keepNoted(cloud, doc);
+    await connectors.keepNoted(cloud, doc); // la primera no llegó
+    await connectors.keepNoted(cloud, doc);
+    expect(orders()).toHaveLength(2);
+    expect(link.mock.calls[0]).toEqual([{ do: 'note', id: 'app-semana-2026-12-21', title: 'Revisión', text: 'Hola' }]);
+    await connectors.keepNoted(cloud, { ...doc, body: 'Hola otra vez' });
+    expect(orders()).toHaveLength(3);
+    link.mockResolvedValueOnce({ result: 'lost' });
+    expect(await connectors.note(cloud, doc)).toBe('lost');
+    expect((await stored()).links).toEqual({ notion: 'lost' });
+  });
 });

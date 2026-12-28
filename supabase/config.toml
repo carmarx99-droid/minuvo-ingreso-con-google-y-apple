@@ -15,3 +15,7 @@ verify_jwt = false
 # Se pregunta antes de entrar, cuando todavía no hay sesión. Lo reservado a quien administra lo decide la base.
 [functions.health]
 verify_jwt = false
+
+# Google, Microsoft y Notion devuelven aquí a la persona sin sesión: la dirección trae un valor de un solo uso. Lo demás lo comprueba la base.
+[functions.connect]
+verify_jwt = false

@@ -32,7 +32,7 @@ it('nace apagado, y encenderlo da una llave larga, distinta cada vez', async () 
   expect(await mine(ana)).toBeNull();
   const first = await feedOn(ana);
   expect(first).toMatch(/^[0-9a-f]{64}$/);
-  expect(await mine(ana)).toEqual({ feed: first, hook: null, on: false });
+  expect(await mine(ana)).toEqual({ feed: first, hook: null, on: false, links: {} });
   expect(await feed(first)).not.toBeNull();
   const second = await feedOn(ana);
   expect(second).not.toBe(first);
@@ -105,7 +105,7 @@ it('el webhook solo acepta https, se apaga, se quita y tiene un tope diario', as
   expect(await hookOf(ana)).toEqual({ url: HOOK });
   expect((await db.sql('select hook_count from connectors where user_id = $1', [ana]))[0]).toEqual({ hook_count: 1 });
   await setHook(ana, ' ', true);
-  expect(await mine(ana)).toEqual({ feed: null, hook: null, on: false });
+  expect(await mine(ana)).toEqual({ feed: null, hook: null, on: false, links: {} });
   expect(await hookOf(ana, true)).toEqual({ stop: 'off' });
 });
 

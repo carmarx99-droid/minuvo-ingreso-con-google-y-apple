@@ -40,7 +40,7 @@ import { Anki } from './screens/more/connectors/Anki.tsx';
 import { Connectors } from './screens/more/connectors/Connectors.tsx';
 import { dayDocument } from './screens/more/connectors/documents.ts';
 import { Feed } from './screens/more/connectors/Feed.tsx';
-import { ExportButtons, Markdown } from './screens/more/connectors/Markdown.tsx';
+import { ExportButtons, Markdown, WeekToNotion } from './screens/more/connectors/Markdown.tsx';
 import { Shortcuts } from './screens/more/connectors/Shortcuts.tsx';
 import { Webhook } from './screens/more/connectors/Webhook.tsx';
 import { GoalEditor, GoalPage, Goals } from './screens/more/Goals.tsx';
@@ -461,6 +461,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
         </>
       )}
 
+      <WeekToNotion data={data} today={today} />
       <SheetNotice value={panel && toast}>
         <Sheet open={panel?.kind === 'item'} title={panel?.kind === 'item' && panel.item ? es.editor.editTitle : es.editor.newTitle} onClose={close}>
           {panel?.kind === 'item' && (
@@ -515,7 +516,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
             routes={routes} onEdit={(c) => (c.kind === 'date' ? draftDate(c) : setPanel({ kind: 'item', item: null, start: c }))} />}
         </Sheet>
         <Sheet open={panel?.kind === 'export'} title={es.connectors.markdown.export} onClose={close}>
-          {panel?.kind === 'export' && <ExportButtons doc={dayDocument(data, panel.day)} />}
+          {panel?.kind === 'export' && <ExportButtons doc={dayDocument(data, panel.day)} notion={data.connectors.links.notion === 'on'} />}
         </Sheet>
         <Sheet open={panel?.kind === 'away'} title={es.links.awayTitle} onClose={() => { setLink(null); close(); }}>
           {panel?.kind === 'away' && link && (

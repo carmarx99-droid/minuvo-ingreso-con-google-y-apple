@@ -3,10 +3,10 @@ import { es } from '../../i18n/es.ts';
 import { Brote } from '../../ui/Brote.tsx';
 import { Button } from '../../ui/Button.tsx';
 
-const t = es.entry.returned;
+type Texts = Record<keyof typeof es.entry.returned, string>;
 
-/** La ventana aparte donde el iPhone abrió Google o Apple. Guarda la sesión y se cierra; la app sigue en la suya. */
-export function Returned({ result }: { result: Promise<boolean> }) {
+/** La ventana aparte donde se abrió Google, Apple o el permiso de un conector. Termina y se cierra; la app sigue en la suya. */
+export function Returned({ result, texts: t = es.entry.returned }: { result: Promise<boolean>; texts?: Texts }) {
   const [state, setState] = useState<'busy' | 'done' | 'lost'>('busy');
   useEffect(() => {
     let live = true;

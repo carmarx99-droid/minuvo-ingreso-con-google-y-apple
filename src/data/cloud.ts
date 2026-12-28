@@ -42,6 +42,17 @@ export interface Relayed {
   result: 'sent' | 'failed' | 'off' | 'plan' | 'limit';
   status?: number;
 }
+/** Los servicios que se conectan dando permiso en su propia página. */
+export type LinkKind = 'google' | 'outlook' | 'notion';
+/** ok: al día. more: falta otra parte. busy: lo hace otro teléfono. retry: el servicio no pudo ahora. lost: hay que conectar de nuevo. */
+export type Linked = 'ok' | 'more' | 'busy' | 'retry' | 'lost' | 'off' | 'plan';
+export interface LinkReply {
+  result: Linked;
+  /** A dónde ir a dar el permiso. Solo los servicios disponibles; cada dirección sirve una vez y media hora. */
+  doors?: Partial<Record<LinkKind, string>>;
+  calendars?: Partial<Record<LinkKind, Linked>>;
+}
+type LinkOrder = { do: 'doors' } | { do: 'sync' } | { do: 'stop'; kind: LinkKind } | { do: 'note'; id: string; title: string; text: string };
 /** Lo que el servidor sabe de la cuenta: qué autorizó, con qué texto, y si administra. */
 export interface Standing {
   data: boolean;
@@ -55,6 +66,7 @@ export interface Tokens {
   refresh_token: string;
 }
 
+const RELAY = 'functions/v1/relay';
 /** Habla con Supabase. Se carga solo cuando hace falta una cuenta. */
 export function openCloud({ url, key }: { url: string; key: string }) {
   const service = { url: `${url}/auth/v1`, headers: { apikey: key }, detectSessionInUrl: false, flowType: 'implicit' } as const;
@@ -68,13 +80,13 @@ export function openCloud({ url, key }: { url: string; key: string }) {
   };
   /** Con la sesión de este teléfono o, si se da, con otra. */
   const call = <T>(name: string, body: object, other?: string) => ask<T>(`rest/v1/rpc/${name}`, body, other);
-  async function ask<T>(path: string, body: object, other?: string): Promise<T> {
+  async function ask<T>(path: string, body: object, other?: string, patience = 30_000): Promise<T> {
     try {
       const { data, error } = other ? { data: { session: { access_token: other } }, error: null } : await session();
       if (error) throw error;
       if (!data.session) throw new CloudError('session');
       const reply = await fetch(`${url}/${path}`, {
-        method: 'POST', signal: AbortSignal.timeout(30_000), body: JSON.stringify(body), keepalive: path.startsWith('functions/'), // termina aunque se cierre la app
+        method: 'POST', signal: AbortSignal.timeout(patience), body: JSON.stringify(body), keepalive: path === RELAY, // termina aunque se cierre la app
         headers: { apikey: key, Authorization: `Bearer ${data.session.access_token}`, 'Content-Type': 'application/json' },
       });
       if (reply.status === 401) throw new CloudError('session');
@@ -118,7 +130,9 @@ export function openCloud({ url, key }: { url: string; key: string }) {
     /** Encender da una llave nueva y corta la anterior. Devuelve la llave, o null al apagar. */
     setFeed: (on: boolean) => call<string | null>('set_feed', { on_: on }),
     setHook: (hook: string | null, on: boolean) => call<void>('set_hook', { url: hook, on_: on }),
-    relay: ({ ready_at: _, attempts: __, ...event }: HookRow | (Omit<HookRow, 'event'> & { event: 'test' })) => ask<Relayed>('functions/v1/relay', event),
+    relay: ({ ready_at: _, attempts: __, ...event }: HookRow | (Omit<HookRow, 'event'> & { event: 'test' })) => ask<Relayed>(RELAY, event),
+    /** Google, Outlook y Notion, por la función `connect`. Las llaves de esos servicios nunca llegan aquí. */
+    link: (order: LinkOrder) => ask<LinkReply>('functions/v1/connect', order, undefined, 90_000),
     onLost: (tell: () => void) => { auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') tell(); }); },
     /** `back`: a dónde lleva el enlace que puede traer el correo. Sin él, Supabase usaría la dirección general del proyecto. */
     sendCode: async (email: string, back: string): Promise<void> => {

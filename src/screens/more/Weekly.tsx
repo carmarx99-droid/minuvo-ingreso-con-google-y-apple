@@ -85,7 +85,7 @@ export function Weekly({ today, data, onCustomize }: { today: LocalDate; data: A
             ))}
           </div>
           <Button kind="text" onPress={() => go(0)}>{t.edit}</Button>
-          {data.active.has('connectors') && <ExportButtons quiet doc={weekDocument(data, week, today)} />}
+          {data.active.has('connectors') && <ExportButtons quiet doc={weekDocument(data, week, today)} notion={data.connectors.links.notion === 'on'} />}
         </section>
       )}
       <Button kind="text" onPress={onCustomize}>{t.customize}</Button>

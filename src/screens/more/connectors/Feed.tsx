@@ -11,17 +11,18 @@ import { Sheet } from '../../../ui/Sheet.tsx';
 import { useShell } from '../../shared.ts';
 import { useTask } from '../task.ts';
 import { Steps, WithAccount } from './Connectors.tsx';
+import { useDoors } from './doors.ts';
+import { Linked } from './Linked.tsx';
 
 const c = es.connectors;
 const t = c.feed;
 const APPS = [['apple', t.apps.apple], ['google', t.apps.google], ['outlook', t.apps.outlook]] as const;
 type Calendar = (typeof APPS)[number][0];
 
-/** La suscripción privada. El enlace es la llave: se puede cambiar o apagar en cualquier momento. */
 export function Feed({ data, onAccount }: { data: AppData; onAccount: () => void }) {
   return (
-    <WithAccount intro={t.intro} note={t.seen} onAccount={onAccount}>
-      {data.connectors.feed ? <On url={feedUrl(data.connectors.feed)} /> : <Off />}
+    <WithAccount intro={t.intro} note={t.private} onAccount={onAccount}>
+      <Calendars data={data} />
     </WithAccount>
   );
 }
@@ -29,37 +30,63 @@ export function Feed({ data, onAccount }: { data: AppData; onAccount: () => void
 /** Primero el calendario de este teléfono; los demás quedan debajo. */
 const order = () => (isIos() ? APPS : [APPS[1], APPS[2], APPS[0]]).map(([app]) => app);
 
-function Off() {
+/**
+ * Google y Outlook se conectan dando permiso. El iPhone, y los que el servidor no tenga listos, con una suscripción privada:
+ * ese enlace es la llave, y se puede cambiar o apagar en cualquier momento.
+ */
+function Calendars({ data: { connectors: { feed, links } } }: { data: AppData }) {
   const { notify } = useShell();
   const { busy, error, go } = useTask();
-  const connect = (app: Calendar) => go(async () => {
+  const { doors, waiting, enter } = useDoors(links);
+  const [more, setMore] = useState(false);
+  const linked = (['google', 'outlook'] as const).filter((app) => links[app]);
+  const left = order().filter((app) => app === 'apple' || links[app] !== 'on');
+  /** Se conecta dando permiso, y no con el enlace. */
+  const byDoor = (app: Calendar) => app !== 'apple' && (doors === null || doors[app] !== undefined);
+  const byLink = left.filter((app) => !byDoor(app));
+
+  const subscribe = (app: Calendar | null) => go(async () => {
     const token = await account.connectors.setFeed(true);
-    if (!token) return;
+    if (!token || !app) return;
     const url = subscribeUrl(app, feedUrl(token));
     notify(t.created);
     // Si el navegador no deja abrirlo solo, la pantalla que sigue trae el mismo botón.
     if (app === 'apple') location.href = url;
     else open(url, '_blank', 'noreferrer');
   });
+  const button = (app: Calendar, i: number) => {
+    const kind = i || linked.length ? 'plain' : 'primary';
+    if (app !== 'apple' && byDoor(app)) return <Button key={app} kind={kind} wide disabled={!doors} onPress={() => enter(app)}>{links[app] === 'lost' ? c.permit.again[app] : t.connect[app]}</Button>;
+    if (!feed) return <Button key={app} kind={kind} wide disabled={busy} onPress={() => subscribe(app)}>{t.connect[app]}</Button>;
+    return <a key={app} className="btn" data-kind={kind} data-wide href={subscribeUrl(app, feedUrl(feed))} {...(app === 'apple' ? {} : { target: '_blank', rel: 'noreferrer' })}>{t.connect[app]}</a>;
+  };
   return (
     <main className="page">
       <section>
         <p>{t.intro}</p>
       </section>
+      {linked.length > 0 && <Linked kinds={linked} links={links} />}
       <section>
-        {order().map((app, i) => <Button key={app} kind={i ? 'plain' : 'primary'} wide disabled={busy} onPress={() => connect(app)}>{t.connect[app]}</Button>)}
+        {left.map(button)}
         {error && <p className="field-error" role="alert">{error}</p>}
-        <p className="note">{t.accept} {t.computer}</p>
-        <p className="note">{t.seen}</p>
+        <p className="note" role="status">{waiting ? c.permit.waiting : t.accept}</p>
+        {byLink.some((app) => app !== 'apple') && <p className="note">{t.computer}</p>}
+        <p className="note">{t.own} {t.private}</p>
+        {!more && (
+          <div className="actions">
+            {feed ? <Button kind="text" onPress={() => setMore(true)}>{t.options}</Button> : <Button kind="text" disabled={busy} onPress={() => { setMore(true); subscribe(null); }}>{t.make}</Button>}
+          </div>
+        )}
       </section>
+      {more && feed && <Private url={feedUrl(feed)} onOff={() => setMore(false)} />}
     </main>
   );
 }
 
-function On({ url }: { url: string }) {
+/** El enlace privado, para agregarlo a mano en cualquier calendario. */
+function Private({ url, onOff }: { url: string; onOff: () => void }) {
   const { notify } = useShell();
   const [app, setApp] = useState<Calendar>('apple');
-  const [more, setMore] = useState(false);
   const [asking, setAsking] = useState<'renew' | 'stop' | null>(null);
   const { busy, error, setError, go } = useTask();
   const close = () => { setAsking(null); setError(null); };
@@ -67,40 +94,30 @@ function On({ url }: { url: string }) {
     await account.connectors.setFeed(on);
     close();
     notify(on ? t.renewed : t.stopped);
+    if (!on) onOff();
   });
   return (
-    <main className="page">
+    <>
       <section>
-        {order().map((to, i) => (
-          <a key={to} className="btn" data-kind={i ? 'plain' : 'primary'} data-wide href={subscribeUrl(to, url)} {...(to === 'apple' ? {} : { target: '_blank', rel: 'noreferrer' })}>{t.connect[to]}</a>
-        ))}
-        <p className="note">{t.accept} {t.computer}</p>
-        {!more && <div className="actions"><Button kind="text" onPress={() => setMore(true)}>{t.options}</Button></div>}
+        <div className="card">
+          <h2 className="field-name">{t.link}</h2>
+          <p className="code">{url}</p>
+        </div>
+        <Button wide onPress={() => { void copyText(url).then((ok) => notify(ok ? c.copied : c.copyFailed)); }}>{c.copy}</Button>
+        <p className="note">{t.seen}</p>
       </section>
-      {more && (
-        <>
-          <section>
-            <div className="card">
-              <h2 className="field-name">{t.link}</h2>
-              <p className="code">{url}</p>
-            </div>
-            <Button wide onPress={() => { void copyText(url).then((ok) => notify(ok ? c.copied : c.copyFailed)); }}>{c.copy}</Button>
-            <p className="note">{t.seen}</p>
-          </section>
-          <section>
-            <h2 className="quiet-head">{t.how}</h2>
-            <Segments label={t.how} options={APPS} value={app} onChange={setApp} />
-            <Steps list={t.steps[app]} />
-            <p className="note">{t.slow}</p>
-          </section>
-          <section>
-            <div className="actions">
-              <Button kind="text" onPress={() => setAsking('renew')}>{t.renew}</Button>
-              <Button kind="danger" onPress={() => setAsking('stop')}>{t.stop}</Button>
-            </div>
-          </section>
-        </>
-      )}
+      <section>
+        <h2 className="quiet-head">{t.how}</h2>
+        <Segments label={t.how} options={APPS} value={app} onChange={setApp} />
+        <Steps list={t.steps[app]} />
+        <p className="note">{t.slow}</p>
+      </section>
+      <section>
+        <div className="actions">
+          <Button kind="text" onPress={() => setAsking('renew')}>{t.renew}</Button>
+          <Button kind="danger" onPress={() => setAsking('stop')}>{t.stop}</Button>
+        </div>
+      </section>
       <Sheet open={asking !== null} title={asking === 'stop' ? t.stop : t.renew} onClose={close}>
         <div className="form">
           <p>{asking === 'stop' ? t.stopNote : t.renewNote}</p>
@@ -108,6 +125,6 @@ function On({ url }: { url: string }) {
           {error && <p className="field-error" role="alert">{error}</p>}
         </div>
       </Sheet>
-    </main>
+    </>
   );
 }

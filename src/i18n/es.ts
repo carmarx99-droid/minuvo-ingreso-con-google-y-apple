@@ -1,3 +1,4 @@
+import { APP_NAME } from '../config/brand.ts';
 import { daysBetween, type Capture } from '../domain/index.ts';
 import type { AccessoryId, BuiltId, RecapPlant, RecapSpan, CoachCue, Energy, Level, Measure, PixelKind, PostcardId, QuestId, SeatState, Sound, TabId, Tint } from '../domain/index.ts';
 
@@ -1290,14 +1291,58 @@ export const es = {
     needAccount: 'Este conector necesita una cuenta, porque trabaja también con la app cerrada.',
     enter: 'Entrar a mi cuenta',
 
+    /** Los que se conectan dando permiso en su propia página. */
+    permit: {
+      names: { google: 'Google Calendar', outlook: 'Outlook', notion: 'Notion' },
+      on: 'Conectado',
+      off: 'Sin permiso',
+      waiting: 'Acepta el permiso en la otra ventana y vuelve aquí.',
+      linked: { google: 'Google conectado. Tus fechas ya van en camino', outlook: 'Outlook conectado. Tus fechas ya van en camino', notion: 'Notion conectado' },
+      fresh: { google: 'Lo que cambia aquí, cambia allá', outlook: 'Lo que cambia aquí, cambia allá', notion: 'Tu revisión semanal llega sola' },
+      lost: {
+        google: 'Se quitó el permiso o el calendario. Conéctalo otra vez.', outlook: 'Se quitó el permiso o el calendario. Conéctalo otra vez.',
+        notion: 'Se quitó el permiso o la página. Conéctalo otra vez.',
+      },
+      again: { google: 'Conectar Google otra vez', outlook: 'Conectar Outlook otra vez', notion: 'Conectar Notion otra vez' },
+      stop: 'Desconectar',
+      stopping: 'Desconectando…',
+      stopNote: {
+        google: `Se borra de Google el calendario «${APP_NAME}» y se devuelve el permiso. Aquí no se pierde nada.`,
+        outlook: `Se borra de Outlook el calendario «${APP_NAME}» y olvidamos el permiso. Aquí no se pierde nada.`,
+        notion: 'Se devuelve el permiso. Lo que ya está en Notion se queda allá.',
+      },
+      stopped: { google: 'Google desconectado', outlook: 'Outlook desconectado', notion: 'Notion desconectado' },
+      returned: {
+        busy: 'Un momento…',
+        done: 'Listo, quedó conectado',
+        doneNote: 'Cierra esta ventana para volver a la app.',
+        close: 'Volver a la app',
+        lost: 'No se conectó',
+        lostNote: 'Faltó aceptar el permiso, o pasó mucho tiempo. Cierra esta ventana y toca Conectar otra vez.',
+      },
+    },
+    notion: {
+      connect: 'Conectar con Notion',
+      choose: 'Notion te pregunta qué página puede usar la app. Elige una y acepta.',
+      what: 'Tu revisión semanal llega sola a Notion cuando la guardas, y cualquier día lo envías con un toque. Viaja lo que ves abajo en «Así queda», con tu ánimo y tus respuestas. Pasa por nuestro servidor sin guardarse.',
+      send: 'Enviar a Notion',
+      sending: 'Enviando…',
+      sent: 'Listo. Ya está en Notion',
+      later: 'Notion no respondió. Intenta otra vez en un momento.',
+      plan: 'Tu plan terminó. Notion vuelve al renovar.',
+    },
+
     feed: {
       title: 'Calendario automático',
       row: 'Tus fechas en Apple, Google u Outlook',
       intro: 'Tus fechas importantes, tareas con día y metas con fecha aparecen en el calendario que ya usas. Cuando algo cambia aquí, cambia allá.',
-      seen: 'Quien tenga el enlace puede ver esos títulos y fechas. Tus notas, tu ánimo y tus porqués nunca salen.',
+      seen: 'Quien tenga el enlace puede ver esos títulos y fechas.',
       connect: { apple: 'Conectar con mi iPhone', google: 'Conectar con Google', outlook: 'Conectar con Outlook' },
-      accept: 'Se abre tu calendario y solo tienes que aceptar.',
+      accept: 'Toca tu calendario, acepta el permiso y listo.',
+      own: `Todo va a un calendario aparte llamado ${APP_NAME}.`,
+      private: 'Solo viajan títulos, días y horas. Tus notas, tu ánimo y tus porqués nunca salen.',
       computer: 'Google y Outlook a veces solo dejan aceptarlo desde un computador.',
+      make: 'Usar un enlace privado',
       created: 'Listo. Acepta en tu calendario',
       options: 'Más opciones',
       link: 'Tu enlace privado',

@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { account } from './data/account.ts';
 import { takeArrival } from './data/providers.ts';
-import { takeLink } from './link.ts';
+import { es } from './i18n/es.ts';
+import { takeLink, takeLinked } from './link.ts';
 import { keepFresh, startPwa } from './pwa.ts';
 import { Returned } from './screens/entry/Returned.tsx';
 import { FailureBoundary } from './screens/Failure.tsx';
@@ -23,9 +24,10 @@ import './screens/entry/entry.css';
 applyAppearance(loadAppearance());
 startPwa();
 keepTouch();
+const linked = takeLinked();
 const arrival = takeArrival(); // antes que el enlace: los dos leen la dirección y la limpian
 const opened = takeLink();
-const apart = arrival?.apart ? arrival.finish() : null;
+const apart = linked ?? (arrival?.apart ? arrival.finish() : null);
 if (!apart) {
   startSessions();
   startRooms();
@@ -37,4 +39,4 @@ document.addEventListener('touchstart', () => undefined, { passive: true });
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Falta #root en index.html');
-createRoot(root).render(<StrictMode><FailureBoundary>{apart ? <Returned result={apart} /> : <App opened={opened} />}</FailureBoundary></StrictMode>);
+createRoot(root).render(<StrictMode><FailureBoundary>{apart ? <Returned result={apart} {...(linked ? { texts: es.connectors.permit.returned } : {})} /> : <App opened={opened} />}</FailureBoundary></StrictMode>);

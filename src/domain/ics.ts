@@ -70,6 +70,13 @@ function offsets(timeZone: string): (at: number) => number {
     return (Date.UTC(p['year']!, p['month']! - 1, p['day'], p['hour'], p['minute']) - minute) / MINUTE;
   };
 }
+/** El instante de una hora de reloj en esa zona, en milisegundos. */
+export function instantOf(day: string, time: string, timeZone: string): number {
+  const at = offsets(timeZone);
+  const local = wall(day, time);
+  const first = local - at(local) * MINUTE;
+  return local - at(first) * MINUTE; // cerca de un cambio de hora, la primera cuenta puede quedar del otro lado
+}
 const offsetText = (n: number) => `${n < 0 ? '-' : '+'}${two(Math.floor(Math.abs(n) / 60))}${two(Math.abs(n) % 60)}`;
 
 /** La zona con sus cambios de hora, uno por uno. La mayoría de Latinoamérica no tiene ninguno. */
