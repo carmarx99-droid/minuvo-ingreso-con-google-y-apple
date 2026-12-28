@@ -1,17 +1,77 @@
 {
-  "nota": "Los 12 videos viejos con la portada de Brote vestido, para TikTok y Facebook. Aprobado el 28 dic 2026: 3 por día desde el 29 dic en cada red, además de los 2 nuevos. thumbnailOffset 100 solo en TikTok; en Facebook, type reel.",
-  "videos": [
-    {"id": "01", "cuando": "2026-12-29T08:30:00-05:00", "asset": "6b32d48f720ff4eb2bf08037", "pie": "¿Cuál meta dejaste a medias este año? 🌱\nSiémbrala otra vez, con un paso que dé risa.\n\nEmpieza gratis en minuvo.app.\n\n#hábitos #metas2027 #propósitos #productividad"},
-    {"id": "03", "cuando": "2026-12-29T14:30:00-05:00", "asset": "6b32d49038c905d7d849cf7f", "pie": "Aquí el que se queja es él.\nTócalo cinco veces y cuéntame qué te dijo 😂\n\nEstá en minuvo.app.\n\n#hábitos #apps #humor #productividad"},
-    {"id": "13", "cuando": "2026-12-29T20:30:00-05:00", "asset": "6b32d49378da8b238023a83a", "pie": "Aquí la ropa no se compra. Se gana 👑\nCon una sola acción ya tiene bufanda.\n\n¿Cuál le pondrías primero? 👇\n\nLos accesorios son gratis en minuvo.app. Plus es opcional.\n\n#hábitos #metas2027 #apps #productividad"},
-    {"id": "02", "cuando": "2026-12-30T08:30:00-05:00", "asset": "6b32d48f6955cd1255322307", "pie": "Lo que llevas semanas dejando para después cabe en dos minutos.\n\n¿Qué estás posponiendo? 👇\n\nEmpieza gratis en minuvo.app.\n\n#procrastinación #hábitos #productividad"},
-    {"id": "09", "cuando": "2026-12-30T14:30:00-05:00", "asset": "6b32d49238c905d7d849cf84", "pie": "Etiqueta a la persona con la que siempre dices «estudiemos» y terminan hablando.\n\nUnirse a la sala es gratis. Crearla es de Plus. minuvo.app\n\n#estudiar #studywithme #universidad"},
-    {"id": "04", "cuando": "2026-12-30T20:30:00-05:00", "asset": "6b32d490366ceb3c11b35202", "pie": "Hay días en que no das más. En esos, con una cosa basta.\nY descansar también vale.\n\n¿Con cuánta energía llegaste hoy, del 1 al 10?\n\nminuvo.app\n\n#autocuidado #hábitos #sinculpa"},
-    {"id": "06", "cuando": "2026-12-31T08:30:00-05:00", "asset": "6b32d4906955cd125532230b", "pie": "Tu meta de 2027 no necesita motivación. Necesita un primer paso ridículamente pequeño.\n\n¿Cuál sería el tuyo? 👇\n\nSiémbrala gratis en minuvo.app.\n\n#metas2027 #propósitos #añonuevo"},
-    {"id": "12", "cuando": "2026-12-31T14:30:00-05:00", "asset": "6b32d493720ff4eb2bf0803f", "pie": "No hace falta App Store. Así la pones en tu pantalla de inicio.\n\nEntra a minuvo.app. Guárdalo y hazlo ahora, que son segundos 📲\n\n#apps #iphone #android #productividad"},
-    {"id": "07", "cuando": "2026-12-31T20:30:00-05:00", "asset": "6b32d49178da8b238023a836", "pie": "Cada cuadrito es un día. ¿Cómo quieres que se vea tu 2027?\n\nGuárdalo y vuelve en diciembre.\n\nminuvo.app\n\n#añonuevo #2027 #hábitos"},
-    {"id": "10", "cuando": "2027-01-01T08:30:00-05:00", "asset": "6b32d4926955cd125532230f", "pie": "«Mañana empiezo». ¿Y si hoy también sirve como lunes?\n\nEmpieza gratis en minuvo.app. Si quieres más, existe Plus.\n\n#lunes #metas2027 #disciplina #hábitos"},
-    {"id": "11", "cuando": "2027-01-01T14:30:00-05:00", "asset": "6b32d49278da8b238023a839", "pie": "Pon lluvia, deja el celular boca abajo y mira qué crece.\n\nGuárdalo para tu próxima sesión de estudio 🌧️\n\nminuvo.app\n\n#concentración #estudiar #enfoque"},
-    {"id": "08", "cuando": "2027-01-01T20:30:00-05:00", "asset": "6b32d4916955cd125532230d", "pie": "Día 2 y ya fallaste. Tranqui: aquí nada vuelve a cero.\n\nMándaselo a quien ya abandonó sus propósitos 😅\n\nminuvo.app\n\n#propósitos #hábitos #sinculpa"}
-  ]
+ "nota": "Los 12 videos viejos, ya con canción nueva (redes/museo/banda2.py) y portada de Brote vestido. Aprobado el 28 dic 2026 para Instagram, TikTok y Facebook: 3 por día en cada red desde el 29 dic, además de los 2 nuevos. thumbnailOffset 100 en Instagram y TikTok; en Facebook, type reel.",
+ "videos": [
+  {
+   "id": "01",
+   "cuando": "2026-12-29T08:30:00-05:00",
+   "asset": "6b32d672b9f28b2a714419fe",
+   "pie": "¿Cuál meta dejaste a medias este año? 🌱\nSiémbrala otra vez, con un paso que dé risa.\n\nEmpieza gratis en minuvo.app.\n\n#hábitos #metas2027 #propósitos #productividad"
+  },
+  {
+   "id": "03",
+   "cuando": "2026-12-29T14:30:00-05:00",
+   "asset": "6b32d67378da8b238023ac03",
+   "pie": "Aquí el que se queja es él.\nTócalo cinco veces y cuéntame qué te dijo 😂\n\nEstá en minuvo.app.\n\n#hábitos #apps #humor #productividad"
+  },
+  {
+   "id": "13",
+   "cuando": "2026-12-29T20:30:00-05:00",
+   "asset": "6b32d677366ceb3c11b355b5",
+   "pie": "Aquí la ropa no se compra. Se gana 👑\nCon una sola acción ya tiene bufanda.\n\n¿Cuál le pondrías primero? 👇\n\nLos accesorios son gratis en minuvo.app. Plus es opcional.\n\n#hábitos #metas2027 #apps #productividad"
+  },
+  {
+   "id": "02",
+   "cuando": "2026-12-30T08:30:00-05:00",
+   "asset": "6b32d673b9f28b2a71441a01",
+   "pie": "Lo que llevas semanas dejando para después cabe en dos minutos.\n\n¿Qué estás posponiendo? 👇\n\nEmpieza gratis en minuvo.app.\n\n#procrastinación #hábitos #productividad"
+  },
+  {
+   "id": "09",
+   "cuando": "2026-12-30T14:30:00-05:00",
+   "asset": "6b32d675366ceb3c11b355b0",
+   "pie": "Etiqueta a la persona con la que siempre dices «estudiemos» y terminan hablando.\n\nUnirse a la sala es gratis. Crearla es de Plus. minuvo.app\n\n#estudiar #studywithme #universidad"
+  },
+  {
+   "id": "04",
+   "cuando": "2026-12-30T20:30:00-05:00",
+   "asset": "6b32d674366ceb3c11b355ac",
+   "pie": "Hay días en que no das más. En esos, con una cosa basta.\nY descansar también vale.\n\n¿Con cuánta energía llegaste hoy, del 1 al 10?\n\nminuvo.app\n\n#autocuidado #hábitos #sinculpa"
+  },
+  {
+   "id": "06",
+   "cuando": "2026-12-31T08:30:00-05:00",
+   "asset": "6b32d67438c905d7d849d351",
+   "pie": "Tu meta de 2027 no necesita motivación. Necesita un primer paso ridículamente pequeño.\n\n¿Cuál sería el tuyo? 👇\n\nSiémbrala gratis en minuvo.app.\n\n#metas2027 #propósitos #añonuevo"
+  },
+  {
+   "id": "12",
+   "cuando": "2026-12-31T14:30:00-05:00",
+   "asset": "6b32d677720ff4eb2bf0840d",
+   "pie": "No hace falta App Store. Así la pones en tu pantalla de inicio.\n\nEntra a minuvo.app. Guárdalo y hazlo ahora, que son segundos 📲\n\n#apps #iphone #android #productividad"
+  },
+  {
+   "id": "07",
+   "cuando": "2026-12-31T20:30:00-05:00",
+   "asset": "6b32d675b9f28b2a71441a05",
+   "pie": "Cada cuadrito es un día. ¿Cómo quieres que se vea tu 2027?\n\nGuárdalo y vuelve en diciembre.\n\nminuvo.app\n\n#añonuevo #2027 #hábitos"
+  },
+  {
+   "id": "10",
+   "cuando": "2027-01-01T08:30:00-05:00",
+   "asset": "6b32d676ad5661ec9cd68537",
+   "pie": "«Mañana empiezo». ¿Y si hoy también sirve como lunes?\n\nEmpieza gratis en minuvo.app. Si quieres más, existe Plus.\n\n#lunes #metas2027 #disciplina #hábitos"
+  },
+  {
+   "id": "11",
+   "cuando": "2027-01-01T14:30:00-05:00",
+   "asset": "6b32d676ad5661ec9cd68539",
+   "pie": "Pon lluvia, deja el celular boca abajo y mira qué crece.\n\nGuárdalo para tu próxima sesión de estudio 🌧️\n\nminuvo.app\n\n#concentración #estudiar #enfoque"
+  },
+  {
+   "id": "08",
+   "cuando": "2027-01-01T20:30:00-05:00",
+   "asset": "6b32d67538c905d7d849d353",
+   "pie": "Día 2 y ya fallaste. Tranqui: aquí nada vuelve a cero.\n\nMándaselo a quien ya abandonó sus propósitos 😅\n\nminuvo.app\n\n#propósitos #hábitos #sinculpa"
+  }
+ ]
 }

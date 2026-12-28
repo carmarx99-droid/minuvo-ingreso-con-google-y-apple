@@ -154,7 +154,7 @@ def efecto(n, x, r, k0, idv, i):
     if n == 'campana': b = real('bell')[:int(2.2*SR)]; return baja(b/np.abs(b).max()*.55,300),None
     if n == 'alarma':
         d = float(x or 1.)
-        if idv == '10': s = np.tile(chime(),4)[:int(d*SR)]*np.linspace(.6,1,int(d*SR)); return baja(s,60),0
+        if idv in ('10','29'): s = np.tile(chime(),4)[:int(d*SR)]*np.linspace(.6,1,int(d*SR)); return baja(s,60),0
         t = T(d); paso = 1/22; f = (t%paso); g = (t//paso).astype(int)%2; s = sum(a*np.sin(PI2*np.where(g,h*1.06,h)*t)*np.exp(-f*w) for h,a,w in ((1870,.5,22),(2790,.34,30),(4480,.24,45),(6100,.12,60))); return baja(s*.75*np.minimum(1,t/.004),40),0
     if n == 'ronca': t = T(1.1); e = np.sin(np.pi*np.clip(t/1.1,0,1))**2; return filtra(ruido(len(t),r)*(.6+.4*np.sin(PI2*24*t)),(120,520),'band')*e*1.5,.2
     if n == 'latido': t = T(.45); q = lambda a: np.where(t>=a,np.sin(PI2*52*(t-a))*np.exp(-np.maximum(t-a,0)*22),0); return np.tanh(2.2*(q(0)+.75*q(.17))),0
@@ -169,7 +169,7 @@ def efecto(n, x, r, k0, idv, i):
 NIVEL = {'golpe':.5,'aire':.42,'sube':.42,'vidrio':.34,'sello':.7,'brote':.72,'toque':.5,'hoja':.5,'cristal':.42,'tecla':.4,'tic':.32,'campana':.75,'alarma':.55,'ronca':.35,'latido':.9,'vibra':.55,'interruptor':.75,'corcho':.7,'goma':.34,'inhala':.3,'exhala':.34}
 def arma(idv, perfil=None, voz=None):
     sal = f"salida/{idv}{'-'+perfil if perfil else ''}"; m = json.load(open(sal+'.json')); pf = m['perfil']; bpm = m['bpm']; dur = m['dur']; pulsos = round(dur*bpm/60); r = np.random.default_rng(7); L = int(dur*SR)
-    M = (musica(pf, bpm, pulsos, idv) if perfil else __import__('banda').musica(idv, bpm, pulsos)); aut = np.ones(L); M = M[:L].copy(); S = np.zeros((L,2)); A = np.zeros((L,2)); k0 = TONO[idv] if perfil else __import__('banda').TONO[idv]
+    M = (musica(pf, bpm, pulsos, idv) if perfil else __import__('banda2').musica(idv, bpm, pulsos)); aut = np.ones(L); M = M[:L].copy(); S = np.zeros((L,2)); A = np.zeros((L,2)); k0 = TONO[idv] if perfil else __import__('banda2').TONO[idv]
     def tapa(a, b, g, s=.12): t = np.arange(L)/SR; nonlocal aut; aut = np.minimum(aut, 1-(1-g)*np.clip((t-a)/s+1,0,1)*np.clip((b-t)/s+1,0,1))
     for i,(t,n,g,x) in enumerate(m['sonidos']):
         if n.startswith('ambiente:'):

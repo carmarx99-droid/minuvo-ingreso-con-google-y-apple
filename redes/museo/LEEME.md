@@ -13,3 +13,5 @@ Hace los videos verticales de Minuvo (los 14 de la semana del 29 de diciembre de
 
 `src/v-a.ts`, `src/v-b.ts` y `src/v-c.ts` tienen los guiones visuales; `plan/datos.py`, los textos para publicar.
 Las rutas de `cap.ts`, `clips-b.ts` y `arma.sh` apuntan a la carpeta donde se trabajó: cámbialas si lo mueves.
+
+**Videos viejos (01 a 13):** su canción está en `banda2.py` (id = 20 + número). `python banda2.py` calcula el ritmo según los cortes, `python suena.py 21` hace el audio y `mide-parecido-todos.py` compara las 28 canciones. Sus archivos y textos finales están en `plan/viejos-otra-vez.json`.
