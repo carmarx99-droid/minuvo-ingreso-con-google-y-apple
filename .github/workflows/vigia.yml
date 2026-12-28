@@ -1,0 +1,24 @@
+# Vigía: cada hora comprueba que la página de ventas y la app abren. Si una se cae, GitHub avisa por correo.
+name: Vigía
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: vigia
+jobs:
+  abre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        sitio: [minuvo.app, app.minuvo.app]
+    steps:
+      - name: Abrir ${{ matrix.sitio }}
+        env:
+          SITIO: ${{ matrix.sitio }}
+        run: |
+          pagina=$(curl -fsSL --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 "https://$SITIO/")
+          grep -q 'Minuvo' <<< "$pagina" || { echo "::error::$SITIO respondió, pero sin la página de Minuvo"; exit 1; }
+          echo "$SITIO abre bien"

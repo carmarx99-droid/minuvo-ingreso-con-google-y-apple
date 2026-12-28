@@ -1,0 +1,44 @@
+# Guardián: cada semana, y al cambiar las librerías, busca fallas de seguridad conocidas y claves subidas por error.
+name: Guardián
+on:
+  push:
+    branches: [main]
+    paths: [package.json, package-lock.json, .github/workflows/guardian.yml]
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: guardian
+jobs:
+  librerias:
+    name: Librerías
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Lo que llega al teléfono, sin ninguna falla conocida
+        run: npm audit --omit=dev --audit-level=low
+      - name: Lo que solo se usa para construir, sin fallas altas
+        run: npm audit --audit-level=high
+      - name: Firmas de las librerías
+        run: npm ci --ignore-scripts && npm audit signatures
+  claves:
+    name: Claves
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Buscar claves secretas en los archivos
+        run: |
+          if git grep -nIlE 'sb_secret_[A-Za-z0-9_-]{12,}|GOCSPX-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-(ant-|proj-)[A-Za-z0-9_-]{20,}|sk_live_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----[A-Za-z0-9+/=]{20,}'; then
+            echo '::error::Hay algo que parece una clave secreta en los archivos de arriba'; exit 1
+          fi
+          echo 'Sin claves'

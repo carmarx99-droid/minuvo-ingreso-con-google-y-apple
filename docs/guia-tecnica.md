@@ -82,6 +82,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - El guardarropa (`domain/wardrobe.ts`) se gana con lo acumulado. Nada se compra, se sortea ni se pierde, y ninguna meta pide días seguidos.
 - Un accesorio nuevo lleva regla, dibujo en `ui/accessories.tsx` y nombre en `es.ts`; su `id` no se renombra. Las animaciones van en CSS y respetan `prefers-reduced-motion`.
 - Una acción visible primero; lo demás, plegado.
+- La energía de Hoy es una batería (`ui/Battery.tsx`), gratis: guarda baja, media o alta como siempre. Al arrastrar, Brote y la lista de abajo ya muestran lo que cabe; se guarda al soltar. Con teclado o lector de pantalla guarda en cada paso y Enter la pliega. En las pruebas, `energia(page, 'Media')`.
 - Toda función nueva es un módulo de `domain/modules.ts`, con pestaña y nivel. Se muestra solo con `built: true`, nombre y descripción en `es.ts`.
 - Una pestaña aparece solo si tiene un módulo encendido. Apagar esconde; no borra.
 - Con todo encendido, Hoy muestra sin deslizar la acción, «Hecho», «Solo 2 min» y la misión, con un solo botón principal. Lo mide `modulos.spec.ts`.
@@ -252,6 +253,11 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - `src/config/_headers` define los encabezados del hosting; vite.config.ts agrega la nube y `scripts/serve.mjs` los aplica en las pruebas. Otro servicio externo se suma en `connect-src`.
 - Se sube el contenido de `dist` en un ZIP con `index.html` en la raíz. Cambiar la dirección del sitio deja los datos de cada teléfono en la dirección anterior.
 - En iPhone, Safari y la app instalada no comparten datos.
+
+## Robots de GitHub
+- `vigia.yml` abre la página y la app cada hora; `inspectores.yml` corre `check` y todas las pruebas de pantallas con cada cambio y cada noche; `guardian.yml` revisa cada lunes las librerías y que no haya claves en los archivos.
+- Solo leen: sin secretos, sin publicar, sin fusionar. Las acciones van fijadas por su código, no por su versión. Si uno falla, GitHub avisa por correo.
+- GitHub apaga los de horario tras 60 días sin cambios en el proyecto; se vuelven a encender en la pestaña Actions.
 
 ## Seguridad
 - RLS en toda tabla nueva, con prueba de acceso cruzado.
