@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { animo, agregar, boton, brote, guardado, irA, irAHoy, pasaA, primeraAccion, reloj, sinRed } from './ayuda.ts';
+import { animo, agregar, boton, energia, brote, guardado, irA, irAHoy, pasaA, primeraAccion, reloj, sinRed } from './ayuda.ts';
 
 test.beforeEach(({ context }) => reloj(context));
 
@@ -14,7 +14,7 @@ async function diaCompleto(page: Page) {
   await agregar(page, 'Leer 15 minutos');
   await agregar(page, 'Estudiar francés');
   await pasaA(page, '2026-12-26T10:00:00-05:00');
-  await boton(page, 'Media').tap();
+  await energia(page, 'Media');
   await boton(page, /^Elegir la misión/).tap();
   await page.getByLabel('¿Qué es lo más importante hoy?').fill('Terminar el borrador');
   await boton(page, 'Guardar misión').tap();
@@ -139,7 +139,7 @@ test.describe('Hoy limpia', () => {
     const manana = await frase.textContent();
     await page.reload();
     await expect(frase).toHaveText(manana!); // no baila mientras la miras
-    await boton(page, 'Baja').tap();
+    await energia(page, 'Baja');
     await expect(frase).not.toHaveText(manana!);
     await pasaA(page, '2027-01-05T09:00:00-05:00');
     await expect(frase).toHaveText(/^Qué bueno verte\./);

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { ambiente, animo, agregar, boton, brote, escribeLaMia, irA, irAHoy, pasaA, primeraAccion, reloj, sinRed, letraGrande, sinCortes, sinFallas } from './ayuda.ts';
+import { ambiente, animo, agregar, boton, energia, brote, escribeLaMia, irA, irAHoy, pasaA, primeraAccion, reloj, sinRed, letraGrande, sinCortes, sinFallas } from './ayuda.ts';
 
 test.beforeEach(({ context }) => reloj(context));
 
@@ -247,11 +247,11 @@ test.describe('el día', () => {
     for (const x of ['Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis']) await agregar(page, x);
     const visibles = async () => 1 + (await page.getByRole('main').getByRole('checkbox').count());
     expect(await visibles()).toBe(1);
-    await boton(page, 'Media').tap();
+    await energia(page, 'Media');
     await expect.poll(visibles).toBe(3);
     await expect(page.getByRole('heading', { name: '¿Cómo andas de energía?' })).toHaveCount(0); // se pliega al responder
     await boton(page, 'Energía: media').tap();
-    await boton(page, 'Alta').tap();
+    await energia(page, 'Alta');
     await expect.poll(visibles).toBe(5);
     await expect(boton(page, 'Ver 1 pendiente más')).toBeVisible();
   });
@@ -321,7 +321,7 @@ test.describe('accesibilidad', () => {
     await boton(page, 'Cerrar').tap();
     for (const x of ['Leer un cuento largo antes de dormir', 'Tres', 'Cuatro', 'Cinco', 'Seis']) await agregar(page, x);
     await boton(page, 'Seguir un poco').tap();
-    await boton(page, 'Media').tap();
+    await energia(page, 'Media');
     await expect(page.getByRole('heading', { name: 'También puedes' })).toBeVisible();
     await revisa('hoy');
     await boton(page, /^Editar: /).tap();

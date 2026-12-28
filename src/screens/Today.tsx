@@ -3,25 +3,24 @@ import { THOUGHTS } from '../content/thoughts.ts';
 import type { AppData } from '../data/hooks.ts';
 import { repo } from '../data/store.ts';
 import {
-  activeDates, addDays, closingDay, coachCue, companion, dayView, isBack, lightsOf, weekUp, pendingOn, pickOfDay, sizeFor, splitMission,
+  activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, sizeFor, splitMission,
   type DoneLevel, type Energy, type Item, type LocalDate, type LocalTime, type Scene as SceneId, type Style,
   momentOf,
 } from '../domain/index.ts';
 import { es, longDate } from '../i18n/es.ts';
+import { Battery } from '../ui/Battery.tsx';
 import { Pet } from '../ui/Pet.tsx';
 import { Button } from '../ui/Button.tsx';
 import { EditIcon } from '../ui/icons.tsx';
 import { Petals } from '../ui/Petals.tsx';
 import { Row } from '../ui/Row.tsx';
 import { Scene } from '../ui/scenes.tsx';
-import { Segments } from '../ui/Segments.tsx';
 import { RateCard } from './rating/Rating.tsx';
 import { useShell } from './shared.ts';
 import { Closing } from './today/Closing.tsx';
 import { MissionRow } from './today/Mission.tsx';
 
 const t = es.today;
-const ENERGY = [['low', es.energy.low], ['medium', es.energy.medium], ['high', es.energy.high]] as const;
 
 export interface TodayProps {
   today: LocalDate;
@@ -67,8 +66,8 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
   /** Lo último que marcó: su visto llega con rebote. */
   const [fresh, setFresh] = useState<string | null>(null);
   const [askEnergy, setAskEnergy] = useState(false);
-  /** Lo que se está eligiendo en el cierre: Brote lo refleja mientras se desliza. */
-  const [feel, setFeel] = useState<{ face?: number; droop?: number }>({});
+  /** Lo que se está eligiendo en el cierre o en la batería: Brote lo refleja mientras se desliza. */
+  const [feel, setFeel] = useState<{ face?: number; droop?: number; energy?: Energy }>({});
 
   const day = data.days.find((d) => d.local_date === today);
   const energy: Energy = day?.energy ?? 'low'; // sin respuesta, lo más liviano
@@ -80,8 +79,11 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
 
   const mission = active.has('mission') ? (data.items.find((i) => i.id === day?.mission_id) ?? null) : null;
   const { offered, row } = splitMission(pending, mission?.id ?? null);
-  const view = dayView({ pending: offered, energy, doneToday: logsToday.length, rested, goal, skipped, today });
+  const facts = { pending: offered, energy, doneToday: logsToday.length, rested, goal, skipped, today };
+  const view = dayView(facts);
   const { now } = view;
+  /** Mientras arrastra la batería, la lista de abajo ya muestra lo que cabría. La acción de arriba espera a que suelte. */
+  const { next, folded } = feel.energy ? dayView({ ...facts, energy: feel.energy }) : view;
   const missionDone = mission !== null && isDone(mission);
   const missionShown = active.has('mission') && !rested &&
     // Con el día resuelto no se pide elegir otra cosa más.
@@ -213,7 +215,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
     <main>
       {style === 'companion' && (
         <Scene id={scene} lit={lit} time={time} cheer={cheer}>
-          <Pet className="companion-figure" onCry={setCrying} {...figure} cheer={cheer} size={112} {...feel} />
+          <Pet className="companion-figure" onCry={setCrying} {...figure} cheer={cheer} size={112} {...(feel.face === undefined ? {} : { face: feel.face })} {...(feel.droop === undefined ? {} : { droop: feel.droop })} />
           {party > 0 && <Petals key={party} />}
           {news.length > 0 && !closing && (
             <button type="button" className="bubble" onClick={onDress}>
@@ -248,8 +250,9 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           {view.phase === 'open' && (day?.energy == null || askEnergy) && (
             <section>
               <h2 className="quiet-head">{t.energy}</h2>
-              <Segments label={t.energy} options={ENERGY} value={day?.energy ?? null}
-                onChange={(value) => { setAskEnergy(false); run(() => repo.setDay({ energy: value }, today)); }} />
+              <Battery label={t.energy} value={day?.energy ?? null}
+                onFeel={(level) => setFeel(level === null ? {} : { face: Math.min(5, 2 + Math.floor(level / 25)), droop: Math.max(0, 1 - level / 50), energy: energyOf(level) })}
+                onPick={(value, done) => { setAskEnergy(!done); if (value !== day?.energy) run(() => repo.setDay({ energy: value }, today)); }} />
             </section>
           )}
           {missionShown && (
@@ -257,16 +260,16 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
               onOpen={() => { if (mission) onEdit(mission); }}
               onCheck={() => { if (mission) { if (missionDone) run(() => repo.unmark(mission.id, today)); else mark(mission, 'full'); } }} />
           )}
-          {view.next.length > 0 && (
+          {next.length > 0 && (
             <section>
               <h2 className="quiet-head">{t.next}</h2>
-              <ul className="group">{view.next.map(offer)}</ul>
+              <ul className="group">{next.map(offer)}</ul>
             </section>
           )}
-          {view.phase === 'open' && view.folded.length > 0 && (
+          {view.phase === 'open' && folded.length > 0 && (
             <section>
-              {open && <ul className="group">{view.folded.map(offer)}</ul>}
-              <Button kind="text" onPress={() => setOpen(!open)}>{open ? t.fold : t.folded(view.folded.length)}</Button>
+              {open && <ul className="group">{folded.map(offer)}</ul>}
+              <Button kind="text" onPress={() => setOpen(!open)}>{open ? t.fold : t.folded(folded.length)}</Button>
             </section>
           )}
           {active.has('inbox') && (

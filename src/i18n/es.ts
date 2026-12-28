@@ -255,6 +255,8 @@ export const es = {
     empty: 'Nada para hoy',
     emptyNote: 'Agrega algo pequeño, o deja el día libre.',
     energy: '¿Cómo andas de energía?',
+    /** La batería: qué cabe hoy con cada carga. */
+    charge: { none: 'Sin elegir', hint: 'Desliza la batería o tócala.', low: 'Una sola cosa, en su versión corta.', medium: 'Hasta 3 cosas a la vista.', high: 'Hasta 5 cosas a la vista.' },
     energyIs: (level: string) => `Energía: ${level.toLowerCase()}`,
     next: 'También puedes',
     doneList: 'Hecho hoy',

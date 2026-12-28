@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { AMBIENTS, HOURS, paletteOf, toneOf } from '../src/domain/index.ts';
-import { ambiente, agregar, boton, brote, escribeLaMia, irA, irAHoy, pasaA, primeraAccion, reloj, sinCortes, sinFallas, sinRed } from './ayuda.ts';
+import { ambiente, agregar, boton, energia, brote, escribeLaMia, irA, irAHoy, pasaA, primeraAccion, reloj, sinCortes, sinFallas, sinRed } from './ayuda.ts';
 
 const HORA = { dawn: '06:30', morning: '10:00', afternoon: '14:00', dusk: '18:00', night: '21:30' };
 const paleta = (page: Page) => page.locator('html').getAttribute('data-palette');
@@ -80,7 +80,7 @@ test.describe('escenas', () => {
     await expect(escena(page)).toHaveAttribute('data-lit', '0');
     await escribeLaMia(page, 'Leer un cuento');
     for (const x of ['Dibujar algo', 'Regar las plantas']) await agregar(page, x);
-    await boton(page, 'Alta').tap();
+    await energia(page, 'Alta');
     await expect(escena(page)).toHaveAttribute('data-lit', '0');
     await boton(page, 'Hecho').tap();
     await expect(escena(page)).toHaveAttribute('data-lit', '3'); // una de tres

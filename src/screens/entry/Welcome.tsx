@@ -2,7 +2,7 @@ import { useState, type RefObject } from 'react';
 import { APP_NAME, APP_TAGLINE } from '../../config/brand.ts';
 import { hasCloud } from '../../data/account.ts';
 import { useLogin } from '../../data/providers.ts';
-import type { Energy, Style } from '../../domain/index.ts';
+import { energyOf, type Style } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { install, installMode } from '../../pwa.ts';
 import { Brote } from '../../ui/Brote.tsx';
@@ -13,7 +13,6 @@ import { Ground, sky, useSkyBar } from './Scene.tsx';
 import { entrySaved } from './stage.ts';
 
 const t = es.entry;
-const energyOf = (level: number): Energy => (level < 34 ? 'low' : level < 67 ? 'medium' : 'high');
 const MOODS = { low: 'rest', medium: 'calm', high: 'happy' } as const;
 
 /** Paso 1. Brote y el cielo responden al control; debajo, las formas de entrar. */

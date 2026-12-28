@@ -5,6 +5,10 @@ const RANK: Record<Energy, number> = { low: 0, medium: 1, high: 2 };
 /** Cuántas acciones acompañan a la principal. El resto queda plegado. */
 export const EXTRA: Record<Energy, number> = { low: 0, medium: 2, high: 4 };
 
+/** La energía que marca un control de 0 a 100, y dónde queda cada una al volver a abrirlo. */
+export const energyOf = (level: number): Energy => (level < 34 ? 'low' : level < 67 ? 'medium' : 'high');
+export const LEVEL: Record<Energy, number> = { low: 17, medium: 50, high: 83 };
+
 /** En un día bajo todo se ofrece en micro. Si no, depende de lo que pide el ítem. */
 export function sizeFor(item: Pick<Item, 'energy_level'>, today: Energy): DoneLevel {
   return today !== 'low' && RANK[today] >= RANK[item.energy_level] ? 'full' : 'micro';

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ambiente, agregar, boton, guardado, irA, irAEnfoque, irAHoy, letraGrande, pasaA, primeraAccion, reloj, sinCortes, sinFallas, sinRed } from './ayuda.ts';
+import { ambiente, agregar, boton, energia, guardado, irA, irAEnfoque, irAHoy, letraGrande, pasaA, primeraAccion, reloj, sinCortes, sinFallas, sinRed } from './ayuda.ts';
 
 test.beforeEach(async ({ context }) => {
   await reloj(context);
@@ -204,7 +204,7 @@ test.describe('temporizador', () => {
   test('desde Hoy, «Solo 2 min» se puede cronometrar y vuelve a Hoy', async ({ page }) => {
     await enEnfoque(page);
     await pasaA(page, '2026-12-26T10:00:00-05:00');
-    await boton(page, 'Media').tap();
+    await energia(page, 'Media');
     await boton(page, 'Solo 2 min').tap();
     await boton(page, 'Iniciar 2 min').tap();
     await expect(page.getByRole('heading', { name: 'Cierra los ojos y respira lento diez veces' })).toBeVisible();

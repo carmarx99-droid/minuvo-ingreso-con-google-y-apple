@@ -631,6 +631,71 @@ input[type='range']:focus-visible::-moz-range-thumb {
   --v: 0% !important;
 }
 
+/* ---------- Batería ---------- */
+.battery {
+  --knob: 28px;
+  display: grid;
+  gap: 8px;
+}
+.battery-body {
+  position: relative;
+  height: 60px;
+  margin-right: 10px;
+  border: 2px solid var(--control);
+  border-radius: 20px;
+  background: var(--surface);
+}
+.battery-body::after {
+  position: absolute;
+  top: 50%;
+  right: -10px;
+  width: 6px;
+  height: 22px;
+  border-radius: 0 6px 6px 0;
+  background: var(--control);
+  content: '';
+  translate: 0 -50%;
+}
+.battery i {
+  position: absolute;
+  inset: 5px auto 5px 5px;
+  width: calc(var(--knob) + (100% - 10px - var(--knob)) * var(--v));
+  border-radius: 13px;
+  background: var(--accent);
+  transition: background-color .3s var(--ease), opacity .3s var(--ease);
+}
+.battery[data-level='low'] i {
+  background: var(--ink-2);
+}
+.battery[data-idle] i {
+  background: var(--ink-2);
+  opacity: .35;
+}
+/* La ranura por donde se agarra. */
+.battery i::after {
+  position: absolute;
+  inset: 13px 10px 13px auto;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--surface);
+  content: '';
+}
+.battery input[type='range'] {
+  position: absolute;
+  inset: 0 5px;
+  width: calc(100% - 10px);
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+}
+.battery-body:has(input:active) {
+  cursor: grabbing;
+}
+.battery-body:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
 /* ---------- Mood ---------- */
 .mood-face {
   fill: none;

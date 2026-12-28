@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ambiente, agregar, boton, guardado, irA, irACrecer, irAEnfoque, irAHoy, letraGrande, pasaA, primeraAccion, reloj, sinCortes, sinFallas, sinRed } from './ayuda.ts';
+import { ambiente, agregar, boton, energia, guardado, irA, irACrecer, irAEnfoque, irAHoy, letraGrande, pasaA, primeraAccion, reloj, sinCortes, sinFallas, sinRed } from './ayuda.ts';
 
 test.beforeEach(({ context }) => reloj(context));
 
@@ -414,7 +414,7 @@ test.describe('postales', () => {
     await expect(page.getByText('Tu primera postal')).toBeVisible();
     await boton(page, /^Haz 2 cosas/).tap(); // lleva a donde se cumple
     await expect(page.getByRole('heading', { level: 1, name: 'Hoy' })).toBeVisible();
-    await boton(page, 'Media').tap();
+    await energia(page, 'Media');
     await boton(page, 'Hecho').tap();
     await boton(page, 'Hecho').tap();
     await irACrecer(page);

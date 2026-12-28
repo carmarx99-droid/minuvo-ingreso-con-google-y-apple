@@ -131,3 +131,9 @@ export const guardado = <T>(page: Page, tabla: string) => page.evaluate((t) => n
     todo.onsuccess = () => { abrir.result.close(); ok(todo.result as unknown[]); };
   };
 }), tabla) as Promise<T[]>;
+/** Pone la batería de Hoy en una energía y la confirma. */
+export async function energia(page: Page, cual: 'Baja' | 'Media' | 'Alta') {
+  const bateria = page.getByRole('slider', { name: '¿Cómo andas de energía?' });
+  await bateria.fill({ Baja: '10', Media: '50', Alta: '90' }[cual]);
+  await bateria.press('Enter');
+}
