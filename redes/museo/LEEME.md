@@ -6,8 +6,9 @@ Hace los videos verticales de Minuvo (los 14 de la semana del 29 de diciembre de
 2. `npm install` aquí instala three.js solo para esta carpeta. `bash arma.sh` arma el motor.
 3. `python3 -m http.server 4322` y `node render.mjs 01` hacen el video sin sonido. `--hoja 14` da una hoja de prueba y `--perfil alarma|guiada|silencio|aire` cambia la velocidad. `--final` rehace solo el cierre de un video que ya está en `salida/` y lo deja en `-arriba-mudo.mp4`.
 4. `bash une.sh 01` crea música y efectos y los une al video.
-   Regla: cada video lleva portada y música propias, acordes a su mensaje, y ninguna se repite. `pistas.py` tiene una composición distinta por video (estilo, melodía e instrumentos); para un video nuevo se agrega otra. `mide-parecido.py` compara todas las pistas entre sí: ningún par debe pasar de 0.5.
-   La portada es el primer cuadro: usa un color de sala y un objeto que no haya usado otro video (colores en `motor.ts`).
+   Regla: cada video lleva portada y música propias, acordes a su mensaje, y ninguna se repite.
+   **Música:** `banda.py` tiene una canción por video, cada una de un género distinto, tocada con instrumentos reales grabados (FluidR3 GM, licencia MIT: `apt-get install fluidsynth fluid-soundfont-gm` y `pip install mido`). Tiene que motivar desde el primer segundo. `mide-parecido.py` las compara: ningún par debe pasar de 0.5. `pistas.py` es la versión anterior, hecha con sonidos sintéticos; ya no se usa.
+   **Portada:** es el primer cuadro. En `src/portadas.ts` se elige a Brote grande delante de la pieza, unas veces con ropa (accesorios reales de la app, menos la capa, que es sorpresa) y otras con otra planta. `node render.mjs 01 --inicio` rehace solo el primer segundo y `bash termina.sh 01` une canción, efectos y video.
 5. `python voz.py 01 grabacion.m4a` pone una voz grabada: recorta silencios, limpia y sincroniza, sin acelerarla.
 
 `src/v-a.ts`, `src/v-b.ts` y `src/v-c.ts` tienen los guiones visuales; `plan/datos.py`, los textos para publicar.
