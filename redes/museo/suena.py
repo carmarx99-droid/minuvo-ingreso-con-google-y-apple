@@ -164,17 +164,17 @@ def efecto(n, x, r, k0, idv, i):
 NIVEL = {'golpe':.5,'aire':.42,'sube':.42,'vidrio':.34,'sello':.7,'brote':.72,'toque':.5,'hoja':.5,'cristal':.42,'tecla':.4,'tic':.32,'campana':.75,'alarma':.55,'ronca':.35,'latido':.9,'vibra':.55,'interruptor':.75}
 def arma(idv, perfil=None, voz=None):
     sal = f"salida/{idv}{'-'+perfil if perfil else ''}"; m = json.load(open(sal+'.json')); pf = m['perfil']; bpm = m['bpm']; dur = m['dur']; pulsos = round(dur*bpm/60); r = np.random.default_rng(7); L = int(dur*SR)
-    M = musica(pf, bpm, pulsos, idv); aut = np.ones(L); M = M[:L].copy(); S = np.zeros((L,2)); A = np.zeros((L,2)); k0 = TONO[idv]
+    M = (musica(pf, bpm, pulsos, idv) if perfil else __import__('pistas').musica(idv, bpm, pulsos)); aut = np.ones(L); M = M[:L].copy(); S = np.zeros((L,2)); A = np.zeros((L,2)); k0 = TONO[idv] if perfil else __import__('pistas').TONO[idv]
     def tapa(a, b, g, s=.12): t = np.arange(L)/SR; nonlocal aut; aut = np.minimum(aut, 1-(1-g)*np.clip((t-a)/s+1,0,1)*np.clip((b-t)/s+1,0,1))
     for i,(t,n,g,x) in enumerate(m['sonidos']):
         if n.startswith('ambiente:'):
-            p = n.split(':'); b = real(p[1]); d = float(x)-t; s = b[:int(d*SR)] if p[1] == 'bell' else np.resize(b[int(.5*SR):], (int(d*SR),2)).copy(); s = s/np.sqrt((s**2).mean())*(.05 if p[1] == 'bell' else .115)
+            p = n.split(':'); b = real(p[1]); d = float(x)-t; s = b[:int(d*SR)] if p[1] == 'bell' else np.resize(b[int(.5*SR):], (int(d*SR),2)).copy(); s = s/np.sqrt((s**2).mean())*(.05 if p[1] == 'bell' else .115 if perfil or t else .3)
             if len(p) > 2: s = sosfilt(butter(4,520/(SR/2),output='sos'),s,axis=0)*1.3
             f = min(len(s)//2, int(.14*SR)); s[:f] *= np.linspace(0,1,f)[:,None]; s[-f:] *= np.linspace(1,0,f)[:,None]; pon(A,t,s,g); continue
         if n == 'silencio': tapa(t, float(x), 0., .03); continue
-        s,pan = efecto(n, x, r, k0, idv, i); pon(S,t,s,g*NIVEL[n],pan or 0.)
-        if n == 'alarma': tapa(t, t+float(x or 1), .3)
-    if idv == '08': tapa(-1, dur, .3); t = np.arange(L)/SR
+        s,pan = efecto(n, x, r, k0, idv, i); pon(S,t,s,g*NIVEL[n]*(1.5 if n == 'alarma' and idv == '04' and not perfil else 1),pan or 0.)
+        if n == 'alarma': tapa(t, t+float(x or 1), .3 if perfil or idv != '04' else .6)
+    if idv == '08': tapa(-1, dur, .3 if perfil else .6); t = np.arange(L)/SR
     S = S+sala(S,.7,7000,5)*.13; x = M*aut[:,None]*.62+S+A
     if voz is not None:
         v = voz[:L]; v = np.pad(v,(0,L-len(v))); e = np.sqrt(sosfiltfilt(butter(1,6/(SR/2),output='sos'),v**2).clip(0)); g = 1-.68*np.clip(e/.05,0,1); x = x*np.minimum(1,sosfiltfilt(butter(1,5/(SR/2),output='sos'),g))[:,None]+v[:,None]*1.05
