@@ -1,0 +1,60 @@
+# Publicador: cuando un cambio de main pasa todas las pruebas, sube la app y la página de ventas a Netlify.
+# Sin el secreto NETLIFY_AUTH_TOKEN no hace nada. Si la versión nueva no abre bien, vuelve a la anterior.
+name: Publicador
+on:
+  workflow_run:
+    workflows: [Inspectores]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency: publicador
+jobs:
+  publicar:
+    # Solo cambios propios en main con todo en verde: nunca propuestas de otras personas.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Ver si ya hay permiso para publicar
+        id: permiso
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          if [ -n "$NETLIFY_AUTH_TOKEN" ]; then echo 'listo=si' >> "$GITHUB_OUTPUT"
+          else echo '::notice::Falta el secreto NETLIFY_AUTH_TOKEN: no se publica nada'; fi
+      - if: steps.permiso.outputs.listo == 'si'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Ver si es lo último de main
+        id: ultimo
+        if: steps.permiso.outputs.listo == 'si'
+        run: |
+          if [ "$(git rev-parse origin/main)" = "$COMMIT" ]; then echo 'listo=si' >> "$GITHUB_OUTPUT"
+          else echo '::notice::Hay un cambio más nuevo: se publica ese cuando pase las pruebas'; fi
+      - if: steps.ultimo.outputs.listo == 'si'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Armar
+        if: steps.ultimo.outputs.listo == 'si'
+        run: npm ci && npm run build && node scripts/audit.mjs && npm run web
+      - name: Publicar la app
+        if: steps.ultimo.outputs.listo == 'si'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/publicar.mjs app dist
+      - name: Publicar la página de ventas
+        if: steps.ultimo.outputs.listo == 'si'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/publicar.mjs venta web/dist

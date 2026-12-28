@@ -256,7 +256,8 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 
 ## Robots de GitHub
 - `vigia.yml` abre la página y la app cada hora; `inspectores.yml` corre `check` y todas las pruebas de pantallas con cada cambio y cada noche; `guardian.yml` revisa cada lunes las librerías y que no haya claves en los archivos.
-- Solo leen: sin secretos, sin publicar, sin fusionar. Las acciones van fijadas por su código, no por su versión. Si uno falla, GitHub avisa por correo.
+- `publicador.yml` es el único que publica: cuando un cambio de `main` pasa Inspectores, sube la app y la página de ventas con `scripts/publicar.mjs`. Deja `version.json` con el commit, comprueba que abra y, si no, vuelve a la versión anterior. Si nada cambió para la gente no publica, y se detiene a las 14 publicaciones en 30 días para no agotar los créditos gratis de Netlify. Necesita el secreto `NETLIFY_AUTH_TOKEN`; sin él no hace nada.
+- Los demás solo leen: sin secretos, sin publicar. Ninguno fusiona. Las acciones van fijadas por su código, no por su versión. Si uno falla, GitHub avisa por correo.
 - GitHub apaga los de horario tras 60 días sin cambios en el proyecto; se vuelven a encender en la pestaña Actions.
 
 ## Seguridad
