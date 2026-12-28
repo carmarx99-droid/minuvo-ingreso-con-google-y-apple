@@ -116,6 +116,9 @@ test.describe('calificar', () => {
     await expect(hoja.getByRole('radio', { name: '5 estrellas' })).toBeChecked();
     await hoja.getByLabel(/^Tu reseña/).fill('Me encanta Brote');
     await expect(hoja.getByLabel(/Pueden mostrar mi reseña/)).not.toBeChecked();
+    // Mientras la hoja sube, el botón todavía está medio afuera y se mide de menos.
+    await hoja.evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).map((x) => x.finished.catch(() => null))));
+    await expect(boton(page, 'Enviar')).toBeInViewport({ ratio: 1 });
     await sinFallas(page, 'calificar');
     await boton(page, 'Enviar').tap();
     await expect(hoja.getByText(/No se pudo enviar/)).toBeVisible();
