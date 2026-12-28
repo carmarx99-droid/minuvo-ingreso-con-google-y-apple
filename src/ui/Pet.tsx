@@ -3,7 +3,7 @@ import { cryAt, MOVES } from '../domain/index.ts';
 import { es } from '../i18n/es.ts';
 import { GESTURE } from '../session/room.ts';
 import { Brote, type BroteProps } from './Brote.tsx';
-import { OwnLook } from './ownLook.ts';
+import { OwnLook, OwnWilt } from './ownLook.ts';
 import { PetName } from './PetName.tsx';
 
 /** Con poca fuerza, solo gestos tranquilos. */
@@ -34,7 +34,8 @@ export function Pet({ className = 'own-pet', onCry, ...pet }: PetProps) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const quiet = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => { clearTimeout(timer.current); clearTimeout(quiet.current); }, []);
-  const wilted = pet.mood === 'wilted';
+  const weak = use(OwnWilt);
+  const wilted = weak || pet.mood === 'wilted';
   const say = (text: string | null) => { setSays(text); onCry?.(text !== null); };
   const poke = () => {
     last.current = nextMove(last.current, wilted);

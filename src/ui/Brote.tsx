@@ -1,7 +1,7 @@
 import { use, type CSSProperties } from 'react';
 import { SLOTS, type CompanionLook, type CompanionState } from '../domain/index.ts';
 import { DRAWINGS } from './accessories.tsx';
-import { OwnLook } from './ownLook.ts';
+import { OwnLook, OwnWilt } from './ownLook.ts';
 
 /** Altura del tallo y hojas por etapa. Cada etapa agrega; ninguna quita. */
 const STEM = [13, 17, 23, 29, 35] as const;
@@ -42,8 +42,12 @@ const FACES = [
  * La mascota en versión serena: una figura plana que respira y parpadea.
  * Es decorativa; lo que comunica está también en el texto, así que se oculta a lectores de pantalla.
  */
-export function Brote({ stage, mood, bloom, look: given, size = 104, cheer = 0, move = null, still, droop = 0, face }: BroteProps) {
+export function Brote({ look: given, size = 104, cheer = 0, move = null, still, droop = 0, ...rest }: BroteProps) {
   const own = use(OwnLook), look = given ?? own;
+  // Sin `look` propio es la mascota de esta persona: si hoy quedó sin fuerza, se ve así donde sea que salga.
+  const weak = use(OwnWilt) && given === undefined;
+  const { stage } = rest;
+  const mood = weak ? 'wilted' : rest.mood, bloom = !weak && rest.bloom, face = weak ? undefined : rest.face;
   const worn = SLOTS.flatMap((slot) => look.wearing[slot] ?? []);
   const lift = Math.max(0, ...worn.map((id) => DRAWINGS[id].lift ?? 0));
   const top = 52 - STEM[stage];

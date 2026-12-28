@@ -48,7 +48,7 @@ export function RecapBanner({ today, data, onOpen }: { today: LocalDate; data: A
 function figureOf(card: Card, r: RecapData, data: AppData, style: Style): ReactNode {
   const pet = style === 'companion';
   switch (card.id) {
-    case 'intro': return pet ? <Brote {...companion({ activeDays: activeDates(data.logs).size, doneToday: 1, rested: false })} look={data.look} still size={300} /> : <Plant size={5} bloom={1} width={300} />;
+    case 'intro': return pet ? <Brote {...companion({ activeDays: activeDates(data.logs).size, doneToday: 1, rested: false })} still size={300} /> : <Plant size={5} bloom={1} width={300} />;
     case 'actions': return Array.from({ length: Math.min(3, Math.ceil(r.actions / 5)) }, (_, i) => <Plant key={i} size={([4, 5, 3] as const)[i]!} bloom={i + 3} flower={1.2} width={200} />);
     case 'top': return r.top && <Plant size={Math.min(5, r.top.times) as PlantSize} bloom={bloomOf(r.top.id)} flower={1.2} width={300} />;
     case 'grown': return r.flowers.length ? r.flowers.slice(-3).map((f) => {

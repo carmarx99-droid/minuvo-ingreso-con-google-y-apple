@@ -412,6 +412,25 @@ test.describe('modo boca abajo', () => {
     await expect(boton(page, 'Saludar a Brote')).toBeVisible();
   });
 
+  test('sin fuerza por hoy se ve así en todas las pantallas', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('app.wilt', '{"on":"2026-12-25","by":"x"}'));
+    const animos = () => page.locator('main .brote').evaluateAll((todos) => [...new Set(todos.map((b) => b.getAttribute('data-mood')))]);
+    const pestana = async (nombre: string) => {
+      await page.getByRole('navigation').getByRole('button', { name: nombre }).tap();
+      await expect.poll(animos, nombre).toEqual(['wilted']);
+    };
+    await page.goto('./'); // Hoy todavía sin nada
+    await expect.poll(animos, 'Hoy vacío').toEqual(['wilted']);
+    await expect(boton(page, 'Saludar a Brote. Hoy está sin fuerza')).toBeVisible();
+    await primeraAccion(page);
+    await expect.poll(animos, 'Hoy con algo hecho').toEqual(['wilted']);
+    await pestana('Crecer');
+    await pestana('Más');
+    await pestana('Progreso');
+    await boton(page, /^Tu semana en un minuto/).tap();
+    await expect.poll(animos, 'la semana').toEqual(['wilted']);
+  });
+
   test('una sesión completa lo reanima el mismo día, y seguir la que dejó lo deshace', async ({ page }) => {
     await levantado(page);
     await boton(page, 'Terminar ahora').tap();

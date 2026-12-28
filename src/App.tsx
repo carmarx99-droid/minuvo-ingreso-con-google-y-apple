@@ -74,7 +74,7 @@ import { morph } from './ui/motion.ts';
 import { Sheet } from './ui/Sheet.tsx';
 import { SheetNotice } from './ui/sheetNotice.ts';
 import { TabBar } from './ui/TabBar.tsx';
-import { OwnLook } from './ui/ownLook.ts';
+import { OwnLook, OwnWilt } from './ui/ownLook.ts';
 import { Toast, type Notice } from './ui/Toast.tsx';
 
 /** Solo lo descarga quien administra. */
@@ -415,7 +415,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     <ShellContext value={shell}>
     <OwnLook value={data.look}>
       {entry !== 'off' ? <Entry stage={entry} style={look.style} toast={!panel && toast} onStage={setEntry} onDone={leaveEntry} /> : (
-        <>
+        <OwnWilt value={wilted}>
           <header className="top bar" data-page={inner || undefined} data-sky={sky}>
             <Strip key={sky} />
             <RoomNotice />
@@ -458,7 +458,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
                     onTimer={twoMinutes} onRate={(stars) => setPanel({ kind: 'rate', stars })} />}
 
           {bar && <TabBar tabs={tabs} current={tab} onChange={goTo} />}
-        </>
+        </OwnWilt>
       )}
 
       <WeekToNotion data={data} today={today} />
