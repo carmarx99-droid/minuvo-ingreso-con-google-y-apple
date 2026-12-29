@@ -2494,6 +2494,49 @@ pre.code {
   color: var(--ink-2);
   font-size: var(--text-note);
 }
+/* Los días que reciben lo que hoy no cabe. */
+.ahead {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--gap-2);
+}
+.ahead-day {
+  display: grid;
+  gap: var(--gap-2);
+  min-width: 0;
+  padding: var(--gap-3) var(--gap-2) var(--gap-2);
+  border-radius: 20px;
+  background: var(--surface);
+}
+.ahead-day h3 {
+  padding-inline: var(--gap-2);
+  font-size: var(--text-note);
+}
+.ahead-day ul {
+  display: grid;
+  gap: var(--gap-1);
+}
+.ahead-day li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ahead-day li:not([data-fly]) {
+  padding: var(--gap-1) var(--gap-2);
+  font-size: var(--text-note);
+}
+.ahead-moved {
+  display: grid;
+  width: 100%;
+  min-height: 48px;
+  align-content: center;
+  padding: var(--gap-2);
+  border-radius: 12px;
+  background: var(--press);
+  color: var(--ink);
+  text-align: left;
+}
+
 /* En Safari del iPhone queda menos alto: el paisaje y los espacios se aprietan para que la misión y el botón de comprar entren. */
 @media (max-height: 700px) {
   .scene {

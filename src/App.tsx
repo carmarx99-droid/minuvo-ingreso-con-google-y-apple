@@ -343,7 +343,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     onMinimum: () => {
       close();
       goTo('today');
-      shell.run(async () => { await repo.setDay({ energy: 'low', rested: false }, today); shell.notify(es.capture.minimumDone); });
+      shell.run(async () => { const { moved, undo } = await repo.setEnergy('low', { rested: false }, today); shell.notify(es.capture.minimumDone, moved > 0 ? () => shell.run(undo) : undefined); });
     },
     onBreathe: data.active.has('breathe') && !isActive(run) ? () => {
       session.begin({ kind: 'breathe', title: null, steps: [{ title: es.breathe.title, seconds: 60, item_id: null }] });

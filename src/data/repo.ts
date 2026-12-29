@@ -1,9 +1,9 @@
 import { v4, v5 } from 'uuid';
 import {
-  answer, changeSchedule, CLOSING_FROM, DEFAULT_LOOK, DEFAULT_MODULES, HOOK_WAIT, postcardFor, readLook, REVIEW_DAY, sameIdentity, tidyIdentity,
+  answer, changeSchedule, CLOSING_FROM, DEFAULT_LOOK, DEFAULT_MODULES, HOOK_WAIT, postcardFor, readLook, readShift, REVIEW_DAY, sameIdentity, shiftFor, standing, tidyIdentity,
   type Area, type CompanionLook, type DayState, type DoneLevel, type Energy, type Habit, type Instant,
   type Card, type CardAnswer, type CardReview, type DateMark, type FocusSession, type Goal, type HookEvent, type Item, type ItemLog, type LocalDate, type LocalTime, type Note, type Path, type PathStep, type PathStepDone, type Postcard, type PostcardId, type Profile, type Routine, type RoutineStep,
-  type ScheduleStep, type System, type Task, type UUID, type WeeklyReview,
+  type Move, type ScheduleStep, type Shift, type System, type Task, type UUID, type WeeklyReview,
 } from '../domain/index.ts';
 import { suggestMicro } from '../content/library.ts';
 import { EMPTY_DAY, type AllRows, type AppDb, type Photo, type Rows, type SyncTable } from './db.ts';
@@ -206,6 +206,12 @@ export function createRepo(db: AppDb, clock: Clock) {
     return save('day_states', draft);
   };
 
+  /** Lo que la pila movió: vive en este teléfono; lo que viaja son las fechas nuevas de las tareas. */
+  const shiftOn = async (day: LocalDate) => readShift((await db.meta.get('shift'))?.value, day);
+  const putShift = (value: Shift) => db.meta.put({ key: 'shift', value });
+  /** Devuelve a su fecha las que sigan donde la pila las puso. */
+  const bringBack = async (moves: Move[]) => { for (const m of moves) await patch('items', m.id, { due_on: m.from }); };
+
   /** Un ejemplo cambiado es el mismo en todos los teléfonos de la persona. */
   const templateId = async (template: string) => ownId(await userId()).routine(template);
   const pathId = async (template: string) => ownId(await userId()).path(template);
@@ -308,6 +314,36 @@ export function createRepo(db: AppDb, clock: Clock) {
       const row = await putDay(change, day);
       if (first) await tell(row.id, { event: 'closing_saved', date: day });
       return row;
+    }),
+
+    /**
+     * La pila: guarda la energía y reparte. Lo que no cabe pasa a los días que siguen; si la sube, vuelve.
+     * Dice cuántas pasaron y cuántas volvieron, y cómo dejarlas todas en hoy.
+     */
+    setEnergy: (energy: Energy, { skipped = [], ...change }: DayPatch & { skipped?: readonly UUID[] } = {}, day: LocalDate = clock.today()) => tx(async () => {
+      const [items, logs, shift] = [await db.items.toArray(), await db.item_logs.toArray(), await shiftOn(day)];
+      const row = await putDay({ ...change, energy }, day);
+      const old = standing(shift, items, logs);
+      const moves = shiftFor({ items, logs, day: row, shift, energy, skipped, today: day });
+      const before = new Map(old.map((m) => [m.id, m])), after = new Map(moves.map((m) => [m.id, m]));
+      await bringBack(old.filter((m) => !after.has(m.id)));
+      for (const m of moves) if (before.get(m.id)?.to !== m.to) await patch('items', m.id, { due_on: m.to });
+      await putShift({ ...shift, moves });
+      return {
+        moved: moves.filter((m) => !before.has(m.id)).length,
+        back: old.filter((m) => !after.has(m.id)).length,
+        undo: () => tx(async () => {
+          const now = await shiftOn(day);
+          await bringBack(standing(now, await db.items.toArray(), await db.item_logs.toArray()));
+          await putShift({ day, moves: [], kept: [...new Set([...now.kept, ...now.moves.map((m) => m.id)])] });
+        }),
+      };
+    }),
+    /** Trae a hoy una que la pila había movido. Hoy ya no se vuelve a mover. */
+    keepToday: (id: UUID, day: LocalDate = clock.today()) => tx(async () => {
+      const shift = await shiftOn(day);
+      await bringBack(standing(shift, await db.items.toArray(), await db.item_logs.toArray()).filter((m) => m.id === id));
+      await putShift({ day, moves: shift.moves.filter((m) => m.id !== id), kept: [...new Set([...shift.kept, id])] });
     }),
 
     /** Escribe la misión como una tarea de verdad. Devuelve lo necesario para deshacer. */

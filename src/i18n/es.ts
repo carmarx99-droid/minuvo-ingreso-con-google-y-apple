@@ -296,6 +296,16 @@ export const es = {
     /** La batería: qué cabe hoy con cada carga. */
     charge: { none: 'Sin elegir', hint: 'Desliza la batería o tócala.', low: 'Una sola cosa, en su versión corta.', medium: 'Hasta 3 cosas a la vista.', high: 'Hasta 5 cosas a la vista.' },
     energyIs: (level: string) => `Energía: ${level.toLowerCase()}`,
+    /** Lo que no cabe con la energía de hoy. */
+    moved: {
+      title: 'Pasa a otro día',
+      note: 'Toca una para dejarla en hoy. Si subes la pila, vuelven solas.',
+      from: 'viene de hoy',
+      keep: (title: string) => `Dejar en hoy: ${title}`,
+      more: (n: number) => `y ${n} más`,
+      gone: (n: number) => (n === 1 ? 'Una tarea pasó a otro día' : `${n} tareas pasaron a otros días`),
+      back: (n: number) => (n === 1 ? 'Una tarea volvió a hoy' : `${n} tareas volvieron a hoy`),
+    },
     next: 'También puedes',
     doneList: 'Hecho hoy',
     folded: (n: number) => `Ver ${plural(n, 'pendiente más', 'pendientes más')}`,

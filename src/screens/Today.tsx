@@ -4,7 +4,7 @@ import type { AppData } from '../data/hooks.ts';
 import { seen } from '../data/nudge.ts';
 import { repo } from '../data/store.ts';
 import {
-  activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, sizeFor, splitMission,
+  activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, shiftFor, sizeFor, splitMission, standing, unmoved,
   type DoneLevel, type Energy, type Item, type LocalDate, type LocalTime, type Scene as SceneId, type Style,
   momentOf, nudgeFor,
 } from '../domain/index.ts';
@@ -16,8 +16,10 @@ import { EditIcon } from '../ui/icons.tsx';
 import { Petals } from '../ui/Petals.tsx';
 import { Row } from '../ui/Row.tsx';
 import { Scene } from '../ui/scenes.tsx';
+import { useFly } from '../ui/fly.ts';
 import { RateCard, useMayRate } from './rating/Rating.tsx';
 import { NudgeCard } from './today/Nudge.tsx';
+import { Moved } from './today/Moved.tsx';
 import { useShell } from './shared.ts';
 import { Closing } from './today/Closing.tsx';
 import { MissionRow } from './today/Mission.tsx';
@@ -87,8 +89,16 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
   const facts = { pending: offered, energy, doneToday: logsToday.length, rested, goal, skipped, today };
   const view = dayView(facts);
   const { now } = view;
-  /** Mientras arrastra la batería, la lista de abajo ya muestra lo que cabría. La acción de arriba espera a que suelte. */
-  const { next, folded } = feel.energy ? dayView({ ...facts, energy: feel.energy }) : view;
+  /** Mientras arrastra la batería, lo de abajo ya muestra lo que cabría y a qué día iría el resto. La acción de arriba espera a que suelte. */
+  const trying = feel.energy ?? null;
+  const stood = standing(data.shift, data.items, data.logs);
+  const moves = trying ? shiftFor({ items: data.items, logs: data.logs, day, shift: data.shift, energy: trying, skipped, today }) : stood;
+  const gone = new Set(moves.map((m) => m.id));
+  const { next, folded } = trying
+    ? dayView({ ...facts, energy: trying, pending: splitMission(pendingOn(unmoved(data.items, stood), data.logs, today), mission?.id ?? null).offered.filter((i) => !gone.has(i.id)) })
+    : view;
+  const board = useRef<HTMLDivElement>(null);
+  useFly(board, `${moves.map((m) => m.id + m.to).join()}|${next.map((i) => i.id).join()}`);
   const missionDone = mission !== null && isDone(mission);
   const missionShown = active.has('mission') && !rested &&
     // Con el día resuelto no se pide elegir otra cosa más.
@@ -146,6 +156,12 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
       if (last || up !== null) setParty((n) => n + 1);
       notify(up !== null ? t.weekUp(up) : last ? t.dayDone : t.marked, () => run(() => repo.unmark(item.id, today)));
     });
+  const charge = (value: Energy) =>
+    run(async () => {
+      const { moved, back: came, undo } = await repo.setEnergy(value, { skipped }, today);
+      if (moved > 0) notify(t.moved.gone(moved), () => run(undo));
+      else if (came > 0) notify(t.moved.back(came));
+    });
   const setRest = (value: boolean) => run(() => repo.setDay({ rested: value }, today));
 
   const offer = (item: Item) => {
@@ -153,6 +169,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
     return (
       <Row
         key={item.id}
+        fly={item.id}
         title={level === 'micro' ? item.micro_action : item.title}
         note={level === 'micro' ? item.title : t.micro(item.micro_action)}
         check={{ checked: false, onChange: () => mark(item, level) }}
@@ -238,7 +255,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           {active.has('coach') && !crying && (news.length === 0 || closing) && <p className="bubble" data-thought>{pickOfDay(THOUGHTS[momentOf(time)], today)}</p>}
         </Scene>
       )}
-      <div className="page" data-grid>
+      <div className="page" data-grid ref={board}>
       <section className="focus" data-phase={closing ?? view.phase}>
         {line && <p className="coach">{line}</p>}
         {closingHead || words()}
@@ -272,7 +289,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
               <h2 className="quiet-head">{t.energy}</h2>
               <Battery label={t.energy} value={day?.energy ?? null}
                 onFeel={(level) => setFeel(level === null ? {} : { face: Math.min(5, 2 + Math.floor(level / 25)), droop: Math.max(0, 1 - level / 50), energy: energyOf(level) })}
-                onPick={(value, done) => { setAskEnergy(!done); if (value !== day?.energy) run(() => repo.setDay({ energy: value }, today)); }} />
+                onPick={(value, done) => { setAskEnergy(!done); if (value !== day?.energy) charge(value); }} />
             </section>
           )}
           {next.length > 0 && (
@@ -287,6 +304,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
               <Button kind="text" onPress={() => setOpen(!open)}>{open ? t.fold : t.folded(folded.length)}</Button>
             </section>
           )}
+          {moves.length > 0 && !rested && <Moved today={today} items={data.items} logs={data.logs} moves={moves} onKeep={(item) => run(() => repo.keepToday(item.id, today))} />}
           {active.has('inbox') && (
             <section>
               <ul className="group"><Row title={es.inbox.title} {...(data.notes.length ? { value: String(data.notes.length) } : {})} onOpen={onInbox} /></ul>

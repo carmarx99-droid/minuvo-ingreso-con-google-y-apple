@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { PATHS } from '../content/paths.ts';
 import { QUESTIONS } from '../content/questions.ts';
 import { ROUTINES } from '../content/routines.ts';
-import { activeModules, addDays, giftOpen, GIFT_DAYS, isOpen, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, wardrobe, type DayFacts, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
+import { activeModules, addDays, giftOpen, GIFT_DAYS, isOpen, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, readShift, wardrobe, type DayFacts, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
 import { readConnectors, readHookLast } from './connectors.ts';
 import { seen } from './nudge.ts';
 import { clock, db } from './store.ts';
@@ -106,6 +106,8 @@ async function read(gift: LocalDate | null, today: LocalDate) {
     /** Lo que tiene encendido en su cuenta, y cómo terminó el último envío al webhook. */
     connectors: readConnectors(local['connectors']),
     hookLast: readHookLast(local['hook_last']),
+    /** Las tareas que la pila pasó hoy a otro día. */
+    shift: readShift(local['shift'], today),
     closingFrom: profile?.closing_from ?? CLOSING_FROM,
     /** Última copia de seguridad hecha en este teléfono. */
     backupAt: typeof local['backup_at'] === 'string' ? local['backup_at'] : null,

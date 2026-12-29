@@ -25,6 +25,7 @@ export * from './prices.ts';
 export * from './review.ts';
 export * from './room.ts';
 export * from './schedule.ts';
+export * from './shift.ts';
 export * from './simulator.ts';
 export * from './stats.ts';
 export * from './today.ts';

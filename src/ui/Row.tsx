@@ -14,13 +14,15 @@ export interface RowProps {
   value?: ReactNode;
   /** Un botón al final, aparte del texto: su área no se mezcla con abrir. */
   action?: ReactNode;
+  /** Con esto, la fila viaja a su lugar nuevo cuando cambia de sitio (`ui/fly.ts`). */
+  fly?: string;
   /** Si se define, tocar el texto despliega `children` debajo. */
   expanded?: boolean;
   children?: ReactNode;
 }
 
 /** Va dentro de `<ul className="group">`. */
-export function Row({ title, note, check, onOpen, figure, icon, value, action, expanded, children }: RowProps) {
+export function Row({ title, note, check, onOpen, figure, icon, value, action, fly, expanded, children }: RowProps) {
   const text = (
     <>
       {icon}
@@ -32,7 +34,7 @@ export function Row({ title, note, check, onOpen, figure, icon, value, action, e
     </>
   );
   return (
-    <li className="row" data-done={check?.checked || undefined}>
+    <li className="row" data-done={check?.checked || undefined} data-fly={fly}>
       {figure && <span className="row-figure">{figure}</span>}
       {check && (
         <button
