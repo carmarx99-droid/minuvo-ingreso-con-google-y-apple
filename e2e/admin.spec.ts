@@ -97,78 +97,83 @@ test('busca un correo, le da Plus, lo extiende y lo quita sin borrar nada', asyn
   await expect(panel.getByText(`Se quitó Plus a ${correo}`)).toBeVisible();
 });
 
-test('da Plus a un correo sin cuenta y muestra los avisos de Hotmart, también el producto sin registrar', async ({ browser }) => {
-  const page = await telefono(browser);
-  const [sinCuenta, comprador, raro, producto] = [correoGratis(), correoGratis(), correoGratis(), Date.now() % 1_000_000_000];
-  await hotmart(purchase('PURCHASE_APPROVED', { day: 350, tx: `A${producto}`, email: comprador }));
-  await hotmart(purchase('PURCHASE_APPROVED', { day: 350, tx: `B${producto}`, email: raro, product: producto }));
-  await enPanel(page);
-  await busca(page, sinCuenta);
-  await expect(page.getByText('Todavía no tiene cuenta ni compras.', { exact: false })).toBeVisible();
-  await boton(page, '1 año').tap();
-  await expect(page.locator('.admin-person').getByText(/^Plus activo hasta el/)).toBeVisible();
-  await busca(page, comprador);
-  await expect(page.getByText('Hotmart, pago único, activo')).toBeVisible();
-  await expect(page.getByText('Plus activo, sin fecha final')).toBeVisible();
+test.describe('datos', () => {
+  // Las dos guardan el mismo formulario: a la vez, una pisaría lo de la otra. Van en fila.
+  test.describe.configure({ mode: 'default' });
 
-  await page.getByRole('main').getByText('Avisos', { exact: true }).tap();
-  const aviso = page.locator('.admin-events li').filter({ hasText: raro });
-  await expect(aviso).toContainText('Compra aprobada');
-  await expect(aviso).toContainText('Producto sin registrar');
-  await expect(page.getByText(/Nombre Privado|1122334455/)).toHaveCount(0);
-  // Al registrar el producto, la compra que esperaba se aplica sola.
-  await page.getByRole('main').getByText('Datos', { exact: true }).tap();
-  await page.getByLabel('ID del producto').fill(String(producto));
-  await boton(page, 'Guardar datos').tap();
-  await expect(page.getByText('Datos guardados')).toBeVisible();
-  await page.getByRole('main').getByText('Personas', { exact: true }).tap();
-  await busca(page, raro);
-  await expect(page.getByText('Plus activo, sin fecha final')).toBeVisible();
-});
+  test('da Plus a un correo sin cuenta y muestra los avisos de Hotmart, también el producto sin registrar', async ({ browser }) => {
+    const page = await telefono(browser);
+    const [sinCuenta, comprador, raro, producto] = [correoGratis(), correoGratis(), correoGratis(), Date.now() % 1_000_000_000];
+    await hotmart(purchase('PURCHASE_APPROVED', { day: 350, tx: `A${producto}`, email: comprador }));
+    await hotmart(purchase('PURCHASE_APPROVED', { day: 350, tx: `B${producto}`, email: raro, product: producto }));
+    await enPanel(page);
+    await busca(page, sinCuenta);
+    await expect(page.getByText('Todavía no tiene cuenta ni compras.', { exact: false })).toBeVisible();
+    await boton(page, '1 año').tap();
+    await expect(page.locator('.admin-person').getByText(/^Plus activo hasta el/)).toBeVisible();
+    await busca(page, comprador);
+    await expect(page.getByText('Hotmart, pago único, activo')).toBeVisible();
+    await expect(page.getByText('Plus activo, sin fecha final')).toBeVisible();
 
-test('pega los enlaces de Hotmart y quién responde, y todos los ven sin subir otra versión', async ({ browser }) => {
-  const [page, visita] = [await telefono(browser), await telefono(browser)];
-  await enPanel(page);
-  await page.getByRole('main').getByText('Datos', { exact: true }).tap();
-  await page.getByLabel('Enlace del plan anual').fill('https://malo.test/hotmart.com');
-  await boton(page, 'Guardar datos').tap();
-  await expect(page.getByRole('alert')).toHaveText('Debe ser un enlace https de hotmart.com');
-  await page.getByLabel('Enlace del plan anual').fill('https://pay.hotmart.com/panel?off=anual');
-  await page.getByLabel(/^Enlace del Pase Fundador/).fill('https://pay.hotmart.com/fundador');
-  await boton(page, 'Guardar datos').tap();
-  // Sin el código de la oferta no se podrían contar los cupos.
-  await expect(page.getByRole('alert')).toContainText('?off=');
-  await page.getByLabel(/^Enlace del Pase Fundador/).fill('https://pay.hotmart.com/fundador?off=fundador');
-  await page.getByLabel('Precio del Pase Fundador, en dólares').fill('24.50');
-  await page.getByLabel('Nombre completo o razón social').fill('Quien Vende SAS');
-  await boton(page, 'Guardar datos').tap();
-  await expect(page.getByText('Datos guardados')).toBeVisible();
-  await visita.goto('./');
-  await visita.context().addInitScript(() => localStorage.setItem('app.adult', 'true'));
-  await visita.goto('privacidad.html');
-  await expect(visita.getByText('Quien Vende SAS').first()).toBeVisible();
-  // Lo mismo para quien va a comprar, en un teléfono sin Plus.
-  const nueva = await telefono(browser);
-  await nueva.addInitScript(() => localStorage.setItem('app.adult', 'true'));
-  await primeraAccion(nueva);
-  const correo = correoGratis();
-  await creaCuenta(nueva, correo);
-  await irA(nueva, /^Plus/);
-  // Con su correo ya escrito, para que Hotmart no se lo pida y la compra le llegue a esta cuenta.
-  const suCorreo = `email=${encodeURIComponent(correo)}`;
-  // Con cupos, el Pase Fundador va primero y marcado.
-  await expect(nueva.getByRole('radio', { name: /^Pase Fundador/ })).toBeChecked();
-  await expect(nueva.getByText('Quedan 20 de 20')).toBeVisible();
-  await expect(nueva.getByText('US$24.50 una sola vez. No se renueva.', { exact: false })).toBeVisible();
-  await expect(nueva.getByRole('link', { name: 'Continuar con el Pase Fundador' })).toHaveAttribute('href', `https://pay.hotmart.com/fundador?off=fundador&${suCorreo}`);
-  await nueva.getByRole('radio', { name: /^Plan anual/ }).check({ force: true });
-  await expect(nueva.getByRole('link', { name: 'Continuar con el plan anual' })).toHaveAttribute('href', `https://pay.hotmart.com/panel?off=anual&${suCorreo}`);
-  // Se deja como estaba para las demás pruebas.
-  await page.getByLabel('Enlace del plan anual').fill('');
-  await page.getByLabel(/^Enlace del Pase Fundador/).fill('');
-  await page.getByLabel('Nombre completo o razón social').fill('');
-  await boton(page, 'Guardar datos').tap();
-  await expect(page.getByLabel('Enlace del plan anual')).toHaveValue('');
+    await page.getByRole('main').getByText('Avisos', { exact: true }).tap();
+    const aviso = page.locator('.admin-events li').filter({ hasText: raro });
+    await expect(aviso).toContainText('Compra aprobada');
+    await expect(aviso).toContainText('Producto sin registrar');
+    await expect(page.getByText(/Nombre Privado|1122334455/)).toHaveCount(0);
+    // Al registrar el producto, la compra que esperaba se aplica sola.
+    await page.getByRole('main').getByText('Datos', { exact: true }).tap();
+    await page.getByLabel('ID del producto').fill(String(producto));
+    await boton(page, 'Guardar datos').tap();
+    await expect(page.getByText('Datos guardados')).toBeVisible();
+    await page.getByRole('main').getByText('Personas', { exact: true }).tap();
+    await busca(page, raro);
+    await expect(page.getByText('Plus activo, sin fecha final')).toBeVisible();
+  });
+
+  test('pega los enlaces de Hotmart y quién responde, y todos los ven sin subir otra versión', async ({ browser }) => {
+    const [page, visita] = [await telefono(browser), await telefono(browser)];
+    await enPanel(page);
+    await page.getByRole('main').getByText('Datos', { exact: true }).tap();
+    await page.getByLabel('Enlace del plan anual').fill('https://malo.test/hotmart.com');
+    await boton(page, 'Guardar datos').tap();
+    await expect(page.getByRole('alert')).toHaveText('Debe ser un enlace https de hotmart.com');
+    await page.getByLabel('Enlace del plan anual').fill('https://pay.hotmart.com/panel?off=anual');
+    await page.getByLabel(/^Enlace del Pase Fundador/).fill('https://pay.hotmart.com/fundador');
+    await boton(page, 'Guardar datos').tap();
+    // Sin el código de la oferta no se podrían contar los cupos.
+    await expect(page.getByRole('alert')).toContainText('?off=');
+    await page.getByLabel(/^Enlace del Pase Fundador/).fill('https://pay.hotmart.com/fundador?off=fundador');
+    await page.getByLabel('Precio del Pase Fundador, en dólares').fill('24.50');
+    await page.getByLabel('Nombre completo o razón social').fill('Quien Vende SAS');
+    await boton(page, 'Guardar datos').tap();
+    await expect(page.getByText('Datos guardados')).toBeVisible();
+    await visita.goto('./');
+    await visita.context().addInitScript(() => localStorage.setItem('app.adult', 'true'));
+    await visita.goto('privacidad.html');
+    await expect(visita.getByText('Quien Vende SAS').first()).toBeVisible();
+    // Lo mismo para quien va a comprar, en un teléfono sin Plus.
+    const nueva = await telefono(browser);
+    await nueva.addInitScript(() => localStorage.setItem('app.adult', 'true'));
+    await primeraAccion(nueva);
+    const correo = correoGratis();
+    await creaCuenta(nueva, correo);
+    await irA(nueva, /^Plus/);
+    // Con su correo ya escrito, para que Hotmart no se lo pida y la compra le llegue a esta cuenta.
+    const suCorreo = `email=${encodeURIComponent(correo)}`;
+    // Con cupos, el Pase Fundador va primero y marcado.
+    await expect(nueva.getByRole('radio', { name: /^Pase Fundador/ })).toBeChecked();
+    await expect(nueva.getByText('Quedan 20 de 20')).toBeVisible();
+    await expect(nueva.getByText('US$24.50 una sola vez. No se renueva.', { exact: false })).toBeVisible();
+    await expect(nueva.getByRole('link', { name: 'Continuar con el Pase Fundador' })).toHaveAttribute('href', `https://pay.hotmart.com/fundador?off=fundador&${suCorreo}`);
+    await nueva.getByRole('radio', { name: /^Plan anual/ }).check({ force: true });
+    await expect(nueva.getByRole('link', { name: 'Continuar con el plan anual' })).toHaveAttribute('href', `https://pay.hotmart.com/panel?off=anual&${suCorreo}`);
+    // Se deja como estaba para las demás pruebas.
+    await page.getByLabel('Enlace del plan anual').fill('');
+    await page.getByLabel(/^Enlace del Pase Fundador/).fill('');
+    await page.getByLabel('Nombre completo o razón social').fill('');
+    await boton(page, 'Guardar datos').tap();
+    await expect(page.getByLabel('Enlace del plan anual')).toHaveValue('');
+  });
 });
 
 for (const [nombre, prepara] of [['claro', null], ['oscuro', (p: Page) => ambiente(p, 'forest', 'dark')], ['letra al 200 %', (p: Page) => letraGrande(p, 390)]] as const) {
