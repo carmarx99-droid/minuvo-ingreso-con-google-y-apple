@@ -177,6 +177,10 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .plan { display: grid; justify-items: start; gap: 12px; padding: 24px; border: 1.5px solid var(--campo-suave); border-radius: 22px; }
 .plan[data-anual] { border-color: transparent; background: var(--campo-hondo); }
 .plan[hidden] { display: none; }
+/* Con cupos, el Pase Fundador es el destacado y el anual queda como los demás. */
+.plan[data-fundador]:not([hidden]) { border-color: var(--flor); background: var(--campo-hondo); }
+.planes:has(.plan[data-fundador]:not([hidden])) .plan[data-anual] { border-color: var(--campo-suave); background: transparent; }
+.planes:has(.plan[data-fundador]:not([hidden])) .plan[data-anual] .ir { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; color: inherit; }
 .valor { font-size: 1.15rem; }
 .valor b { font: 650 clamp(2.4rem, 2rem + 1.5vw, 3.2rem)/1 'Gabarito', system-ui, sans-serif; }
 .letra { display: grid; gap: 10px; max-width: 66ch; }

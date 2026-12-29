@@ -47,6 +47,8 @@ export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount 
   const { user, busy } = useAccount();
   const [other, setOther] = useState(false);
   const [all, setAll] = useState(false);
+  /** Ya salió a pagar: lo que sigue queda a la vista, sin buscarlo al final. */
+  const [went, setWent] = useState(false);
   const [billing, setBilling] = useBilling();
   const { owner } = launch.use();
   useEffect(() => { if (!plus) count('saw_plus'); }, [plus]);
@@ -77,13 +79,20 @@ export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount 
         <>
           {/* Primero lo que se ve, el precio y el botón; la lista, después. */}
           <section aria-label={t.opens}>
-            {giftUntil && <p className="note">{t.giftUntil(plainDate(giftUntil, clock.today()))}</p>}
-            {why ? <><h2>{t.why[why][0]}</h2><p>{t.why[why][1]}</p></> : <h2>{t.intro}</h2>}
+            {giftUntil && <p className="note">{giftUntil === clock.today() ? t.giftLast : t.giftUntil(plainDate(giftUntil, clock.today()))}</p>}
+            {why ? <><h2>{t.why[why][0]}</h2><p>{t.why[why][1]}</p></> : <><h2>{t.intro}</h2><p className="note">{t.introNote}</p></>}
             <YearSample />
           </section>
           <section>
             <PlanCards value={billing} onChange={setBilling} />
-            <Buy plan={billing} />
+            <Buy plan={billing} onGo={() => setWent(true)} />
+            {went && (
+              <div className="card" role="status">
+                <h2>{t.went}</h2>
+                <p>{user ? t.wentIn : t.wentOut}</p>
+                <Button wide disabled={busy} onPress={user ? () => { void check(); } : onAccount}>{user ? (busy ? t.checking : t.check) : t.enter}</Button>
+              </div>
+            )}
             <Guarantee />
             <Renewal plan={billing} />
             <p className="note">{user ? t.buyNote(user.email) : t.buyAny}</p>

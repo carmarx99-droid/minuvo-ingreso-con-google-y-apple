@@ -61,7 +61,7 @@ export function Renewal({ plan }: { plan: Billing }) {
  * Lleva al pago del plan elegido, en Hotmart. La primera vez confirma que es mayor de edad.
  * Sin enlace todavía, lo dice con calma: nunca hay un botón muerto ni una página que no existe.
  */
-export function Buy({ plan, onFree }: { plan: Billing; onFree?: () => void }) {
+export function Buy({ plan, onFree, onGo }: { plan: Billing; onFree?: () => void; onGo?: () => void }) {
   const links = launch.use();
   const { user } = useAccount();
   const from = channel.use();
@@ -73,7 +73,7 @@ export function Buy({ plan, onFree }: { plan: Billing; onFree?: () => void }) {
   const close = () => setOpen(false);
   return (
     <>
-      {to && adult ? <Pay to={to}>{t.choose[plan]}</Pay> : <Button kind="primary" wide onPress={() => setOpen(true)}>{t.choose[plan]}</Button>}
+      {to && adult ? <Pay to={to} onGo={() => onGo?.()}>{t.choose[plan]}</Pay> : <Button kind="primary" wide onPress={() => setOpen(true)}>{t.choose[plan]}</Button>}
       <Sheet open={open && !to} title={t.pendingTitle} onClose={close}>
         <p>{t.pending[plan]}</p>
         <p>{t.pendingNote}</p>
@@ -84,7 +84,7 @@ export function Buy({ plan, onFree }: { plan: Billing; onFree?: () => void }) {
         <p>{es.consent.age.note}</p>
         <div className="checks"><Check checked={yes} onChange={(on) => { setYes(on); if (on) consent.confirmAdult(); }}>{es.consent.age.check}</Check></div>
         <LegalLinks />
-        {yes ? <Pay to={to} onGo={() => { close(); setAdult(true); }}>{es.consent.age.go}</Pay> : <Button kind="primary" wide disabled onPress={() => undefined}>{es.consent.age.go}</Button>}
+        {yes ? <Pay to={to} onGo={() => { close(); setAdult(true); onGo?.(); }}>{es.consent.age.go}</Pay> : <Button kind="primary" wide disabled onPress={() => undefined}>{es.consent.age.go}</Button>}
       </Sheet>
     </>
   );

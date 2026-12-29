@@ -4,7 +4,7 @@ import type { AppData } from '../../data/hooks.ts';
 import { rating } from '../../data/rating.ts';
 import { repo } from '../../data/store.ts';
 import { BUILT, daysBetween, hadLife, levelOf, LEVELS, localDateOf, reviewWeek, upcoming, type LocalDate, type ModulePrefs } from '../../domain/index.ts';
-import { es } from '../../i18n/es.ts';
+import { es, plainDate } from '../../i18n/es.ts';
 import type { ConnectorPage } from './connectors/Connectors.tsx';
 import type { Appearance } from '../../ui/appearance.ts';
 import { Brote } from '../../ui/Brote.tsx';
@@ -61,7 +61,7 @@ export function More({ today, timeZone, data, look, onPage, onInbox, onDress, on
         <p className="note">{!level ? t.custom : level === 'full' && data.locked ? t.fullFree : t.levelNotes[level]}</p>
         <ul className="group">
           <Row icon={<PiecesIcon />} title={t.one} value={t.count(active.size, BUILT.length)} onOpen={() => onPage('modules')} />
-          <Row icon={<StarIcon />} title={es.plan.title} value={data.plus ? es.plan.on : es.plan.see} onOpen={() => onPage('plan')} />
+          <Row icon={<StarIcon />} title={es.plan.title} value={data.plus ? es.plan.on : data.giftUntil ? es.plan.giftRow(plainDate(data.giftUntil, today)) : es.plan.see} onOpen={() => onPage('plan')} />
         </ul>
       </section>
       <section>

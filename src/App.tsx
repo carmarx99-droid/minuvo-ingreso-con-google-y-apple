@@ -542,9 +542,10 @@ export function App({ opened = null }: { opened?: Opened | null }) {
         <Sheet open={panel?.kind === 'paid'} title={es.paid.title} onClose={close}>
           {panel?.kind === 'paid' && (
             <>
-              <p>{es.paid.note}</p>
+              <p>{user ? es.paid.noteIn(user.email) : es.paid.note}</p>
               <p className="note">{es.paid.back}</p>
-              <Button kind="primary" wide onPress={() => { close(); goTo('more'); seePlus(); }}>{es.paid.go}</Button>
+              {/* Quien acaba de pagar no vuelve a ver precios: entra con su correo, o se revisa solo. */}
+              <Button kind="primary" wide onPress={() => { close(); goTo('more'); if (user) { seePlus(); void account.checkPlan().then((open) => { if (!open) shell.notify(es.plan.none); }); } else push('account'); }}>{user ? es.paid.go : es.plan.enter}</Button>
               <Button wide onPress={close}>{es.paid.close}</Button>
             </>
           )}

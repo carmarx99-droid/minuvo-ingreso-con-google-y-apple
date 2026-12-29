@@ -200,6 +200,7 @@ export const es = {
     title: 'Gracias por tu compra',
     note: 'Entra con el correo de tu compra y Plus se abre solo, con todo a la vista. Suele tardar minutos.',
     back: 'Si esta pantalla se abrió encima de tu app, ciérrala con «Listo» o la X y entra allá.',
+    noteIn: (email: string) => `Si compraste con ${email}, Plus se abre solo, con todo a la vista. Suele tardar minutos.`,
     go: 'Revisar mi Plus',
     close: 'Cerrar',
   },
@@ -264,7 +265,7 @@ export const es = {
 
     age: {
       title: 'Una confirmación',
-      note: 'La suscripción es solo para mayores de edad.',
+      note: 'Para pagar debes ser mayor de edad.',
       check: 'Tengo 18 años o más y acepto los términos.',
       go: 'Ir a pagar en Hotmart',
     },
@@ -1530,7 +1531,12 @@ export const es = {
     see: 'Ver qué abre',
     on: 'Activo',
 
-    intro: 'Mira lo que sí avanzaste, semana a semana.',
+    intro: 'Mira cuánto sí avanzaste',
+    introNote: 'Tu semana en un minuto, tu año en colores, todos los caminos que quieras y tus propias salas.',
+    /** Durante la semana de regalo, en Progreso y en Más. */
+    giftRow: (day: string) => `Regalo hasta el ${day}`,
+    giftLast: 'Hoy es el último día de tu semana de regalo. Después, lo de Plus se esconde, no se borra.',
+    giftPlans: 'Ver los planes',
     free: 'Lo que ya usas de Hoy, el temporizador y Respira sigue gratis.',
     giftUntil: (day: string) => `Tu semana de regalo va hasta el ${day}. Después, lo de Plus se esconde, no se borra.`,
     behind: (app: string, city: string) => `${app} es un proyecto pequeño, hecho ${city ? `en ${city}` : 'en Colombia'}. Sin anuncios. Si algo falla, escribe a`,
@@ -1551,7 +1557,7 @@ export const es = {
     allNote: 'También puedes elegirlos uno por uno en Más.',
     allShown: 'Ahora ves toda la app',
     opened: 'Plus está activo. Ya está todo abierto',
-    forever: 'Es tuyo para siempre.',
+    forever: 'Es tuyo, sin más pagos.',
     until: (day: string) => `Está abierto hasta el ${day}.`,
     renews: (day: string) => `Se renueva el ${day}.`,
     canceled: (day: string) => `Cancelaste la renovación. Sigue abierto hasta el ${day}.`,
@@ -1600,7 +1606,12 @@ export const es = {
     joined: 'Listo. Tu compra ya está en esta cuenta',
     noPurchase: 'No encontramos una compra con ese correo.',
     same: 'Ese es el correo de tu cuenta. Usa «Revisar otra vez».',
-    lockedNote: 'Lo que tenga Plus se esconde, no se borra.',
+    lockedNote: 'Si un día dejas Plus, lo que guardaste no se borra.',
+
+    /** Justo debajo del botón, cuando ya salió a pagar. */
+    went: '¿Ya pagaste?',
+    wentIn: 'Plus se abre solo en unos minutos. Si tarda, revísalo aquí.',
+    wentOut: 'Entra con el correo de tu compra y Plus se abre solo.',
 
     /** Los dos planes, con lo que se cobra de verdad siempre al lado. */
     offers: {
@@ -1613,7 +1624,7 @@ export const es = {
       save: (percent: number) => `Ahorras ${percent}\u00a0%`,
       equals: (month: string, day: string) => `Equivale a ${month}/mes o ${day}/día`,
       monthNote: 'Lo mismo, pagando mes a mes',
-      founderNote: 'Un solo pago, sin renovaciones',
+      founderNote: 'Un solo pago por todo Plus, sin renovaciones',
       founderLeft: (n: number, all: number) => `Quedan ${n} de ${all}`,
       guarantee: (days: number) => `${days} días de garantía`,
       guaranteeNote: 'Si no es para ti, pides la devolución de tu primer pago.',

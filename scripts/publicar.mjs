@@ -24,6 +24,9 @@ const wait = () => new Promise((done) => setTimeout(done, Number(PAUSE)));
 /** @param {string} path @param {RequestInit} [init] @returns {Promise<unknown>} */
 const api = async (path, init) => {
   const answer = await fetch(API + path, { ...init, headers: { ...init?.headers, Authorization: `Bearer ${token}` } });
+  // Netlify responde 404, y no 403, cuando el permiso es bueno pero el sitio es de otra cuenta. No se alcanzó a subir nada.
+  if (answer.status === 404 && path.startsWith('/sites/')) throw new Error('Netlify no muestra este sitio con el permiso guardado: NETLIFY_AUTH_TOKEN parece de otra cuenta. Crea uno en la cuenta donde está el sitio y reemplázalo');
+  if (answer.status === 401) throw new Error('Netlify no aceptó NETLIFY_AUTH_TOKEN: está vencido, borrado o mal copiado');
   if (!answer.ok) throw new Error(`Netlify respondió ${answer.status} en ${path.split('?')[0]}`);
   /** @type {unknown} */
   const body = await answer.json();

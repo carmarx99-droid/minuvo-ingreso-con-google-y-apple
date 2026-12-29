@@ -62,6 +62,9 @@ button {
   color: var(--ink-2);
   font-size: var(--text-note);
 }
+.note a {
+  color: var(--accent);
+}
 
 /* Superficies de papel: opacas siempre. Nada de lo que pasa por debajo se mezcla con el texto. */
 .bar {

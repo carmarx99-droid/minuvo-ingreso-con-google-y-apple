@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import type { AppData } from '../../data/hooks.ts';
 import { featuredWeek, indexPast, weekView, type Identity, type LocalDate } from '../../domain/index.ts';
-import { dateRange, es } from '../../i18n/es.ts';
+import { dateRange, es, plainDate } from '../../i18n/es.ts';
+import { Button } from '../../ui/Button.tsx';
 import { PlayIcon } from '../../ui/icons.tsx';
 import { Row } from '../../ui/Row.tsx';
 import { Identities } from './Identity.tsx';
@@ -27,7 +28,7 @@ export function Progress(props: ProgressProps) {
   return props.data.locked ? <Preview today={props.today} data={props.data} onPlus={props.onPlus} /> : <Full {...props} />;
 }
 
-function Full({ today, data, onPage, onIdentity, onHabit }: ProgressProps) {
+function Full({ today, data, onPage, onIdentity, onHabit, onPlus }: ProgressProps) {
   const { active } = data;
   const index = useMemo(() => indexPast(data), [data]);
   const week = useMemo(() => weekView(data, index, featuredWeek(data, today), today), [data, index, today]);
@@ -39,6 +40,12 @@ function Full({ today, data, onPage, onIdentity, onHabit }: ProgressProps) {
             <Row icon={<PlayIcon />} title={es.week.title} note={week.empty ? es.week.none : week.open ? es.week.open : dateRange(week.from, week.to)}
               onOpen={() => onPage('week')} />
           </ul>
+        </section>
+      )}
+      {data.giftUntil && (
+        <section>
+          <p className="note">{data.giftUntil === today ? es.plan.giftLast : es.plan.giftUntil(plainDate(data.giftUntil, today))}</p>
+          <Button kind="text" onPress={onPlus}>{es.plan.giftPlans}</Button>
         </section>
       )}
       {active.has('pixels') && <Year today={today} data={data} index={index} />}
