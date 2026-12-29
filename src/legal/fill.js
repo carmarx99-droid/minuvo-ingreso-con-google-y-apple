@@ -54,4 +54,7 @@ function showFounder(data) {
   card.querySelector('[data-precio]').textContent = `US$${Number(data.founder_price).toFixed(2)}`;
   card.querySelector('[data-quedan]').textContent = `Quedan ${data.founder_left} de 20.`;
   card.hidden = false;
+  // Y arriba, en la portada, su precio en vez del anual: es la mejor oferta mientras queden cupos.
+  const portada = document.querySelector('[data-plus]');
+  if (portada) portada.textContent = `Pase Fundador: ${card.querySelector('[data-precio]').textContent} una sola vez, quedan ${data.founder_left} de 20.`;
 }

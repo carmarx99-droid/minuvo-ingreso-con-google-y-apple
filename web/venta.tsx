@@ -1,9 +1,12 @@
 import { APP_NAME, APP_TAGLINE } from '../src/config/brand.ts';
 import { LAUNCH } from '../src/config/launch.ts';
 import { LIBRARY } from '../src/content/library.ts';
-import { BUILT, FREE, TABS, usd, type CompanionLook, type Tint } from '../src/domain/index.ts';
+import { BUILT, FREE, flowerFor, TABS, usd, type CompanionLook, type Tint } from '../src/domain/index.ts';
 import { es } from '../src/i18n/es.ts';
+import { bloomOf, plantFor } from '../src/screens/grow/Trail.tsx';
 import { Brote } from '../src/ui/Brote.tsx';
+import { ShieldIcon } from '../src/ui/icons.tsx';
+import { Plant } from '../src/ui/Plant.tsx';
 import { DATOS, GARANTIA_DIAS } from './datos.ts';
 import { Jardin } from './jardin.tsx';
 import { Cabecera, Empezar, Ir, Pie } from './partes.tsx';
@@ -30,6 +33,12 @@ const MOMENTOS: [foto: string, alt: string, plan: 'Gratis' | 'Plus', titulo: str
 ];
 /** La sala de muestra: las mismas plantas unidas que se ven en la app. */
 const SALA: [nombre: string, color: Tint, puesto: CompanionLook['wearing']][] = [['Ana', 'green', { face: 'glasses' }], ['Leo', 'sky', { head: 'beanie' }], ['Tú', 'lilac', { neck: 'bowtie' }]];
+/** Los tres beneficios de Plus que van primero, aquí y en la app. */
+const MEJOR: [id: keyof typeof es.plan.best, dibujo: React.ReactNode][] = [
+  ['rooms', SALA.slice(0, 2).map(([n, tint, wearing]) => <Brote key={n} stage={2} mood="happy" bloom={false} look={{ tint, wearing }} size={64} />)],
+  ['goals', ([[7, 'peach'], [30, 'sky'], [14, 'rose']] as const).map(([dias, color]) => <Plant key={color} size={plantFor(dias)} flower={flowerFor(dias)} bloom={bloomOf(color)} width={42} />)],
+  ['week', [3, 1, 4, 0, 5, 2, 4].map((n, i) => <i key={i} style={{ background: `var(--year-${n})` }} />)],
+];
 const PREGUNTAS: [string, string][] = [
   ['¿Está en la App Store o en Google Play?', `Todavía no. ${APP_NAME} se instala desde el navegador. En iPhone: Safari, Compartir, Agregar a inicio. En Android, Chrome te ofrece instalarla. Queda con su ícono y abre sin internet.`],
   ['¿Cómo se activa Plus después de pagar?', 'Entras a la app con el correo de tu compra: con Google, si es de Google, o con un código que te llega ahí. Plus se abre solo. Si pagaste con otro correo, lo unes en Más, Plus.'],
@@ -54,7 +63,7 @@ export function Venta() {
               <Empezar />
               <a className="ir" data-tipo="linea" href="#precios">Ver precios</a>
             </div>
-            <p className="menor">Empieza gratis, sin tarjeta ni anuncios. Plus cuesta {$.anio} al año. Funciona en iPhone y Android, desde el navegador.</p>
+            <p className="menor">Empieza gratis, sin tarjeta ni anuncios. <span data-plus>Plus cuesta {$.anio} al año.</span> Funciona en iPhone y Android, desde el navegador.</p>
           </div>
           <section className="demo" aria-labelledby="demo-titulo" data-etapa="0">
             <div className="demo-brote" aria-hidden="true">
@@ -103,7 +112,15 @@ export function Venta() {
 
       <section className="ancho seccion" aria-labelledby="trae">
         <h2 id="trae">Lo de cada día es gratis. Plus abre el resto</h2>
-        <p className="entrada trae-nota">Abre cada una para ver todo lo que trae.</p>
+        <ul className="mejor">
+          {MEJOR.map(([id, dibujo]) => (
+            <li key={id} data-entra>
+              <div aria-hidden="true">{dibujo}</div>
+              <h3>{es.plan.best[id][0]}</h3>
+              <p>{es.plan.best[id][1]}</p>
+            </li>
+          ))}
+        </ul>
         <div className="trae">
           <div className="gratis" data-entra>
             <Desplegable titulo="Gratis" nota="Para tus días, sin límite de tiempo" cuantas={BUILT.filter((m) => FREE.has(m.id)).length + 6}>
@@ -138,50 +155,37 @@ export function Venta() {
         <div className="ancho precios">
           <div>
             <h2 id="precio">Un año de Plus cuesta menos que seis meses sueltos</h2>
-            <div className="barras" data-entra role="img" aria-label={`Doce meses del plan mensual suman ${$.doceMeses}. El plan anual cuesta ${$.anio}.`}>
-              <p>12 meses del plan mensual</p>
-              <div style={{ inlineSize: '100%' }}><b>{$.doceMeses}</b></div>
-              <p>Plan anual</p>
-              <div data-anual style={{ inlineSize: `${$.barra}%` }}><b>{$.anio}</b></div>
-            </div>
-            <p className="ahorro">Ahorras <strong>{$.ahorro} al año</strong>, un {$.porcentaje} %.</p>
           </div>
           <div className="planes">
-            <p className="planes-nota">Todos los planes abren lo mismo: tu semana en un minuto, tu año en colores, los caminos que quieras y tus propias salas. <a href="#trae">Ver la lista completa</a></p>
             {/* Sale solo si hay enlace y quedan cupos: lo dice el servidor al abrir (legal.js). */}
             <div className="plan" data-fundador hidden>
               <h3>Pase Fundador</h3>
               <p className="valor"><b data-precio>{usd(LAUNCH.founder_price)}</b> una sola vez</p>
               <p>Un solo pago, sin renovaciones, por todo lo de Plus mientras {APP_NAME} preste el servicio. <strong data-quedan /></p>
               <a className="ir" data-tipo="flor" data-ir>Elegir el Pase Fundador</a>
+              <Garantia />
             </div>
             <div className="plan" data-anual>
-              <h3>Plan anual</h3>
+              <h3>Plan anual <span className="ahorro">Ahorras {$.porcentaje}{'\u00a0'}%</span></h3>
               <p className="valor"><b>{$.anio}</b> al año</p>
-              <p>Equivale a {$.equivaleMes} al mes, unos {$.centavosDia} centavos de dólar al día. Se paga completo una vez al año.</p>
+              <p>En vez de {$.doceMeses} pagando mes a mes. Se paga completo una vez al año.</p>
               <Ir a={DATOS.year || null} tipo="flor" falta="falta el enlace de Hotmart">Elegir el plan anual</Ir>
+              <Garantia />
             </div>
             <div className="plan">
               <h3>Plan mensual</h3>
               <p className="valor"><b>{$.mes}</b> al mes</p>
               <p>Lo mismo que el anual, pagando mes a mes.</p>
               <Ir a={DATOS.month || null} tipo="linea" falta="falta el enlace de Hotmart">Elegir el plan mensual</Ir>
+              <Garantia />
             </div>
+            <p className="menor">La suscripción, anual o mensual, se renueva sola hasta que la canceles. Lee los <a href="terminos.html">términos</a>.</p>
           </div>
-          <div className="letra">
-            <h3>Pruébalo antes de pagar</h3>
-            <p>Empieza gratis. Al tercer día con algo hecho puedes abrir una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas y los conectores llegan al comprar.</p>
-            <h3>{GARANTIA_DIAS} días para cambiar de opinión</h3>
-            <p>Si Plus no es para ti, pide la devolución de tu primer pago dentro de los {GARANTIA_DIAS} días siguientes a la compra. Lo que guardaste se queda contigo.</p>
-            <h3>Cómo se compra</h3>
-            <ol className="pasos">
-              <li>Eliges el plan y pagas en Hotmart.</li>
-              <li>Vuelves a la app.</li>
-              <li>Entras con el correo de tu compra y Plus se abre solo, normalmente en minutos.</li>
-            </ol>
-            <p>En pesos colombianos son, aproximadamente, $25.000 al mes o $140.000 al año. El total exacto lo ves antes de pagar.</p>
-            <p>El pago lo procesa Hotmart. Antes de confirmar ves el total en tu moneda, con los impuestos de tu país si aplican. La suscripción, anual o mensual, se renueva sola hasta que la canceles. Lee los <a href="terminos.html">términos</a>.</p>
-          </div>
+          <ul className="letra">
+            <li><strong>Pruébalo antes.</strong> Al tercer día con algo hecho abres una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas y los conectores llegan al comprar.</li>
+            <li><strong>Si no es para ti.</strong> Pide la devolución de tu primer pago dentro de los {GARANTIA_DIAS} días siguientes a la compra.</li>
+            <li><strong>Pagas en Hotmart.</strong> Ves el total en tu moneda, con los impuestos de tu país si aplican: en Colombia, unos $25.000 al mes o $140.000 al año. Luego entras a la app con el correo de tu compra y Plus se abre solo.</li>
+          </ul>
         </div>
       </section>
 
@@ -255,6 +259,9 @@ export function Venta() {
 
 /** Lo que hace cada pestaña, para agrupar lo de Plus. */
 const GRUPOS = { today: 'Hoy', focus: 'Para concentrarte', grow: 'Para crecer', progress: 'Para entenderte', more: 'Para organizarte' } as const;
+
+/** Va junto a cada botón de compra: quien duda no la busca más abajo. */
+const Garantia = () => <p className="garantia"><ShieldIcon /> {GARANTIA_DIAS} días de garantía</p>;
 
 function Desplegable({ titulo, nota, cuantas, children }: { titulo: string; nota: string; cuantas: number; children: React.ReactNode }) {
   return (

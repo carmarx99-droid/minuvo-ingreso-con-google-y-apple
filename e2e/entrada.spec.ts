@@ -33,20 +33,20 @@ async function alFinal(page: Page) {
 }
 
 test.describe('la entrada', () => {
-  test('de abrir a Hoy: bienvenida y cuatro láminas, sin planes; no se repite', async ({ browser }) => {
+  test('de abrir a Hoy: bienvenida y dos láminas, sin planes; no se repite', async ({ browser }) => {
     const page = await nuevo(browser);
     await page.goto('./');
     await expect(titulo(page, APP_TAGLINE)).toBeVisible();
-    for (const via of ['Continuar con Google', 'Continuar con correo', 'Explorar sin cuenta']) await expect(boton(page, via)).toBeInViewport();
+    for (const via of ['Continuar con Google', 'Continuar con correo', 'Probar sin cuenta']) await expect(boton(page, via)).toBeInViewport();
     await expect(boton(page, /Apple/)).toHaveCount(0); // su cuenta es de pago: no se ofrece lo que no sirve
     await expect(page.getByRole('navigation')).toHaveCount(0);
 
-    await boton(page, 'Explorar sin cuenta').tap();
-    for (const [i, t] of ['Sin culpa', 'Mínimo esfuerzo', 'Enfoque con compañía', 'Progreso real'].entries()) {
+    await boton(page, 'Probar sin cuenta').tap();
+    for (const [i, t] of ['Sin culpa', 'Mínimo esfuerzo'].entries()) {
       await expect(titulo(page, t)).toBeInViewport({ ratio: 1 });
-      await expect(page.getByText(`Paso ${i + 1} de 4`)).toBeAttached();
+      await expect(page.getByText(`Paso ${i + 1} de 2`)).toBeAttached();
       if (i > 0) await expect(titulo(page, t)).toBeFocused();
-      await boton(page, i < 3 ? 'Siguiente' : 'Empezar').tap();
+      await boton(page, i < 1 ? 'Siguiente' : 'Empezar').tap();
     }
     await enHoy(page);
     await expect(page.getByRole('navigation')).toBeVisible();
@@ -68,7 +68,7 @@ test.describe('la entrada', () => {
     await control.fill('95');
     await expect(figura).toHaveAttribute('data-mood', 'happy');
     expect(await page.locator('.entry').evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(frio);
-    await boton(page, 'Explorar sin cuenta').tap();
+    await boton(page, 'Probar sin cuenta').tap();
     await alFinal(page);
     await enHoy(page);
     await expect.poll(async () => (await guardado<{ energy: string }>(page, 'day_states')).map((d) => d.energy)).toEqual(['high']);
@@ -77,7 +77,7 @@ test.describe('la entrada', () => {
   test('sin tocar el control no se inventa una respuesta', async ({ browser }) => {
     const page = await nuevo(browser);
     await page.goto('./');
-    await boton(page, 'Explorar sin cuenta').tap();
+    await boton(page, 'Probar sin cuenta').tap();
     await alFinal(page);
     await enHoy(page);
     expect(await guardado(page, 'day_states')).toEqual([]);
@@ -86,7 +86,7 @@ test.describe('la entrada', () => {
   test('las láminas se deslizan con el dedo y cada una se puede probar', async ({ browser }) => {
     const page = await nuevo(browser);
     await page.goto('./');
-    await boton(page, 'Explorar sin cuenta').tap();
+    await boton(page, 'Probar sin cuenta').tap();
     await expect(lamina(page).locator('.demo-count')).toHaveText('12 días con algo hecho');
     await boton(page, 'Hoy').tap();
     await expect(lamina(page).locator('.demo-count')).toHaveText('13 días con algo hecho');
@@ -111,21 +111,8 @@ test.describe('la entrada', () => {
     await expect(titulo(page, 'Sin culpa')).toBeInViewport({ ratio: 1 });
     await boton(page, 'Siguiente').tap();
     await expect(titulo(page, 'Mínimo esfuerzo')).toBeFocused();
-    await boton(page, 'Siguiente').tap();
-    await expect(titulo(page, 'Enfoque con compañía')).toBeFocused();
-    await boton(page, 'Olas').tap();
-    await expect(boton(page, 'Olas')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('Tu planta está creciendo')).toBeVisible();
-    await boton(page, 'Siguiente').tap();
-    await expect(titulo(page, 'Progreso real')).toBeFocused();
-    // Al pasar de lámina se calla.
     await boton(page, 'Volver').tap();
-    await expect(titulo(page, 'Enfoque con compañía')).toBeFocused();
-    await expect(boton(page, 'Olas')).toHaveAttribute('aria-pressed', 'false');
-    for (const t of ['Mínimo esfuerzo', 'Sin culpa']) {
-      await boton(page, 'Volver').tap();
-      await expect(titulo(page, t)).toBeFocused();
-    }
+    await expect(titulo(page, 'Sin culpa')).toBeFocused();
     await boton(page, 'Volver').tap();
     await expect(titulo(page, APP_TAGLINE)).toBeFocused();
   });
@@ -138,16 +125,10 @@ test.describe('la entrada', () => {
     await sinRed(page);
     await page.reload();
     await conGoogle(page);
-    await expect(page.getByRole('alert')).toHaveText('Sin conexión. Puedes explorar sin cuenta y entrar después.');
-    await boton(page, 'Explorar sin cuenta').tap();
+    await expect(page.getByRole('alert')).toHaveText('Sin conexión. Puedes probar sin cuenta y entrar después.');
+    await boton(page, 'Probar sin cuenta').tap();
     await boton(page, 'Siguiente').tap();
     await expect(titulo(page, 'Mínimo esfuerzo')).toBeFocused();
-    await boton(page, 'Siguiente').tap();
-    await expect(titulo(page, 'Enfoque con compañía')).toBeFocused();
-    // La lámina termina de deslizarse: buscar el botón a mitad de camino la devolvería.
-    await expect.poll(() => page.locator('.tour-track').evaluate((e) => Math.round(e.scrollLeft / e.clientWidth * 100))).toBe(200);
-    await boton(page, 'Lluvia').tap();
-    await expect(page.getByText('Tu planta está creciendo')).toBeVisible();
     await alFinal(page);
     await boton(page, 'Bajar el ruido').tap();
     await boton(page, 'Empezar (2 min)').tap();
@@ -172,7 +153,7 @@ test.describe('planes', () => {
   async function aPlus(browser: Browser) {
     const page = await nuevo(browser);
     await page.goto('./');
-    await boton(page, 'Explorar sin cuenta').tap();
+    await boton(page, 'Probar sin cuenta').tap();
     await alFinal(page);
     await irA(page, /^Plus/);
     return page;
@@ -181,7 +162,7 @@ test.describe('planes', () => {
   test('sin enlace de Hotmart, el botón lo dice y deja seguir con lo gratis', async ({ browser }) => {
     const page = await aPlus(browser);
     await expect(page.getByRole('radio', { name: /Plan anual/ })).toBeChecked();
-    for (const dato of ['US$39.00', 'US$6.99', 'Ahorras 53\u00a0%', 'Equivale a US$3.25/mes o US$0.11/día', '15 días de garantía.']) await expect(page.getByText(dato, { exact: true })).toBeVisible();
+    for (const dato of ['US$39.00', 'US$6.99', 'Ahorras 53\u00a0%', 'En vez de US$83.88 pagando mes a mes', '15 días de garantía.']) await expect(page.getByText(dato, { exact: true })).toBeVisible();
     await page.getByRole('radio', { name: /Plan mensual/ }).tap();
     await boton(page, 'Continuar con el plan mensual').tap();
     const hoja = page.getByRole('dialog');
@@ -287,7 +268,7 @@ test.describe('entrar', () => {
     await expect(titulo(page, 'Elige una cuenta')).toBeVisible();
     await page.goBack(); // o vuelve con el gesto de atrás
     await expect(boton(page, 'Continuar con Google')).toBeEnabled();
-    await boton(page, 'Explorar sin cuenta').tap();
+    await boton(page, 'Probar sin cuenta').tap();
     await expect(titulo(page, 'Sin culpa')).toBeVisible();
   });
 
@@ -425,7 +406,7 @@ test.describe('iPhone', () => {
   test('en Safari explica cómo instalarla antes de explorar sin cuenta', async ({ browser }) => {
     const page = await nuevo(browser, { iphone: 'safari' });
     await page.goto('./');
-    await boton(page, 'Explorar sin cuenta').tap();
+    await boton(page, 'Probar sin cuenta').tap();
     await expect(page.getByRole('dialog')).toContainText('Elige «Agregar a Inicio»');
     await sinFallas(page, 'instalar');
     await boton(page, 'Seguir en Safari').tap();
@@ -453,16 +434,12 @@ test.describe('se ve y se lee', () => {
         await page.getByRole('slider').fill(v);
         await revisa(`bienvenida ${v}`);
       }
-      await boton(page, 'Explorar sin cuenta').tap();
-      for (const t of ['Sin culpa', 'Mínimo esfuerzo', 'Enfoque con compañía', 'Progreso real']) {
+      await boton(page, 'Probar sin cuenta').tap();
+      for (const t of ['Sin culpa', 'Mínimo esfuerzo']) {
         await expect(titulo(page, t)).toBeInViewport();
         await page.waitForTimeout(500);
         await revisa(t);
-        if (t === 'Progreso real') {
-          await boton(page, 'Con 10 minutos').tap();
-          await revisa('simulador');
-        }
-        await boton(page, t === 'Progreso real' ? 'Empezar' : 'Siguiente').tap();
+        await boton(page, t === 'Mínimo esfuerzo' ? 'Empezar' : 'Siguiente').tap();
       }
       await enHoy(page);
       await revisa('Hoy');
@@ -474,7 +451,7 @@ test.describe('se ve y se lee', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');
     expect(await page.locator('.sun').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
-    await boton(page, 'Explorar sin cuenta').tap();
+    await boton(page, 'Probar sin cuenta').tap();
     await boton(page, 'Siguiente').tap();
     await expect(titulo(page, 'Mínimo esfuerzo')).toBeFocused();
     expect(await page.locator('.tour-track').evaluate((e) => Math.round(e.scrollLeft / e.clientWidth))).toBe(1);
@@ -482,6 +459,27 @@ test.describe('se ve y se lee', () => {
 });
 
 test.describe('cómo llega', () => {
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+  for (const [donde, width, height, userAgent] of [
+    ['Safari', 390, 664, `${IPHONE} Version/18.1 Mobile/15E148 Safari/604.1`],
+    ['un iPhone chico', 375, 553, `${IPHONE} Version/18.1 Mobile/15E148 Safari/604.1`],
+    ['Instagram', 390, 664, `${IPHONE} Mobile/15E148 Instagram 360.0`],
+  ] as const) {
+    test(`«Probar sin cuenta» se ve entero sin bajar, en ${donde}`, async ({ browser }) => {
+      const context = await browser.newContext({ baseURL: test.info().project.use.baseURL!, viewport: { width, height }, locale: 'es-CO', hasTouch: true, userAgent });
+      const page = await context.newPage();
+      await page.goto('./');
+      const probar = boton(page, 'Probar sin cuenta');
+      await expect(probar).toBeInViewport({ ratio: 1 });
+      await expect(probar).toHaveAttribute('data-kind', 'primary');
+      if (donde !== 'Instagram') return;
+      // Ahí no se puede instalar: entra directo, sin la hoja que habla de Safari.
+      await expect(boton(page, 'Instalar')).toHaveCount(0);
+      await probar.tap();
+      await expect(titulo(page, 'Sin culpa')).toBeVisible();
+    });
+  }
+
   test('desde Instagram avisa que abra en el navegador y no ofrece Google', async ({ browser }) => {
     const context = await browser.newContext({ baseURL: test.info().project.use.baseURL!, locale: 'es-CO', hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 300.0' });
     const page = await context.newPage();

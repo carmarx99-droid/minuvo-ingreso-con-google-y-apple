@@ -5,21 +5,23 @@ import { Brote } from '../../ui/Brote.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { BackIcon } from '../../ui/icons.tsx';
 import { PetName } from '../../ui/PetName.tsx';
-import { Company, Effort, Growth, Guilt } from './Demos.tsx';
+import { Effort, Guilt } from './Demos.tsx';
 import { Ground, sky } from './Scene.tsx';
 
 const t = es.entry.tour;
-const SLIDES = [[t.guilt, Guilt], [t.effort, Effort], [t.focus, Company], [t.progress, Growth]] as const;
-const MOODS = ['calm', 'rest', 'calm', 'happy'] as const;
+const SLIDES = [[t.guilt, Guilt], [t.effort, Effort]] as const;
+/** Brote crece y florece al terminar. */
+const STAGES = [1, 3] as const;
+const MOODS = ['calm', 'happy'] as const;
 /** Amanece con el recorrido: la luz de cada lámina, y entre una y otra lo que se haya deslizado. */
-const LIGHT = [0.06, 0.5, 0.88, 1] as const;
+const LIGHT = [0.06, 1] as const;
 const dawn = (x: number) => {
   const i = Math.min(LIGHT.length - 2, Math.max(0, Math.floor(x)));
   return LIGHT[i]! + (LIGHT[i + 1]! - LIGHT[i]!) * (x - i);
 };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Paso 2. Cuatro láminas que se deslizan con el dedo o con «Siguiente». No avanzan solas. */
+/** Paso 2. Dos láminas que se deslizan con el dedo o con «Siguiente». No avanzan solas; lo demás se descubre usando la app. */
 export function Tour({ style, title, onBack, onDone }: { style: Style; title: React.RefObject<HTMLHeadingElement | null>; onBack: (() => void) | null; onDone: () => void }) {
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -71,12 +73,12 @@ export function Tour({ style, title, onBack, onDone }: { style: Style; title: Re
           <section key={text.title} className="tour-slide" inert={i !== at} aria-labelledby={`tour-${i}`}>
             <h2 id={`tour-${i}`} ref={(el) => { heads.current[i] = el; }} tabIndex={-1}>{text.title}</h2>
             <p>{text.text}</p>
-            <Demo active={i === at} onCheer={() => setCheer((n) => n + 1)} />
+            <Demo onCheer={() => setCheer((n) => n + 1)} />
           </section>
         ))}
       </div>
       <Ground>
-        {style === 'companion' && <Brote stage={at as 0 | 1 | 2 | 3} mood={MOODS[at]!} bloom={at === 3} cheer={cheer} size={140} />}
+        {style === 'companion' && <Brote stage={STAGES[at]!} mood={MOODS[at]!} bloom={at === SLIDES.length - 1} cheer={cheer} size={140} />}
         {style === 'companion' && <PetName />}
       </Ground>
       <div className="entry-foot">

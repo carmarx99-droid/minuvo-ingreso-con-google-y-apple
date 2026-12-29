@@ -41,7 +41,7 @@ export function PlanCards({ value, onChange }: { value: Billing; onChange: (plan
           <span className="plan-text">
             <span className="plan-name">{t[plan]}{plan === 'year' && <em>{t.save(facts.percent)}</em>}{plan === 'founder' && founder_left !== null && <em>{t.founderLeft(founder_left, FOUNDER_SEATS)}</em>}</span>
             <span className="plan-price"><b>{priceOf(plan, founder_price)}</b> {t.per[plan]}</span>
-            <span className="note">{plan === 'year' ? t.equals(t.money(facts.perMonth), t.money(facts.perDay)) : plan === 'month' ? t.monthNote : t.founderNote}</span>
+            <span className="note">{plan === 'year' ? t.instead(t.money(facts.twelve)) : plan === 'month' ? t.monthNote : t.founderNote}</span>
           </span>
         </label>
       ))}
@@ -51,10 +51,10 @@ export function PlanCards({ value, onChange }: { value: Billing; onChange: (plan
 export const Guarantee = () => (
   <p className="guarantee"><ShieldIcon /><span><strong>{t.guarantee(GUARANTEE_DAYS)}.</strong> {t.guaranteeNote}</span></p>
 );
-/** Cómo se cobra lo elegido, en una línea. */
-export function Renewal({ plan }: { plan: Billing }) {
+/** Cómo se cobra lo elegido y qué sigue después de pagar, en una sola nota. */
+export function Renewal({ plan, after }: { plan: Billing; after: string }) {
   const { founder_price } = launch.use();
-  return <p className="note">{t.renews[plan](priceOf(plan, founder_price))}</p>;
+  return <p className="note">{t.renews[plan](priceOf(plan, founder_price))} {after}</p>;
 }
 
 /**

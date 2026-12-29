@@ -2,7 +2,7 @@ import { useState, type RefObject } from 'react';
 import { APP_NAME, APP_TAGLINE } from '../../config/brand.ts';
 import { hasCloud } from '../../data/account.ts';
 import { useLogin } from '../../data/providers.ts';
-import { energyOf, type Style } from '../../domain/index.ts';
+import { energyOf, inAppBrowser, type Style } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { install, installMode } from '../../pwa.ts';
 import { Brote } from '../../ui/Brote.tsx';
@@ -15,7 +15,7 @@ import { entrySaved } from './stage.ts';
 const t = es.entry;
 const MOODS = { low: 'rest', medium: 'calm', high: 'happy' } as const;
 
-/** Paso 1. Brote y el cielo responden al control; debajo, las formas de entrar. */
+/** Paso 1. Brote y el cielo responden al control; debajo, probar sin cuenta y, más discretas, las formas de entrar. */
 export function Welcome({ style, title, onEmail, onIos, onExplore }: {
   style: Style; title: RefObject<HTMLHeadingElement | null>; onEmail: () => void; onIos: () => void; onExplore: () => void;
 }) {
@@ -23,7 +23,8 @@ export function Welcome({ style, title, onEmail, onIos, onExplore }: {
   const [cheer, setCheer] = useState(0);
   const { energy: chosen } = entrySaved.use();
   const { step } = useLogin();
-  const [mode] = useState(installMode);
+  /** Dentro de una red social no se puede instalar: ni se ofrece ni estorba al probar. */
+  const [mode] = useState(() => (inAppBrowser(navigator.userAgent) ? 'none' : installMode()));
   useSkyBar('--sky-low');
   const energy = energyOf(level);
   const move = (next: number) => {
@@ -58,9 +59,9 @@ export function Welcome({ style, title, onEmail, onIos, onExplore }: {
         </div>
         {hasCloud ? (
           <>
-            <Ways onEmail={onEmail} />
+            {!busy && <Button kind="primary" wide onPress={mode === 'ios' ? onIos : onExplore}>{t.explore}</Button>}
             {!busy && <p className="note entry-why">{t.why}</p>}
-            {!busy && <Button kind="text" onPress={mode === 'ios' ? onIos : onExplore}>{t.explore}</Button>}
+            <Ways onEmail={onEmail} />
           </>
         ) : <Button kind="primary" wide onPress={onExplore}>{t.start}</Button>}
       </div>

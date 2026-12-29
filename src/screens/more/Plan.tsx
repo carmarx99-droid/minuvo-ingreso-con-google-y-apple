@@ -11,6 +11,7 @@ import { es, plainDate } from '../../i18n/es.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Field } from '../../ui/Field.tsx';
 import { Row } from '../../ui/Row.tsx';
+import { CalendarIcon, GroupIcon, SproutIcon } from '../../ui/icons.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { useShell } from '../shared.ts';
 import { Buy, Guarantee, PlanCards, Renewal, useBilling } from './Offers.tsx';
@@ -38,6 +39,9 @@ function YearSample() {
     </figure>
   );
 }
+
+/** Los tres beneficios que se leen primero. */
+const BEST = [[t.best.rooms, GroupIcon], [t.best.goals, SproutIcon], [t.best.week, CalendarIcon]] as const;
 
 /** Por qué se abrió: cambia solo el encabezado. */
 export type Why = keyof typeof t.why;
@@ -77,15 +81,18 @@ export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount 
       )}
       {!plus && (
         <>
-          {/* Primero lo que se ve, el precio y el botón; la lista, después. */}
+          {/* Primero tres beneficios, el precio y el botón; la lista completa, a un toque. */}
           <section aria-label={t.opens}>
             {giftUntil && <p className="note">{giftUntil === clock.today() ? t.giftLast : t.giftUntil(plainDate(giftUntil, clock.today()))}</p>}
-            {why ? <><h2>{t.why[why][0]}</h2><p>{t.why[why][1]}</p></> : <><h2>{t.intro}</h2><p className="note">{t.introNote}</p></>}
-            <YearSample />
+            {why ? <><h2>{t.why[why][0]}</h2><p>{t.why[why][1]}</p></> : <h2>{t.intro}</h2>}
+            <ul className="plus-best">
+              {BEST.map(([[title, note], Icon]) => <li key={title}><Icon /><span><strong>{title}</strong><span className="note">{note}</span></span></li>)}
+            </ul>
           </section>
           <section>
             <PlanCards value={billing} onChange={setBilling} />
             <Buy plan={billing} onGo={() => setWent(true)} />
+            <Guarantee />
             {went && (
               <div className="card" role="status">
                 <h2>{t.went}</h2>
@@ -94,21 +101,24 @@ export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount 
                 {user && <Button kind="text" onPress={() => setOther(true)}>{t.other}</Button>}
               </div>
             )}
-            <Guarantee />
-            <Renewal plan={billing} />
-            <p className="note">{user ? t.buyNote(user.email) : t.buyAny}</p>
+            <Renewal plan={billing} after={user ? t.buyNote(user.email) : t.buyAny} />
           </section>
           <section>
             <p>{t.free}</p>
-            <div className="plus-groups">
-              {t.groups.map(([title, rows]) => (
-                <div key={title}>
-                  <h2 className="quiet-head">{title}</h2>
-                  <ul aria-label={title}>{rows.map(([text]) => <li key={text}>{text}</li>)}</ul>
-                </div>
-              ))}
-            </div>
             <Button kind="text" expanded={all} onPress={() => setAll(!all)}>{all ? t.lessList : t.fullList}</Button>
+            {all && (
+              <>
+                <YearSample />
+                <div className="plus-groups">
+                  {t.groups.map(([title, rows]) => (
+                    <div key={title}>
+                      <h2 className="quiet-head">{title}</h2>
+                      <ul aria-label={title}>{rows.map(([text]) => <li key={text}>{text}</li>)}</ul>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
             {all && TABS.map((tab) => {
               const list = BUILT.filter((m) => m.tab === tab && !FREE.has(m.id));
               return list.length > 0 && <ul key={tab} className="group" aria-label={es.tabs[tab]}>{list.map((m) => <Row key={m.id} title={es.modules[m.id][0]} note={es.modules[m.id][1]} />)}</ul>;

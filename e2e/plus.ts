@@ -6,7 +6,7 @@ export default async function plus(config: FullConfig) {
   const browser = await chromium.launch(channel ? { channel } : {});
   const page = await browser.newPage();
   await page.goto(baseURL);
-  await page.getByRole('button', { name: 'Explorar sin cuenta' }).waitFor();
+  await page.getByRole('button', { name: 'Probar sin cuenta' }).waitFor();
   await page.evaluate(() => new Promise<void>((ok, bad) => {
     const open = indexedDB.open('app');
     open.onerror = () => bad(new Error('sin base'));

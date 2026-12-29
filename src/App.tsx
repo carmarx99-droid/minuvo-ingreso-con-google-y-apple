@@ -107,7 +107,6 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   const { page, under, push, back, leave } = usePages<Page>();
   /** Qué se tocó para llegar a Plus. */
   const [why, setWhy] = useState<Why | null>(null);
-  const seePlus = (reason: Why | null = null) => { setWhy(reason); push('plan'); };
   const run = useRun();
   const lostStrength = useWilted(today);
   /** Para qué es la sesión: undefined propone la misión del día. */
@@ -142,6 +141,8 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     return { notify, run: (work) => { work().catch(() => notify(es.error.write)); } };
   }, []);
   const clearNotice = useCallback(() => setNotice(null), []);
+  /** Al abrir Plus se quita el aviso que haya: quedaría justo encima del botón de pagar. */
+  const seePlus = (reason: Why | null = null) => { clearNotice(); setWhy(reason); push('plan'); };
   const close = useCallback(() => setPanel(null), [setPanel]);
 
   useEffect(() => { repo.start().catch(() => setFailed(true)); }, []);

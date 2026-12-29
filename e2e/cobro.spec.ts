@@ -32,6 +32,11 @@ test.describe('el plan', () => {
     await irA(page, /^Conectores Plus/);
     await expect(page.getByRole('heading', { name: 'Plus', level: 1 })).toBeVisible();
     await irAPlus(page);
+    // El botón se ve sin bajar, con la garantía justo debajo.
+    const comprar = boton(page, 'Continuar con el plan anual');
+    await expect(comprar).toBeInViewport({ ratio: 1 });
+    const [pagar, garantia] = [await comprar.boundingBox(), await page.locator('.guarantee').boundingBox()];
+    expect(garantia!.y - pagar!.y - pagar!.height).toBeLessThan(40);
     // La primera vez confirma que es mayor de edad; después va directo.
     await boton(page, 'Continuar con el plan anual').tap();
     const hoja = page.getByRole('dialog');
@@ -52,7 +57,7 @@ test.describe('el plan', () => {
     await page.getByRole('radio', { name: /Plan mensual/ }).tap();
     await expect(page.getByRole('link', { name: 'Continuar con el plan mensual' })).toHaveAttribute('href', 'https://pay.hotmart.com/prueba?off=mensual');
     await expect(page.getByText(/US\$6\.99 cada mes hasta que canceles/)).toBeVisible();
-    await boton(page, 'Ver la lista completa').tap();
+    await boton(page, 'Ver todo lo que abre').tap();
     await expect(page.getByText('Repaso', { exact: true })).toBeVisible();
     await expect(page.getByText('Temporizador', { exact: true })).toHaveCount(0);
     await page.getByRole('banner').getByRole('button', { name: 'Más' }).tap();
@@ -214,6 +219,18 @@ test.describe('el plan', () => {
       await mira('Plus activo');
     });
   }
+});
+
+test('abrir Plus quita el aviso que taparía el botón de pagar', async ({ browser }) => {
+  const page = await telefono(browser, VENTA);
+  await page.goto('./');
+  await boton(page, 'Bajar el ruido').tap();
+  await boton(page, 'Empezar (2 min)').tap();
+  await boton(page, 'Hecho').tap();
+  await expect(boton(page, 'Sí, repetir')).toBeVisible();
+  await irAPlus(page);
+  await expect(boton(page, 'Continuar con el plan anual')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.toast')).toHaveCount(0);
 });
 
 test('sin los enlaces de Hotmart el botón avisa con calma y nada se rompe', async ({ browser }) => {

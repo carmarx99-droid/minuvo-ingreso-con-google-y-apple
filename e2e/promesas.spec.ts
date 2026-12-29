@@ -76,7 +76,7 @@ test.describe('en la versión gratis', () => {
     await expect(page.getByText('En la versión gratis se ve igual que Esencial. Con Plus se abre todo lo demás.')).toBeVisible();
     await sinFallas(page, 'Más, gratis');
     await irA(page, /^Plus/);
-    await boton(page, 'Ver la lista completa').tap();
+    await boton(page, 'Ver todo lo que abre').tap();
     const abre = page.getByRole('main').getByRole('listitem');
     for (const id of DE_PLUS) await expect(abre.filter({ hasText: nombre(id) }).first()).toBeVisible();
     for (const id of FREE) await expect(page.getByText(nombre(id), { exact: true })).toHaveCount(0);
@@ -122,11 +122,15 @@ test.describe('con Plus', () => {
 test('entrar no muestra planes, y Más > Plus dice todo lo que abre', async ({ browser }) => {
   const page = await (await browser.newContext()).newPage();
   await page.goto('./');
-  await boton(page, 'Explorar sin cuenta').tap();
+  await boton(page, 'Probar sin cuenta').tap();
   await boton(page, 'Saltar').tap();
   await expect(page.locator('.entry')).toHaveCount(0);
   await expect(page.getByRole('radio')).toHaveCount(0);
   await irA(page, /^Plus/);
+  // Primero tres beneficios; la lista completa, a un toque.
+  for (const [beneficio] of Object.values(es.plan.best)) await expect(page.getByText(beneficio, { exact: true })).toBeVisible();
+  await expect(page.getByRole('list', { name: es.plan.groups[0]![0] })).toHaveCount(0);
+  await boton(page, es.plan.fullList).tap();
   for (const [grupo, filas] of es.plan.groups) {
     const lista = page.getByRole('list', { name: grupo });
     for (const [texto] of filas) await expect(lista.getByText(texto, { exact: true })).toBeVisible();

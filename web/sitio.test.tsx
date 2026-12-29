@@ -11,9 +11,9 @@ const html = Object.fromEntries(PAGINAS.map((p) => [p.archivo, documento(p)])) a
 const texto = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 it('las cuentas del precio salen de los dos precios y no exageran', () => {
-  expect(cuentas()).toEqual({ mes: 'US$6.99', anio: 'US$39', doceMeses: 'US$83.88', ahorro: 'US$44.88', porcentaje: 53, equivaleMes: 'US$3.25', centavosDia: 11, barra: 46 });
+  expect(cuentas()).toEqual({ mes: 'US$6.99', anio: 'US$39', doceMeses: 'US$83.88', porcentaje: 53 });
   expect(PRICES.year).toBeLessThan(PRICES.month * 6); // lo dice el título de la sección
-  expect(cuentas({ month: 5, year: 40 })).toMatchObject({ porcentaje: 33, equivaleMes: 'US$3.34', centavosDia: 11 });
+  expect(cuentas({ month: 5, year: 40 })).toEqual({ mes: 'US$5', anio: 'US$40', doceMeses: 'US$60', porcentaje: 33 });
   expect(usd(40.5)).toBe('US$40.50');
 });
 it('cada módulo aparece una vez, del lado que le toca', () => {
@@ -26,6 +26,8 @@ it('cada módulo aparece una vez, del lado que le toca', () => {
 it('el precio lleva al lado cómo se cobra, que se renueva y la garantía', () => {
   const venta = texto(html['index.html']!);
   for (const t of ['Se paga completo una vez al año', 'se renueva sola hasta que la canceles', '15 días siguientes a la compra', 'con los impuestos de tu país si aplican']) expect(venta).toContain(t);
+  // La garantía va pegada a cada botón de compra, también al del Pase Fundador.
+  expect(venta.split('15 días de garantía').length - 1).toBe(3);
 });
 it('la política nombra a cada proveedor y el mínimo que pide la ley', () => {
   const politica = texto(html['privacidad.html']!);

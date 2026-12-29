@@ -7,10 +7,6 @@ export function cuentas(precios: { month: number; year: number } = PRICES) {
     mes: usd(precios.month),
     anio: usd(precios.year),
     doceMeses: usd(p.twelve),
-    ahorro: usd(p.saved),
     porcentaje: p.percent,
-    equivaleMes: usd(p.perMonth),
-    centavosDia: Math.round(p.perDay * 100),
-    barra: Math.round(p.share * 100),
   };
 }

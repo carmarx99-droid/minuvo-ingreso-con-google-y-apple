@@ -97,6 +97,8 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Hoy muestra como mucho una tarjeta extra y solo después de hacer algo (`domain/nudge.ts`): al tercer día, la semana de Plus de regalo; antes, «¿Y mañana?»; con la semana terminada, el año en colores; y la primera semana en macetas. «Después» calla lo de Plus 30 días.
 - Semana de regalo: 7 días en ese teléfono, sin cuenta ni cobro. `data.locked` pasa a falso, pero `data.plus` no: crear salas y los conectores los sigue pidiendo el servidor (`domain/access.ts`, `NOT_IN_GIFT`). Lo que el servidor cobra se decide siempre con `plus`.
 - Sin Plus, Progreso se asoma con los últimos 7 días propios (`screens/progress/Preview.tsx`), salvo en el nivel mínimo. Al activarse una compra se abre todo, con «Deshacer».
+- Plus empieza por tres beneficios (`es.plan.best`), los mismos en la app y en la página: salas con amigos, varias metas y la semana armada. La lista completa se abre con un toque. Abrir Plus quita el aviso que haya (`seePlus`, en `App.tsx`): taparía el botón de pagar.
+- Pase Fundador: va primero y ya marcado mientras queden cupos; en la portada de la página, `legal/fill.js` pone su precio en vez del anual.
 - Pase Fundador: 20 cupos que cuenta `founder_left()` por el código `off=` del enlace. Sin código, sin número o sin cupos, no se ofrece. Hotmart no corta solo: con 20, apagar la oferta allá.
 - La semana de regalo dice hasta cuándo va en Progreso, en Más y en Plus, y avisa el último día. Al salir a pagar, «¿Ya pagaste?» queda bajo el botón (`Plan.tsx`); al volver con `?compra=1`, quien no tiene cuenta va directo a entrar con su correo, sin volver a ver precios.
 - Conteo: `count_event` suma por día, canal y suceso, sin identificadores; `data/count.ts` en la app y `legal/fill.js` en la página. Los navegadores automáticos no cuentan. Se lee en Administración. Si cambia qué se cuenta, cambia la política de datos.
@@ -110,10 +112,10 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 
 ## Entrada
 - Dos pasos en `screens/entry/`: bienvenida y recorrido. Los planes no salen aquí. `firstStage` decide una sola vez al abrir: quien ya tiene algo, una sesión o el recorrido hecho va directo a Hoy. Entrar a una cuenta con datos también salta el resto. Quien vuelve de pagar (`?compra=1`) entra directo.
-- Todo funciona sin internet, salvo entrar a una cuenta. Siempre hay cómo seguir: «Explorar sin cuenta» y «Saltar».
+- Todo funciona sin internet, salvo entrar a una cuenta. Siempre hay cómo seguir: «Probar sin cuenta» y «Saltar». «Probar sin cuenta» es el botón principal y se ve sin bajar, también en un iPhone chico y dentro de Instagram; las cuentas van debajo. Dentro de una red social no se ofrece instalar.
 - La escena es una sola: `--e` (0 a 1) lleva el cielo y el sol. En la bienvenida la mueve la energía; en el recorrido, el dedo. El texto va sobre el cielo: cada color nuevo se mide en `tokens.test.ts`.
 - La energía elegida espera en `entrySaved` y se guarda al llegar a Hoy. Si no se tocó el control, no se guarda nada.
-- Cada lámina se puede probar y dice algo que la app hace de verdad. No avanzan solas, y el sonido se calla al pasar.
+- Son dos láminas, «Sin culpa» y «Mínimo esfuerzo». Cada una se puede probar y dice algo que la app hace de verdad. No avanzan solas.
 - Hoy sin nada muestra `today/First.tsx`: se toca una categoría y sale una sola idea, con tres opciones exactas: «Empezar (2 min)», «Otra idea» y «Escribir la mía». Con lo primero creado no vuelve nunca, ni al quitarlo todo (`started`).
 
 ## Entrar con Google o Apple
@@ -247,7 +249,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Todo cambio queda en `admin_log`.
 
 ## Cobro
-- Gratis: todo Hoy con su cierre, el temporizador, Respira y un camino a la vez en Crecer (`FREE` y `mayStart`, en `domain/access.ts`). Lo demás pide Plus, también en la base (`plus_open`). Plus se ofrece al final de la entrada, una vez, y en Más; nunca dentro de una acción. Perderlo esconde módulos; no borra ni bloquea la copia de seguridad.
+- Gratis: todo Hoy con su cierre, el temporizador, Respira y un camino a la vez en Crecer (`FREE` y `mayStart`, en `domain/access.ts`). Lo demás pide Plus, también en la base (`plus_open`). Plus se ofrece en Más, nunca al entrar ni dentro de una acción. Perderlo esconde módulos; no borra ni bloquea la copia de seguridad.
 - Los enlaces de pago los usan la entrada, Más > Plus y el sitio. Si falta uno, `Buy` lo dice y deja seguir; nunca hay un botón muerto. La primera compra en un teléfono confirma los 18 años. Las cuentas del ahorro salen de `domain/prices.ts`, redondeadas en contra.
 - El Pase Fundador es opcional: `founder` y `founder_price` en `launch.ts` o en Administración. Sin enlace no aparece en ninguna parte. En la base es una compra única, sin fecha final.
 - El plan se pregunta con `my_plan()` después de sincronizar y se guarda en `meta.plan`; sin internet vale hasta su fecha.
@@ -261,7 +263,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 ## Sitio y textos legales
 - Los datos del negocio van en `config/launch.ts` o en Administración; los precios, en `PRICES` (`config/plans.ts`). Las cuentas del ahorro se calculan, no se escriben.
 - La garantía (`GUARANTEE_DAYS`) y los precios deben coincidir con Hotmart.
-- Sin testimonios, cifras de usuarios ni urgencias que no sean reales. Junto al precio mensual equivalente va siempre lo que se cobra y cuándo.
+- Sin testimonios, cifras de usuarios ni urgencias que no sean reales. El ahorro se explica una sola vez, en la tarjeta del plan anual, junto a lo que se cobra y cuándo. La garantía va pegada a cada botón de compra.
 - Si la app empieza a guardar un dato nuevo, a usar otro proveedor o a cambiar un plazo, se actualiza `src/legal/documents.tsx` en el mismo cambio.
 - Lo que promete la política tiene que existir en la app. Las páginas `privacidad.html` y `terminos.html` van dentro del paquete de la app; `legal/fill.js` les pone los datos de Administración al abrirse.
 - `web/img/compartir.jpg` (1200 × 630) es lo que se ve al compartir el enlace. Si cambia la portada, se vuelve a hacer.

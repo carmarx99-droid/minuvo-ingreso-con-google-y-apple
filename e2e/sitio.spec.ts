@@ -141,6 +141,11 @@ test('el Pase Fundador aparece solo con enlace y cupos, con el número real', as
   await expect(tarjeta).toBeVisible();
   await expect(tarjeta).toContainText('US$19.99');
   await expect(tarjeta).toContainText('Quedan 7 de 20.');
+  // Va primero entre los planes, y la portada dice su precio.
+  await expect(page.locator('.planes .plan:visible h3').first()).toHaveText('Pase Fundador');
+  await expect(tarjeta).toContainText('15 días de garantía');
+  await expect(page.locator('.portada')).toContainText('Pase Fundador: US$19.99 una sola vez, quedan 7 de 20.');
+  await expect(page.locator('.portada')).not.toContainText('Plus cuesta');
   await expect(tarjeta.locator('[data-ir]')).toHaveAttribute('href', 'https://pay.hotmart.com/F1?off=fundador&sck=ig');
   await expect(page.locator('#precios')).toContainText('una semana de Plus de regalo, sin tarjeta y sin cobro');
   await sinCortes(page, 'con Pase Fundador');

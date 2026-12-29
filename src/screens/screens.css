@@ -2403,7 +2403,30 @@ pre.code {
 .nudge .chip {
   border: var(--hairline) solid var(--line);
 }
-/* Plus: una sola tarjeta con la lista corta, y un año de muestra arriba. */
+/* Plus: tres beneficios primero; la lista completa y el año de muestra, a un toque. */
+.plus-best {
+  display: grid;
+  gap: var(--gap-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plus-best li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.plus-best li > span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+.plus-best svg {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--accent);
+}
 .plus-groups {
   display: grid;
   gap: var(--gap-3);
@@ -2549,5 +2572,12 @@ pre.code {
   }
   .page[data-grid] {
     gap: var(--gap-3);
+  }
+  /* Con los tres planes, el botón de pagar sigue entero a la vista. */
+  .plus-best {
+    gap: var(--gap-1);
+  }
+  .page[data-grid] .plan-card {
+    padding-block: 6px;
   }
 }

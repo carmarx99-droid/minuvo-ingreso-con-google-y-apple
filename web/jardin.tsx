@@ -5,7 +5,7 @@ import { Plant } from '../src/ui/Plant.tsx';
 
 /** Las «fotos» de la muestra van dibujadas: no son de nadie. */
 const META = (
-  <svg viewBox="0 0 320 200" aria-hidden="true">
+  <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path fill="var(--foto-1)" d="M0 0h320v200H0z" /><circle cx="226" cy="92" r="34" fill="var(--foto-2)" />
     <path fill="var(--foto-3)" d="M0 122q70-46 150-14t170-18v110H0z" /><path fill="var(--foto-4)" d="M0 150q90-28 180-10t140-8v68H0z" />
     <path fill="var(--foto-5)" d="M132 200 158 138h10l44 62z" />
@@ -14,14 +14,14 @@ const META = (
   </svg>
 );
 const GUITARRA = (
-  <svg viewBox="0 0 320 200" aria-hidden="true">
+  <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path fill="var(--foto-9)" d="M0 0h320v200H0z" /><path fill="var(--foto-10)" d="M34 26h92v84H34z" /><path stroke="var(--foto-11)" strokeWidth="5" d="M80 26v84M34 68h92" />
     <path fill="var(--foto-12)" d="M0 158h320v42H0z" /><path fill="var(--foto-13)" d="M150 128h120v36H150z" />
     <g transform="rotate(24 214 106)"><path fill="var(--foto-6)" d="M208 12h12v84h-12z" /><circle cx="214" cy="106" r="24" fill="var(--foto-14)" /><circle cx="214" cy="140" r="31" fill="var(--foto-14)" /><circle cx="214" cy="124" r="10" fill="var(--foto-15)" /><path fill="var(--foto-15)" d="M203 152h22v5h-22zM205 6h18v12h-18z" /></g>
   </svg>
 );
 const MESA = (
-  <svg viewBox="0 0 320 200" aria-hidden="true">
+  <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path fill="var(--foto-16)" d="M0 0h320v200H0z" /><circle cx="70" cy="56" r="22" fill="var(--foto-17)" /><path fill="var(--foto-18)" d="M0 98q80-22 160-4t160-6v60H0z" />
     <path fill="var(--foto-19)" d="M0 146h320v54H0z" />
     <path fill="var(--foto-20)" d="M62 112h50v28q0 14-14 14H76q-14 0-14-14z" /><path fill="none" stroke="var(--foto-20)" strokeWidth="7" d="M112 120h8q8 0 8 9t-8 9h-8" />
@@ -39,7 +39,6 @@ export const Jardin = () => (
   <section className="ancho seccion jardin" id="tu-jardin" aria-labelledby="jardin-titulo">
     <div className="jardin-texto">
       <h2 id="jardin-titulo">Cada meta cumplida deja una flor</h2>
-      <p className="entrada">La planta crece con tus pasos y florece al final. Mientras más largo el camino, más grande la flor.</p>
       <p className="menor">Le pones una foto y una nota, y meses después la tocas y vuelves a ese día. La foto se queda en tu teléfono. Tu jardín es gratis.</p>
     </div>
     <div className="jardin-muestra" data-jardin data-entra>

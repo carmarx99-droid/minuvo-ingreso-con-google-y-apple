@@ -120,9 +120,6 @@
 .entry[data-at='welcome'] .entry-panel {
   margin-top: -20px;
 }
-.entry-panel > .btn[data-kind='text'] {
-  margin-top: -8px;
-}
 .entry-why {
   margin-top: -6px;
   text-align: center;
@@ -147,6 +144,10 @@
 }
 .ways > .btn[data-wide] {
   min-height: 50px;
+}
+/* En la bienvenida lo principal es probar: las cuentas van más discretas, sin dejar de medir un dedo. */
+.entry .ways > .btn[data-wide] {
+  min-height: 46px;
 }
 /* Solo los tres de la pantalla: la hoja de la autorización también vive aquí adentro y lleva sus propios colores. */
 .entry .ways > .btn[data-wide]:not(:disabled) {
@@ -236,9 +237,6 @@
   width: 100%;
   max-width: 480px;
   margin-inline: auto;
-}
-.demo[data-top] {
-  align-self: start;
 }
 .tour-slide > p {
   font-size: 1.1rem;
@@ -367,45 +365,6 @@
   border: 2px solid var(--control);
   border-radius: 50%;
 }
-.demo-plant {
-  display: grid;
-  place-items: center;
-}
-.demo-plant .ring {
-  width: 164px;
-  height: 164px;
-}
-.demo-plant .plant-part {
-  transition: transform .5s linear;
-}
-.demo-year {
-  width: 100%;
-  height: auto;
-}
-.demo-year[data-on] g {
-  animation: fade .4s ease backwards;
-}
-.demo-apps {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 12px;
-  margin: 0;
-  padding: 14px 0 0;
-  border-top: var(--hairline) solid var(--line);
-  font-size: var(--text-note);
-  list-style: none;
-}
-.demo-apps li {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-}
-.demo-apps svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--accent);
-}
 @keyframes demo-in {
   from {
     transform: translateY(8px);
@@ -415,11 +374,6 @@
 @keyframes demo-call {
   50% {
     transform: scale(1.12);
-  }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
   }
 }
 
@@ -599,14 +553,6 @@
   .entry[data-at='tour'] .ground .brote {
     margin-bottom: 20px;
   }
-  .demo-plant .ring {
-    width: 116px;
-    height: 116px;
-  }
-  .demo-plant .plant {
-    width: 42px;
-    height: auto;
-  }
 }
 @media (max-height: 700px) {
   .entry[data-at='tour'] .ground {
@@ -619,12 +565,6 @@
   .demo {
     margin-block: 2px;
     padding: 14px;
-  }
-  .demo-apps {
-    padding-top: 8px;
-  }
-  .demo-apps svg {
-    display: none;
   }
 }
 /* Teléfono acostado: el contenido se queda con todo el alto. */
