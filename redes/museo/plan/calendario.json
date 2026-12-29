@@ -1,0 +1,194 @@
+[
+ {
+  "dueAt": "2026-12-29T14:40:00-05:00",
+  "video": "21",
+  "titulo": "Meta a medias",
+  "asset": "6b32e818720ff4eb2bf0a5b9"
+ },
+ {
+  "dueAt": "2026-12-29T16:30:00-05:00",
+  "video": "03",
+  "titulo": "Agenda",
+  "asset": "6b32ff4dad5661ec9cd6d05a"
+ },
+ {
+  "dueAt": "2026-12-29T18:30:00-05:00",
+  "video": "23",
+  "titulo": "App que regaña",
+  "asset": "6b32e819366ceb3c11b377d5"
+ },
+ {
+  "dueAt": "2026-12-30T08:15:00-05:00",
+  "video": "04",
+  "titulo": "Tu energía",
+  "asset": "6b32ff4e720ff4eb2bf0cee0"
+ },
+ {
+  "dueAt": "2026-12-30T12:30:00-05:00",
+  "video": "22",
+  "titulo": "Para después",
+  "asset": "6b32e818720ff4eb2bf0a5ba"
+ },
+ {
+  "dueAt": "2026-12-30T18:30:00-05:00",
+  "video": "05",
+  "titulo": "Color de 2026",
+  "asset": "6b32ff4e720ff4eb2bf0cee2"
+ },
+ {
+  "dueAt": "2026-12-31T08:15:00-05:00",
+  "video": "41",
+  "titulo": "Misión del día",
+  "asset": "6b32ff52720ff4eb2bf0ceec"
+ },
+ {
+  "dueAt": "2026-12-31T12:30:00-05:00",
+  "video": "28",
+  "titulo": "Fallaste ayer",
+  "asset": "6b32e81b4fa709dd83881523"
+ },
+ {
+  "dueAt": "2026-12-31T18:30:00-05:00",
+  "video": "30",
+  "titulo": "Mañana empiezo",
+  "asset": "6b32e81b720ff4eb2bf0a5c0"
+ },
+ {
+  "dueAt": "2027-01-01T08:15:00-05:00",
+  "video": "07",
+  "titulo": "Sofá",
+  "asset": "6b32ff4fb9f28b2a71446507"
+ },
+ {
+  "dueAt": "2027-01-01T12:30:00-05:00",
+  "video": "06",
+  "titulo": "Tu vitrina",
+  "asset": "6b32ff4e6955cd1255327199"
+ },
+ {
+  "dueAt": "2027-01-01T18:30:00-05:00",
+  "video": "27",
+  "titulo": "Año en píxeles",
+  "asset": "6b32e81aad5661ec9cd6a72b"
+ },
+ {
+  "dueAt": "2027-01-02T08:15:00-05:00",
+  "video": "26",
+  "titulo": "Meta 2027",
+  "asset": "6b32e81a366ceb3c11b377d8"
+ },
+ {
+  "dueAt": "2027-01-02T12:30:00-05:00",
+  "video": "46",
+  "titulo": "Modo estricto",
+  "asset": "6b32ff54b9f28b2a71446510"
+ },
+ {
+  "dueAt": "2027-01-02T18:30:00-05:00",
+  "video": "14",
+  "titulo": "Tú o tu mancuerna",
+  "asset": "6b32ff51174c323f51e2fa7a"
+ },
+ {
+  "dueAt": "2027-01-03T08:15:00-05:00",
+  "video": "45",
+  "titulo": "Postales",
+  "asset": "6b32ff54174c323f51e2fa80"
+ },
+ {
+  "dueAt": "2027-01-03T12:30:00-05:00",
+  "video": "24",
+  "titulo": "Sin energía",
+  "asset": "6b32e8196955cd12553248e5"
+ },
+ {
+  "dueAt": "2027-01-03T18:30:00-05:00",
+  "video": "16",
+  "titulo": "Lunes",
+  "asset": "6b32ff526955cd12553271a1"
+ },
+ {
+  "dueAt": "2027-01-04T08:15:00-05:00",
+  "video": "32",
+  "titulo": "Instalar",
+  "asset": "6b32e81c720ff4eb2bf0a5c2"
+ },
+ {
+  "dueAt": "2027-01-04T12:30:00-05:00",
+  "video": "12",
+  "titulo": "Tarjetas de repaso",
+  "asset": "6b32ea016955cd1255324c59"
+ },
+ {
+  "dueAt": "2027-01-04T18:30:00-05:00",
+  "video": "08",
+  "titulo": "Lluvia u olas",
+  "asset": "6b32ff4f4fa709dd83883dfc"
+ },
+ {
+  "dueAt": "2027-01-05T08:15:00-05:00",
+  "video": "15",
+  "titulo": "Ahorita",
+  "asset": "6b32ff51ad5661ec9cd6d060"
+ },
+ {
+  "dueAt": "2027-01-05T12:30:00-05:00",
+  "video": "29",
+  "titulo": "Estudien juntos",
+  "asset": "6b32e81b720ff4eb2bf0a5be"
+ },
+ {
+  "dueAt": "2027-01-05T18:30:00-05:00",
+  "video": "42",
+  "titulo": "Cierre del día",
+  "asset": "6b32ff53366ceb3c11b3a0ae"
+ },
+ {
+  "dueAt": "2027-01-06T08:15:00-05:00",
+  "video": "33",
+  "titulo": "La ropa",
+  "asset": "6b32e81d4fa709dd83881529"
+ },
+ {
+  "dueAt": "2027-01-06T12:30:00-05:00",
+  "video": "43",
+  "titulo": "Tu semana",
+  "asset": "6b32ff536955cd12553271a5"
+ },
+ {
+  "dueAt": "2027-01-06T18:30:00-05:00",
+  "video": "31",
+  "titulo": "Celular cada 5 min",
+  "asset": "6b32e81c366ceb3c11b377dc"
+ },
+ {
+  "dueAt": "2027-01-07T08:15:00-05:00",
+  "video": "09",
+  "titulo": "61 horas",
+  "asset": "6b32ff506955cd125532719b"
+ },
+ {
+  "dueAt": "2027-01-07T12:30:00-05:00",
+  "video": "10",
+  "titulo": "Celular en la mesa",
+  "asset": "6b32ff50720ff4eb2bf0cee7"
+ },
+ {
+  "dueAt": "2027-01-07T18:30:00-05:00",
+  "video": "11",
+  "titulo": "Sin tienda",
+  "asset": "6b32ea006955cd1255324c58"
+ },
+ {
+  "dueAt": "2027-01-08T08:15:00-05:00",
+  "video": "13",
+  "titulo": "Qué flor",
+  "asset": "6b32ff50720ff4eb2bf0cee9"
+ },
+ {
+  "dueAt": "2027-01-08T12:30:00-05:00",
+  "video": "44",
+  "titulo": "Rutinas",
+  "asset": "6b32ff5338c905d7d84a1e1b"
+ }
+]
