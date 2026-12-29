@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Style } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
+import { paintEdges } from '../../ui/appearance.ts';
 import { Brote } from '../../ui/Brote.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { BackIcon } from '../../ui/icons.tsx';
@@ -35,11 +36,13 @@ export function Tour({ style, title, onBack, onDone }: { style: Style; title: Re
     tapped.current = false;
   }, [at]);
 
+  useEffect(paintEdges, []);
   const onScroll = () => {
     const el = track.current;
     if (!el?.clientWidth) return;
     const x = el.scrollLeft / el.clientWidth;
     root.current?.style.setProperty('--e', dawn(x).toFixed(3)); // directo: se mueve con el dedo, sin volver a dibujar las láminas
+    paintEdges();
     setAt(Math.min(SLIDES.length - 1, Math.max(0, Math.round(x))));
   };
   const go = (n: number) => {
