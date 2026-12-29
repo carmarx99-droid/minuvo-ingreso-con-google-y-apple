@@ -10,7 +10,7 @@ const SITES = {
   venta: { id: '980c77c4-68dd-49d1-8b8a-bf973e8e2bdc', url: 'https://minuvo.app', paths: ['web', 'src', 'public/icons', 'scripts/web.ts', 'package-lock.json'] },
 };
 /** Netlify gratis da 300 créditos al mes y cada publicación gasta 15. Se deja un margen: si se acaban, las páginas se pausan. */
-const MAX_30_DAYS = 14;
+const MAX_30_DAYS = 15;
 
 const { NETLIFY_AUTH_TOKEN: token, COMMIT: commit = '', API = 'https://api.netlify.com/api/v1', PAUSE = '5000' } = process.env;
 const [name = '', folder = ''] = process.argv.slice(2);
