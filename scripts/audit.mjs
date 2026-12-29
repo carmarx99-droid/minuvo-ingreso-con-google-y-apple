@@ -12,7 +12,8 @@ const BANNED = [
   ['Hottok', /HOTMART_HOTTOK|hottok-local/],
   ['dirección local', /localhost:(3000|4173|4174|54321)/],
   ['dato de prueba', /@(plus|admin|correo)\.test\b|ejemplo\.test|sb_publishable_local/],
-  ['algo de la app de las tiendas', /capacitor|revenuecat/i],
+  // La política sí nombra a RevenueCat; lo que no puede llegar a la web es su código, que siempre trae a Capacitor.
+  ['algo de la app de las tiendas', /capacitor|@revenuecat/i],
   ['texto provisional', /(?<!\.)\bbeta\b|próximamente|en pruebas|lorem ipsum/i],
 ];
 const files = readdirSync(DIST, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));

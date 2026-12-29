@@ -275,6 +275,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Android no copia los datos a la nube de Google (`allowBackup`, `xml/copia.xml`). En iPhone, el iCloud de la persona sí puede incluirlos, y la política lo dice.
 - La versión sale de `package.json`; el número de paquete, de `BUILD`. La firma llega por variables (`ANDROID_KEYSTORE`) y nunca entra al repositorio.
 - `tiendas.yml` arma las dos y las abre en teléfonos simulados. No firma ni envía: eso pide las cuentas de desarrollador.
+- Imágenes de las fichas: `web/ficha.ts` las toma de esta misma app con datos de ejemplo (6 de 1080 × 1920, 6 de 1206 × 2622, portada e ícono de Google). Sin precios; lo que es de Plus lo dice la imagen. El uso está al comienzo del archivo.
 
 ## Sitio y textos legales
 - Los datos del negocio van en `config/launch.ts` o en Administración; los precios, en `PRICES` (`config/plans.ts`). Las cuentas del ahorro se calculan, no se escriben.

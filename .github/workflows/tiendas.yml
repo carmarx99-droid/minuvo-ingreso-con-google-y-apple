@@ -57,6 +57,11 @@ jobs:
           "$adb" exec-out screencap -p > fotos/enlace.png
           "$adb" logcat -d | grep -iE 'capacitor|chromium|AndroidRuntime' | tail -60 > fotos/registro.txt
           "$adb" shell pidof app.minuvo
+      - name: Dejar las fotos en el registro
+        if: always()
+        run: |
+          cat fotos/registro.txt || true
+          for f in fotos/*.png; do echo "FOTO $f"; openssl base64 -in "$f"; echo FIN; done
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
@@ -91,6 +96,11 @@ jobs:
           xcrun simctl launch "$id" app.minuvo && sleep 15
           mkdir -p fotos && xcrun simctl io "$id" screenshot fotos/entrada.png
           xcrun simctl spawn "$id" launchctl list | grep -q app.minuvo
+      - name: Dejar las fotos en el registro
+        if: always()
+        run: |
+          cat fotos/registro.txt || true
+          for f in fotos/*.png; do echo "FOTO $f"; openssl base64 -in "$f"; echo FIN; done
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:

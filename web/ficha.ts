@@ -15,10 +15,10 @@ const letra = `data:font/woff2;base64,${readFileSync(new URL('gabarito.woff2', i
 type Lamina = readonly [archivo: string, titulo: string, plus: boolean, fondo: 'campo' | 'banda'];
 /** Lo que no viene gratis lo dice en la propia imagen: Apple lo exige. */
 const LAMINAS: readonly Lamina[] = [
-  ['1-hoy', 'Para los días sin ganas, 2 minutos bastan', false, 'campo'],
+  ['1-hoy', 'Para los días sin ganas, 2\u00a0minutos bastan', false, 'campo'],
   ['2-energia', 'Con poca energía, tu día se hace más corto', false, 'banda'],
   ['3-enfoque', 'Enfócate con el teléfono boca abajo', false, 'campo'],
-  ['4-respira', 'Un minuto para respirar', false, 'banda'],
+  ['4-respira', 'Respira un minuto cuando el día pesa', false, 'banda'],
   ['5-progreso', 'Un día en blanco no borra lo que ya hiciste', true, 'campo'],
   ['6-crecer', 'Tus metas crecen paso a paso', true, 'banda'],
 ];
@@ -37,6 +37,10 @@ async function fotos(sistema: Sistema, ancho: number, alto: number, escala: numb
   const datos = historial('2026-01-20');
   await llenar(page, { ...datos, item_logs: datos.item_logs.filter((l) => l.local_date !== '2026-12-25') });
   await irAHoy(page);
+  // Brote con lo que se ganó, y sin el globo encima.
+  await boton(page, /^Tengo algo nuevo/).tap();
+  for (const pieza of [/^Corona de flores/, /^Regadera/]) await page.getByRole('dialog').getByRole('button', { name: pieza }).tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).tap();
   await energia(page, 'Alta');
   await page.waitForTimeout(6000); // el aviso de abajo se va
   await foto('1-hoy');
@@ -58,7 +62,7 @@ async function fotos(sistema: Sistema, ancho: number, alto: number, escala: numb
   await irAEnfoque(page);
   await boton(page, /Boca abajo/).tap();
   await foto('3-enfoque');
-  await boton(page, 'Respira').tap();
+  await boton(page, /^Respira/).tap();
   await foto('4-respira');
   await page.context().close();
   return listas;
@@ -75,9 +79,9 @@ async function arma(sistema: Sistema, ancho: number, alto: number, listas: Map<s
   const u = ancho / 100;
   for (const [archivo, titulo, plus, fondo] of LAMINAS) {
     await page.setContent(`<style>${estilo}
-      h1{font-size:${8.6 * u}px;line-height:1.08;font-weight:700;text-align:center;padding:${9 * u}px ${8 * u}px 0;text-wrap:balance}
+      h1{font-size:${8 * u}px;line-height:1.08;font-weight:700;text-align:center;padding:${8 * u}px ${5 * u}px 0;text-wrap:balance}
       p{font-family:Inter,sans-serif;font-size:${3.1 * u}px;margin-top:${2.6 * u}px;padding:${1 * u}px ${2.8 * u}px;border-radius:99px;background:#F0B06C;color:#2A1804;font-weight:600}
-      div{position:absolute;left:${11 * u}px;right:${11 * u}px;top:${(plus ? 40 : 34) * u}px;border:${1.6 * u}px solid #12201A;border-bottom:0;border-radius:${8 * u}px ${8 * u}px 0 0;overflow:hidden;box-shadow:0 ${2 * u}px ${8 * u}px rgb(0 0 0/.28)}
+      div{flex:none;width:${78 * u}px;margin-top:${5.5 * u}px;border:${1.6 * u}px solid #12201A;border-radius:${7 * u}px;overflow:hidden;box-shadow:0 ${2 * u}px ${8 * u}px rgb(0 0 0/.28)}
       img{display:block;width:100%}</style><body class="${fondo}"><h1>${titulo}</h1>${plus ? '<p>Incluido en Plus</p>' : ''}<div><img src="${listas.get(archivo) ?? ''}"></div>`);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `${dir}/${archivo}.png` });
