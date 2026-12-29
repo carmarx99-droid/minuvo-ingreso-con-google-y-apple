@@ -12,7 +12,7 @@
 | Mar 5 ene | Fallaste ayer | Cierre del día |
 | Mié 6 ene | Misión del día | Postales |
 | Jue 7 ene | Modo estricto | Estudien juntos |
-| Vie 8 ene | Instalar | Celular en la mesa |
+| Vie 8 ene | Instalar paso a paso | Celular en la mesa |
 | Sáb 9 ene | La ropa | Qué flor |
 | Dom 10 ene | Tu semana | Rutinas |
 | Lun 11 ene | Tarjetas de repaso | Lluvia u olas |
