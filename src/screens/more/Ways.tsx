@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { inAppBrowser } from '../../domain/index.ts';
 import { PROVIDER_ICONS, SHOWN, type Provider } from '../../config/providers.ts';
 import { consent } from '../../data/consent.ts';
 import { login, useLogin, type Login } from '../../data/providers.ts';
@@ -18,6 +19,8 @@ const labelOf = (way: Way) => (way === 'email' ? t.email : t.with(t[way]));
 export function Ways({ onEmail }: { onEmail: () => void }) {
   const now = useLogin();
   const [asking, setAsking] = useState<Way | null>(null);
+  /** Google no deja entrar desde el navegador de una red social: se dice y queda el correo. */
+  const [inside] = useState(() => inAppBrowser(navigator.userAgent));
   useEffect(() => login.prepare(), []);
   const { step, provider } = now;
   const who = provider ? t[provider] : '';
@@ -39,7 +42,8 @@ export function Ways({ onEmail }: { onEmail: () => void }) {
   const problem = problemText(now);
   return (
     <div className="ways">
-      {SHOWN.map((p) => {
+      {inside && <InApp app={inside} />}
+      {!inside && SHOWN.map((p) => {
         const icon = PROVIDER_ICONS[p];
         return (
           <Button key={p} wide disabled={busy} onPress={() => press(p)} {...(icon ? { icon: <img src={icon} alt="" width="20" height="20" /> } : {})}>
@@ -53,5 +57,16 @@ export function Ways({ onEmail }: { onEmail: () => void }) {
         {asking && <Agree action={labelOf(asking)} onAgree={() => { setAsking(null); go(asking); }} />}
       </Sheet>
     </div>
+  );
+}
+
+function InApp({ app }: { app: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => { navigator.clipboard?.writeText(location.origin + location.pathname).then(() => setCopied(true), () => undefined); };
+  return (
+    <>
+      <p className="notice">{es.inApp.note(app)}</p>
+      <Button kind="text" onPress={copy}>{copied ? es.inApp.copied : es.inApp.copy}</Button>
+    </>
   );
 }

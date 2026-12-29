@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { GUARANTEE_DAYS, PRICES } from '../../config/plans.ts';
+import { useAccount } from '../../data/account.ts';
+import { channel } from '../../data/channel.ts';
 import { consent } from '../../data/consent.ts';
 import { launch } from '../../data/launch.ts';
-import { priceFacts } from '../../domain/index.ts';
+import { payLink, priceFacts } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Check } from '../../ui/Check.tsx';
@@ -51,7 +53,9 @@ export function Renewal({ plan }: { plan: Billing }) {
  */
 export function Buy({ plan, onFree }: { plan: Billing; onFree?: () => void }) {
   const links = launch.use();
-  const to = links[plan];
+  const { user } = useAccount();
+  const from = channel.use();
+  const to = payLink(links[plan], { email: user?.email, channel: from });
   const [adult, setAdult] = useState(consent.isAdult);
   const [yes, setYes] = useState(false);
   const [open, setOpen] = useState(false);

@@ -1,6 +1,7 @@
+import { channel } from './data/channel.ts';
 import { phoneStore } from './data/phone.ts';
 import { savedUser } from './data/session.ts';
-import { readLink, type Link } from './domain/index.ts';
+import { readChannel, readLink, type Link } from './domain/index.ts';
 import { installMode, isIos } from './pwa.ts';
 import { setPrefs } from './session/prefs.ts';
 
@@ -19,10 +20,12 @@ export interface Opened {
 /** Con qué enlace se abrió. Se lee una vez, al arrancar, y se quita de la dirección para que recargar no lo repita. */
 export function takeLink(): Opened | null {
   const link = readLink(location.search);
+  const from = readChannel(new URLSearchParams(location.search).get('de'));
+  if (from && !channel.get()) channel.set(from);
   if (location.search) history.replaceState(history.state, '', location.pathname);
   if (link?.action === 'focus') setPrefs({ minutes: link.minutes }); // solo deja puesto el tiempo; empezar lo toca la persona
-  // Una sala no guarda nada que haga falta en la app instalada: se puede usar en Safari.
-  return link && { link, away: link.action !== 'group' && isIos() && installMode() !== 'installed' && savedUser() === null && !here.get() };
+  // Una sala o el aviso de compra no guardan nada que haga falta en la app instalada: se pueden usar en Safari.
+  return link && { link, away: link.action !== 'group' && link.action !== 'paid' && isIos() && installMode() !== 'installed' && savedUser() === null && !here.get() };
 }
 
 /** Google, Outlook o Notion la devolvió después de pedirle permiso: la función `connect` ya guardó todo, aquí solo se dice cómo salió. */

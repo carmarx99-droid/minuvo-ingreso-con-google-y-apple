@@ -5,7 +5,9 @@ import { roomCode } from './room.ts';
 export const NOTE_MAX = 300;
 
 /** Lo que puede pedir un enlace: siempre preparar algo que la persona termina. Ninguno guarda, borra ni empieza solo. */
-export type Link = { action: 'add'; text: string } | { action: 'focus'; minutes: number } | { action: 'quick2' } | { action: 'group'; code: string };
+export type Link = { action: 'add'; text: string } | { action: 'focus'; minutes: number } | { action: 'quick2' } | { action: 'group'; code: string }
+  /** Hotmart la devuelve aquí después de pagar: `?compra=1`. */
+  | { action: 'paid' };
 
 const nearest = (n: number) => MINUTES.reduce<number>((best, m) => (Math.abs(m - n) < Math.abs(best - n) ? m : best), MINUTES[0]);
 /** Corta sin partir una letra compuesta por dos partes. */
@@ -14,6 +16,7 @@ const cut = (text: string) => text.slice(0, NOTE_MAX).replace(/[\ud800-\udbff]$/
 /** Lee `?action=…`. Lo desconocido se ignora; null: no pide nada. */
 export function readLink(search: string): Link | null {
   const query = new URLSearchParams(search);
+  if (query.get('compra') === '1') return { action: 'paid' };
   switch (query.get('action') ?? '') {
     case 'add':
       // eslint-disable-next-line no-control-regex -- caracteres invisibles: no van en una nota

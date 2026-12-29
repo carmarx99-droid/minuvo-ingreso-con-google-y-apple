@@ -480,3 +480,27 @@ test.describe('se ve y se lee', () => {
     expect(await page.locator('.tour-track').evaluate((e) => Math.round(e.scrollLeft / e.clientWidth))).toBe(1);
   });
 });
+
+test.describe('cómo llega', () => {
+  test('desde Instagram avisa que abra en el navegador y no ofrece Google', async ({ browser }) => {
+    const context = await browser.newContext({ baseURL: test.info().project.use.baseURL!, locale: 'es-CO', hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 300.0' });
+    const page = await context.newPage();
+    await page.goto('./?de=ig');
+    await expect(page.getByText(/Estás dentro de Instagram/)).toBeVisible();
+    await expect(boton(page, 'Continuar con Google')).toHaveCount(0);
+    await expect(boton(page, 'Continuar con correo')).toBeVisible();
+    expect(new URL(page.url()).search).toBe('');
+    expect(await page.evaluate(() => localStorage.getItem('app.channel'))).toBe('"ig"');
+    await sinFallas(page, 'navegador de Instagram');
+  });
+
+  test('al volver de Hotmart da las gracias y lleva a revisar el Plus', async ({ browser }) => {
+    const page = await nuevo(browser);
+    await page.goto('./?compra=1');
+    const hoja = page.getByRole('dialog');
+    await expect(hoja.getByRole('heading', { name: 'Gracias por tu compra' })).toBeVisible();
+    await sinFallas(page, 'compra');
+    await boton(page, 'Revisar mi Plus').tap();
+    await expect(page.getByRole('heading', { name: 'Plus', level: 1 })).toBeVisible();
+  });
+});

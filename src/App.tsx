@@ -86,7 +86,7 @@ type Page = FocusPage | GrowPage | ProgressPage | MorePage;
 
 type Panel = { kind: 'item'; item: Item | null; start?: Planned } | { kind: 'path'; path: AnyPath | null } | { kind: 'card'; card: Card | null } | { kind: 'postcard'; postcard: Postcard } |
   { kind: 'identity'; identity: Identity | null } | { kind: 'date'; mark: DateMark | null; day: LocalDate; draft?: Pick<DateMark, 'title' | 'at_time' | 'yearly'> } | { kind: 'goal'; goal: Goal | null } |
-  { kind: 'routine'; routine: AnyRoutine | null } | { kind: 'system'; system: System | null } | { kind: 'inbox'; text: string } | { kind: 'export'; day: LocalDate } | { kind: 'away' } |
+  { kind: 'routine'; routine: AnyRoutine | null } | { kind: 'system'; system: System | null } | { kind: 'inbox'; text: string } | { kind: 'export'; day: LocalDate } | { kind: 'away' } | { kind: 'paid' } |
   { kind: 'flower'; id: string } | { kind: 'rate'; stars: number | null } | { kind: 'companion' | 'mission' | 'level' | 'target' | 'questions' };
 
 /** Va dentro del encabezado: al cambiar su cielo, la franja del teléfono lo sigue. */
@@ -148,7 +148,8 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   // La entrada se decide una sola vez, al abrir.
   if (data && entry === 'unknown') {
-    setEntry(firstStage(data.started));
+    // Quien vuelve de pagar ya sabe qué es la app: va directo.
+    setEntry(opened?.link.action === 'paid' ? 'off' : firstStage(data.started));
     if (data.chooseLevel) showPanel({ kind: 'level' });
   }
   const entering = entry === 'welcome' || entry === 'tour';
@@ -173,6 +174,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     setLink(null);
     if (link.link.action === 'add') showPanel({ kind: 'inbox', text: link.link.text });
     else if (link.link.action === 'quick2') setQuick(true);
+    else if (link.link.action === 'paid') showPanel({ kind: 'paid' });
     else {
       showTab('focus');
       if (link.link.action === 'group') setInvite(link.link.code);
@@ -520,6 +522,16 @@ export function App({ opened = null }: { opened?: Opened | null }) {
         </Sheet>
         <Sheet open={panel?.kind === 'export'} title={es.connectors.markdown.export} onClose={close}>
           {panel?.kind === 'export' && <ExportButtons doc={dayDocument(data, panel.day)} notion={data.connectors.links.notion === 'on'} />}
+        </Sheet>
+        <Sheet open={panel?.kind === 'paid'} title={es.paid.title} onClose={close}>
+          {panel?.kind === 'paid' && (
+            <>
+              <p>{es.paid.note}</p>
+              <p className="note">{es.paid.back}</p>
+              <Button kind="primary" wide onPress={() => { close(); goTo('more'); seePlus(); }}>{es.paid.go}</Button>
+              <Button wide onPress={close}>{es.paid.close}</Button>
+            </>
+          )}
         </Sheet>
         <Sheet open={panel?.kind === 'away'} title={es.links.awayTitle} onClose={() => { setLink(null); close(); }}>
           {panel?.kind === 'away' && link && (

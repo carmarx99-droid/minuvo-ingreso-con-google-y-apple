@@ -178,6 +178,22 @@ export const es = {
     afterNote: 'Cada semana, ya armada. Y tu año entero, día por día.',
   },
 
+  /** Al volver de Hotmart. */
+  paid: {
+    title: 'Gracias por tu compra',
+    note: 'Entra con el correo con el que pagaste y Plus se abre solo, normalmente en minutos.',
+    back: 'Si esta pantalla se abrió encima de tu app, ciérrala con «Listo» o la X y entra allá.',
+    go: 'Revisar mi Plus',
+    close: 'Cerrar',
+  },
+
+  /** Dentro del navegador de una red social. */
+  inApp: {
+    note: (app: string) => `Estás dentro de ${app}. Para que lo tuyo no se pierda, abre esta página en Safari o Chrome: toca el menú (⋯) y «Abrir en el navegador».`,
+    copy: 'Copiar el enlace',
+    copied: 'Enlace copiado',
+  },
+
   /** Hoy, cuando todavía no hay nada. */
   first: {
     title: 'Dos minutos para ti',

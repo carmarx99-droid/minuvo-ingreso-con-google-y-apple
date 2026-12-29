@@ -147,12 +147,15 @@ test('pega los enlaces de Hotmart y quién responde, y todos los ven sin subir o
   const nueva = await telefono(browser);
   await nueva.addInitScript(() => localStorage.setItem('app.adult', 'true'));
   await primeraAccion(nueva);
-  await creaCuenta(nueva, correoGratis());
+  const correo = correoGratis();
+  await creaCuenta(nueva, correo);
   await irA(nueva, /^Plus/);
-  await expect(nueva.getByRole('link', { name: 'Continuar con el plan anual' })).toHaveAttribute('href', 'https://pay.hotmart.com/panel?off=anual');
+  // Con su correo ya escrito, para que Hotmart no se lo pida y la compra le llegue a esta cuenta.
+  const suCorreo = `email=${encodeURIComponent(correo)}`;
+  await expect(nueva.getByRole('link', { name: 'Continuar con el plan anual' })).toHaveAttribute('href', `https://pay.hotmart.com/panel?off=anual&${suCorreo}`);
   await nueva.getByRole('radio', { name: /^Pase Fundador/ }).check({ force: true });
   await expect(nueva.getByText('US$24.50 una sola vez. No se renueva.', { exact: false })).toBeVisible();
-  await expect(nueva.getByRole('link', { name: 'Continuar con el Pase Fundador' })).toHaveAttribute('href', 'https://pay.hotmart.com/fundador');
+  await expect(nueva.getByRole('link', { name: 'Continuar con el Pase Fundador' })).toHaveAttribute('href', `https://pay.hotmart.com/fundador?${suCorreo}`);
   // Se deja como estaba para las demás pruebas.
   await page.getByLabel('Enlace del plan anual').fill('');
   await page.getByLabel(/^Enlace del Pase Fundador/).fill('');
