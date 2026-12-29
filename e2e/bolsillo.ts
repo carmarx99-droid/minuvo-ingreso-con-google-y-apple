@@ -1,4 +1,4 @@
-import type { Browser, Page } from '@playwright/test';
+import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
 import { reloj, sinEntrada } from './ayuda.ts';
 
 /** Un teléfono de mentira para la app de las tiendas: anota lo que la app le pide y responde lo que diga la prueba. */
@@ -24,8 +24,8 @@ export const cliente = (sistema: Sistema, plus: boolean, mas: object = {}) => {
   return { customerInfo: { entitlements: { all: plus ? { plus: it } : {}, active: plus ? { plus: it } : {} }, managementURL: null } };
 };
 
-export async function bolsillo(browser: Browser, sistema: Sistema, { entrada = false, responde = {} }: { entrada?: boolean; responde?: Record<string, unknown> } = {}): Promise<Page> {
-  const context = await browser.newContext({ baseURL: TIENDA, viewport: { width: 430, height: 932 }, hasTouch: true, locale: 'es-CO', timezoneId: 'America/Bogota' });
+export async function bolsillo(browser: Browser, sistema: Sistema, { entrada = false, responde = {}, foto = {} }: { entrada?: boolean; responde?: Record<string, unknown>; /** Para las imágenes de la tienda. */ foto?: BrowserContextOptions } = {}): Promise<Page> {
+  const context = await browser.newContext({ baseURL: TIENDA, viewport: { width: 430, height: 932 }, hasTouch: true, locale: 'es-CO', timezoneId: 'America/Bogota', ...foto });
   if (entrada) await context.clock.install({ time: new Date('2026-12-25T10:00:00-05:00') });
   else await reloj(context);
   if (!entrada) await sinEntrada(context);

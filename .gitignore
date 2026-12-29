@@ -9,3 +9,6 @@ playwright-report
 *.pem
 *.p8
 *.key
+*.jks
+*.keystore
+ficha
