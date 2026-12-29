@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brote, el mismo dibujo de scripts/icons.mjs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.62" android:scaleY="0.62" android:translateX="23.000" android:translateY="16.800">
+        <path android:pathData="M50 56V38" android:strokeColor="#4F9E70" android:strokeWidth="4" android:strokeLineCap="round" />
+        <group android:translateX="50" android:translateY="38" android:scaleX="-1">
+            <path android:pathData="M0 0C3-11 14-15 24-12 22-2 12 4 0 0Z" android:fillColor="#4F9E70" />
+        </group>
+        <group android:translateX="50" android:translateY="38" android:scaleX="1">
+            <path android:pathData="M0 0C3-11 14-15 24-12 22-2 12 4 0 0Z" android:fillColor="#4F9E70" />
+        </group>
+        <path android:pathData="M50 46c21 0 32 14 32 30S69 101 50 101 18 92 18 76s11-30 32-30Z" android:fillColor="#A9D9B4" />
+        <path android:pathData="M38 72v3.5M62 72v3.5" android:strokeColor="#16302A" android:strokeWidth="5.6" android:strokeLineCap="round" />
+        <path android:pathData="M43 82q7 7.5 14 0" android:strokeColor="#16302A" android:strokeWidth="3" android:strokeLineCap="round" />
+    </group>
+</vector>

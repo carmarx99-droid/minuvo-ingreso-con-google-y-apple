@@ -6,7 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 test.use({ baseURL: 'http://localhost:4175/' });
 /** Lo que responde Supabase con lo escrito en Administración. */
 test.beforeEach(({ page }) => page.route('**/rest/v1/rpc/launch_settings', (r) => r.fulfill({ json: { owner: { name: 'Persona de Ejemplo', email: 'ayuda@ejemplo.test' } }, headers: { 'Access-Control-Allow-Origin': '*' } })));
-const PAGINAS = ['index.html', 'privacidad.html', 'terminos.html'];
+const PAGINAS = ['index.html', 'privacidad.html', 'terminos.html', 'soporte.html', 'borrar-cuenta.html'];
 
 test('la demostración muestra la versión corta de cada cosa y Brote crece al marcarla', async ({ page }) => {
   const errores: string[] = [];

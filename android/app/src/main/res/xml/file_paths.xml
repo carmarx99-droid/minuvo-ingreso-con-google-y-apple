@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo lo que se va a compartir, que se guarda un momento aquí. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="compartir" path="." />
+</paths>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Minuvo</string>
+    <string name="title_activity_main">Minuvo</string>
+    <string name="package_name">app.minuvo</string>
+    <string name="custom_url_scheme">app.minuvo</string>
+</resources>
