@@ -19,4 +19,4 @@
 | Mar 12 ene | Ahorita | Celular cada 5 min |
 | Mié 13 ene | 61 horas | Sin tienda |
 
-\* El 29 sale eso en Instagram. En TikTok y Facebook salen «Tu mancuerna» y «No tocar», que ya están en Instagram; «Meta a medias» y «Agenda» salen allá el jueves 14 de enero.
+\* El 29 salen además «Tu mancuerna» y «No tocar» en TikTok y Facebook, que en Instagram salieron el 28. Desde ahí, las tres redes van iguales.
