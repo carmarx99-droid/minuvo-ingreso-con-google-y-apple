@@ -91,6 +91,7 @@ export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount 
                 <h2>{t.went}</h2>
                 <p>{user ? t.wentIn : t.wentOut}</p>
                 <Button wide disabled={busy} onPress={user ? () => { void check(); } : onAccount}>{user ? (busy ? t.checking : t.check) : t.enter}</Button>
+                {user && <Button kind="text" onPress={() => setOther(true)}>{t.other}</Button>}
               </div>
             )}
             <Guarantee />
@@ -114,15 +115,19 @@ export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount 
             })}
           </section>
           <section>
-            <h2 className="quiet-head">{t.bought}</h2>
-            <ul className="group">
-              {user ? (
-                <>
-                  <Row title={busy ? t.checking : t.check} onOpen={() => { void check(); }} />
-                  <Row title={t.other} onOpen={() => setOther(true)} />
-                </>
-              ) : <Row title={t.enter} onOpen={onAccount} />}
-            </ul>
+            {!went && (
+              <>
+                <h2 className="quiet-head">{t.bought}</h2>
+                <ul className="group">
+                  {user ? (
+                    <>
+                      <Row title={busy ? t.checking : t.check} onOpen={() => { void check(); }} />
+                      <Row title={t.other} onOpen={() => setOther(true)} />
+                    </>
+                  ) : <Row title={t.enter} onOpen={onAccount} />}
+                </ul>
+              </>
+            )}
             <p className="note">{t.lockedNote}</p>
           </section>
           {owner.email && <p className="note">{t.behind(APP_NAME, owner.city)} <a href={`mailto:${owner.email}`}>{owner.email}</a>.</p>}

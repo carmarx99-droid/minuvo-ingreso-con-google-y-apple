@@ -408,6 +408,7 @@ test.describe('con cuenta', () => {
   }
 
   test('Google y Outlook se conectan con un toque y dar permiso, y siguen los cambios solos', async ({ browser }) => {
+    test.slow(); // dos teléfonos y dos servicios: sin fallar, ya gasta casi los 30 segundos de las demás
     const page = await telefono(browser);
     await permiso(page.context());
     await completa(page);
