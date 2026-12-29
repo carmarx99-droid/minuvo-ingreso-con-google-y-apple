@@ -8,6 +8,7 @@ import { Events } from './Events.tsx';
 import { People } from './People.tsx';
 import { useRemote, type Overview } from './shared.ts';
 import { State } from './State.tsx';
+import { Usage } from './Usage.tsx';
 import './admin.css';
 
 const TABS = [['people', t.tabs.people], ['events', t.tabs.events], ['state', t.tabs.state], ['data', t.tabs.data]] as const;
@@ -27,6 +28,7 @@ export default function Admin() {
       </section>
       {data !== null && data.unclaimed > 0 && <p className="note">{t.unclaimed(data.unclaimed)}</p>}
       {data !== null && data.waiting > 0 && <p className="notice">{t.waiting(data.waiting)}</p>}
+      <Usage />
       <Segments label={t.label} options={TABS} value={tab} onChange={setTab} />
       {tab === 'people' && <People onChanged={again} />}
       {tab === 'events' && <Events />}

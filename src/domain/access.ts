@@ -30,10 +30,14 @@ export function readPlan(raw: unknown): Plan | null {
 export const isOpen = (plan: Plan | null, now: Instant): boolean =>
   plan !== null && plan.state !== 'revoked' && (plan.valid_until === null || plan.valid_until > now);
 
+/** Lo que el servidor solo da con una compra: la semana de regalo no lo abre. Crear salas tampoco, y lo decide `plus`. */
+export const NOT_IN_GIFT: ReadonlySet<ModuleId> = new Set(['connectors']);
+
 /** Los módulos que se ven. Sin Plus, los demás se esconden y su contenido se conserva, como al apagarlos. */
-export function openModules(prefs: ModulePrefs, locked: boolean): ReadonlySet<ModuleId> {
+export function openModules(prefs: ModulePrefs, locked: boolean, gifted = false): ReadonlySet<ModuleId> {
   const on = activeModules(prefs);
-  return locked ? new Set([...on].filter((id) => FREE.has(id))) : on;
+  if (locked) return new Set([...on].filter((id) => FREE.has(id)));
+  return gifted ? new Set([...on].filter((id) => !NOT_IN_GIFT.has(id))) : on;
 }
 
 /** Gratis hay un camino en marcha a la vez; terminarlo o dejarlo para después abre lugar para otro. Con Plus, los que quiera. */

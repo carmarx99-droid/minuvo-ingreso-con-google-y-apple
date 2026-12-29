@@ -25,7 +25,7 @@ describe('acceso', () => {
         has_table_privilege('authenticated', c.oid, 'delete, truncate') as gone
       from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r'`);
     /** Las del cobro y los conectores: la persona solo puede leer su compra y sus enlaces. */
-    const closed: Record<string, number> = { entitlements: 1, hotmart_events: 0, hotmart_offers: 0, purchase_links: 0, connectors: 1, links: 1, link_trips: 0, app_config: 0, admin_log: 0, consents: 1, staff: 0, ratings: 0, rooms: 0, room_members: 0 };
+    const closed: Record<string, number> = { entitlements: 1, hotmart_events: 0, hotmart_offers: 0, purchase_links: 0, connectors: 1, links: 1, link_trips: 0, app_config: 0, admin_log: 0, daily_counts: 0, consents: 1, staff: 0, ratings: 0, rooms: 0, room_members: 0 };
     expect(tables.map((t) => t.name).sort()).toEqual([...TABLES, ...Object.keys(closed)].sort());
     for (const t of tables) expect(t, t.name).toEqual({ name: t.name, rls: true, policies: closed[t.name] ?? 3, out: false, gone: false });
   });
@@ -39,7 +39,7 @@ describe('acceso', () => {
   it('sin sesión solo se pueden leer los datos de lanzamiento y usar las salas', async () => {
     const open = await db.sql<{ name: string }>(`select proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') order by proname`);
-    expect(open.map((f) => f.name)).toEqual(['drop_rating', 'launch_settings', 'room_join', 'room_leave', 'room_sync', 'send_rating']);
+    expect(open.map((f) => f.name)).toEqual(['count_event', 'drop_rating', 'launch_settings', 'room_join', 'room_leave', 'room_sync', 'send_rating']);
     await expect(db.push(null, [])).rejects.toThrow();
     await expect(db.pull(null)).rejects.toThrow();
   });
@@ -47,7 +47,7 @@ describe('acceso', () => {
     const open = await db.sql<{ name: string }>(`select proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute') order by proname`);
     expect(open.map((f) => f.name)).toEqual([
-      'admin_events', 'admin_find', 'admin_launch', 'admin_overview', 'admin_plus', 'admin_ratings', 'admin_revoke', 'delete_account', 'drop_rating', 'give_consent', 'i_am_admin', 'launch_settings', 'link_person', 'my_account', 'my_connectors',
+      'admin_counts', 'admin_events', 'admin_find', 'admin_launch', 'admin_overview', 'admin_plus', 'admin_ratings', 'admin_revoke', 'count_event', 'delete_account', 'drop_rating', 'give_consent', 'i_am_admin', 'launch_settings', 'link_person', 'my_account', 'my_connectors',
       'my_plan', 'offer_purchase', 'pull_changes', 'push_changes', 'room_join', 'room_leave', 'room_open', 'room_sync', 'send_rating', 'set_feed', 'set_hook', 'set_sensitive', 'sync_tables', 'take_purchase', 'use_hook',
     ]);
   });

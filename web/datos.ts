@@ -6,8 +6,6 @@ import type { Owner } from '../src/domain/index.ts';
 export const DUENO: Owner = LAUNCH.owner;
 export type Datos = Owner & { year: string; month: string };
 export const DATOS: Datos = { ...DUENO, year: LAUNCH.year, month: LAUNCH.month };
-/** Opcional: sin enlace, la página no lo menciona. */
-export const FUNDADOR = LAUNCH.founder ? { enlace: LAUNCH.founder, precio: LAUNCH.founder_price } : null;
 /** Lo que falta no se ve en la página: se avisa al generarla, y `npm run web -- --publicar` no la deja salir incompleta. */
 export const HUECOS: Record<keyof Datos, string> = {
   site: 'tudominio.com',

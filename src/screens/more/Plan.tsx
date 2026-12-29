@@ -1,7 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { APP_NAME } from '../../config/brand.ts';
 import { MANAGE_URL } from '../../config/plans.ts';
 import { account, useAccount } from '../../data/account.ts';
+import { count } from '../../data/count.ts';
 import type { AppData } from '../../data/hooks.ts';
+import { launch } from '../../data/launch.ts';
 import { clock, repo } from '../../data/store.ts';
 import { BUILT, FREE, levelOf, localDateOf, TABS, type Plan as PlanData } from '../../domain/index.ts';
 import { es, plainDate } from '../../i18n/es.ts';
@@ -10,7 +13,7 @@ import { Field } from '../../ui/Field.tsx';
 import { Row } from '../../ui/Row.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { useShell } from '../shared.ts';
-import { Buy, Guarantee, PlanCards, Renewal, type Billing } from './Offers.tsx';
+import { Buy, Guarantee, PlanCards, Renewal, useBilling } from './Offers.tsx';
 import { useTask } from './task.ts';
 
 const t = es.plan;
@@ -30,7 +33,7 @@ function status({ source, kind, state, valid_until, renews_at }: PlanData, plus:
 function YearSample() {
   return (
     <figure className="year-sample">
-      <div aria-hidden="true">{Array.from({ length: 104 }, (_, i) => <i key={i} data-l={(i * 7 + Math.floor(i / 9) * 3) % 6} />)}</div>
+      <div aria-hidden="true">{Array.from({ length: 78 }, (_, i) => <i key={i} data-l={(i * 7 + Math.floor(i / 9) * 3) % 6} />)}</div>
       <figcaption className="note">{t.sample}</figcaption>
     </figure>
   );
@@ -39,13 +42,14 @@ function YearSample() {
 /** Por qué se abrió: cambia solo el encabezado. */
 export type Why = keyof typeof t.why;
 
-export function Plan({ data: { plan, plus, modules }, why, onAccount }: { data: AppData; why?: Why | null; onAccount: () => void }) {
+export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount }: { data: AppData; why?: Why | null; onAccount: () => void }) {
   const { notify, run } = useShell();
   const { user, busy } = useAccount();
   const [other, setOther] = useState(false);
   const [all, setAll] = useState(false);
-  const [billing, setBilling] = useState<Billing>('year');
-  const prices = useRef<HTMLElement>(null);
+  const [billing, setBilling] = useBilling();
+  const { owner } = launch.use();
+  useEffect(() => { if (!plus) count('saw_plus'); }, [plus]);
   /** Plus abre los módulos, pero la persona sigue eligiendo cuáles ve: aquí los enciende todos de una vez. */
   const showAll = () => run(async () => {
     await repo.setProfile({ modules: { level: 'full', changes: {} } });
@@ -71,16 +75,21 @@ export function Plan({ data: { plan, plus, modules }, why, onAccount }: { data: 
       )}
       {!plus && (
         <>
-          {why && (
-            <section>
-              <h2>{t.why[why][0]}</h2>
-              <p>{t.why[why][1]}</p>
-            </section>
-          )}
+          {/* Primero lo que se ve, el precio y el botón; la lista, después. */}
           <section aria-label={t.opens}>
-            {!plan && !why && <p>{t.intro}</p>}
+            {giftUntil && <p className="note">{t.giftUntil(plainDate(giftUntil, clock.today()))}</p>}
+            {why ? <><h2>{t.why[why][0]}</h2><p>{t.why[why][1]}</p></> : <h2>{t.intro}</h2>}
             <YearSample />
-            <Button kind="text" onPress={() => prices.current?.scrollIntoView({ behavior: 'smooth' })}>{t.toPrices}</Button>
+          </section>
+          <section>
+            <PlanCards value={billing} onChange={setBilling} />
+            <Buy plan={billing} />
+            <Guarantee />
+            <Renewal plan={billing} />
+            <p className="note">{user ? t.buyNote(user.email) : t.buyAny}</p>
+          </section>
+          <section>
+            <p>{t.free}</p>
             <div className="plus-groups">
               {t.groups.map(([title, rows]) => (
                 <div key={title}>
@@ -95,13 +104,6 @@ export function Plan({ data: { plan, plus, modules }, why, onAccount }: { data: 
               return list.length > 0 && <ul key={tab} className="group" aria-label={es.tabs[tab]}>{list.map((m) => <Row key={m.id} title={es.modules[m.id][0]} note={es.modules[m.id][1]} />)}</ul>;
             })}
           </section>
-          <section ref={prices}>
-            <PlanCards value={billing} onChange={setBilling} />
-            <Buy plan={billing} />
-            <Renewal plan={billing} />
-            <Guarantee />
-            <p className="note">{user ? t.buyNote(user.email) : t.buyAny}</p>
-          </section>
           <section>
             <h2 className="quiet-head">{t.bought}</h2>
             <ul className="group">
@@ -114,6 +116,7 @@ export function Plan({ data: { plan, plus, modules }, why, onAccount }: { data: 
             </ul>
             <p className="note">{t.lockedNote}</p>
           </section>
+          {owner.email && <p className="note">{t.behind(APP_NAME, owner.city)} <a href={`mailto:${owner.email}`}>{owner.email}</a>.</p>}
         </>
       )}
       <Sheet open={other} title={t.otherTitle} onClose={() => setOther(false)}>

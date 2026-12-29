@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { ownerGaps, payUrl, readLaunch, type Launch } from './launch.ts';
+import { founderOpen, offerOf, ownerGaps, payUrl, readLaunch, type Launch } from './launch.ts';
 
-const EMPTY: Launch = { year: '', month: '', founder: '', founder_price: 19.99, owner: { name: '', nit: '', city: '', address: '', phone: '', email: '', since: '', site: '' } };
+const EMPTY: Launch = { year: '', month: '', founder: '', founder_price: 19.99, founder_left: null, owner: { name: '', nit: '', city: '', address: '', phone: '', email: '', since: '', site: '' } };
 it('un enlace de pago solo puede ir a Hotmart, con https', () => {
   for (const ok of ['https://pay.hotmart.com/A1?off=x', ' https://hotmart.com/es/a ', 'https://go.hotmart.com/B']) expect(payUrl(ok)).toBe(ok.trim());
   for (const bad of ['', 'hola', 'http://pay.hotmart.com/A', 'https://hotmart.com.malo.test/', 'https://malohotmart.com/', 'https://pay.hotmart.com@malo.test/', 'https://a:b@pay.hotmart.com/', 'javascript:alert(1)']) expect(payUrl(bad), bad).toBe('');
@@ -20,4 +20,11 @@ it('el Pase Fundador es opcional: solo con un enlace válido, y con su propio pr
 it('dice qué le falta a la política; el dominio no hace falta', () => {
   expect(ownerGaps(EMPTY.owner)).toEqual(['name', 'nit', 'city', 'address', 'phone', 'email', 'since']);
   expect(ownerGaps({ name: 'a', nit: 'b', city: 'c', address: 'd', phone: 'e', email: 'f', since: 'g', site: '' })).toEqual([]);
+});
+it('el Pase Fundador se ofrece solo con enlace y cupos contados', () => {
+  const link = 'https://pay.hotmart.com/F1?off=fundador';
+  expect(founderOpen(readLaunch({ founder: link, founder_left: 20 }, EMPTY))).toBe(true);
+  for (const odd of [0, -1, 2.5, '3', null, undefined]) expect(founderOpen(readLaunch({ founder: link, founder_left: odd }, EMPTY)), String(odd)).toBe(false);
+  expect(founderOpen(readLaunch({ founder_left: 20 }, EMPTY))).toBe(false);
+  expect([offerOf(link), offerOf('https://pay.hotmart.com/F1'), offerOf('nada')]).toEqual(['fundador', '', '']);
 });

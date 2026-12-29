@@ -38,6 +38,9 @@ describe.each(modes)('contraste en %s', (_, t) => {
   it.each(['bg', 'surface'])('el borde de un control se distingue sobre %s (3:1)', (ground) => {
     expect(contrast(c('control'), c(ground))).toBeGreaterThanOrEqual(3);
   });
+  it.each(['energy-low', 'energy-mid', 'energy-high'])('%s se distingue dentro de la pila (3:1)', (fill) => {
+    expect(contrast(c(fill), c('surface'))).toBeGreaterThanOrEqual(3);
+  });
 });
 
 it.each([1, 2, 3, 4, 5, 6])('la lámina %i del resumen se lee', (n) => {

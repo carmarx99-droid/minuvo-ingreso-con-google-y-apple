@@ -3,8 +3,9 @@ import { account, useAccount } from './data/account.ts';
 import { factsOf, useAppData, useNow, type AnyPath, type AnyRoutine } from './data/hooks.ts';
 import { useLogin } from './data/providers.ts';
 import { clock, repo } from './data/store.ts';
+import { count, countOpen } from './data/count.ts';
 import {
-  activeDates, companion, datesOn, elapsed, isReviewDay, levelOf, paletteOf, pendingOn, questsDone, questsOf, reviewWeek, sortPaths, TABS, visibleTabs,
+  activeDates, companion, datesOn, elapsed, isReviewDay, levelOf, openAll, paletteOf, pendingOn, questsDone, questsOf, reviewWeek, sortPaths, TABS, visibleTabs,
   type Card, type DateMark, type Goal, type Identity, type LocalDate, type Item, type Postcard, type QuestId, type System, type TabId,
   flowersOf, RECAP_DAYS,
 } from './domain/index.ts';
@@ -100,7 +101,7 @@ nameSounds({ ...es.focus.sounds, bell: es.focus.start });
 /** `opened`: el enlace con el que se abrió, si pedía algo. */
 export function App({ opened = null }: { opened?: Opened | null }) {
   const { today, time } = useNow();
-  const data = useAppData();
+  const data = useAppData(today);
   const [failed, setFailed] = useState(false);
   const [chosenTab, showTab] = useState<TabId>('today');
   const { page, under, push, back, leave } = usePages<Page>();
@@ -201,17 +202,29 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     lastPage.current = page;
   }, [page]);
 
-  // Se activó Plus mientras la app estaba abierta: lo que todavía no se ve queda a un toque.
-  const locked = data?.locked;
-  const wasLocked = useRef(locked);
+  // Se activó Plus con la app abierta: se abre todo solo, con «Deshacer» a mano. La semana de regalo no cambia lo que eligió.
+  const paid = data?.plus;
+  const wasPaid = useRef(paid);
   const modules = data?.modules;
   useEffect(() => {
-    if (wasLocked.current && locked === false && modules) {
+    if (wasPaid.current === false && paid && modules) {
       if (levelOf(modules) === 'full') shell.notify(es.plan.active);
-      else shell.notify(es.plan.active, () => shell.run(async () => { await repo.setProfile({ modules: { level: 'full', changes: {} } }); shell.notify(es.plan.allShown); }), es.plan.showAll);
+      else shell.run(async () => {
+        await repo.setProfile({ modules: openAll(modules) });
+        shell.notify(es.plan.opened, () => shell.run(() => repo.setProfile({ modules })));
+      });
     }
-    wasLocked.current = locked;
-  }, [locked, modules, shell]);
+    wasPaid.current = paid;
+  }, [paid, modules, shell]);
+
+  // El conteo sin identificadores: que abrió, y que marcó su primera cosa.
+  const hasItems = data?.started;
+  const acted = (data?.logs.length ?? 0) > 0;
+  useEffect(() => {
+    if (hasItems === undefined) return;
+    countOpen(hasItems);
+    if (acted) count('first_action');
+  }, [hasItems, acted, today]);
 
   // Suena la alarma: lo que hay que responder está en Enfoque. Con una hoja abierta se avisa ahí, para no perder lo que escribía.
   const lifted = run?.box === 'up' && run.over_at === null;
@@ -290,7 +303,9 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   const wilted = lostStrength && look.style === 'companion';
   const pet = data.look.name || es.companion.defaultName;
-  const byModules = visibleTabs(data.active);
+  /** Sin Plus, Progreso se asoma con lo suyo; quien pidió lo mínimo no la ve. */
+  const preview = data.locked && data.modules.level !== 'minimal';
+  const byModules = visibleTabs(data.active, preview);
   // Una sesión en curso siempre se puede ver, aunque se apaguen sus módulos.
   const visible = run ? TABS.filter((id) => id === 'today' || id === 'focus' || id === 'more' || byModules.includes(id)) : byModules;
   // Sus módulos se apagaron. Más siempre se puede abrir, también sin barra.
@@ -448,11 +463,12 @@ export function App({ opened = null }: { opened?: Opened | null }) {
             : page ? <div key={page} className="pushed">{pages[page]()}</div>
               : tab === 'focus' ? (run
                 ? <Session run={run} data={data} first={firstId} onNote={data.active.has('inbox') ? inbox : null}
-                    onClose={() => { session.close(); setTarget(undefined); if (run.level === 'micro') goTo('today'); }} />
+                    onClose={() => { session.close(); setTarget(undefined); if (run.level === 'micro') goTo('today'); }}
+                    {...(preview ? { onWeek: () => { session.close(); setTarget(undefined); goTo('progress'); } } : {})} />
                 : <Focus data={data} wilted={wilted} target={aim} onTarget={() => setPanel({ kind: 'target' })} onPage={push} />)
               : tab === 'grow' ? <Grow today={today} data={data} style={look.style} quests={quests} onPath={seePath} onNewPath={() => setPanel({ kind: 'path', path: null })}
                   onNewCards={newCards} onPage={push} onPostcard={seePostcard} onQuest={goToQuest} onPlan={() => seePlus('path')} onFlower={seeFlower} />
-              : tab === 'progress' ? <Progress today={today} data={data} onPage={push} onIdentity={(identity) => setPanel({ kind: 'identity', identity })}
+              : tab === 'progress' ? <Progress today={today} data={data} onPage={push} onPlus={() => seePlus('year')} onIdentity={(identity) => setPanel({ kind: 'identity', identity })}
                   onHabit={(name, minutes) => setPanel({ kind: 'item', item: null, start: { kind: 'habit', title: name, full: `${name} ${minutes} min`, weekdays: [0, 1, 2, 3, 4, 5, 6], minutes } })} />
               : tab === 'more' ? <More today={today} timeZone={clock.timeZone} data={data} look={look} onPage={(p) => (p === 'plan' ? seePlus() : push(p))} onInbox={inbox} onDress={dress} onRate={() => setPanel({ kind: 'rate', stars: null })} />
                 : <Today key={today} today={today} time={time} data={data} style={look.style} wilted={wilted} scene={look.scene} onAdd={add} onDress={dress} onEdit={edit}
@@ -460,7 +476,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
                     quick={quick} onExport={data.active.has('connectors') ? (day) => setPanel({ kind: 'export', day }) : null}
                     timer={!data.active.has('timer') ? null : isActive(run) ? 'running' : 'ready'}
                     onTimer={twoMinutes} onRate={(stars) => setPanel({ kind: 'rate', stars })}
-                    onWeek={() => push('week')} onPlus={() => seePlus('year')} />}
+                    onGift={() => goTo('progress')} onPlus={() => seePlus('year')} />}
 
           {bar && <TabBar tabs={tabs} current={tab} onChange={goTo} />}
         </OwnWilt>

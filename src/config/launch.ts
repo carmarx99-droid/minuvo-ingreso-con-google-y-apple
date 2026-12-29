@@ -18,6 +18,8 @@ export const LAUNCH: Launch = {
   founder: '',
   /** Cuánto cuesta el Pase Fundador, en dólares. El cobro real lo define Hotmart. */
   founder_price: 19.99,
+  /** Los cupos los cuenta el servidor. */
+  founder_left: null as number | null,
   owner: {
     /** El dominio, sin https ni barra: ejemplo.com. */
     site: APP_DOMAIN,

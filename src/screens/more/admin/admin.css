@@ -104,3 +104,13 @@
   display: grid;
   gap: 10px;
 }
+.admin-usage dl {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.admin-usage dl div {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}

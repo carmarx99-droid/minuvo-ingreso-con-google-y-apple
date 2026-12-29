@@ -90,7 +90,7 @@ export function More({ today, timeZone, data, look, onPage, onInbox, onDress, on
           )}
           <Row icon={<LookIcon />} title={es.look.title} value={es.look.ambients[look.ambient][0]} onOpen={() => onPage('look')} />
           {hasCloud && <Row icon={<CloudIcon />} title={es.account.title} value={accountState(account)} onOpen={() => onPage('account')} />}
-          {data.locked ? <Row icon={<PlugIcon />} title={es.connectors.title} value={es.plan.title} onOpen={() => onPage('plan')} />
+          {!data.plus ? <Row icon={<PlugIcon />} title={es.connectors.title} value={es.plan.title} onOpen={() => onPage('plan')} />
             : active.has('connectors') && <Row icon={<PlugIcon />} title={es.connectors.title} {...(connected ? { value: es.connectors.active(connected) } : {})} onOpen={() => onPage('connectors')} />}
           <Row icon={<SaveIcon />} title={es.backup.title}
             value={data.backupAt ? es.backup.ago(daysBetween(localDateOf(data.backupAt, timeZone), today)) : es.backup.never} onOpen={() => onPage('backup')} />

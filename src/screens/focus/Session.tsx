@@ -36,6 +36,8 @@ export interface SessionProps {
   first: UUID | null;
   /** Cierra la sesión y vuelve a donde empezó. */
   onClose: () => void;
+  /** Sin Plus: lleva a la vista previa de la semana. */
+  onWeek?: () => void;
 }
 
 export const Session = (props: SessionProps) => (props.run.over_at !== null ? <Finished {...props} />
@@ -144,7 +146,7 @@ function SoundNote({ silent, strict }: { silent: boolean; strict: boolean }) {
   );
 }
 
-function Finished({ run, data, first, onClose }: SessionProps) {
+function Finished({ run, data, first, onClose, onWeek }: SessionProps) {
   const { find, done, mark } = useMark(run, data, first);
   const heading = useHeading('over');
   const withered = useWithered(run);
@@ -168,6 +170,12 @@ function Finished({ run, data, first, onClose }: SessionProps) {
         {ask && <Button kind="primary" wide onPress={() => { mark(item.id); onClose(); }}>{t.mark(item.title)}</Button>}
         <Button kind={ask ? 'plain' : 'primary'} wide onPress={onClose}>{ask ? t.keep : t.ok}</Button>
         {canReopen(run) && <Button kind="text" onPress={session.reopen}>{t.reopen}</Button>}
+        {onWeek && !ask && (
+          <>
+            <p className="note">{es.preview.tomorrow}</p>
+            <Button kind="text" onPress={onWeek}>{es.preview.week}</Button>
+          </>
+        )}
       </section>
     </main>
   );

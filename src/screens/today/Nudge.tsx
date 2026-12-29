@@ -1,6 +1,6 @@
 import { APP_DOMAIN, APP_NAME } from '../../config/brand.ts';
 import { seen } from '../../data/nudge.ts';
-import { addDays, ANCHORS, googleReminder, icsFile, type AnchorId, type LocalDate, type Nudge, type Seen } from '../../domain/index.ts';
+import { addDays, ANCHORS, giftOpen, googleReminder, icsFile, type AnchorId, type LocalDate, type Nudge, type Seen } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { install, installMode, isIos } from '../../pwa.ts';
 import { Button } from '../../ui/Button.tsx';
@@ -14,11 +14,12 @@ export interface NudgeProps {
   /** Los días en que hizo algo. */
   dates: ReadonlySet<LocalDate>;
   state: Seen;
-  onWeek: () => void;
+  /** Abrió su semana de regalo. */
+  onGift: () => void;
   onPlus: () => void;
 }
 
-export function NudgeCard({ kind, today, dates, state, onWeek, onPlus }: NudgeProps) {
+export function NudgeCard({ kind, today, dates, state, onGift, onPlus }: NudgeProps) {
   const later = () => seen.set({ no: today });
   if (kind === 'tomorrow') return <Tomorrow today={today} anchor={state.anchor} />;
   if (kind === 'week')
@@ -36,22 +37,33 @@ export function NudgeCard({ kind, today, dates, state, onWeek, onPlus }: NudgePr
       <section className="card nudge" aria-label={t.gift}>
         <h2>{t.gift}</h2>
         <p>{t.giftNote(dates.size)}</p>
-        <Button kind="primary" wide onPress={() => { seen.set({ gift: today }); onWeek(); }}>{t.giftGo}</Button>
+        <p className="note">{t.giftLimit}</p>
+        <Button kind="primary" wide onPress={() => { seen.set({ gift: today }); onGift(); }}>{t.giftGo}</Button>
         <Button kind="text" onPress={later}>{t.no}</Button>
       </section>
     );
-  const last = Array.from({ length: 7 }, (_, i) => dates.has(addDays(today, i - 6)));
+  const ended = state.gift !== null && !giftOpen(state.gift, today);
   return (
-    <section className="card nudge" aria-label={t.year}>
-      <h2>{t.year}</h2>
-      <p className="sr-only">{t.yearDays(last.filter(Boolean).length)}</p>
-      <div className="year-peek" aria-hidden="true">
-        {Array.from({ length: 56 }, (_, i) => <i key={i} data-on={(i < 7 && last[i]) || undefined} data-later={i >= 7 || undefined} />)}
-      </div>
-      <p>{t.yearNote}</p>
+    <section className="card nudge" aria-label={ended ? t.ended : t.year}>
+      <h2>{ended ? t.ended : t.year}</h2>
+      <YearPeek today={today} dates={dates} />
+      <p>{ended ? t.endedNote : t.yearNote}</p>
       <Button wide onPress={onPlus}>{t.see}</Button>
       <Button kind="text" onPress={later}>{t.no}</Button>
     </section>
+  );
+}
+
+/** Los últimos 7 días pintados y lo que falta del año en gris. */
+export function YearPeek({ today, dates, cells = 56 }: { today: LocalDate; dates: ReadonlySet<LocalDate>; cells?: number }) {
+  const last = Array.from({ length: 7 }, (_, i) => dates.has(addDays(today, i - 6)));
+  return (
+    <>
+      <p className="sr-only">{t.yearDays(last.filter(Boolean).length)}</p>
+      <div className="year-peek" aria-hidden="true">
+        {Array.from({ length: cells }, (_, i) => <i key={i} data-on={(i < 7 && last[i]) || undefined} data-later={i >= 7 || undefined} />)}
+      </div>
+    </>
   );
 }
 

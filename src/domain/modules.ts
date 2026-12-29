@@ -75,11 +75,15 @@ export function toggleModule(prefs: ModulePrefs, id: ModuleId): ModulePrefs {
   return { ...prefs, changes: on === byLevel ? rest : { ...rest, [id]: on } };
 }
 
-/** Hoy y Más siempre están; las otras, si tienen algo. Sin ningún módulo no hay barra. */
-export function visibleTabs(active: ReadonlySet<ModuleId>): TabId[] {
+/** Hoy y Más siempre están; las otras, si tienen algo. Sin ningún módulo no hay barra. `preview`: Progreso se asoma aunque sea de Plus. */
+export function visibleTabs(active: ReadonlySet<ModuleId>, preview = false): TabId[] {
   if (active.size === 0) return [];
-  return TABS.filter((tab) => tab === 'today' || tab === 'more' || MODULES.some((m) => m.tab === tab && active.has(m.id)));
+  return TABS.filter((tab) => tab === 'today' || tab === 'more' || (preview && tab === 'progress') || MODULES.some((m) => m.tab === tab && active.has(m.id)));
 }
+
+/** Al activarse Plus se abre todo, respetando lo que la persona había apagado. */
+export const openAll = (prefs: ModulePrefs): ModulePrefs =>
+  ({ level: 'full', changes: Object.fromEntries(Object.entries(prefs.changes).filter(([, on]) => on === false)) });
 
 /** Tolera un perfil viejo o uno guardado por una versión más nueva. */
 export function readModules(raw: unknown): ModulePrefs {

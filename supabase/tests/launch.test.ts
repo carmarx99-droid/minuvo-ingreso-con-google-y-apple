@@ -137,7 +137,7 @@ describe('administración', () => {
     const set = (p: object) => call<object>(jefa, 'admin_launch($1)', [JSON.stringify(p)]);
     const YEAR = 'https://pay.hotmart.com/A1?off=abc';
     await set({ year: ` ${YEAR} `, month: 'https://pay.hotmart.com/A1?off=def', product: ' 1234567 ', founder: 'https://pay.hotmart.com/F1', founder_price: 19.99, owner: { name: 'Quien Vende', email: 'ayuda@ejemplo.test', extra: 'x' } });
-    const shown = { year: YEAR, month: 'https://pay.hotmart.com/A1?off=def', founder: 'https://pay.hotmart.com/F1', founder_price: 19.99, owner: { name: 'Quien Vende', email: 'ayuda@ejemplo.test' } };
+    const shown = { year: YEAR, month: 'https://pay.hotmart.com/A1?off=def', founder: 'https://pay.hotmart.com/F1', founder_price: 19.99, founder_left: null, owner: { name: 'Quien Vende', email: 'ayuda@ejemplo.test' } };
     expect(await call(null, 'launch_settings()')).toEqual(shown);
     expect(await call(ana, 'launch_settings()')).toEqual(shown);
     expect(await db.sql('select 1 from hotmart_offers where product_id = 1234567')).toHaveLength(1);
@@ -147,5 +147,28 @@ describe('administración', () => {
     await expect(set({ founder_price: 0 })).rejects.toThrow(/violates check/);
     await expect(set({ product: 'abc' })).rejects.toThrow('un número');
     expect(await set({ month: '' })).toEqual({ ...shown, month: null }); // lo que no llega no cambia
+  });
+  it('el Pase Fundador tiene 20 cupos: se cuentan las compras vivas de esa oferta', async () => {
+    await call<object>(jefa, 'admin_launch($1)', [JSON.stringify({ founder: 'https://pay.hotmart.com/F1?off=fundador' })]);
+    const left = async () => (await call<{ founder_left: number | null }>(null, 'launch_settings()')).founder_left;
+    const send = (event: object) => db.sql('select process_hotmart_event($1)', [JSON.stringify(event)]);
+    expect(await left()).toBe(20);
+    await send(purchase('PURCHASE_APPROVED', { day: 1, tx: 'HPF1', offer: 'fundador', email: 'f1@ejemplo.test' }));
+    await send(purchase('PURCHASE_COMPLETE', { day: 8, tx: 'HPF1', offer: 'fundador', email: 'f1@ejemplo.test', status: 'COMPLETE' }));
+    await send(purchase('PURCHASE_APPROVED', { day: 2, tx: 'HPF2', offer: 'fundador', email: 'f2@ejemplo.test' }));
+    await send(purchase('PURCHASE_APPROVED', { day: 2, tx: 'HPX1', offer: 'otra', email: 'x@ejemplo.test' }));
+    expect(await left()).toBe(18);
+    await send(purchase('PURCHASE_REFUNDED', { day: 3, tx: 'HPF2', offer: 'fundador', email: 'f2@ejemplo.test', status: 'REFUNDED' }));
+    expect(await left()).toBe(19);
+    await expect(call(null, 'founder_left()')).rejects.toThrow(DENIED);
+  });
+  it('el conteo suma por día y canal, ignora lo que no conoce y solo lo lee quien administra', async () => {
+    await db.sql('delete from daily_counts');
+    for (const [what, via] of [['start', "'ig'"], ['start', "'ig'"], ['start', 'null'], ['start', "'otra-cosa'"], ['inventado', "'ig'"]]) await call(null, `count_event('${what}', ${via})`);
+    const got = await call<{ channel: string; event: string; n: number }[]>(jefa, 'admin_counts()');
+    expect(got.sort((a, b) => a.channel.localeCompare(b.channel))).toEqual([{ channel: 'directo', event: 'start', n: 2 }, { channel: 'ig', event: 'start', n: 2 }]);
+    await expect(call(ana, 'admin_counts()')).rejects.toThrow();
+    await expect(call(null, 'admin_counts()')).rejects.toThrow(DENIED);
+    await expect(db.as(ana, () => db.sql('select * from daily_counts'))).rejects.toThrow(DENIED);
   });
 });

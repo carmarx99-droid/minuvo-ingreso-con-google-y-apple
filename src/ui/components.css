@@ -661,11 +661,14 @@ input[type='range']:focus-visible::-moz-range-thumb {
   inset: 5px auto 5px 5px;
   width: calc(var(--knob) + (100% - 10px - var(--knob)) * var(--v));
   border-radius: 13px;
-  background: var(--accent);
+  background: var(--energy-mid);
   transition: background-color .3s var(--ease), opacity .3s var(--ease);
 }
 .battery[data-level='low'] i {
-  background: var(--ink-2);
+  background: var(--energy-low);
+}
+.battery[data-level='high'] i {
+  background: var(--energy-high);
 }
 .battery[data-idle] i {
   background: var(--ink-2);

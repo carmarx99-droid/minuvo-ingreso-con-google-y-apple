@@ -1,9 +1,10 @@
 import { APP_NAME, APP_TAGLINE } from '../src/config/brand.ts';
+import { LAUNCH } from '../src/config/launch.ts';
 import { LIBRARY } from '../src/content/library.ts';
 import { BUILT, FREE, TABS, usd, type CompanionLook, type Tint } from '../src/domain/index.ts';
 import { es } from '../src/i18n/es.ts';
 import { Brote } from '../src/ui/Brote.tsx';
-import { DATOS, FUNDADOR, GARANTIA_DIAS } from './datos.ts';
+import { DATOS, GARANTIA_DIAS } from './datos.ts';
 import { Jardin } from './jardin.tsx';
 import { Cabecera, Empezar, Ir, Pie } from './partes.tsx';
 import { Correo, Dato } from './sitio.tsx';
@@ -144,6 +145,13 @@ export function Venta() {
             <p className="ahorro">Ahorras <strong>{$.ahorro} al año</strong>, un {$.porcentaje} %.</p>
           </div>
           <div className="planes">
+            {/* Sale solo si hay enlace y quedan cupos: lo dice el servidor al abrir (legal.js). */}
+            <div className="plan" data-fundador hidden>
+              <h3>Pase Fundador</h3>
+              <p className="valor"><b data-precio>{usd(LAUNCH.founder_price)}</b> una sola vez</p>
+              <p>Un solo pago, sin renovaciones, por todo lo de Plus. <strong data-quedan /></p>
+              <a className="ir" data-tipo="linea" data-ir>Elegir el Pase Fundador</a>
+            </div>
             <div className="plan" data-anual>
               <h3>Plan anual</h3>
               <p className="valor"><b>{$.anio}</b> al año</p>
@@ -156,14 +164,6 @@ export function Venta() {
               <p>Lo mismo que el anual, pagando mes a mes.</p>
               <Ir a={DATOS.month || null} tipo="linea" falta="falta el enlace de Hotmart">Elegir el plan mensual</Ir>
             </div>
-            {FUNDADOR && (
-              <div className="plan">
-                <h3>Pase Fundador</h3>
-                <p className="valor"><b>{usd(FUNDADOR.precio)}</b> una sola vez</p>
-                <p>Un solo pago, sin renovaciones, por todo lo de Plus.</p>
-                <Ir a={FUNDADOR.enlace} tipo="linea" falta="falta el enlace de Hotmart">Elegir el Pase Fundador</Ir>
-              </div>
-            )}
           </div>
           <div className="letra">
             <h3>{GARANTIA_DIAS} días para cambiar de opinión</h3>
@@ -216,7 +216,7 @@ export function Venta() {
 
       <section className="ancho seccion quien" aria-labelledby="quien">
         <h2 id="quien">Quién está detrás</h2>
-        <p className="entrada">{APP_NAME} es un proyecto pequeño, hecho en Colombia.</p>
+        <p className="entrada">{APP_NAME} es un proyecto pequeño, hecho en Colombia para los días sin ganas. Sin anuncios.</p>
         <p>La ofrece <Dato de="name" />, desde <Dato de="city" />.</p>
         <p>Si algo falla o no se entiende, escribe a <Correo />.</p>
       </section>

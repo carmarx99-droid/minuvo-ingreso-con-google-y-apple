@@ -49,7 +49,7 @@ export interface TodayProps {
   onExport: ((day: LocalDate) => void) | null;
   onRate: (stars: number) => void;
   /** La semana de regalo. */
-  onWeek: () => void;
+  onGift: () => void;
   onPlus: () => void;
 }
 export interface Evening {
@@ -58,7 +58,7 @@ export interface Evening {
 }
 
 /** App la monta con `key={today}`: al cambiar el día empieza de cero. */
-export function Today({ today, time, data, style, wilted, scene, onAdd, onDress, onEdit, onMission, onInbox, timer, onTimer, evening: chosen, onEvening, quick, onExport, onRate, onWeek, onPlus }: TodayProps) {
+export function Today({ today, time, data, style, wilted, scene, onAdd, onDress, onEdit, onMission, onInbox, timer, onTimer, evening: chosen, onEvening, quick, onExport, onRate, onGift, onPlus }: TodayProps) {
   const { notify, run } = useShell();
   const { active } = data;
   const [goal, setGoal] = useState(() => (quick ? data.logs.filter((l) => l.local_date === today).length + 1 : 1));
@@ -227,7 +227,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
     <main>
       {style === 'companion' && (
         <Scene id={scene} lit={lit} time={time} cheer={cheer}>
-          <Pet className="companion-figure" onCry={setCrying} {...figure} cheer={cheer} size={112} {...(feel.face === undefined ? {} : { face: feel.face })} {...(feel.droop === undefined ? {} : { droop: feel.droop })} />
+          <Pet className="companion-figure" onCry={setCrying} {...figure} cheer={cheer} size={96} {...(feel.face === undefined ? {} : { face: feel.face })} {...(feel.droop === undefined ? {} : { droop: feel.droop })} />
           {party > 0 && <Petals key={party} />}
           {news.length > 0 && !closing && (
             <button type="button" className="bubble" onClick={onDress}>
@@ -251,7 +251,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
       )}
 
       {/* Justo debajo de lo hecho, para que se vea sin deslizar. */}
-      {nudge && <NudgeCard kind={nudge} today={today} dates={dates} state={state} onWeek={onWeek} onPlus={onPlus} />}
+      {nudge && <NudgeCard kind={nudge} today={today} dates={dates} state={state} onGift={onGift} onPlus={onPlus} />}
 
       {!closing && (
         <>
@@ -262,6 +262,11 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
               </ul>
             </section>
           )}
+          {missionShown && (
+            <MissionRow mission={mission} done={missionDone} onPick={onMission}
+              onOpen={() => { if (mission) onEdit(mission); }}
+              onCheck={() => { if (mission) { if (missionDone) run(() => repo.unmark(mission.id, today)); else mark(mission, 'full'); } }} />
+          )}
           {view.phase === 'open' && (day?.energy == null || askEnergy) && (
             <section>
               <h2 className="quiet-head">{t.energy}</h2>
@@ -269,11 +274,6 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
                 onFeel={(level) => setFeel(level === null ? {} : { face: Math.min(5, 2 + Math.floor(level / 25)), droop: Math.max(0, 1 - level / 50), energy: energyOf(level) })}
                 onPick={(value, done) => { setAskEnergy(!done); if (value !== day?.energy) run(() => repo.setDay({ energy: value }, today)); }} />
             </section>
-          )}
-          {missionShown && (
-            <MissionRow mission={mission} done={missionDone} onPick={onMission}
-              onOpen={() => { if (mission) onEdit(mission); }}
-              onCheck={() => { if (mission) { if (missionDone) run(() => repo.unmark(mission.id, today)); else mark(mission, 'full'); } }} />
           )}
           {next.length > 0 && (
             <section>

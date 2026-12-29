@@ -3,7 +3,7 @@ import { LAUNCH } from '../config/launch.ts';
 import { phoneStore } from './phone.ts';
 import { CLOUD } from './session.ts';
 
-const NONE: Launch = readLaunch(null, { year: '', month: '', founder: '', founder_price: LAUNCH.founder_price, owner: { name: '', nit: '', city: '', address: '', phone: '', email: '', since: '', site: '' } });
+const NONE: Launch = readLaunch(null, { year: '', month: '', founder: '', founder_price: LAUNCH.founder_price, founder_left: null, owner: { name: '', nit: '', city: '', address: '', phone: '', email: '', since: '', site: '' } });
 /** Lo último que dijo el servidor, para que los planes y la política se vean igual sin internet. */
 const saved = phoneStore<Launch>('launch', (raw) => readLaunch(raw, NONE));
 export const launch = {

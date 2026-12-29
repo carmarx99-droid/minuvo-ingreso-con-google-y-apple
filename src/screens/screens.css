@@ -153,7 +153,7 @@
 .scene > .companion-figure {
   position: absolute;
   z-index: 1;
-  bottom: 42px;
+  bottom: 20px;
   left: 50%;
   translate: -50% 0;
 }
@@ -2420,9 +2420,9 @@ pre.code {
 }
 .year-sample {
   display: grid;
-  gap: var(--gap-2);
+  gap: var(--gap-1);
   margin: 0;
-  padding: var(--gap-3);
+  padding: var(--gap-2);
   border-radius: var(--round-group);
   background: var(--surface);
 }
@@ -2441,3 +2441,65 @@ pre.code {
 .year-sample i[data-l='3'] { background: var(--year-3); }
 .year-sample i[data-l='4'] { background: var(--year-4); }
 .year-sample i[data-l='5'] { background: var(--year-5); }
+/* Progreso sin Plus: la semana propia, en siete cuadros grandes. */
+.preview-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--gap-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.preview-week i {
+  display: block;
+  aspect-ratio: 1;
+  margin-bottom: var(--gap-1);
+  border-radius: 8px;
+  background: var(--line);
+}
+.preview-week li[data-on] i {
+  background: var(--accent);
+}
+.preview-week span:not(.sr-only) {
+  color: var(--ink-2);
+  font-size: var(--text-note);
+}
+/* En Plus las tarjetas van apretadas: con las tres, el botón sigue a la vista. */
+.page[data-grid] .plans {
+  gap: var(--gap-2);
+}
+.page[data-grid] .plan-card {
+  gap: var(--gap-2);
+  padding: var(--gap-2) var(--gap-3);
+}
+.page[data-grid] .plan-price b {
+  font-size: var(--text-head);
+}
+/* La sala de muestra, para quien todavía no puede abrir la suya. */
+.room-sample {
+  display: grid;
+  gap: var(--gap-2);
+  margin: 0;
+  text-align: center;
+}
+.room-sample > div {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+}
+.room-sample span {
+  display: grid;
+  justify-items: center;
+  color: var(--ink-2);
+  font-size: var(--text-note);
+}
+/* En Safari del iPhone queda menos alto: el paisaje y los espacios se aprietan para que la misión y el botón de comprar entren. */
+@media (max-height: 700px) {
+  .scene {
+    height: 132px;
+  }
+  .page[data-grid] {
+    gap: var(--gap-3);
+  }
+}

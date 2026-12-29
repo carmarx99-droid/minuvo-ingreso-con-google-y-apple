@@ -146,6 +146,19 @@ export const es = {
   },
 
   /** La única tarjeta extra de Hoy, después de hacer algo. */
+  /** Progreso sin Plus, y las frases de «qué gana mañana». */
+  preview: {
+    days: 'Tus últimos 7 días',
+    day: (date: string, done: boolean) => `${date}: ${done ? 'con algo hecho' : 'sin marcar'}`,
+    daysNote: (n: number) => (n === 0 ? 'Cuando marques algo, se pinta aquí.' : `${plural(n, 'día', 'días')} con algo hecho. No tienen que ser seguidos.`),
+    year: 'Así se iría pintando tu año',
+    yearNote: 'Con Plus se pinta entero, día por día. Lo que ya hiciste está guardado.',
+    open: 'Abrir mi semana de Plus',
+    openNote: '7 días, sin tarjeta y sin cobro. Crear salas y conectar tu calendario llegan al comprar.',
+    soon: 'Al tercer día con algo hecho se abre una semana de Plus de regalo. No tienen que ser seguidos.',
+    tomorrow: 'Mañana ves cuánto llevas esta semana.',
+    week: 'Ver mi semana',
+  },
   nudge: {
     ask: '¿Y mañana?',
     askNote: '¿Después de qué harás tus 2 minutos?',
@@ -164,12 +177,16 @@ export const es = {
     week: 'Tu primera semana',
     weekNote: (n: number) => `${n} de 7 días con algo hecho. No tienen que ser seguidos.`,
 
-    gift: 'Te ganaste un regalo',
-    giftNote: (n: number) => `Llevas ${n} días con algo hecho. Mira tu semana en un minuto: es de Plus, y esta vez va por la casa.`,
-    giftGo: 'Ver mi semana',
+    gift: 'Una semana de Plus, de regalo',
+    giftNote: (n: number) => `Llevas ${n} días con algo hecho. Se abren 7 días: tu semana, tu año en colores y todos los caminos que quieras. Sin tarjeta y sin cobro.`,
+    giftLimit: 'Crear salas y conectar tu calendario llegan al comprar.',
+    giftGo: 'Abrir mi semana',
+
+    ended: 'Tu semana de Plus terminó',
+    endedNote: 'Lo que guardaste sigue aquí. Con Plus vuelve a verse.',
 
     year: 'Tu año, en colores',
-    yearNote: 'Estos son tus últimos 7 días. Con Plus ves el año entero.',
+    yearNote: 'Mañana se pinta otro cuadro. Con Plus ves el año entero.',
     yearDays: (n: number) => `Algo hecho en ${n} de los últimos 7 días`,
     see: 'Ver Plus',
 
@@ -181,7 +198,7 @@ export const es = {
   /** Al volver de Hotmart. */
   paid: {
     title: 'Gracias por tu compra',
-    note: 'Entra con el correo con el que pagaste y Plus se abre solo, normalmente en minutos.',
+    note: 'Entra con el correo de tu compra y Plus se abre solo, con todo a la vista. Suele tardar minutos.',
     back: 'Si esta pantalla se abrió encima de tu app, ciérrala con «Listo» o la X y entra allá.',
     go: 'Revisar mi Plus',
     close: 'Cerrar',
@@ -477,6 +494,9 @@ export const es = {
     minutes: 'Minutos',
     create: 'Crear sala',
     plus: 'Crear salas es parte de Plus. Unirte a la de alguien más es gratis.',
+    sample: 'Ejemplo: una sala con tres personas',
+    sampleNames: ['Tú', 'Leo', 'Ana'],
+    tomorrow: 'Mañana se concentran juntos: tus amigos entran gratis.',
     enter: 'Tienes Plus. Entra a tu cuenta para crear salas.',
     have: 'Si te pasaron una invitación.',
     code: 'Código de la sala',
@@ -1499,7 +1519,10 @@ export const es = {
     see: 'Ver qué abre',
     on: 'Activo',
 
-    intro: 'Plus abre el resto de la app. Lo que ya usas de Hoy, el temporizador y Respira siguen gratis.',
+    intro: 'Mira lo que sí avanzaste, semana a semana.',
+    free: 'Lo que ya usas de Hoy, el temporizador y Respira sigue gratis.',
+    giftUntil: (day: string) => `Tu semana de regalo va hasta el ${day}. Después, lo de Plus se esconde, no se borra.`,
+    behind: (app: string, city: string) => `${app} es un proyecto pequeño, hecho ${city ? `en ${city}` : 'en Colombia'}. Sin anuncios. Si algo falla, escribe a`,
     opens: 'Lo que abre',
     buyNote: (email: string) => `Compra con ${email} y se activa sola.`,
     buyAny: 'Se paga en Hotmart. Después entra aquí con el correo de tu compra.',
@@ -1516,6 +1539,7 @@ export const es = {
     showAll: 'Mostrar todo',
     allNote: 'También puedes elegirlos uno por uno en Más.',
     allShown: 'Ahora ves toda la app',
+    opened: 'Plus está activo. Ya está todo abierto',
     forever: 'Es tuyo para siempre.',
     until: (day: string) => `Está abierto hasta el ${day}.`,
     renews: (day: string) => `Se renueva el ${day}.`,
@@ -1528,14 +1552,13 @@ export const es = {
     fullList: 'Ver la lista completa',
     lessList: 'Ocultar la lista',
     sample: 'Ejemplo: así se ve un año en colores',
-    toPrices: 'Ver precios',
 
     /** Encabezado según lo que la persona acaba de tocar. Sin tocar nada, se ve `intro`. */
     why: {
-      path: ['Tu segundo camino', 'Gratis tienes un camino a la vez. Con Plus siembras todos los que quieras.'],
-      room: ['Abre tu propia sala', 'Unirte siempre es gratis. Crear salas es de Plus.'],
-      week: ['Tu semana, cada semana', 'Y tu año entero en colores, día por día.'],
-      year: ['Tu año, día por día', 'Cada día que hiciste algo queda pintado.'],
+      path: ['Tu segundo camino', 'Mañana tienes tus dos metas a un toque. Gratis es un camino a la vez; con Plus, los que quieras.'],
+      room: ['Abre tu propia sala', 'Mañana se concentran juntos. Unirse es gratis; crear salas es de Plus.'],
+      week: ['Tu semana, cada semana', 'Mañana sigue contando: tu semana armada y tu año en colores.'],
+      year: ['Tu año, día por día', 'Mañana se pinta otro cuadro. Cada día con algo hecho queda ahí.'],
     } satisfies Record<string, [title: string, note: string]>,
 
     /** Lo que abre Plus, en palabras de todos los días. Una prueba exige que no falte ningún módulo ni se cuele uno gratis. */
@@ -1580,6 +1603,7 @@ export const es = {
       equals: (month: string, day: string) => `Equivale a ${month}/mes o ${day}/día`,
       monthNote: 'Lo mismo, pagando mes a mes',
       founderNote: 'Un solo pago, sin renovaciones',
+      founderLeft: (n: number, all: number) => `Quedan ${n} de ${all}`,
       guarantee: (days: number) => `${days} días de garantía`,
       guaranteeNote: 'Si no es para ti, pides la devolución de tu primer pago.',
       choose: { year: 'Continuar con el plan anual', month: 'Continuar con el plan mensual', founder: 'Continuar con el Pase Fundador' },

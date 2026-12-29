@@ -1,7 +1,7 @@
 import { createContext, use, type ReactNode } from 'react';
 import { APP_NAME } from '../config/brand.ts';
 import { GUARANTEE_DAYS, PRICES } from '../config/plans.ts';
-import { usd, type Owner } from '../domain/index.ts';
+import { FOUNDER_SEATS, usd, type Owner } from '../domain/index.ts';
 
 /**
  * La política de datos y los términos, en un solo lugar: los muestran la app, sus dos páginas públicas y el sitio de venta.
@@ -54,6 +54,7 @@ export const PRIVACY: Doc = {
       'Con cuenta, lo guardamos en la nube solo para sincronizar tus equipos y para los conectores que enciendas.',
     'Tu ánimo, tu energía y tus notas suben solo si lo autorizas aparte. Es opcional.',
       'No vendemos tus datos, no hay anuncios y no usamos rastreadores.',
+      'Contamos cuántas veces pasan algunas cosas, sin saber quién las hizo.',
       'Puedes borrar tu cuenta y todo su contenido desde la app, cuando quieras.',
     ],
   sections: [
@@ -100,6 +101,18 @@ export const PRIVACY: Doc = {
         <li>Si conectas Notion, tu revisión semanal y los días que envíes viajan a tu Notion con tu ánimo, tu energía y tus respuestas. Te lo decimos antes de conectarlo, y no lo guardamos.</li>
         <li>Cambias de opinión cuando quieras en Más, Cuenta. Al retirar el permiso se borran de la nube en ese momento.</li>
       </ul>
+    </>
+    )],
+    ['conteo', 'El conteo, sin saber quién eres', (
+    <>
+      <p>Para saber si la app sirve, contamos nosotros mismos, sin herramientas de terceros, cuántas veces al día pasa cada una de estas cosas:</p>
+      <ul>
+        <li>Alguien ve la página de ventas.</li>
+        <li>Alguien abre la app por primera vez, marca su primera acción o vuelve otro día.</li>
+        <li>Alguien ve Plus o toca el botón de comprar.</li>
+      </ul>
+      <p>Con cada una viaja solo por qué enlace llegaste, si fue desde Instagram, TikTok, Facebook o WhatsApp. No viaja tu nombre, tu correo, nada de lo que escribes ni un identificador tuyo o de tu dispositivo, y guardamos únicamente la suma de cada día. Como en cualquier visita por internet, el servidor recibe la dirección IP para responder; no la guardamos junto al conteo.</p>
+      <p>Para no contarte dos veces el mismo día, tu navegador anota en tu dispositivo la fecha en que ya se contó. Esa nota no sale de ahí. No son cookies.</p>
     </>
     )],
     ['no', 'Lo que no hacemos', (
@@ -234,7 +247,8 @@ export const TERMS: Doc = {
       <ul>
         <li>El pago lo procesa Hotmart, bajo sus <Out to="https://hotmart.com/es/legal/plazo-de-compra">condiciones de compra</Out>. Antes de confirmar ves el total en tu moneda y los impuestos que correspondan.</li>
         <li>Plus se abre cuando Hotmart confirma el pago, normalmente en minutos. Si pasaron 24 horas y no se abrió, escríbenos.</li>
-        <li><strong>El Pase Fundador</strong> se ofrece solo en algunas promociones: es un único pago, sin renovación, por el precio que ves antes de confirmar, y abre Plus mientras {APP_NAME} preste el servicio.</li>
+        <li><strong>El Pase Fundador</strong> tiene {FOUNDER_SEATS} cupos: cuando se completan, deja de ofrecerse. Es un único pago, sin renovación, por el precio que ves antes de confirmar, y abre Plus mientras {APP_NAME} preste el servicio.</li>
+        <li><strong>Semana de regalo.</strong> Al tercer día con algo hecho puedes abrir 7 días de Plus una vez en tu dispositivo, sin medio de pago y sin cobro: termina sola. No incluye crear salas de grupo ni los conectores, y podemos cambiarla o dejar de ofrecerla.</li>
         <li><strong>La suscripción se renueva sola</strong> al final de cada periodo, por el mismo plazo, hasta que la canceles. No hay permanencia mínima.</li>
         <li>Si un cobro falla, Plus sigue abierto 7 días mientras lo resuelves.</li>
         <li>Si cambia el precio, te avisamos por correo al menos 30 días antes de tu próxima renovación, para que decidas si sigues.</li>

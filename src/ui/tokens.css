@@ -16,6 +16,10 @@
   --danger: #A8321F;
   --line: #C6D2CC;
   --control: #74827B;
+  /* La pila: durazno, miel y hoja. Sin rojo: un día de poca energía no es un error. */
+  --energy-low: #C0703C;
+  --energy-mid: #A87814;
+  --energy-high: #2F855A;
   --year-0: #E2EBE7;
   --year-1: #9DCAB3;
   --year-2: #73AD91;
@@ -66,6 +70,9 @@
   --danger: #FF9C86;
   --line: #3A4260;
   --control: #7F89A8;
+  --energy-low: #F0B08A;
+  --energy-mid: #E3C76B;
+  --energy-high: #8ADBBB;
   --year-0: #2C3349;
   --year-1: #2E5042;
   --year-2: #416E5C;
@@ -104,6 +111,9 @@
     --danger: #FF9C86;
     --line: #3A4260;
     --control: #7F89A8;
+    --energy-low: #F0B08A;
+    --energy-mid: #E3C76B;
+    --energy-high: #8ADBBB;
     --year-0: #2C3349;
     --year-1: #2E5042;
     --year-2: #416E5C;
@@ -144,6 +154,9 @@
   --danger: #A8321F;
   --line: #C6D2CC;
   --control: #74827B;
+  --energy-low: #C0703C;
+  --energy-mid: #A87814;
+  --energy-high: #2F855A;
   --year-0: #E2EBE7;
   --year-1: #9DCAB3;
   --year-2: #73AD91;
@@ -174,6 +187,9 @@
   --danger: #A8321F;
   --line: #E6CBBE;
   --control: #94736D;
+  --energy-low: #C0703C;
+  --energy-mid: #A87814;
+  --energy-high: #2F855A;
   --year-0: #F9E2D5;
   --year-1: #EDA8B3;
   --year-2: #D78191;
@@ -204,6 +220,9 @@
   --danger: #A8321F;
   --line: #DDD0AF;
   --control: #877955;
+  --energy-low: #C0703C;
+  --energy-mid: #A87814;
+  --energy-high: #2F855A;
   --year-0: #F0E6CC;
   --year-1: #D6B992;
   --year-2: #BC9766;
@@ -234,6 +253,9 @@
   --danger: #9E2434;
   --line: #E0BBA8;
   --control: #8F6656;
+  --energy-low: #C0703C;
+  --energy-mid: #A87814;
+  --energy-high: #2F855A;
   --year-0: #F2D6C7;
   --year-1: #EEAB99;
   --year-2: #D8866F;
@@ -264,6 +286,9 @@
   --danger: #98222E;
   --line: #D8C9B5;
   --control: #87735E;
+  --energy-low: #C0703C;
+  --energy-mid: #A87814;
+  --energy-high: #2F855A;
   --year-0: #EADFD0;
   --year-1: #EDAB99;
   --year-2: #D88670;
@@ -294,6 +319,9 @@
   --danger: #93251C;
   --line: #C9B69C;
   --control: #806750;
+  --energy-low: #C0703C;
+  --energy-mid: #A87814;
+  --energy-high: #2F855A;
   --year-0: #DBCBB5;
   --year-1: #D6B6A4;
   --year-2: #BD957E;
@@ -324,6 +352,9 @@
   --danger: #FF9F88;
   --line: #3A5545;
   --control: #7F9984;
+  --energy-low: #C0703C;
+  --energy-mid: #A87814;
+  --energy-high: #2F855A;
   --year-0: #2B4335;
   --year-1: #424D2B;
   --year-2: #5C6A3E;
@@ -354,6 +385,9 @@
   --danger: #FF9E86;
   --line: #574259;
   --control: #957E93;
+  --energy-low: #C0703C;
+  --energy-mid: #A87814;
+  --energy-high: #2F855A;
   --year-0: #453347;
   --year-1: #5D3F3B;
   --year-2: #7F5853;
@@ -384,6 +418,9 @@
   --danger: #9A1B1B;
   --line: #A9A69D;
   --control: #5F5E5A;
+  --energy-low: #C0703C;
+  --energy-mid: #A87814;
+  --energy-high: #2F855A;
   --year-0: #E8E6DF;
   --year-1: #ADBDE9;
   --year-2: #8A9CD3;

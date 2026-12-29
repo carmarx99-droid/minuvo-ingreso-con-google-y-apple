@@ -8,6 +8,7 @@ import { useAwake } from '../../session/awake.ts';
 import { isActive, session, useRun } from '../../session/engine.ts';
 import { useSensor } from '../../session/facedown.ts';
 import { group, useLive, useSeat, type Live } from '../../session/room.ts';
+import { Brote } from '../../ui/Brote.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { copyText } from '../../ui/copyText.ts';
 import { Field } from '../../ui/Field.tsx';
@@ -20,6 +21,8 @@ import { useShell } from '../shared.ts';
 
 const t = es.group;
 const TIMES = ROOM_MINUTES.map((m) => [String(m), t.length(m)] as const);
+/** La sala de muestra: se ve antes de tener Plus, y dice que es un ejemplo. */
+const SAMPLE = [{ tint: 'lilac', wearing: { neck: 'bowtie' } }, { tint: 'sky', wearing: { head: 'beanie' } }, { tint: 'green', wearing: { face: 'glasses' } }] as const;
 
 /** Enfoque en grupo: abrir una sala o entrar con un código. Ya adentro, la espera. */
 export function Group({ data, code, onReady, onPlan, onAccount }: { data: AppData; /** El de la invitación con la que se abrió la app. */ code: string; onReady: () => void; onPlan: () => void; onAccount: () => void }) {
@@ -58,6 +61,13 @@ function Enter({ invited, plus, onPlan, onAccount }: { invited: string; plus: bo
   );
   const create = !canOpen ? (
     <section key="create">
+      {!plus && (
+        <figure className="room-sample">
+          <div aria-hidden="true">{SAMPLE.map((look, i) => <span key={look.tint}><Brote stage={2} mood="calm" bloom={false} look={look} size={72} />{t.sampleNames[i]}</span>)}</div>
+          <figcaption className="note">{t.sample}</figcaption>
+        </figure>
+      )}
+      {!plus && <p>{t.tomorrow}</p>}
       <p className="note">{plus ? t.enter : t.plus}</p>
       <Button wide onPress={plus ? onAccount : onPlan}>{plus ? es.links.enter : es.plan.see}</Button>
     </section>

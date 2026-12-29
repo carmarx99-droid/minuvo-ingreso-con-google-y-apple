@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { NOTHING_SEEN, nudgeFor, readSeen, type NudgeFacts, type Seen } from './nudge.ts';
+import { giftOpen, NOTHING_SEEN, nudgeFor, readSeen, type NudgeFacts, type Seen } from './nudge.ts';
 import { dailyIcs, googleReminder, icsFile } from './reminder.ts';
 
 const facts: NudgeFacts = { today: '2026-12-25', activeDays: 1, doneToday: 1, settled: true, closed: false, locked: true };
@@ -11,18 +11,26 @@ it('sin haber hecho nada hoy no se muestra ninguna tarjeta', () => {
 it('los primeros días pregunta por mañana, aunque quede algo pendiente; una vez cerrada no vuelve', () => {
   expect(ask({ settled: false })).toBe('tomorrow');
   expect(ask({}, { tomorrow: true })).toBeNull();
-  expect(ask({ activeDays: 3 }, { tomorrow: true })).toBe('week');
-  expect(ask({ activeDays: 4 })).toBe('week');
+  expect(ask({ activeDays: 3, locked: false }, { tomorrow: true })).toBe('week');
+  expect(ask({ activeDays: 4, locked: false })).toBe('week');
 });
-it('al quinto día regala una semana; ofrecer Plus espera al cierre de otro día', () => {
-  expect(ask({ activeDays: 5 })).toBe('gift');
-  expect(ask({ activeDays: 5, settled: false })).toBeNull();
-  expect(ask({ activeDays: 6 }, { gift: '2026-12-25' })).toBe('week');
-  expect(ask({ activeDays: 9, closed: true }, { gift: '2026-12-25' })).toBeNull();
-  expect(ask({ activeDays: 9, closed: true }, { gift: '2026-12-24' })).toBe('year');
-  expect(ask({ activeDays: 9 }, { gift: '2026-12-24' })).toBeNull();
+it('al tercer día con algo hecho ofrece la semana de regalo, una sola vez', () => {
+  expect(ask({ activeDays: 2 }, { tomorrow: true })).toBe('week');
+  expect(ask({ activeDays: 3 })).toBe('gift');
+  expect(ask({ activeDays: 9, settled: false })).toBe('gift');
+  expect(ask({ activeDays: 4, locked: false }, { gift: '2026-12-25', tomorrow: true })).toBe('week');
 });
-it('«Ahora no» calla lo de Plus un mes, y quien tiene Plus no ve ofertas', () => {
+it('dentro de la semana no se ofrece nada; al terminar, o al cerrar el día, se ofrece Plus', () => {
+  expect(ask({ activeDays: 9, locked: false }, { gift: '2026-12-19' })).toBeNull();
+  expect(ask({ activeDays: 9 }, { gift: '2026-12-18' })).toBe('year');
+  expect(ask({ activeDays: 9, settled: false }, { gift: '2026-12-18' })).toBeNull();
+  expect(ask({ activeDays: 9, closed: true }, { gift: '2026-12-25' })).toBe('year');
+});
+it('la semana de regalo dura siete días contando el primero', () => {
+  expect(['2026-12-19', '2026-12-25'].map((gift) => giftOpen(gift, '2026-12-25'))).toEqual([true, true]);
+  expect(['2026-12-18', '2026-12-26', null].map((gift) => giftOpen(gift, '2026-12-25'))).toEqual([false, false, false]);
+});
+it('«Después» calla lo de Plus un mes, y quien tiene Plus no ve ofertas', () => {
   expect(ask({ activeDays: 9 }, { no: '2026-11-26' })).toBeNull();
   expect(ask({ activeDays: 9 }, { no: '2026-11-25' })).toBe('gift');
   expect(ask({ activeDays: 9, closed: true, locked: false }, { gift: '2026-12-01' })).toBeNull();

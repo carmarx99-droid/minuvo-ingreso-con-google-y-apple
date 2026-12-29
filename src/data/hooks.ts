@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import { PATHS } from '../content/paths.ts';
 import { QUESTIONS } from '../content/questions.ts';
 import { ROUTINES } from '../content/routines.ts';
-import { activeModules, isOpen, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, wardrobe, type DayFacts, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
+import { activeModules, addDays, giftOpen, GIFT_DAYS, isOpen, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, wardrobe, type DayFacts, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
 import { readConnectors, readHookLast } from './connectors.ts';
+import { seen } from './nudge.ts';
 import { clock, db } from './store.ts';
 
 /** El día y la hora, al minuto. También se revisa al volver a la app. */
@@ -41,7 +42,7 @@ function withExamples<R extends Example>(examples: readonly Omit<R, 'id'>[], sav
   return [...shown, ...byPosition(live(saved.filter((r) => r.template === null)))];
 }
 
-async function read() {
+async function read(gift: LocalDate | null, today: LocalDate) {
   const [items, logs, days, systems, areas, notes, routines, sessions, paths, pathSteps, cards, reviews, postcards, dates, goals, weekly, profile, meta] = await Promise.all([
     db.items.toArray(), db.item_logs.toArray(), db.day_states.toArray(), db.systems.toArray(),
     db.areas.toArray(), db.notes.toArray(), db.routines.toArray(), db.focus_sessions.toArray(),
@@ -53,7 +54,9 @@ async function read() {
   const local = Object.fromEntries(meta.map((m) => [m.key, m.value]));
   const plan = readPlan(local['plan']);
   const plus = isOpen(plan, clock.now());
-  const locked = !plus;
+  /** Su semana de regalo está en marcha. */
+  const gifted = !plus && giftOpen(gift, today);
+  const locked = !plus && !gifted;
   return {
     look,
     /** Cómo se ve la app en la cuenta; puede cambiar desde otro dispositivo. */
@@ -93,10 +96,12 @@ async function read() {
     /** Los que eligió. */
     chosen: activeModules(modules),
     /** Los que ve: sin Plus, solo los gratuitos. */
-    active: openModules(modules, locked),
+    active: openModules(modules, locked, gifted),
     plan,
     plus,
-    /** No tiene Plus. */
+    /** El último día de la semana de regalo, mientras dura. */
+    giftUntil: gifted && gift !== null ? addDays(gift, GIFT_DAYS - 1) : null,
+    /** Ni compra ni semana de regalo. Lo que el servidor cobra aparte se decide con `plus`. */
     locked,
     /** Lo que tiene encendido en su cuenta, y cómo terminó el último envío al webhook. */
     connectors: readConnectors(local['connectors']),
@@ -132,4 +137,7 @@ export function factsOf(data: AppData, today: LocalDate): DayFacts {
 }
 
 /** Lee del teléfono y se actualiza sola con cada cambio. */
-export const useAppData = (): AppData | undefined => useLiveQuery(read, []);
+export const useAppData = (today: LocalDate): AppData | undefined => {
+  const { gift } = seen.use();
+  return useLiveQuery(() => read(gift, today), [gift, today]);
+};
