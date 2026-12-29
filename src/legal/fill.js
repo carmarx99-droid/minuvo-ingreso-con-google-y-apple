@@ -17,9 +17,15 @@ if (cloud.url && document.querySelector('[data-fundador]')) {
   contar('page');
   document.addEventListener('click', (e) => { if (e.target.closest?.('a[href^="https://pay.hotmart.com/"]')) contar('tap_buy'); });
 }
+// Un parpadeo de la red no puede dejar la política sin responsable ni esconder el Pase Fundador: se intenta hasta tres veces.
+const pide = (quedan) => fetch(`${cloud.url}/rest/v1/rpc/launch_settings`, { method: 'POST', body: '{}', headers: { apikey: cloud.key, 'Content-Type': 'application/json' } })
+  .then((reply) => { if (!reply.ok) throw new Error(String(reply.status)); return reply.json(); })
+  .catch((error) => {
+    if (quedan <= 1) throw error;
+    return new Promise((sigue) => setTimeout(sigue, 1000)).then(() => pide(quedan - 1));
+  });
 if (cloud.url)
-  fetch(`${cloud.url}/rest/v1/rpc/launch_settings`, { method: 'POST', body: '{}', headers: { apikey: cloud.key, 'Content-Type': 'application/json' } })
-    .then((reply) => (reply.ok ? reply.json() : null))
+  pide(3)
     .then((data) => {
       for (const [key, value] of Object.entries(data?.owner ?? {})) {
         if (typeof value !== 'string' || !value.trim()) continue;

@@ -92,6 +92,17 @@ test('el canal del enlace sigue hasta la app, sin guardar nada', async ({ page }
   expect(await aviso.text()).toContain('RRULE:FREQ=DAILY');
 });
 
+test('si la red parpadea al abrir, los datos y el Pase Fundador salen en el siguiente intento', async ({ page }) => {
+  let veces = 0;
+  await page.route('**/rest/v1/rpc/launch_settings', (r) => (++veces === 1 ? r.abort() : veces === 2 ? r.fulfill({ status: 503, body: '' }) : r.fulfill({
+    json: { owner: { name: 'Persona de Ejemplo', email: 'ayuda@ejemplo.test' }, founder: 'https://pay.hotmart.com/F1?off=fundador', founder_price: 19.99, founder_left: 7 }, headers: { 'Access-Control-Allow-Origin': '*' },
+  })));
+  await page.goto('./');
+  await expect(page.locator('[data-fundador]')).toBeVisible();
+  await expect(page.locator('.pie')).toContainText('Persona de Ejemplo');
+  expect(veces).toBe(3);
+});
+
 test('el Pase Fundador aparece solo con enlace y cupos, con el número real', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.pie').getByRole('link', { name: 'ayuda@ejemplo.test' })).toBeVisible();
