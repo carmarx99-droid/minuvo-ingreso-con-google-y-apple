@@ -8,3 +8,5 @@ playwright-report
 *.pem
 *.p8
 *.key
+.claude/permitir-lectura
+.claude/settings.local.json

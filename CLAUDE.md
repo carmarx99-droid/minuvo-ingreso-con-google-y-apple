@@ -21,3 +21,11 @@ PWA local-first de hábitos para días con poca energía. React, Vite, TS y Dexi
 ## Comprobar
 - Siempre: `npm run check`. Pantallas: `npm run e2e -- e2e/<área>.spec.ts --trace off`. Cobro: `npm run test:hotmart`.
 - Máximo 3 intentos; si sigue fallando, parar y contarlo.
+
+## Ahorro de tokens
+- Sin saludos, relleno ni cierre. No releer un archivo que no cambió ni abrir los de más de 100 KB sin necesidad.
+- No adivinar APIs, versiones, opciones ni paquetes: comprobar en el código o la documentación.
+- El cambio más pequeño que resuelve la tarea; nada que no se haya pedido.
+- Buscar, leer mucho o resumir: subagente `Explore` (modelo liviano). El modelo grande, para arquitectura y fallas difíciles.
+- Pruebas con `npm test -- <archivo>`, nunca `npx vitest`: RTK lo cambia, crea `.vitest/` y rompe la prueba del nombre.
+- Si el hook bloquea una lectura, buscar otra vía; abrirla solo si la persona pidió ese archivo. Detalles: `docs/AHORRO-TOKENS.md`.
