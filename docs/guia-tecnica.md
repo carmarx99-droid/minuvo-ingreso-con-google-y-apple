@@ -92,13 +92,18 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Textos en español neutro de Latinoamérica, de tú.
 
 ## Volver y conocer Plus
-- Hoy muestra como mucho una tarjeta extra y solo después de hacer algo (`domain/nudge.ts`): los tres primeros días, «¿Y mañana?»; al quinto, una «Tu semana en un minuto» de regalo; después del cierre, el año en colores; y la primera semana en macetas. «Después» calla lo de Plus 30 días.
+- Hoy muestra como mucho una tarjeta extra y solo después de hacer algo (`domain/nudge.ts`): al tercer día, la semana de Plus de regalo; antes, «¿Y mañana?»; con la semana terminada, el año en colores; y la primera semana en macetas. «Después» calla lo de Plus 30 días.
+- Semana de regalo: 7 días en ese teléfono, sin cuenta ni cobro. `data.locked` pasa a falso, pero `data.plus` no: crear salas y los conectores los sigue pidiendo el servidor (`domain/access.ts`, `NOT_IN_GIFT`). Lo que el servidor cobra se decide siempre con `plus`.
+- Sin Plus, Progreso se asoma con los últimos 7 días propios (`screens/progress/Preview.tsx`), salvo en el nivel mínimo. Al activarse una compra se abre todo, con «Deshacer».
+- Pase Fundador: 20 cupos que cuenta `founder_left()` por el código `off=` del enlace. Sin código, sin número o sin cupos, no se ofrece. Hotmart no corta solo: con 20, apagar la oferta allá.
+- Conteo: `count_event` suma por día, canal y suceso, sin identificadores; `data/count.ts` en la app y `legal/fill.js` en la página. Los navegadores automáticos no cuentan. Se lee en Administración. Si cambia qué se cuenta, cambia la política de datos.
 - No hay notificaciones: el aviso diario es un evento del calendario (`domain/reminder.ts`). En iPhone es un `aviso-HHMM.ics` que genera `npm run web`.
 - `?de=ig|tt|fb|wa` queda en el teléfono y viaja a Hotmart como `sck`, junto al correo de quien ya entró (`domain/origin.ts`). En el navegador de una red social no se ofrece Google.
 
 ## Pantallas principales
-- Hoy, Enfoque, Crecer y Plus usan `.page[data-grid]`: 24 px entre secciones y 8 dentro.
-- La versión de 2 minutos es un botón suave bajo «Hecho». En sesión, la planta y la mascota van grandes dentro del anillo. El jardín sube al inicio de Crecer cuando ya tiene flores.
+- Hoy, Enfoque, Crecer y Plus usan `.page[data-grid]`: 24 px entre secciones y 8 dentro. Con menos de 700 px de alto (Safari del iPhone) el paisaje y los espacios se aprietan.
+- La versión de 2 minutos es un botón suave bajo «Hecho», y la Misión va antes que la pila de energía. La pila cambia de color con `--energy-low|mid|high` (sin rojo).
+- En sesión, la planta y la mascota van grandes dentro del anillo. El jardín sube al inicio de Crecer cuando ya tiene flores.
 
 ## Entrada
 - Dos pasos en `screens/entry/`: bienvenida y recorrido. Los planes no salen aquí. `firstStage` decide una sola vez al abrir: quien ya tiene algo, una sesión o el recorrido hecho va directo a Hoy. Entrar a una cuenta con datos también salta el resto. Quien vuelve de pagar (`?compra=1`) entra directo.
