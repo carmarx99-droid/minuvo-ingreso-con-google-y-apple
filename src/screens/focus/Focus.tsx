@@ -44,7 +44,7 @@ export function Focus({ data, target, wilted, onTarget, onPage }: FocusProps) {
   const recent = plants(sessions).slice(-RECENT);
 
   return (
-    <main className="page">
+    <main className="page" data-grid>
       {active.has('timer') && (
         <>
           <section className="session">

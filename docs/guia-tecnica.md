@@ -96,6 +96,10 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - No hay notificaciones: el aviso diario es un evento del calendario (`domain/reminder.ts`). En iPhone es un `aviso-HHMM.ics` que genera `npm run web`.
 - `?de=ig|tt|fb|wa` queda en el teléfono y viaja a Hotmart como `sck`, junto al correo de quien ya entró (`domain/origin.ts`). En el navegador de una red social no se ofrece Google.
 
+## Pantallas principales
+- Hoy, Enfoque, Crecer y Plus usan `.page[data-grid]`: 24 px entre secciones y 8 dentro.
+- La versión de 2 minutos es un botón suave bajo «Hecho». En sesión, la planta y la mascota van grandes dentro del anillo. El jardín sube al inicio de Crecer cuando ya tiene flores.
+
 ## Entrada
 - Dos pasos en `screens/entry/`: bienvenida y recorrido. Los planes no salen aquí. `firstStage` decide una sola vez al abrir: quien ya tiene algo, una sesión o el recorrido hecho va directo a Hoy. Entrar a una cuenta con datos también salta el resto. Quien vuelve de pagar (`?compra=1`) entra directo.
 - Todo funciona sin internet, salvo entrar a una cuenta. Siempre hay cómo seguir: «Explorar sin cuenta» y «Saltar».

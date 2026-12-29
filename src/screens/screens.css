@@ -118,6 +118,27 @@
 [tabindex='-1']:focus-visible {
   outline: none;
 }
+/* Cuadrícula de 8 en Hoy, Enfoque, Crecer y Plus: 24 entre secciones y 8 dentro. */
+.page[data-grid] {
+  gap: var(--gap-4);
+}
+.page[data-grid] > section,
+.page[data-grid] > .focus {
+  gap: var(--gap-2);
+}
+.scene + .page[data-grid] {
+  padding-top: var(--gap-2);
+}
+/* Los botones de la acción, con los mismos pasos de 8; esto además gana altura para la misión. */
+.page[data-grid] > .focus > .btn {
+  margin-top: var(--gap-2);
+}
+.page[data-grid] > .focus > .btn + .btn {
+  margin-top: 0;
+}
+.page[data-grid] > .focus .actions {
+  margin-top: 0;
+}
 
 /* La acción de hoy va directo sobre el fondo: es lo único grande de la pantalla. */
 .page > .focus {
@@ -619,7 +640,37 @@ select.field-input {
   gap: 14px;
 }
 .page .focus-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  width: 100%;
+}
+/* Mientras corre la sesión, la planta y la mascota son lo que se mira. */
+.ring[data-big] {
+  width: min(18rem, 78vw);
+  margin-bottom: var(--gap-2);
+}
+.ring-pair {
+  display: flex;
+  align-items: flex-end;
   justify-content: center;
+  gap: var(--gap-2);
+  width: 70%;
+}
+.ring-pair > .plant {
+  flex: 0 1 44%;
+  min-width: 0;
+  height: auto;
+}
+.ring-pair > .own-pet {
+  flex: 0 1 56%;
+  min-width: 0;
+}
+.ring-pair .brote {
+  width: 100%;
+  height: auto;
+}
+.ring-pair .pet-name {
+  display: none;
 }
 .room-code {
   font-size: min(3rem, 16vw);
@@ -669,7 +720,7 @@ select.field-input {
   letter-spacing: 0;
 }
 .page > .session + .session-setup {
-  margin-top: -12px;
+  margin-top: -8px;
 }
 .session-actions > .btn {
   flex: 1 1 auto;
@@ -1163,12 +1214,18 @@ select.field-input {
 .mail > .btn {
   grid-column: 1 / -1;
 }
+/* Las flores sobre las mismas colinas y el mismo cielo de Hoy, a la hora que sea. */
 .garden {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 6rem), 1fr));
-  gap: 14px 8px;
+  gap: var(--gap-3) var(--gap-2);
   margin: 0;
-  padding: 0;
+  padding: var(--gap-3) var(--gap-2) var(--gap-2);
+  border-radius: var(--round-group);
+  background:
+    radial-gradient(90% 55% at 12% 100%, var(--hill-far) 0 70%, transparent 71%),
+    radial-gradient(110% 48% at 88% 102%, var(--hill-far) 0 70%, transparent 71%),
+    linear-gradient(var(--sky-top), var(--sky-end));
   list-style: none;
 }
 .garden-flower {
@@ -1192,6 +1249,9 @@ select.field-input {
 }
 .garden-flower strong {
   max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--surface);
   font-size: var(--text-note);
   font-weight: 600;
   line-height: 1.25;
@@ -2342,3 +2402,42 @@ pre.code {
 .nudge .chip {
   border: var(--hairline) solid var(--line);
 }
+/* Plus: una sola tarjeta con la lista corta, y un año de muestra arriba. */
+.plus-groups {
+  display: grid;
+  gap: var(--gap-3);
+  padding: var(--gap-3);
+  border-radius: var(--round-group);
+  background: var(--surface);
+}
+.plus-groups ul {
+  display: grid;
+  gap: var(--gap-1);
+  margin: var(--gap-1) 0 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.35;
+}
+.year-sample {
+  display: grid;
+  gap: var(--gap-2);
+  margin: 0;
+  padding: var(--gap-3);
+  border-radius: var(--round-group);
+  background: var(--surface);
+}
+.year-sample > div {
+  display: grid;
+  grid-template-columns: repeat(26, 1fr);
+  gap: 2px;
+}
+.year-sample i {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--year-0);
+}
+.year-sample i[data-l='1'] { background: var(--year-1); }
+.year-sample i[data-l='2'] { background: var(--year-2); }
+.year-sample i[data-l='3'] { background: var(--year-3); }
+.year-sample i[data-l='4'] { background: var(--year-4); }
+.year-sample i[data-l='5'] { background: var(--year-5); }

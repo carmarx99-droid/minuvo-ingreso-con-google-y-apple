@@ -39,7 +39,7 @@ export function Grow({ today, data, style, quests, onPath, onNewPath, onNewCards
   const { active } = data;
   const fresh = active.has('postcards') ? data.postcards.find((p) => !p.seen) : undefined;
   return (
-    <main className="page">
+    <main className="page" data-grid>
       {fresh && (
         <section>
           <div className="card mail">
@@ -49,9 +49,11 @@ export function Grow({ today, data, style, quests, onPath, onNewPath, onNewCards
           </div>
         </section>
       )}
+      {/* Con flores, el jardín recibe; vacío, espera abajo. */}
+      {active.has('paths') && flowers.length > 0 && <Garden flowers={flowers} onOpen={onFlower} />}
       {active.has('paths') && <Paths today={today} data={data} onPath={onPath} onNew={onNewPath} onPlan={onPlan} />}
       {active.has('recap') && <RecapBanner today={today} data={data} onOpen={() => onPage('recap')} />}
-      {active.has('paths') && <Garden flowers={flowers} onOpen={onFlower} />}
+      {active.has('paths') && flowers.length === 0 && <Garden flowers={flowers} onOpen={onFlower} />}
       {active.has('review') && <Review today={today} data={data} onPage={onPage} onNew={onNewCards} />}
       {active.has('postcards') && <Travel today={today} data={data} quests={quests} onPage={onPage} onPostcard={onPostcard} onQuest={onQuest} />}
     </main>

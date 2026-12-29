@@ -30,7 +30,7 @@ export function Garden({ flowers, onOpen }: { flowers: Bloom[]; onOpen: (flower:
           {flowers.map((f) => (
             <li key={f.path.id}>
               <button type="button" className="garden-flower" onClick={() => onOpen(f)}>
-                <Figure flower={f} width={56} />
+                <Figure flower={f} width={72} />
                 <strong>{f.path.name}</strong>
               </button>
             </li>

@@ -196,9 +196,10 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           <p className="note">{micro ? t.partOf(now.title) : t.micro(now.micro_action)}</p>
           {now.id === mission?.id && <p className="note">{es.mission.isMission}</p>}
           <Button kind="primary" wide onPress={() => mark(now, micro ? 'micro' : 'full')}>{t.done}</Button>
+          {/* La promesa de la app a la vista: un botón suave, sin competir con «Hecho». */}
+          {!micro && <Button wide onPress={() => setSmall([...small, now.id])}>{t.small}</Button>}
+          {micro && timer && <Button wide onPress={() => onTimer(now)}>{timer === 'running' ? t.running : t.timer}</Button>}
           <div className="actions">
-            {!micro && <Button kind="text" onPress={() => setSmall([...small, now.id])}>{t.small}</Button>}
-            {micro && timer && <Button kind="text" onPress={() => onTimer(now)}>{timer === 'running' ? t.running : t.timer}</Button>}
             {view.next.length + view.folded.length > 0 && (
               <Button kind="text" onPress={() => setSkipped([...skipped.filter((id) => id !== now.id), now.id])}>{t.other}</Button>
             )}
@@ -237,7 +238,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           {active.has('coach') && !crying && (news.length === 0 || closing) && <p className="bubble" data-thought>{pickOfDay(THOUGHTS[momentOf(time)], today)}</p>}
         </Scene>
       )}
-      <div className="page">
+      <div className="page" data-grid>
       <section className="focus" data-phase={closing ?? view.phase}>
         {line && <p className="coach">{line}</p>}
         {closingHead || words()}

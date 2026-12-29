@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { AppData } from '../../data/hooks.ts';
 import { repo } from '../../data/store.ts';
 import {
-  bloomOf, canPause, canReopen, elapsed, growth, inLobby, isArmed, isPaused, plantSize, remaining, type Run, type UUID,
+  activeDates, bloomOf, canPause, companion, canReopen, elapsed, growth, inLobby, isArmed, isPaused, plantSize, remaining, type Run, type UUID,
 } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { isIos } from '../../pwa.ts';
@@ -14,6 +14,7 @@ import { focusPrefs } from '../../session/prefs.ts';
 import { prepare, retry, useSound } from '../../session/sound.ts';
 import { Button } from '../../ui/Button.tsx';
 import { InboxIcon } from '../../ui/icons.tsx';
+import { Pet } from '../../ui/Pet.tsx';
 import { Plant } from '../../ui/Plant.tsx';
 import { Ring } from '../../ui/Ring.tsx';
 import { useShell } from '../shared.ts';
@@ -74,13 +75,16 @@ function Running({ run, data, first, onNote, onClose }: SessionProps) {
   const heading = useHeading(run.index);
 
   return (
-    <main className="page">
+    <main className="page" data-grid>
       <section className="session" data-kind={run.kind}>
         {run.kind === 'breathe' ? <Breath ms={elapsed(run, at)} paused={paused} />
           : (
-            // El anillo es el paso; la planta, toda la sesión.
-            <Ring value={1 - remaining(run, at) / run.length}>
-              <Plant size={fullSize(run)} grown={growth(run, at)} bloom={bloomOf(run.room ?? run.id)} dry={run.dried || withered} width={76} />
+            // El anillo es el paso; la planta, toda la sesión. La mascota acompaña.
+            <Ring value={1 - remaining(run, at) / run.length} big>
+              <div className="ring-pair">
+                <Plant size={fullSize(run)} grown={growth(run, at)} bloom={bloomOf(run.room ?? run.id)} dry={run.dried || withered} width={84} />
+                {data.style === 'companion' && <Pet {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted: false })} size={104} />}
+              </div>
             </Ring>
           )}
         {run.kind === 'routine' && <p className="note">{r.at(run.index + 1, run.steps.length)}</p>}

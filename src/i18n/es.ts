@@ -1527,6 +1527,8 @@ export const es = {
     manage: 'Administrar en Hotmart',
     fullList: 'Ver la lista completa',
     lessList: 'Ocultar la lista',
+    sample: 'Ejemplo: así se ve un año en colores',
+    toPrices: 'Ver precios',
 
     /** Encabezado según lo que la persona acaba de tocar. Sin tocar nada, se ve `intro`. */
     why: {
@@ -1539,21 +1541,21 @@ export const es = {
     /** Lo que abre Plus, en palabras de todos los días. Una prueba exige que no falte ningún módulo ni se cuele uno gratis. */
     groups: [
       ['Ver lo que sí avanzaste', [
-        ['Tu semana en un minuto, ya armada', ['week']],
-        ['Tu año entero en colores, día por día', ['pixels']],
-        ['Qué acompaña tus días buenos, qué días cumples más, en quién te conviertes y a dónde llegas con 10 minutos', ['patterns', 'rhythm', 'identity', 'simulator']],
+        ['Tu semana en un minuto', ['week']],
+        ['Tu año entero en colores', ['pixels']],
+        ['Tus patrones, en quién te conviertes y a dónde llegas', ['patterns', 'rhythm', 'identity', 'simulator']],
       ]],
       ['Hacer crecer lo tuyo', [
-        ['Todos los caminos que quieras, no solo uno', []],
-        ['Tarjetas para repasar lo que estudias y postales de viaje', ['review', 'postcards']],
-        ['Rutinas paso a paso y las plantas que dejan tus sesiones', ['routines', 'greenhouse']],
+        ['Todos los caminos que quieras', []],
+        ['Tarjetas de repaso y postales de viaje', ['review', 'postcards']],
+        ['Rutinas y las plantas de tus sesiones', ['routines', 'greenhouse']],
       ]],
       ['Acompañarte', [
-        ['Crear tu sala para concentrarte con otras personas', []],
+        ['Tu sala para concentrarte en compañía', []],
       ]],
       ['Y además', [
-        ['Calendario, metas, revisión de la semana y hábitos agrupados', ['calendar', 'goals', 'weekly', 'systems']],
-        ['Tus fechas en el calendario del teléfono, atajos de Siri y copias a otras apps', ['connectors']],
+        ['Calendario, metas, revisión y hábitos en grupo', ['calendar', 'goals', 'weekly', 'systems']],
+        ['Tu calendario, Siri y copias a otras apps', ['connectors']],
       ]],
     ] as readonly (readonly [title: string, rows: readonly (readonly [text: string, modules: readonly BuiltId[]])[]])[],
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MANAGE_URL } from '../../config/plans.ts';
 import { account, useAccount } from '../../data/account.ts';
 import type { AppData } from '../../data/hooks.ts';
@@ -26,6 +26,16 @@ function status({ source, kind, state, valid_until, renews_at }: PlanData, plus:
   return state === 'past_due' || !renews_at ? t.pastDue(day(valid_until)) : t.renews(day(renews_at));
 }
 
+/** Un año de muestra, para ver lo que se abre antes de leerlo. No son datos de la persona, y lo dice. */
+function YearSample() {
+  return (
+    <figure className="year-sample">
+      <div aria-hidden="true">{Array.from({ length: 104 }, (_, i) => <i key={i} data-l={(i * 7 + Math.floor(i / 9) * 3) % 6} />)}</div>
+      <figcaption className="note">{t.sample}</figcaption>
+    </figure>
+  );
+}
+
 /** Por qué se abrió: cambia solo el encabezado. */
 export type Why = keyof typeof t.why;
 
@@ -35,6 +45,7 @@ export function Plan({ data: { plan, plus, modules }, why, onAccount }: { data: 
   const [other, setOther] = useState(false);
   const [all, setAll] = useState(false);
   const [billing, setBilling] = useState<Billing>('year');
+  const prices = useRef<HTMLElement>(null);
   /** Plus abre los módulos, pero la persona sigue eligiendo cuáles ve: aquí los enciende todos de una vez. */
   const showAll = () => run(async () => {
     await repo.setProfile({ modules: { level: 'full', changes: {} } });
@@ -43,7 +54,7 @@ export function Plan({ data: { plan, plus, modules }, why, onAccount }: { data: 
   /** Si ya está, lo dice la app entera, con «Mostrar todo» a mano. */
   const check = async () => { if (!(await account.checkPlan())) notify(t.none); };
   return (
-    <main className="page">
+    <main className="page" data-grid>
       {plan && (
         <section>
           {plus && <h2>{t.have}</h2>}
@@ -68,19 +79,23 @@ export function Plan({ data: { plan, plus, modules }, why, onAccount }: { data: 
           )}
           <section aria-label={t.opens}>
             {!plan && !why && <p>{t.intro}</p>}
-            {t.groups.map(([title, rows]) => (
-              <div key={title}>
-                <h2 className="quiet-head">{title}</h2>
-                <ul className="group" aria-label={title}>{rows.map(([text]) => <Row key={text} title={text} />)}</ul>
-              </div>
-            ))}
+            <YearSample />
+            <Button kind="text" onPress={() => prices.current?.scrollIntoView({ behavior: 'smooth' })}>{t.toPrices}</Button>
+            <div className="plus-groups">
+              {t.groups.map(([title, rows]) => (
+                <div key={title}>
+                  <h2 className="quiet-head">{title}</h2>
+                  <ul aria-label={title}>{rows.map(([text]) => <li key={text}>{text}</li>)}</ul>
+                </div>
+              ))}
+            </div>
             <Button kind="text" expanded={all} onPress={() => setAll(!all)}>{all ? t.lessList : t.fullList}</Button>
             {all && TABS.map((tab) => {
               const list = BUILT.filter((m) => m.tab === tab && !FREE.has(m.id));
               return list.length > 0 && <ul key={tab} className="group" aria-label={es.tabs[tab]}>{list.map((m) => <Row key={m.id} title={es.modules[m.id][0]} note={es.modules[m.id][1]} />)}</ul>;
             })}
           </section>
-          <section>
+          <section ref={prices}>
             <PlanCards value={billing} onChange={setBilling} />
             <Buy plan={billing} />
             <Renewal plan={billing} />
