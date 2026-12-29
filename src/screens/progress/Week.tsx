@@ -22,16 +22,20 @@ export interface WeekProps {
   style: Style;
   onAdjust: (habit: Habit) => void;
   onDone: () => void;
+  onPlus: () => void;
 }
 
 /** Tu semana en un minuto: láminas que se pasan con el dedo o con el botón, sin avance automático. */
-export function Week({ today, data, style, onAdjust, onDone }: WeekProps) {
+export function Week({ today, data, style, onAdjust, onDone, onPlus }: WeekProps) {
   const index = useMemo(() => indexPast(data), [data]);
   const [from, setFrom] = useState(() => featuredWeek(data, today));
   const [at, setAt] = useState(0);
   const track = useRef<HTMLUListElement>(null);
   const week = useMemo(() => weekView(data, index, from, today), [data, index, from, today]);
   const slides = slidesOf(week, data, style, onAdjust);
+  // Sin Plus se llega aquí una sola vez, de regalo: la última lámina dice de dónde sale.
+  if (data.locked)
+    slides.push({ id: 'plus', title: es.nudge.after, body: <><p>{es.nudge.afterNote}</p><Button onPress={onPlus}>{es.nudge.see}</Button></> });
   const here = Math.min(at, slides.length - 1);
   const last = here === slides.length - 1;
 

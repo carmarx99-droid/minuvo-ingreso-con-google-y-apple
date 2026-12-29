@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { THOUGHTS } from '../content/thoughts.ts';
 import type { AppData } from '../data/hooks.ts';
+import { seen } from '../data/nudge.ts';
 import { repo } from '../data/store.ts';
 import {
   activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, sizeFor, splitMission,
   type DoneLevel, type Energy, type Item, type LocalDate, type LocalTime, type Scene as SceneId, type Style,
-  momentOf,
+  momentOf, nudgeFor,
 } from '../domain/index.ts';
 import { es, longDate } from '../i18n/es.ts';
 import { Battery } from '../ui/Battery.tsx';
@@ -15,7 +16,8 @@ import { EditIcon } from '../ui/icons.tsx';
 import { Petals } from '../ui/Petals.tsx';
 import { Row } from '../ui/Row.tsx';
 import { Scene } from '../ui/scenes.tsx';
-import { RateCard } from './rating/Rating.tsx';
+import { RateCard, useMayRate } from './rating/Rating.tsx';
+import { NudgeCard } from './today/Nudge.tsx';
 import { useShell } from './shared.ts';
 import { Closing } from './today/Closing.tsx';
 import { MissionRow } from './today/Mission.tsx';
@@ -46,6 +48,9 @@ export interface TodayProps {
   /** null si Conectores está apagado. */
   onExport: ((day: LocalDate) => void) | null;
   onRate: (stars: number) => void;
+  /** La semana de regalo. */
+  onWeek: () => void;
+  onPlus: () => void;
 }
 export interface Evening {
   night: LocalDate;
@@ -53,7 +58,7 @@ export interface Evening {
 }
 
 /** App la monta con `key={today}`: al cambiar el día empieza de cero. */
-export function Today({ today, time, data, style, wilted, scene, onAdd, onDress, onEdit, onMission, onInbox, timer, onTimer, evening: chosen, onEvening, quick, onExport, onRate }: TodayProps) {
+export function Today({ today, time, data, style, wilted, scene, onAdd, onDress, onEdit, onMission, onInbox, timer, onTimer, evening: chosen, onEvening, quick, onExport, onRate, onWeek, onPlus }: TodayProps) {
   const { notify, run } = useShell();
   const { active } = data;
   const [goal, setGoal] = useState(() => (quick ? data.logs.filter((l) => l.local_date === today).length + 1 : 1));
@@ -101,6 +106,12 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
 
   const figure = companion({ activeDays: dates.size, doneToday: logsToday.length, rested: rested || closing === 'closed', wilted });
   const settled = view.phase === 'won' || view.phase === 'clear' || closing === 'closed';
+  const state = seen.use();
+  const due = closing === 'form' ? null
+    : nudgeFor({ today, activeDays: dates.size, doneToday: logsToday.length, settled, closed: closing === 'closed', locked: data.locked }, state);
+  // Una sola tarjeta extra. La de la primera semana es la que cede el lugar a la de calificar.
+  const rate = useMayRate(data.since, dates.size, today) && settled && logsToday.length > 0 && (due === null || due === 'week');
+  const nudge = rate ? null : due;
   const lit = lightsOf(logsToday.length, view.next.length + (now ? 1 : 0) + (row ? 1 : 0), settled);
   const news = data.wardrobe.filter((p) => p.fresh);
   const back = isBack(dates, today);
@@ -292,7 +303,8 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           </ul>
         </section>
       )}
-      {settled && logsToday.length > 0 && <RateCard since={data.since} activeDays={dates.size} today={today} onRate={onRate} />}
+      {nudge && <NudgeCard kind={nudge} today={today} dates={dates} state={state} onWeek={onWeek} onPlus={onPlus} />}
+      {rate && <RateCard today={today} onRate={onRate} />}
       {!closing && view.phase === 'open' && day?.energy != null && !askEnergy && (
         <Button kind="text" onPress={() => setAskEnergy(true)}>{t.energyIs(es.energy[day.energy])}</Button>
       )}

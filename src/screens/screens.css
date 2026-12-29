@@ -2293,3 +2293,49 @@ pre.code {
 .rate-done {
   text-align: center;
 }
+
+/* Tarjeta de Hoy: mañana, la primera semana, el regalo y el año */
+.nudge h2 {
+  font-size: var(--text-head);
+}
+.pots {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pots li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: var(--hairline) dashed var(--line);
+  border-radius: 50%;
+  color: var(--on-accent);
+}
+.pots li[data-on] {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.pots svg {
+  width: 60%;
+  height: 60%;
+}
+.year-peek {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 4px;
+}
+.year-peek i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--line);
+}
+.year-peek i[data-on] {
+  background: var(--accent);
+}
+.year-peek i[data-later] {
+  opacity: .4;
+}

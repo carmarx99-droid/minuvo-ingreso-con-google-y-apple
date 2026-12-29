@@ -1,6 +1,6 @@
 import { APP_NAME } from '../config/brand.ts';
 import { daysBetween, type Capture } from '../domain/index.ts';
-import type { AccessoryId, BuiltId, RecapPlant, RecapSpan, CoachCue, Energy, Level, Measure, PixelKind, PostcardId, QuestId, SeatState, Sound, TabId, Tint } from '../domain/index.ts';
+import type { AnchorId, AccessoryId, BuiltId, RecapPlant, RecapSpan, CoachCue, Energy, Level, Measure, PixelKind, PostcardId, QuestId, SeatState, Sound, TabId, Tint } from '../domain/index.ts';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -143,6 +143,39 @@ export const es = {
         appsLabel: 'Se conecta con',
       },
     },
+  },
+
+  /** La única tarjeta extra de Hoy, después de hacer algo. */
+  nudge: {
+    ask: '¿Y mañana?',
+    askNote: '¿Después de qué harás tus 2 minutos?',
+    anchors: { breakfast: 'Desayunar', lunch: 'Almorzar', home: 'Llegar a casa', dinner: 'Cenar' } satisfies Record<AnchorId, string>,
+    no: 'Después',
+    set: (after: string) => `Mañana, después de ${after.toLowerCase()}`,
+    setNote: 'La app no manda avisos. Tu calendario sí puede recordártelo cada día.',
+    remind: (time: string) => `Poner un aviso diario (${time})`,
+    remindIos: (time: string) => `Si no se abre, pon una alarma en Reloj a las ${time}.`,
+    install: 'Ponerla en la pantalla de inicio',
+    installIos: 'Para tenerla como app: crea tu cuenta en Más (así lo de hoy no se queda en Safari), toca Compartir y «Agregar a Inicio».',
+    done: 'Cerrar',
+    event: (app: string) => `${app}: 2 minutos`,
+    eventNote: 'Con 2 minutos basta.',
+
+    week: 'Tu primera semana',
+    weekNote: (n: number) => `${n} de 7 días con algo hecho. No tienen que ser seguidos.`,
+
+    gift: 'Te ganaste un regalo',
+    giftNote: (n: number) => `Llevas ${n} días con algo hecho. Mira tu semana en un minuto: es de Plus, y esta vez va por la casa.`,
+    giftGo: 'Ver mi semana',
+
+    year: 'Tu año, en colores',
+    yearNote: 'Estos son tus últimos 7 días. Con Plus ves el año entero.',
+    yearDays: (n: number) => `Algo hecho en ${n} de los últimos 7 días`,
+    see: 'Ver Plus',
+
+    /** Al final de la semana de regalo. */
+    after: 'Así se ve con Plus',
+    afterNote: 'Cada semana, ya armada. Y tu año entero, día por día.',
   },
 
   /** Hoy, cuando todavía no hay nada. */

@@ -28,10 +28,14 @@ function Stars({ value, label, onChange }: { value: number | null; label: string
   );
 }
 
-/** Una tarjeta al final de Hoy, después de una semana y con el día ya hecho. Nunca una ventana encima de lo que hace. */
-export function RateCard({ since, activeDays, today, onRate }: { since: LocalDate; activeDays: number; today: LocalDate; onRate: (stars: number) => void }) {
+/** Si hoy toca preguntar. */
+export function useMayRate(since: LocalDate, activeDays: number, today: LocalDate): boolean {
   const mine = rating.use();
-  if (!rating.on || !mayAsk(mine, since, activeDays, today)) return null;
+  return rating.on && mayAsk(mine, since, activeDays, today);
+}
+
+/** Una tarjeta al final de Hoy, después de una semana y con el día ya hecho. Nunca una ventana encima de lo que hace. */
+export function RateCard({ today, onRate }: { today: LocalDate; onRate: (stars: number) => void }) {
   return (
     <section>
       <div className="card rate">

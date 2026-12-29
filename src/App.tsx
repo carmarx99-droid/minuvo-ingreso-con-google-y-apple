@@ -386,7 +386,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
       onAnki={data.active.has('connectors') ? () => push('anki') : null} />,
     postcards: () => <Postcards postcards={data.postcards} onOpen={seePostcard} />,
     recap: () => <Recap today={today} data={data} style={look.style} />,
-    week: () => <Week today={today} data={data} style={look.style} onAdjust={edit} onDone={back} />,
+    week: () => <Week today={today} data={data} style={look.style} onAdjust={edit} onDone={back} onPlus={() => seePlus('week')} />,
     breathe: () => <Breathe onStart={() => goTo('focus')} />,
     routines: () => <Routines today={today} data={data} onEdit={(routine) => setPanel({ kind: 'routine', routine })} onStart={() => goTo('focus')} />,
     greenhouse: () => <Greenhouse today={today} sessions={data.sessions} />,
@@ -457,7 +457,8 @@ export function App({ opened = null }: { opened?: Opened | null }) {
                     onMission={() => setPanel({ kind: 'mission' })} onInbox={inbox} evening={evening} onEvening={setEvening}
                     quick={quick} onExport={data.active.has('connectors') ? (day) => setPanel({ kind: 'export', day }) : null}
                     timer={!data.active.has('timer') ? null : isActive(run) ? 'running' : 'ready'}
-                    onTimer={twoMinutes} onRate={(stars) => setPanel({ kind: 'rate', stars })} />}
+                    onTimer={twoMinutes} onRate={(stars) => setPanel({ kind: 'rate', stars })}
+                    onWeek={() => push('week')} onPlus={() => seePlus('year')} />}
 
           {bar && <TabBar tabs={tabs} current={tab} onChange={goTo} />}
         </OwnWilt>
