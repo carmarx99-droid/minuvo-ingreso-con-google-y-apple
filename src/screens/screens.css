@@ -2516,6 +2516,9 @@ pre.code {
 .ahead-day ul {
   display: grid;
   gap: var(--gap-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .ahead-day li {
   min-width: 0;
@@ -2531,6 +2534,7 @@ pre.code {
   min-height: 48px;
   align-content: center;
   padding: var(--gap-2);
+  border: 0;
   border-radius: 12px;
   background: var(--press);
   color: var(--ink);

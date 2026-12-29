@@ -83,6 +83,8 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Un accesorio nuevo lleva regla, dibujo en `ui/accessories.tsx` y nombre en `es.ts`; su `id` no se renombra. Las animaciones van en CSS y respetan `prefers-reduced-motion`.
 - Una acción visible primero; lo demás, plegado.
 - La energía de Hoy es una batería (`ui/Battery.tsx`), gratis: guarda baja, media o alta como siempre. Al arrastrar, Brote y la lista de abajo ya muestran lo que cabe; se guarda al soltar. Con teclado o lector de pantalla guarda en cada paso y Enter la pliega. En las pruebas, `energia(page, 'Media')`.
+- La pila mueve tareas (`domain/shift.ts`, gratis): lo que no cabe pasa al día más libre de los 4 que siguen, con la marca «viene de hoy», y al subirla ese mismo día vuelve con la fecha que tenía. Se quedan primero las que tienen fecha y luego las más livianas. No se mueven los hábitos, la misión ni las fechas importantes. La energía se guarda con `repo.setEnergy`, nunca con `setDay`.
+- Qué movió vive en `meta.shift` de este teléfono y vale solo ese día; lo que viaja a la cuenta es la fecha nueva de cada tarea. Si la persona cambia la fecha, la hace o la borra, la pila no la toca más. Lo que trae de vuelta queda en `kept` y no se mueve otra vez hoy. El viaje de cada fila es `ui/fly.ts` y respeta `prefers-reduced-motion`.
 - Toda función nueva es un módulo de `domain/modules.ts`, con pestaña y nivel. Se muestra solo con `built: true`, nombre y descripción en `es.ts`.
 - Una pestaña aparece solo si tiene un módulo encendido. Apagar esconde; no borra.
 - Con todo encendido, Hoy muestra sin deslizar la acción, «Hecho», «Solo 2 min» y la misión, con un solo botón principal. Lo mide `modulos.spec.ts`.

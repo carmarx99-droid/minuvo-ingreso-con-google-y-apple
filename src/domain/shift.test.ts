@@ -20,6 +20,10 @@ it('con poca energía queda una cosa en hoy y el resto se reparte en los cuatro 
   expect(plan(seis, 'medium').map((m) => m.id)).toEqual(['d', 'e', 'f']);
   expect(plan(seis, 'high')).toEqual([]);
 });
+it('entre las que no tienen fecha se quedan las más livianas, y las demás pasan', () => {
+  const pesada = { ...task('pesada', null), energy_level: 'high' as const }, liviana = { ...task('liviana', null, 1), energy_level: 'low' as const };
+  expect(plan([pesada, liviana], 'low').map((m) => m.id)).toEqual(['pesada']);
+});
 it('va primero al día más libre', () => {
   const llenas = [task('x', '2026-12-30'), task('y', '2026-12-30'), task('z', '2026-12-31')];
   expect(plan([...seis.slice(0, 3), ...llenas], 'low').map((m) => m.to)).toEqual(['2027-01-01', '2027-01-02']);

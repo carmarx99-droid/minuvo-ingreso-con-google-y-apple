@@ -301,9 +301,10 @@ export const es = {
       title: 'Pasa a otro día',
       note: 'Toca una para dejarla en hoy. Si subes la pila, vuelven solas.',
       from: 'viene de hoy',
-      keep: (title: string) => `Dejar en hoy: ${title}`,
+      /** Para el lector de pantalla, después del nombre. */
+      keep: 'Dejar en hoy',
       more: (n: number) => `y ${n} más`,
-      gone: (n: number) => (n === 1 ? 'Una tarea pasó a otro día' : `${n} tareas pasaron a otros días`),
+      gone: (n: number) => (n === 1 ? 'Una tarea cambió de día' : `${n} tareas cambiaron de día`),
       back: (n: number) => (n === 1 ? 'Una tarea volvió a hoy' : `${n} tareas volvieron a hoy`),
     },
     next: 'También puedes',

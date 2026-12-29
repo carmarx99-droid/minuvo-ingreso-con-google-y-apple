@@ -33,9 +33,10 @@ export function Moved({ today, items, logs, moves, onKeep }: MovedProps) {
                   const item = items.find((i) => i.id === m.id)!;
                   return (
                     <li key={m.id} data-fly={m.id}>
-                      <button type="button" className="ahead-moved" aria-label={t.keep(item.title)} onClick={() => onKeep(item)}>
+                      <button type="button" className="ahead-moved" onClick={() => onKeep(item)}>
                         <span>{item.title}</span>
                         <span className="note">{t.from}</span>
+                        <span className="sr-only">{t.keep}</span>
                       </button>
                     </li>
                   );
