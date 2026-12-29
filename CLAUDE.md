@@ -11,6 +11,8 @@ PWA local-first de hábitos para días con poca energía. React, Vite, TS y Dexi
 - Sin anuncios ni rastreadores. Las fotos del jardín no salen del teléfono.
 - Nunca pedir claves ni datos personales en el chat; el repo es público.
 - Precio, funciones o textos legales: solo con un sí. El robot Publicador sube `main` cuando todo está en verde; nada se fusiona ni se experimenta solo.
+- Función nueva en la app: actualizar también la página de ventas (`web/`), visual y corta, ajustando o reemplazando puntos que ya están, sin bloques largos y con la misma estética.
+- Netlify: app y página se juntan y se publican una sola vez por semana, con un sí. El Publicador queda apagado entre semana.
 - Qué es gratis lo decide `src/domain/access.ts`. Crear salas es Plus; unirse, gratis.
 - Sin librerías de animación, finanzas, biblioteca de libros ni «beta». No editar migraciones aplicadas.
 - Ya hechos, leer la guía antes: Boca abajo, Enfoque en grupo, gestos de la mascota.
