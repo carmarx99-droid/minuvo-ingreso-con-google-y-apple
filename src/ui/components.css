@@ -67,6 +67,38 @@
   flex: none;
 }
 
+/* ---------- Google y Apple ----------
+ * Apple lo dibuja el iPhone (`ProviderButton.tsx`); lo de aquí es lo que se ve debajo o si no llegó. Sus proporciones: el texto al 43 % del alto. */
+.btn[data-brand]:disabled {
+  opacity: .6;
+}
+.btn[data-brand='google'],
+.btn[data-brand='google']:active:not(:disabled) {
+  background: var(--google);
+  color: var(--google-ink);
+  box-shadow: inset 0 0 0 1px var(--google-line);
+}
+.btn[data-brand='google'] img {
+  flex: none;
+}
+.btn[data-brand='apple'],
+.btn[data-brand='apple']:active:not(:disabled) {
+  position: relative;
+  background: var(--apple);
+  color: var(--apple-ink);
+  box-shadow: none;
+  font-size: 1.1875rem;
+}
+.face {
+  display: contents;
+}
+.face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* ---------- Row ---------- */
 .group {
   margin: 0;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { inAppBrowser } from '../../domain/index.ts';
-import { PROVIDER_ICONS, SHOWN, SHOWN_IN_IPHONE, type Provider } from '../../config/providers.ts';
+import { SHOWN, SHOWN_IN_IPHONE, type Provider } from '../../config/providers.ts';
 import { STORE } from '../../config/store.ts';
 import { consent } from '../../data/consent.ts';
 import { login, useLogin, type Login } from '../../data/providers.ts';
@@ -8,6 +8,7 @@ import { es } from '../../i18n/es.ts';
 import { isIos } from '../../pwa.ts';
 import { Button } from '../../ui/Button.tsx';
 import { MailIcon } from '../../ui/icons.tsx';
+import { ProviderButton } from '../../ui/ProviderButton.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { Agree } from '../legal/Agree.tsx';
 
@@ -45,18 +46,13 @@ export function Ways({ onEmail }: { onEmail: () => void }) {
   return (
     <div className="ways">
       {inside && <InApp app={inside} />}
-      {!inside && (STORE && isIos() ? SHOWN_IN_IPHONE : SHOWN).map((p) => {
-        const icon = PROVIDER_ICONS[p];
-        return (
-          <Button key={p} wide disabled={busy} onPress={() => press(p)} {...(icon ? { icon: <img src={icon} alt="" width="20" height="20" /> } : {})}>
-            {busy && p === provider ? t.opening(who) : labelOf(p)}
-          </Button>
-        );
-      })}
+      {!inside && (STORE && isIos() ? SHOWN_IN_IPHONE : SHOWN).map((p) => (
+        <ProviderButton key={p} provider={p} disabled={busy} onPress={() => press(p)}>{busy && p === provider ? t.opening(who) : labelOf(p)}</ProviderButton>
+      ))}
       <Button wide icon={<MailIcon />} disabled={busy} onPress={() => press('email')}>{t.email}</Button>
       {problem && <p className={now.problem === 'off' ? 'notice' : 'field-error'} role="alert">{problem}</p>}
       <Sheet open={asking !== null} title={es.consent.title} onClose={() => setAsking(null)}>
-        {asking && <Agree action={labelOf(asking)} onAgree={() => { setAsking(null); go(asking); }} />}
+        {asking && <Agree action={labelOf(asking)} {...(asking === 'email' ? {} : { provider: asking })} onAgree={() => { setAsking(null); go(asking); }} />}
       </Sheet>
     </div>
   );

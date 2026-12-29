@@ -10,11 +10,5 @@ export const PROVIDERS = ['google', 'apple'] as const;
 export type Provider = (typeof PROVIDERS)[number];
 /** En la app de iPhone, Apple exige su botón si está el de Google. */
 export const SHOWN_IN_IPHONE: readonly Provider[] = ['apple', 'google'];
-/** Los que muestran su botón en la web y en Android. Apple no está porque su cuenta es de pago: al encenderlo en Supabase, agregar 'apple' aquí y compilar. */
+/** Los que muestran su botón en la web y en Android. Apple no está porque su cuenta es de pago: al encenderlo en Supabase, agregar 'apple' aquí y compilar. Fuera del iPhone falta además su logo: ver la guía. */
 export const SHOWN: readonly Provider[] = ['google'];
-
-/**
- * El ícono oficial de cada uno, bajado de su guía de marca y puesto en `public/providers/`.
- * null: el botón va solo con texto. Google lo pide para verificar la marca de la app.
- */
-export const PROVIDER_ICONS: Record<Provider, string | null> = { google: null, apple: null };

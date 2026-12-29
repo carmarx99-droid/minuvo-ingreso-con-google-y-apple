@@ -35,7 +35,7 @@ export async function bolsillo(browser: Browser, sistema: Sistema, { entrada = f
     const promesas: Record<string, string> = {
       App: 'minimizeApp getLaunchUrl removeListener', SplashScreen: 'hide', SystemBars: 'setStyle', Haptics: 'impact vibrate', KeepAwake: 'keepAwake allowSleep',
       LocalNotifications: 'checkPermissions requestPermissions schedule cancel cancelAll checkExactNotificationSetting', Filesystem: 'writeFile', Share: 'share', Browser: 'open close removeListener', InAppReview: 'requestReview',
-      Purchases: 'configure getCustomerInfo getOfferings purchasePackage restorePurchases logIn logOut isAnonymous', ...(android ? { Edges: 'paint' } : { AppleLogin: 'authorize' }),
+      Purchases: 'configure getCustomerInfo getOfferings purchasePackage restorePurchases logIn logOut isAnonymous', ...(android ? { Edges: 'paint' } : { AppleLogin: 'authorize button' }),
     };
     const escuchan = new Set(['App', 'Browser', 'Purchases']);
     Object.assign(globalThis, {

@@ -150,9 +150,16 @@
   min-height: 46px;
 }
 /* Solo los tres de la pantalla: la hoja de la autorización también vive aquí adentro y lleva sus propios colores. */
-.entry .ways > .btn[data-wide]:not(:disabled) {
+.entry .ways > .btn[data-wide]:not(:disabled, [data-brand]) {
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--line);
+}
+/* En iPhone todos van con las medidas del botón de Apple: 44 de alto y el texto al 43 %. */
+.ways:has(> [data-brand='apple']) > .btn[data-wide],
+.entry:has(.ways > [data-brand='apple']) .entry-panel > .btn[data-kind='primary'] {
+  min-height: 44px;
+  padding-block: 4px;
+  font-size: 1.1875rem;
 }
 .ways .notice,
 .ways .field-error {

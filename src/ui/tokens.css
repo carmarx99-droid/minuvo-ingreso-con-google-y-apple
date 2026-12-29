@@ -43,6 +43,12 @@
   --sky-low: #D8DCEB;
   --sky-mid: #FFE2C4;
   --sky-high: #C4E6F6;
+  /* Los colores que piden Google y Apple para sus botones. */
+  --google: #FFFFFF;
+  --google-line: #747775;
+  --google-ink: #1F1F1F;
+  --apple: #000000;
+  --apple-ink: #FFFFFF;
 }
 /* De tono oscuro. */
 [data-tone='dark'],
@@ -54,6 +60,11 @@
   --sky-low: #171A2B;
   --sky-mid: #45302B;
   --sky-high: #123A4E;
+  --google: #131314;
+  --google-line: #8E918F;
+  --google-ink: #E3E3E3;
+  --apple: #FFFFFF;
+  --apple-ink: #000000;
 }
 /* Noche profunda */
 [data-palette='night'],
@@ -99,6 +110,11 @@
     --sky-low: #171A2B;
     --sky-mid: #45302B;
     --sky-high: #123A4E;
+    --google: #131314;
+    --google-line: #8E918F;
+    --google-ink: #E3E3E3;
+    --apple: #FFFFFF;
+    --apple-ink: #000000;
     color-scheme: dark;
     --bg: #10131F;
     --surface: #1B2031;
@@ -140,6 +156,12 @@
   --sky-low: #D8DCEB;
   --sky-mid: #FFE2C4;
   --sky-high: #C4E6F6;
+  /* Los colores que piden Google y Apple para sus botones. */
+  --google: #FFFFFF;
+  --google-line: #747775;
+  --google-ink: #1F1F1F;
+  --apple: #000000;
+  --apple-ink: #FFFFFF;
 }
 [data-palette='morning'] {
   color-scheme: light;

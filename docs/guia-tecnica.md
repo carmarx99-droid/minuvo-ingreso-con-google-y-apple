@@ -128,7 +128,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - PKCE propio (`data/pkce.ts`): el secreto queda en el teléfono, vale 15 minutos y un solo uso. Un código que esta app no pidió se ignora.
 - iPhone instalado: salir de la página abre una ventana que no comparte la sesión, así que se usa `window.open` directo desde el toque; esa ventana guarda la sesión y la app la recoge (`Returned`, `adopt`). No poner nada asíncrono antes de abrirla. El correo con código es el camino que no depende de esto.
 - `takeArrival` lee la dirección antes que `takeLink`: los dos la limpian.
-- Los íconos oficiales van en `public/providers/` y se nombran en `config/providers.ts`; no dibujarlos.
+- Los dos botones son `ui/ProviderButton.tsx`, con los colores que pide cada marca (`--google`, `--apple`), también en la hoja de la autorización. El logo de Google es el oficial (`ui/google.svg`). El de Apple lo dibuja el propio iPhone (`button` en `AppleLogin.swift`) y se pone encima. No guardar aquí los logos que Apple entrega: su licencia no deja repartirlos y el proyecto es público. Si un día Apple se enciende en la web, hay que usar su botón oficial para páginas.
 
 ## Enfoque
 - Las reglas están en `domain/focus.ts` y guardan horas, no contadores: cerrar la app no desajusta el tiempo.

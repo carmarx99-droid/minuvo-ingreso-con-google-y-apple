@@ -94,7 +94,10 @@ export async function browse(url: string, onClosed: () => void = () => undefined
 export const closeBrowser = () => Browser.close().catch(() => undefined); // en Android se cierra sola
 
 /** La hoja de Apple para entrar. Solo existe en iPhone: está en `ios/App/App/AppleLogin.swift`. */
-const AppleLogin = registerPlugin<{ authorize: (options: { nonce: string }) => Promise<{ token: string; code: string }> }>('AppleLogin');
+interface Face { width: number; height: number; radius: number; dark: boolean }
+const AppleLogin = registerPlugin<{ authorize: (options: { nonce: string }) => Promise<{ token: string; code: string }>; button: (face: Face) => Promise<{ image: string }> }>('AppleLogin');
+/** El botón oficial de Apple, dibujado por el iPhone a la medida pedida. */
+export const appleFace = (face: Face) => AppleLogin.button(face).then(({ image }) => image);
 /** `nonce` ya resumido con SHA-256. null: la persona cerró la hoja. */
 export const apple = (nonce: string) => AppleLogin.authorize({ nonce }).catch((e: unknown) => { if (canceled(e)) return null; throw e; });
 

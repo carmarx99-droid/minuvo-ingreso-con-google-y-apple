@@ -252,13 +252,21 @@ test('marcar algo se siente en el dedo, y la copia sale por el menú del teléfo
   expect(Buffer.from(String(archivo!['data']), 'base64').toString()).toContain('"items"');
 });
 
+const CARA = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 test('en iPhone, Apple entra con su propia hoja y una huella de un solo uso', async ({ browser }) => {
-  const page = await bolsillo(browser, 'iphone', { responde: { 'AppleLogin.authorize': { token: 'identidad.de.apple', code: 'codigo' } } });
+  const page = await bolsillo(browser, 'iphone', { responde: { 'AppleLogin.authorize': { token: 'identidad.de.apple', code: 'codigo' }, 'AppleLogin.button': { image: CARA } } });
   await page.route('**/auth/v1/settings', (r) => r.fulfill({ json: { external: { google: true, apple: true, email: true } } }));
   let enviado: Record<string, unknown> = {};
   await page.route('**/auth/v1/token?grant_type=id_token', (r) => { enviado = r.request().postDataJSON() as typeof enviado; return r.fulfill({ status: 400, json: { code: 'bad_jwt', message: 'x' } }); });
   await page.goto('./');
   await irA(page, /^Cuenta/);
+  // El botón de Apple lo dibuja el iPhone, a la medida exacta: negro de día. El de Google lleva su logo.
+  const cara = boton(page, 'Continuar con Apple').locator('img');
+  await expect(cara).toHaveAttribute('src', CARA);
+  await expect.poll(() => cara.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  const medida = (await boton(page, 'Continuar con Apple').boundingBox())!;
+  expect((await pedidos(page, 'AppleLogin', 'button')).at(-1)).toEqual({ width: Math.round(medida.width), height: Math.round(medida.height), radius: expect.any(Number), dark: false });
+  await expect.poll(() => boton(page, 'Continuar con Google').locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   // Apple va de primera y del mismo tamaño que Google.
   const [apple, google] = [(await boton(page, 'Continuar con Apple').boundingBox())!, (await boton(page, 'Continuar con Google').boundingBox())!];
   expect(apple.y).toBeLessThan(google.y);
