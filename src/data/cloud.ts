@@ -157,6 +157,15 @@ export function openCloud({ url, key }: { url: string; key: string }) {
         return fail(error);
       }
     },
+    /** Entra con lo que firmó Apple en su propia hoja del iPhone. */
+    vouch: async (provider: 'apple', token: string, nonce: string): Promise<Account> => {
+      const { data, error } = await auth.signInWithIdToken({ provider, token, nonce });
+      if (error) fail(error);
+      return person(data.user) ?? fail(null);
+    },
+    withApple: async (): Promise<boolean> => (await auth.getUser()).data.user?.identities?.some((i) => i.provider === 'apple') === true,
+    /** La función `store` mira en la tienda lo que compró esta cuenta y lo anota. Con `apple` o al borrar, además corta lo que quede allá. */
+    store: (order: { do: 'check' } | { do: 'forget'; apple?: string }) => ask<{ apple?: boolean }>('functions/v1/store', order),
     /** Entra con lo que trajo el enlace del correo. */
     resume: (tokens: Tokens): Promise<Account> => open(tokens).catch(fail),
     /**

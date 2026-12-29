@@ -1,3 +1,5 @@
+import { STORE } from '../../../config/store.ts';
+import { DEEP } from '../../../data/home.ts';
 import { linkTo } from '../../../domain/index.ts';
 import { es } from '../../../i18n/es.ts';
 import { copyText } from '../../../ui/copyText.ts';
@@ -11,7 +13,7 @@ const KINDS = ['add', 'focus', 'quick2'] as const;
 /** Tocar una fila copia su enlace. */
 export function Shortcuts() {
   const { notify } = useShell();
-  const base = new URL('./', location.href).href;
+  const base = STORE ? `${DEEP}abrir` : new URL('./', location.href).href;
   return (
     <main className="page">
       <section>
@@ -26,7 +28,7 @@ export function Shortcuts() {
       <section>
         <h2 className="quiet-head">{t.siri}</h2>
         <Steps list={t.steps} />
-        <p className="note">{t.safari}</p>
+        {!STORE && <p className="note">{t.safari}</p>}
       </section>
       <section>
         <h2 className="quiet-head">{t.dictate}</h2>

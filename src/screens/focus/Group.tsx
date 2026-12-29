@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { STORE } from '../../config/store.ts';
 import { useAccount } from '../../data/account.ts';
+import { home } from '../../data/home.ts';
 import type { AppData } from '../../data/hooks.ts';
 import { nick, RoomError, type RoomProblem } from '../../data/room.ts';
-import { CODE_LENGTH, isArmed, isOver, isParty, isWithered, liftedOf, linkTo, NICK_MAX, ROOM_MINUTES, roomCode, seatOf, type Room, type Run } from '../../domain/index.ts';
+import { CODE_LENGTH, isArmed, isOver, isParty, isWithered, liftedOf, linkTo, PLANTS, ROOM_MINUTES, roomCode, seatOf, type Room, type Run } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
+import { inApp } from '../../native/index.ts';
 import { useAwake } from '../../session/awake.ts';
 import { isActive, session, useRun } from '../../session/engine.ts';
 import { useSensor } from '../../session/facedown.ts';
@@ -37,19 +40,17 @@ function Enter({ invited, plus, onPlan, onAccount }: { invited: string; plus: bo
   const { user } = useAccount();
   const canOpen = plus && user !== null;
   const joinFirst = invited !== '' || !canOpen;
-  const [name, setName] = useState(nick.get());
+  const [name, setName] = useState(() => nick.get() || PLANTS[Math.floor(Math.random() * PLANTS.length)]!);
   const [minutes, setMinutes] = useState<number>(25);
   const [code, setCode] = useState(invited);
-  const [wrong, setWrong] = useState<'name' | 'code' | null>(null);
+  const [wrong, setWrong] = useState<'code' | null>(null);
   const [problem, setProblem] = useState<RoomProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const go = (work: (name: string) => Promise<void>) => {
-    const clean = name.trim();
-    if (!clean) return setWrong('name');
-    nick.set(clean);
+    nick.set(name);
     setBusy(true);
     setProblem(null);
-    work(clean).catch((e: unknown) => { setProblem(e instanceof RoomError ? e.problem : 'offline'); setBusy(false); });
+    work(name).catch((e: unknown) => { setProblem(e instanceof RoomError ? e.problem : 'offline'); setBusy(false); });
   };
   const join = (
     <section key="join">
@@ -81,7 +82,7 @@ function Enter({ invited, plus, onPlan, onAccount }: { invited: string; plus: bo
     <main className="page">
       <section className="form">
         <p className="note">{t.intro}</p>
-        <Field label={t.name} hint={t.nameHint} value={name} maxLength={NICK_MAX} onChange={(v) => { setName(v); setWrong(null); }} {...(wrong === 'name' ? { error: t.noName } : {})} />
+        <Names value={name} onChange={setName} />
         {problem && <p className="field-error" role="alert">{t.problems[problem]}</p>}
       </section>
       {joinFirst ? [join, create] : [create, join]}
@@ -90,8 +91,28 @@ function Enter({ invited, plus, onPlan, onAccount }: { invited: string; plus: bo
   );
 }
 
+const SHOWN = 6;
+/** Seis plantas a la vista, con la elegida siempre entre ellas. «Ver otras» trae las siguientes. */
+function Names({ value, onChange }: { value: string; onChange: (name: string) => void }) {
+  const [from, setFrom] = useState(() => Math.floor(Math.max(0, PLANTS.findIndex((p) => p === value)) / SHOWN) * SHOWN);
+  return (
+    <div className="room-names">
+      <h2 className="field-name">{t.name}</h2>
+      <div className="chips" role="group" aria-label={t.name}>
+        {PLANTS.slice(from, from + SHOWN).map((p) => <button key={p} type="button" className="chip" aria-pressed={p === value} onClick={() => onChange(p)}>{p}</button>)}
+        <Button kind="text" onPress={() => { const next = (from + SHOWN) % PLANTS.length; setFrom(next); onChange(PLANTS[next]!); }}>{t.otherNames}</Button>
+      </div>
+      <p className="note">{t.nameHint}</p>
+    </div>
+  );
+}
+
 const share = async (code: string): Promise<'shared' | boolean> => {
-  const url = linkTo.group(new URL('./', location.href).href, code);
+  const url = linkTo.group(home(), code);
+  if (STORE) {
+    if ((await inApp((phone) => phone.shareText(t.shareText(code), url)).catch(() => undefined)) !== undefined) return 'shared';
+    return copyText(`${t.shareText(code)}\n${url}`);
+  }
   if (typeof navigator.share === 'function') {
     try {
       await navigator.share({ text: t.shareText(code), url });

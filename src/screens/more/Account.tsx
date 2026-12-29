@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
+import { STORE } from '../../config/store.ts';
 import { account, useAccount } from '../../data/account.ts';
+import { appleAsks } from '../../data/providers.ts';
 import type { Problem } from '../../data/cloud.ts';
 import { consent } from '../../data/consent.ts';
 import { es } from '../../i18n/es.ts';
+import { tienda } from '../../i18n/tienda.ts';
+import { inApp } from '../../native/index.ts';
+import { isIos } from '../../pwa.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Check } from '../../ui/Check.tsx';
 import { CloudIcon, MailIcon, SaveIcon, ShieldIcon } from '../../ui/icons.tsx';
@@ -59,9 +64,28 @@ function Outside({ owner, asked }: { owner: string | null; asked: boolean }) {
         <section>
           <p className="note">{t.privacy}</p>
           <LegalLinks />
+          {STORE && <Wipe />}
         </section>
       )}
     </main>
+  );
+}
+
+/** Sin cuenta, lo único guardado está aquí: también se puede borrar todo. */
+function Wipe() {
+  const [open, setOpen] = useState(false);
+  const task = useTask();
+  return (
+    <>
+      <div className="actions"><Button kind="danger" onPress={() => setOpen(true)}>{tienda.remove.phone}</Button></div>
+      <Sheet open={open} title={tienda.remove.phone} onClose={() => setOpen(false)}>
+        <div className="form">
+          <p>{tienda.remove.phoneNote}</p>
+          <Button wide kind="danger" disabled={task.busy} onPress={() => task.go(account.wipe)}>{tienda.remove.phoneYes}</Button>
+          {task.error && <p className="field-error" role="alert">{task.error}</p>}
+        </div>
+      </Sheet>
+    </>
   );
 }
 
@@ -104,8 +128,16 @@ function Inside({ live, onBackup }: { live: Live; onBackup: () => void }) {
   const { user, busy, problem, pending, syncedAt } = live;
   const now = Math.max(useClock(), syncedAt ? Date.parse(syncedAt) : 0);
   const [asking, setAsking] = useState<'leave' | 'remove' | null>(null);
+  const [all, setAll] = useState(true);
   const task = useTask();
   const close = () => setAsking(null);
+  const remove = () => task.go(async () => {
+    // Apple exige cortar también el permiso que dio al entrar, y para eso pide confirmar otra vez. Si la cierra, no se borra nada.
+    const said = STORE && isIos() && (await account.withApple()) ? await inApp(async (phone) => phone.apple(await appleAsks())) : undefined;
+    if (said === null) return;
+    await account.remove(all, said?.code);
+    if (!all) notify(t.removed);
+  });
   const quiet = problem === 'offline' ? t.quiet.offline : problem ? t.quiet.server : null;
   const status = busy ? t.busy : quiet ?? (pending.waiting ? t.waiting(pending.waiting) : t.ok);
   return (
@@ -142,8 +174,9 @@ function Inside({ live, onBackup }: { live: Live; onBackup: () => void }) {
       <Sheet open={asking === 'remove'} title={t.remove} onClose={close}>
         <div className="form">
           <p>{t.removeNote}</p>
-          <p className="note">{t.removeKeep}</p>
-          <Button wide kind="danger" disabled={task.busy} onPress={() => task.go(async () => { await account.remove(); notify(t.removed); })}>{t.removeYes}</Button>
+          {STORE && <p className="notice">{tienda.remove.store}</p>}
+          <div className="checks"><Check checked={all} onChange={setAll}>{t.removeAll} <span className="note">{t.removeKeep}</span></Check></div>
+          <Button wide kind="danger" disabled={task.busy} onPress={remove}>{t.removeYes}</Button>
           {task.error && <p className="field-error" role="alert">{task.error}</p>}
         </div>
       </Sheet>

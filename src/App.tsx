@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { STORE } from './config/store.ts';
 import { account, useAccount } from './data/account.ts';
 import { factsOf, useAppData, useNow, type AnyPath, type AnyRoutine } from './data/hooks.ts';
 import { useLogin } from './data/providers.ts';
@@ -11,7 +12,7 @@ import {
 } from './domain/index.ts';
 import { es, longDate } from './i18n/es.ts';
 import { APP_NAME } from './config/brand.ts';
-import { stayHere, type Opened } from './link.ts';
+import { onLink, stayHere, type Opened } from './link.ts';
 import { Away } from './screens/Away.tsx';
 import { Entry } from './screens/entry/Entry.tsx';
 import { entrySaved, firstStage, type EntryStage } from './screens/entry/stage.ts';
@@ -34,6 +35,8 @@ import { ItemEditor } from './screens/ItemEditor.tsx';
 import { Agree } from './screens/legal/Agree.tsx';
 import { LinkIn } from './screens/legal/LinkIn.tsx';
 import { LevelPicker } from './screens/LevelPicker.tsx';
+import { Alerts } from './screens/more/Alerts.tsx';
+import { tienda } from './i18n/tienda.ts';
 import { Account } from './screens/more/Account.tsx';
 import { Backup } from './screens/more/Backup.tsx';
 import { Calendar, DateEditor } from './screens/more/Calendar.tsx';
@@ -79,7 +82,7 @@ import { OwnLook, OwnWilt } from './ui/ownLook.ts';
 import { Toast, type Notice } from './ui/Toast.tsx';
 
 /** Solo lo descarga quien administra. */
-const Admin = lazy(() => import('./screens/more/admin/Admin.tsx'));
+const Admin = typeof __STORE__ !== 'undefined' && __STORE__ ? () => null : lazy(() => import('./screens/more/admin/Admin.tsx'));
 
 const ICONS: Record<TabId, React.ReactNode> = { today: <SunIcon />, focus: <TimerIcon />, grow: <SproutIcon />, progress: <ChartIcon />, more: <DotsIcon /> };
 
@@ -197,6 +200,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   // Al abrir o cerrar una pantalla, el foco va a su título.
   const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => (STORE ? onLink(setLink) : undefined), []);
   const lastPage = useRef(page);
   useEffect(() => {
     if (lastPage.current !== page) title.current?.focus();
@@ -394,7 +398,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     calendar: es.calendar.title, goals: es.goals.title, goal: goal?.name ?? '', weekly: es.weekly.title,
     modules: es.more.one, plan: es.plan.title, look: es.look.title, account: es.account.title, backup: es.backup.title, status: es.look.status,
     connectors: es.connectors.title, feed: es.connectors.feed.title, shortcuts: es.connectors.shortcuts.title, markdown: es.connectors.markdown.title,
-    anki: es.connectors.anki.title, webhook: es.connectors.webhook.title, admin: es.admin.title,
+    anki: es.connectors.anki.title, webhook: es.connectors.webhook.title, admin: es.admin.title, alerts: STORE ? tienda.alerts.title : '',
   };
   const pages: Record<Page, () => React.ReactNode> = {
     path: () => path && <PathPage path={path} data={data} today={today} onEdit={() => setPanel({ kind: 'path', path })}
@@ -420,6 +424,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     account: () => <Account onBackup={() => push('backup')} />,
     backup: () => <Backup data={data} onImported={() => goTo('today')} />,
     status: () => <Status />,
+    alerts: () => STORE && <Alerts />,
     connectors: () => <Connectors data={data} onPage={push} />,
     feed: () => <Feed data={data} onAccount={() => push('account')} />,
     shortcuts: () => <Shortcuts />,
@@ -540,8 +545,8 @@ export function App({ opened = null }: { opened?: Opened | null }) {
         <Sheet open={panel?.kind === 'export'} title={es.connectors.markdown.export} onClose={close}>
           {panel?.kind === 'export' && <ExportButtons doc={dayDocument(data, panel.day)} notion={data.connectors.links.notion === 'on'} />}
         </Sheet>
-        <Sheet open={panel?.kind === 'paid'} title={es.paid.title} onClose={close}>
-          {panel?.kind === 'paid' && (
+        <Sheet open={!STORE && panel?.kind === 'paid'} title={es.paid.title} onClose={close}>
+          {!STORE && panel?.kind === 'paid' && (
             <>
               <p>{user ? es.paid.noteIn(user.email) : es.paid.note}</p>
               <p className="note">{es.paid.back}</p>
@@ -551,8 +556,8 @@ export function App({ opened = null }: { opened?: Opened | null }) {
             </>
           )}
         </Sheet>
-        <Sheet open={panel?.kind === 'away'} title={es.links.awayTitle} onClose={() => { setLink(null); close(); }}>
-          {panel?.kind === 'away' && link && (
+        <Sheet open={!STORE && panel?.kind === 'away'} title={es.links.awayTitle} onClose={() => { setLink(null); close(); }}>
+          {!STORE && panel?.kind === 'away' && link && (
             <Away link={link.link} onAccount={() => {
               if (entry === 'off') { // en la entrada ya están las formas de entrar
                 goTo('more');

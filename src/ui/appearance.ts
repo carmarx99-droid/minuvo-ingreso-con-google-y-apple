@@ -1,5 +1,7 @@
 import { STORAGE_PREFIX } from '../config/brand.ts';
+import { STORE } from '../config/store.ts';
 import { paletteOf, readAmbient, readScene, toneOf, type Ambient, type LocalTime, type Scene, type Style } from '../domain/index.ts';
+import { hint } from '../native/index.ts';
 
 export interface Appearance {
   ambient: Ambient;
@@ -23,7 +25,9 @@ const hhmm = (): LocalTime => {
 export function applyAppearance({ ambient, readable }: Pick<Appearance, 'ambient' | 'readable'>, time: LocalTime = hhmm(), root: HTMLElement = document.documentElement): void {
   const palette = paletteOf(ambient, time);
   root.dataset.palette = palette;
-  root.dataset.tone = toneOf(palette);
+  const tone = toneOf(palette);
+  if (STORE && root.dataset.tone !== tone) hint((phone) => phone.bars(tone));
+  root.dataset.tone = tone;
   root.toggleAttribute('data-readable', readable);
 }
 

@@ -1,14 +1,17 @@
 import { hasCloud, useAccount } from '../../data/account.ts';
 import { APP_NAME } from '../../config/brand.ts';
+import { STORE } from '../../config/store.ts';
 import type { AppData } from '../../data/hooks.ts';
 import { rating } from '../../data/rating.ts';
 import { repo } from '../../data/store.ts';
 import { BUILT, daysBetween, hadLife, levelOf, LEVELS, localDateOf, reviewWeek, upcoming, type LocalDate, type ModulePrefs } from '../../domain/index.ts';
 import { es, plainDate } from '../../i18n/es.ts';
+import { tienda } from '../../i18n/tienda.ts';
+import { hint } from '../../native/index.ts';
 import type { ConnectorPage } from './connectors/Connectors.tsx';
 import type { Appearance } from '../../ui/appearance.ts';
 import { Brote } from '../../ui/Brote.tsx';
-import { CalendarIcon, CloudIcon, GoalIcon, InboxIcon, InfoIcon, ListIcon, LookIcon, PiecesIcon, PlugIcon, ReviewIcon, SaveIcon, ShieldIcon, StarIcon } from '../../ui/icons.tsx';
+import { CalendarIcon, CloudIcon, GoalIcon, InboxIcon, InfoIcon, ListIcon, LookIcon, PiecesIcon, PlugIcon, ReviewIcon, SaveIcon, ShieldIcon, StarIcon, TimerIcon } from '../../ui/icons.tsx';
 import { Row } from '../../ui/Row.tsx';
 import { Segments } from '../../ui/Segments.tsx';
 import { LegalLinks } from '../legal/LegalLinks.tsx';
@@ -21,7 +24,7 @@ const OPTIONS = LEVELS.map((level) => [level, t.levels[level]] as const);
 /** Desde cuántos días antes se anuncia una fecha en su fila. */
 const SOON = 30;
 
-export type MorePage = 'browse' | 'calendar' | 'goals' | 'goal' | 'weekly' | 'modules' | 'plan' | 'look' | 'account' | 'backup' | 'status' | 'admin' | ConnectorPage;
+export type MorePage = 'browse' | 'calendar' | 'goals' | 'goal' | 'weekly' | 'modules' | 'plan' | 'look' | 'account' | 'backup' | 'status' | 'admin' | 'alerts' | ConnectorPage;
 export interface MoreProps {
   today: LocalDate;
   timeZone: string;
@@ -92,11 +95,12 @@ export function More({ today, timeZone, data, look, onPage, onInbox, onDress, on
           {hasCloud && <Row icon={<CloudIcon />} title={es.account.title} value={accountState(account)} onOpen={() => onPage('account')} />}
           {!data.plus ? <Row icon={<PlugIcon />} title={es.connectors.title} value={es.plan.title} onOpen={() => onPage('plan')} />
             : active.has('connectors') && <Row icon={<PlugIcon />} title={es.connectors.title} {...(connected ? { value: es.connectors.active(connected) } : {})} onOpen={() => onPage('connectors')} />}
+          {STORE && <Row icon={<TimerIcon />} title={tienda.alerts.title} note={tienda.alerts.row} onOpen={() => onPage('alerts')} />}
           <Row icon={<SaveIcon />} title={es.backup.title}
             value={data.backupAt ? es.backup.ago(daysBetween(localDateOf(data.backupAt, timeZone), today)) : es.backup.never} onOpen={() => onPage('backup')} />
-          {rating.on && <Row icon={<StarIcon />} title={es.rating.row(APP_NAME)} {...(rated !== null ? { value: es.rating.stars(rated) } : {})} onOpen={onRate} />}
+          {STORE ? <Row icon={<StarIcon />} title={es.rating.row(APP_NAME)} onOpen={() => hint((phone) => phone.rate())} /> : rating.on && <Row icon={<StarIcon />} title={es.rating.row(APP_NAME)} {...(rated !== null ? { value: es.rating.stars(rated) } : {})} onOpen={onRate} />}
           <Row icon={<InfoIcon />} title={es.look.status} onOpen={() => onPage('status')} />
-          {account.admin && <Row icon={<ShieldIcon />} title={es.admin.title} onOpen={() => onPage('admin')} />}
+          {!STORE && account.admin && <Row icon={<ShieldIcon />} title={es.admin.title} onOpen={() => onPage('admin')} />}
         </ul>
         <LegalLinks />
       </section>

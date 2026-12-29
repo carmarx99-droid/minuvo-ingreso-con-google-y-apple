@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { inAppBrowser } from '../../domain/index.ts';
-import { PROVIDER_ICONS, SHOWN, type Provider } from '../../config/providers.ts';
+import { PROVIDER_ICONS, SHOWN, SHOWN_IN_IPHONE, type Provider } from '../../config/providers.ts';
+import { STORE } from '../../config/store.ts';
 import { consent } from '../../data/consent.ts';
 import { login, useLogin, type Login } from '../../data/providers.ts';
 import { es } from '../../i18n/es.ts';
+import { isIos } from '../../pwa.ts';
 import { Button } from '../../ui/Button.tsx';
 import { MailIcon } from '../../ui/icons.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -20,7 +22,7 @@ export function Ways({ onEmail }: { onEmail: () => void }) {
   const now = useLogin();
   const [asking, setAsking] = useState<Way | null>(null);
   /** Google no deja entrar desde el navegador de una red social: se dice y queda el correo. */
-  const [inside] = useState(() => inAppBrowser(navigator.userAgent));
+  const [inside] = useState(() => (STORE ? null : inAppBrowser(navigator.userAgent)));
   useEffect(() => login.prepare(), []);
   const { step, provider } = now;
   const who = provider ? t[provider] : '';
@@ -43,7 +45,7 @@ export function Ways({ onEmail }: { onEmail: () => void }) {
   return (
     <div className="ways">
       {inside && <InApp app={inside} />}
-      {!inside && SHOWN.map((p) => {
+      {!inside && (STORE && isIos() ? SHOWN_IN_IPHONE : SHOWN).map((p) => {
         const icon = PROVIDER_ICONS[p];
         return (
           <Button key={p} wide disabled={busy} onPress={() => press(p)} {...(icon ? { icon: <img src={icon} alt="" width="20" height="20" /> } : {})}>

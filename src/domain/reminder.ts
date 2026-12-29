@@ -6,6 +6,18 @@ export const ANCHORS = { breakfast: '07:00', lunch: '13:00', home: '18:30', dinn
 export type AnchorId = keyof typeof ANCHORS;
 export const isAnchor = (v: unknown): v is AnchorId => typeof v === 'string' && Object.hasOwn(ANCHORS, v);
 
+/** Los avisos que la persona encendió en la app de las tiendas. */
+export interface Alerts {
+  /** Después de qué, cada día. */
+  daily: AnchorId | null;
+  /** Al terminar una sesión con la app cerrada. */
+  timer: boolean;
+}
+export function readAlerts(raw: unknown): Alerts {
+  const a = (typeof raw === 'object' && raw !== null ? raw : {}) as Partial<Record<keyof Alerts, unknown>>;
+  return { daily: isAnchor(a.daily) ? a.daily : null, timer: a.timer === true };
+}
+
 const stamp = (day: LocalDate, time: string) => `${day.replaceAll('-', '')}T${time.replace(':', '')}00`;
 
 /** Google Calendar abre el evento ya armado, repetido cada día desde mañana. La hora es la del teléfono. */

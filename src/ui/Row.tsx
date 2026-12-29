@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { STORE } from '../config/store.ts';
+import { hint } from '../native/index.ts';
 import { CheckIcon } from './icons.tsx';
 
 export interface RowProps {
@@ -43,7 +45,10 @@ export function Row({ title, note, check, onOpen, figure, icon, value, action, f
           className="row-check"
           aria-checked={check.checked}
           aria-label={title}
-          onClick={() => check.onChange(!check.checked)}
+          onClick={() => {
+            if (STORE && !check.checked) hint((phone) => phone.tap());
+            check.onChange(!check.checked);
+          }}
         >
           <i data-fresh={check.fresh || undefined}>
             <CheckIcon />

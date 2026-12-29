@@ -30,6 +30,14 @@ export function readPlan(raw: unknown): Plan | null {
 export const isOpen = (plan: Plan | null, now: Instant): boolean =>
   plan !== null && plan.state !== 'revoked' && (plan.valid_until === null || plan.valid_until > now);
 
+/** Entre lo que dice la cuenta y lo que dice la tienda de este teléfono, vale lo que dure más. */
+export function bestPlan(a: Plan | null, b: Plan | null, now: Instant): Plan | null {
+  if (!a || !b) return a ?? b;
+  if (isOpen(a, now) !== isOpen(b, now)) return isOpen(a, now) ? a : b;
+  if (a.valid_until === null || b.valid_until === null) return a.valid_until === null ? a : b;
+  return b.valid_until > a.valid_until ? b : a;
+}
+
 /** Lo que el servidor solo da con una compra: la semana de regalo no lo abre. Crear salas tampoco, y lo decide `plus`. */
 export const NOT_IN_GIFT: ReadonlySet<ModuleId> = new Set(['connectors']);
 

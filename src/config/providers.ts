@@ -8,7 +8,9 @@
  */
 export const PROVIDERS = ['google', 'apple'] as const;
 export type Provider = (typeof PROVIDERS)[number];
-/** Los que muestran su botón. Apple no está porque su cuenta es de pago: al encenderlo en Supabase, agregar 'apple' aquí y compilar. */
+/** En la app de iPhone, Apple exige su botón si está el de Google. */
+export const SHOWN_IN_IPHONE: readonly Provider[] = ['apple', 'google'];
+/** Los que muestran su botón en la web y en Android. Apple no está porque su cuenta es de pago: al encenderlo en Supabase, agregar 'apple' aquí y compilar. */
 export const SHOWN: readonly Provider[] = ['google'];
 
 /**

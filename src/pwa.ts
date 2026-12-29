@@ -1,4 +1,5 @@
 import { registerSW } from 'virtual:pwa-register';
+import { STORE } from './config/store.ts';
 
 interface InstallPrompt extends Event {
   prompt: () => Promise<unknown>;
@@ -7,6 +8,7 @@ let pending: InstallPrompt | null = null;
 
 /** Se llama una vez al arrancar: el aviso de instalación puede llegar antes que la interfaz. */
 export function startPwa(): void {
+  if (STORE) return; // en la app de las tiendas, las versiones las trae la tienda
   // Cuándo entra una versión nueva lo decide `keepFresh`; nunca a mitad de una edición.
   registerSW({ onRegisterError: () => undefined });
   addEventListener('beforeinstallprompt', (e) => {
@@ -16,10 +18,11 @@ export function startPwa(): void {
   addEventListener('appinstalled', () => { pending = null; });
 }
 
-/** Solo iPhone y iPad tienen esta propiedad. */
-export const isIos = (): boolean => (navigator as Navigator & { standalone?: boolean }).standalone !== undefined;
+/** Solo iPhone y iPad tienen esta propiedad. En la app de las tiendas lo dice el puente con el teléfono. */
+export const isIos = (): boolean => (STORE ? Boolean((globalThis as { webkit?: { messageHandlers?: { bridge?: unknown } } }).webkit?.messageHandlers?.bridge) : (navigator as Navigator & { standalone?: boolean }).standalone !== undefined);
 
 export function installMode(): 'installed' | 'prompt' | 'ios' | 'none' {
+  if (STORE) return 'installed';
   const { standalone } = navigator as Navigator & { standalone?: boolean };
   if (matchMedia('(display-mode: standalone)').matches || standalone) return 'installed';
   if (pending) return 'prompt';
@@ -40,6 +43,7 @@ const installed = (worker: ServiceWorker | null | undefined) => new Promise<void
   worker.addEventListener('statechange', () => done(), { once: true });
 });
 export async function appStatus(): Promise<AppStatus> {
+  if (STORE) return { version: __BUILD__, installed: true, offline: true, kept: true, update: false };
   const worker = await navigator.serviceWorker?.getRegistration().catch(() => undefined);
   await worker?.update().catch(() => undefined); // sin internet, sigue con lo que hay
   await installed(worker?.installing);
@@ -64,6 +68,7 @@ const WRITING = 'dialog[open], textarea, select, input:not([type="checkbox"], [t
  * y no hay nada a medias; si no, queda lista para la próxima vez que vuelva.
  */
 export function keepFresh(busy: () => boolean, atStart: boolean): void {
+  if (STORE) return;
   const workers = navigator.serviceWorker as ServiceWorkerContainer | undefined;
   if (!workers) return;
   let touched = false, left = 0, changed = false, asked = false;

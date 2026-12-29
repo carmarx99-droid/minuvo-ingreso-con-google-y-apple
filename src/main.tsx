@@ -1,13 +1,16 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { STORE } from './config/store.ts';
 import { account } from './data/account.ts';
-import { takeArrival } from './data/providers.ts';
+import { arriveInApp, takeArrival } from './data/providers.ts';
 import { es } from './i18n/es.ts';
-import { takeLink, takeLinked } from './link.ts';
+import { arriveLink, takeLink, takeLinked } from './link.ts';
+import { hint } from './native/index.ts';
 import { keepFresh, startPwa } from './pwa.ts';
 import { Returned } from './screens/entry/Returned.tsx';
 import { FailureBoundary } from './screens/Failure.tsx';
+import { shop } from './data/shop.ts';
 import { seat } from './data/room.ts';
 import { currentRun, isActive, startSessions } from './session/engine.ts';
 import { startRooms } from './session/room.ts';
@@ -24,6 +27,18 @@ import './screens/entry/entry.css';
 applyAppearance(loadAppearance());
 startPwa();
 keepTouch();
+/** El botón de volver de Android: cierra la hoja, después la pantalla, y al final deja la app abierta por detrás. */
+const goBack = () => {
+  const sheet = [...document.querySelectorAll('dialog[open]')].at(-1);
+  const depth = (history.state as { depth?: number } | null)?.depth ?? 0;
+  if (sheet) sheet.dispatchEvent(new Event('cancel', { cancelable: true }));
+  else if (depth > 0) history.back();
+  return Boolean(sheet) || depth > 0;
+};
+if (STORE) {
+  hint((phone) => phone.start({ onBack: goBack, onUrl: (url) => { if (!arriveInApp(url)) arriveLink(url); } }));
+  shop.start();
+}
 const linked = takeLinked();
 const arrival = takeArrival(); // antes que el enlace: los dos leen la dirección y la limpian
 const opened = takeLink();

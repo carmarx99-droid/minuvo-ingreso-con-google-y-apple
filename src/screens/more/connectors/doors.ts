@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { STORE } from '../../../config/store.ts';
 import { account, useAccount } from '../../../data/account.ts';
 import type { LinkKind } from '../../../data/cloud.ts';
 import type { Links } from '../../../data/connectors.ts';
 import { es } from '../../../i18n/es.ts';
+import { hint } from '../../../native/index.ts';
 import { useShell } from '../../shared.ts';
 
 type Doors = Partial<Record<LinkKind, string>>;
@@ -67,7 +69,10 @@ export function useDoors(links: Links) {
   const enter = (kind: LinkKind) => {
     const to = doors?.[kind];
     if (!to) return;
-    if (open(to, '_blank')) setWaiting(kind);
+    if (STORE) {
+      hint((phone) => phone.browse(to));
+      setWaiting(kind);
+    } else if (open(to, '_blank')) setWaiting(kind);
     else location.assign(to); // no dejó abrir otra ventana: va en esta, y vuelve igual
     load(); // la que se usó ya no sirve
   };

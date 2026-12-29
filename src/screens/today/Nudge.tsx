@@ -1,10 +1,14 @@
 import { APP_DOMAIN, APP_NAME } from '../../config/brand.ts';
+import { STORE } from '../../config/store.ts';
+import { alerts } from '../../data/alerts.ts';
 import { seen } from '../../data/nudge.ts';
 import { addDays, ANCHORS, giftOpen, googleReminder, icsFile, type AnchorId, type LocalDate, type Nudge, type Seen } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
+import { tienda } from '../../i18n/tienda.ts';
 import { install, installMode, isIos } from '../../pwa.ts';
 import { Button } from '../../ui/Button.tsx';
 import { SproutIcon } from '../../ui/icons.tsx';
+import { useShell } from '../shared.ts';
 
 const t = es.nudge;
 
@@ -82,6 +86,7 @@ function Tomorrow({ today, anchor }: { today: LocalDate; anchor: AnchorId | null
         <Button kind="text" onPress={close}>{t.no}</Button>
       </section>
     );
+  if (STORE) return <Remind anchor={anchor} onClose={close} />;
   const ios = isIos();
   const to = ios ? `https://${APP_DOMAIN}/${icsFile(anchor)}`
     : googleReminder(anchor, today, t.event(APP_NAME), `${t.eventNote} ${location.origin}${location.pathname}`);
@@ -94,6 +99,21 @@ function Tomorrow({ today, anchor }: { today: LocalDate; anchor: AnchorId | null
       {mode === 'prompt' && <Button wide onPress={() => { void install(); }}>{t.install}</Button>}
       {mode === 'ios' && <p className="note">{t.installIos}</p>}
       <Button kind="text" onPress={close}>{t.done}</Button>
+    </section>
+  );
+}
+
+/** En la app de las tiendas el aviso lo pone el propio teléfono. */
+function Remind({ anchor, onClose }: { anchor: AnchorId; onClose: () => void }) {
+  const { notify, run } = useShell();
+  const { daily } = alerts.use();
+  const w = tienda.alerts;
+  return (
+    <section className="card nudge" aria-label={t.set(t.anchors[anchor])}>
+      <h2>{t.set(t.anchors[anchor])}</h2>
+      <p>{daily ? w.active(ANCHORS[daily]) : w.card}</p>
+      {!daily && <Button kind="primary" wide onPress={() => run(async () => { notify((await alerts.daily(anchor)) ? w.on : w.denied); })}>{w.set(ANCHORS[anchor])}</Button>}
+      <Button kind="text" onPress={onClose}>{t.done}</Button>
     </section>
   );
 }

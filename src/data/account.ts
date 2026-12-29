@@ -2,8 +2,10 @@ import { liveQuery } from 'dexie';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useSyncExternalStore } from 'react';
 import { STORAGE_PREFIX } from '../config/brand.ts';
-import { isOpen, readPlan, type Instant } from '../domain/index.ts';
+import { STORE } from '../config/store.ts';
+import { bestPlan, isOpen, readPlan, type Instant } from '../domain/index.ts';
 import { LEGAL_VERSION } from '../legal/version.ts';
+import { hint } from '../native/index.ts';
 import type { Cloud, LinkKind, Problem, Relayed, Tokens } from './cloud.ts';
 import { connectors, type Note } from './connectors.ts';
 import { consent } from './consent.ts';
@@ -11,6 +13,7 @@ import { home } from './home.ts';
 import { phoneStore } from './phone.ts';
 import { CLOUD, savedUser } from './session.ts';
 import { clock, db, repo } from './store.ts';
+import { shop } from './shop.ts';
 import { createSync, type Account, type Sync } from './sync.ts';
 
 export interface AccountState {
@@ -106,6 +109,8 @@ async function work(how?: 'add' | 'replace'): Promise<void> {
     await sync.share();
     await sync.run();
     synced.set(clock.now());
+    // Lo comprado en este teléfono pasa a su cuenta: así también abre lo que necesita el servidor.
+    if (STORE && owned !== user.id && (await shop.belong(user.id))) await cloud.store({ do: 'check' }).then(() => { owned = user.id; }, () => undefined);
     await refreshPlan();
     if (known !== user.id) await refreshConnectors().then(() => { known = user.id; }, () => undefined);
   });
@@ -113,12 +118,19 @@ async function work(how?: 'add' | 'replace'): Promise<void> {
 }
 /** Una vez por visita y al abrir Conectores: lo que se enciende en otro teléfono vale también aquí. */
 let known: string | null = null;
+/** De quién ya se sabe, en esta visita, lo que compró en la tienda. */
+let owned: string | null = null;
 async function refreshConnectors(): Promise<void> {
   await connectors.refresh((await open()).cloud);
 }
 /** Lleva los cambios a los calendarios conectados. */
 function carry(): void {
   void open().then(({ cloud }) => alone(async () => { if (state.user && state.owner?.id === state.user.id) await connectors.carry(cloud); }, 'links')).catch(() => undefined);
+}
+/** Lo que tiene abierto, venga de su cuenta o de la tienda de este teléfono. */
+async function planHere() {
+  const [mine, bought] = await db.meta.bulkGet(['plan', 'store_plan']);
+  return bestPlan(readPlan(mine?.value), STORE ? readPlan(bought?.value) : null, clock.now());
 }
 /** Pregunta por el plan. Si no se puede, vale el último que se supo: Plus sigue abierto sin internet. */
 async function refreshPlan(): Promise<void> {
@@ -205,6 +217,17 @@ async function admit(user: Account): Promise<boolean> {
   return joined && !state.problem;
 }
 
+/** Deja el teléfono como recién instalado. */
+async function clean(sync: Sync): Promise<void> {
+  if (STORE) await shop.part();
+  hint((phone) => phone.quiet());
+  await alone(sync.erase);
+  for (const key of Object.keys(localStorage)) if (key.startsWith(`${STORAGE_PREFIX}.`)) localStorage.removeItem(key);
+  location.reload();
+}
+const never = () => Promise.reject(new Error('Sin nube'));
+const NOWHERE = { push: never, pull: never };
+
 export const account = {
   /** Si ya había una sesión, la retoma. No detiene el arranque ni necesita red. */
   start: () => start().catch(() => undefined),
@@ -217,6 +240,8 @@ export const account = {
   enter: async (email: string, code: string): Promise<boolean> => admit(await (await open()).cloud.enter(email, code)),
   /** Entra con el código que devolvió Google o Apple. */
   finish: async (code: string, verifier: string): Promise<boolean> => admit(await (await open()).cloud.exchange(code, verifier)),
+  /** Entra con lo que firmó Apple en el iPhone. */
+  vouch: async (provider: 'apple', token: string, nonce: string): Promise<boolean> => admit(await (await open()).cloud.vouch(provider, token, nonce)),
   /** Lo mismo desde la ventana aparte: solo deja la sesión guardada; la app, en la suya, la recoge con `adopt`. */
   exchange: async (code: string, verifier: string): Promise<void> => { await (await open()).cloud.exchange(code, verifier); },
   adopt: async (): Promise<boolean> => {
@@ -254,18 +279,19 @@ export const account = {
     settled = null;
     consent.forget();
     await cloud.leave();
-    if (erase) await alone(sync.erase);
+    if (erase) await clean(sync);
     else await alone(sync.leave);
-    known = null;
-    if (erase) {
-      for (const key of Object.keys(localStorage)) if (key.startsWith(`${STORAGE_PREFIX}.`)) localStorage.removeItem(key);
-      location.reload();
-    }
+    known = owned = null;
   },
+  /** Entró alguna vez con Apple. */
+  withApple: async (): Promise<boolean> => (await open()).cloud.withApple().catch(() => false),
+  /** Sin cuenta: borra todo lo de este teléfono. */
+  wipe: async () => { await clean(createSync(db, clock, NOWHERE, { open: () => false, denied: () => undefined })); },
   /** Sincroniza y pregunta por el plan. Devuelve si Plus está abierto. */
   checkPlan: async (): Promise<boolean> => {
+    owned = null; // si acaba de comprar o de restaurar, se vuelve a mirar en la tienda
     await syncNow();
-    return isOpen(readPlan((await db.meta.get('plan'))?.value), clock.now());
+    return isOpen(await planHere(), clock.now());
   },
   /** Una compra hecha con otro correo, después de pedir el código a ese correo. Falso si no hay ninguna. */
   takePurchase: async (email: string, code: string): Promise<boolean> => {
@@ -290,12 +316,16 @@ export const account = {
     setHook: async (hook: string | null, on: boolean) => connectors.setHook((await open()).cloud, hook, on),
     test: async (): Promise<Relayed> => connectors.test((await open()).cloud),
   },
-  /** Borra la cuenta y lo guardado en la nube. Lo de este teléfono se queda. */
-  remove: async () => {
+  /** Borra la cuenta y lo guardado en la nube. Con `erase`, también lo de este teléfono. `apple`: el permiso recién dado, para cortar allá el ingreso con Apple. */
+  remove: async (erase: boolean, apple?: string) => {
     const { cloud, sync } = await open();
     await running;
+    if (STORE) await cloud.store({ do: 'forget', ...(apple ? { apple } : {}) }).catch(() => undefined); // si allá no contesta, la cuenta se borra igual
     await cloud.deleteAccount();
+    if (STORE) await shop.part();
+    if (erase) return clean(sync);
     await alone(sync.part);
+    owned = null;
     synced.set(null);
     settled = null;
     consent.forget();

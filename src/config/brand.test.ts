@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { APP_NAME, STORAGE_PREFIX } from './brand.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
-const SKIP = new Set(['node_modules', 'dist', '.git', 'redes']);
+const SKIP = new Set(['node_modules', 'dist', 'dist-tienda', 'android', 'ios', '.git', 'redes']);
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     SKIP.has(e.name) ? [] : e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);

@@ -6,6 +6,8 @@ export const APP_NAME = 'Minuvo';
 export const APP_TAGLINE = 'Un poco también cuenta';
 /** Dominio de la app y del sitio de venta, sin https ni barra. */
 export const APP_DOMAIN = 'minuvo.app';
+/** El nombre con que las tiendas conocen la app. No se puede cambiar después de publicarla. También abre la app desde un enlace: `app.…://`. */
+export const APP_ID = 'app.minuvo';
 export const APP_DESCRIPTION = 'Hábitos y tareas con una acción de dos minutos para cada día.';
 
 /**

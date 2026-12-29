@@ -1,4 +1,5 @@
 import { v4 } from 'uuid';
+import { alerts } from '../data/alerts.ts';
 import { phoneStore } from '../data/phone.ts';
 import { clock, repo } from '../data/store.ts';
 import {
@@ -62,7 +63,10 @@ function put(next: Run | null) {
 function schedule() {
   clearTimeout(timer);
   const run = store.get();
-  if (isActive(run) && !isPaused(run)) timer = setTimeout(tick, Math.max(0, remaining(run, now())) + 20);
+  const left = isActive(run) && !isPaused(run) ? Math.max(0, remaining(run, now())) : null;
+  if (left !== null) timer = setTimeout(tick, left + 20);
+  // Un segundo después de la campana. Si termina con la app cerrada, el aviso ya puesto es lo único que suena.
+  if (left || !document.hidden) alerts.ends(left ? Date.now() + left + 1000 : null);
 }
 /** Se cumplió el tiempo, o puede que se haya cumplido. */
 function tick() {

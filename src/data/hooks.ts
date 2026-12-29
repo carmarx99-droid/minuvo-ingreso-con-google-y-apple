@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
+import { STORE } from '../config/store.ts';
 import { PATHS } from '../content/paths.ts';
 import { QUESTIONS } from '../content/questions.ts';
 import { ROUTINES } from '../content/routines.ts';
-import { activeModules, addDays, giftOpen, GIFT_DAYS, isOpen, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, readShift, wardrobe, type DayFacts, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
+import { activeModules, addDays, giftOpen, GIFT_DAYS, isOpen, bestPlan, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, readShift, wardrobe, type DayFacts, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
 import { readConnectors, readHookLast } from './connectors.ts';
 import { seen } from './nudge.ts';
 import { clock, db } from './store.ts';
@@ -52,7 +53,7 @@ async function read(gift: LocalDate | null, today: LocalDate) {
   const look = readLook(profile?.companion);
   const modules = readModules(profile?.modules);
   const local = Object.fromEntries(meta.map((m) => [m.key, m.value]));
-  const plan = readPlan(local['plan']);
+  const plan = bestPlan(readPlan(local['plan']), STORE ? readPlan(local['store_plan']) : null, clock.now());
   const plus = isOpen(plan, clock.now());
   /** Su semana de regalo está en marcha. */
   const gifted = !plus && giftOpen(gift, today);

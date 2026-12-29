@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { APP_NAME } from '../../config/brand.ts';
+import { STORE } from '../../config/store.ts';
 import { MANAGE_URL } from '../../config/plans.ts';
 import { account, useAccount } from '../../data/account.ts';
 import { count } from '../../data/count.ts';
@@ -15,6 +16,7 @@ import { CalendarIcon, GroupIcon, SproutIcon } from '../../ui/icons.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { useShell } from '../shared.ts';
 import { Buy, Guarantee, PlanCards, Renewal, useBilling } from './Offers.tsx';
+import { Shop, Subscription } from './Shop.tsx';
 import { useTask } from './task.ts';
 
 const t = es.plan;
@@ -69,7 +71,7 @@ export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount 
         <section>
           {plus && <h2>{t.have}</h2>}
           <p>{status(plan, plus)}</p>
-          {plan.source === 'hotmart' && plan.kind === 'subscription' && <Link to={MANAGE_URL}>{t.manage}</Link>}
+          {STORE ? <Subscription plan={plan} /> : plan.source === 'hotmart' && plan.kind === 'subscription' && <Link to={MANAGE_URL}>{t.manage}</Link>}
         </section>
       )}
       {plus && levelOf(modules) !== 'full' && (
@@ -89,7 +91,7 @@ export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount 
               {BEST.map(([[title, note], Icon]) => <li key={title}><Icon /><span><strong>{title}</strong><span className="note">{note}</span></span></li>)}
             </ul>
           </section>
-          <section>
+          {STORE ? <Shop onAccount={onAccount} /> : <section>
             <PlanCards value={billing} onChange={setBilling} />
             <Buy plan={billing} onGo={() => setWent(true)} />
             <Guarantee />
@@ -102,7 +104,7 @@ export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount 
               </div>
             )}
             <Renewal plan={billing} after={user ? t.buyNote(user.email) : t.buyAny} />
-          </section>
+          </section>}
           <section>
             <p>{t.free}</p>
             <Button kind="text" expanded={all} onPress={() => setAll(!all)}>{all ? t.lessList : t.fullList}</Button>
@@ -125,7 +127,7 @@ export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount 
             })}
           </section>
           <section>
-            {!went && (
+            {!STORE && !went && (
               <>
                 <h2 className="quiet-head">{t.bought}</h2>
                 <ul className="group">

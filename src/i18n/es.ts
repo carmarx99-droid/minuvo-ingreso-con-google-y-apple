@@ -1,4 +1,5 @@
 import { APP_NAME } from '../config/brand.ts';
+import { STORE } from '../config/store.ts';
 import { daysBetween, type Capture } from '../domain/index.ts';
 import type { AnchorId, AccessoryId, BuiltId, RecapPlant, RecapSpan, CoachCue, Energy, Level, Measure, PixelKind, PostcardId, QuestId, SeatState, Sound, TabId, Tint } from '../domain/index.ts';
 
@@ -32,15 +33,15 @@ export const es = {
   tabs: { today: 'Hoy', focus: 'Enfoque', grow: 'Crecer', progress: 'Progreso', more: 'Más' } satisfies Record<TabId, string>,
 
   error: {
-    title: 'No se puede guardar en este navegador',
-    body: 'Puede pasar en una ventana privada o con el almacenamiento bloqueado. Abre la app en una ventana normal.',
+    title: STORE ? 'No se puede guardar en este teléfono' : 'No se puede guardar en este navegador',
+    body: STORE ? 'Revisa si queda espacio, cierra la app del todo y ábrela otra vez.' : 'Puede pasar en una ventana privada o con el almacenamiento bloqueado. Abre la app en una ventana normal.',
     retry: 'Intentar de nuevo',
     write: 'No se pudo guardar. Revisa si el teléfono tiene espacio.',
   },
 
   /** Lo primero que se ve al abrir la app: bienvenida y recorrido. Los planes no salen aquí. */
   entry: {
-    install: 'Instalar',
+    install: STORE ? '' : 'Instalar',
     promise: 'Hábitos que caben hasta en tus días difíciles.',
     feel: '¿Con cuánta energía llegas hoy?',
     feelHint: 'Desliza y mira qué pasa',
@@ -59,7 +60,7 @@ export const es = {
     why: 'O entra con tu cuenta: lo que escribes queda en la nube y aparece en tus otros dispositivos.',
     emailTitle: 'Entra sin contraseña',
     opening: (who: string) => `Abriendo ${who}…`,
-    waiting: (who: string) => `Termina de entrar con ${who} en la otra ventana`,
+    waiting: (who: string) => (STORE ? `Termina de entrar con ${who}` : `Termina de entrar con ${who} en la otra ventana`),
     cancel: 'Cancelar',
     entering: 'Entrando…',
     welcomeBack: 'Listo. Aquí está lo tuyo',
@@ -78,7 +79,7 @@ export const es = {
       who: (email: string) => `Abriste el enlace que llegó a ${email}. ¿Es tu correo?`,
       enter: 'Sí, entrar',
       drop: 'No es mío',
-      safari: 'Entras aquí, en Safari. En la app de tu inicio, pide otro código y escríbelo ahí.',
+      safari: STORE ? '' : 'Entras aquí, en Safari. En la app de tu inicio, pide otro código y escríbelo ahí.',
     },
 
     /** La ventana aparte que abre el iPhone para Google o Apple. */
@@ -93,10 +94,10 @@ export const es = {
 
     /** Safari en iPhone no comparte datos con la app instalada. */
     ios: {
-      title: 'Primero, ponla en tu inicio',
-      note: 'Lo que hagas aquí en Safari no pasa a la app instalada, salvo que entres con una cuenta.',
-      steps: ['Toca Compartir, abajo o arriba en Safari', 'Elige «Agregar a Inicio»', 'Ábrela desde su ícono'],
-      stay: 'Seguir en Safari',
+      title: STORE ? '' : 'Primero, ponla en tu inicio',
+      note: STORE ? '' : 'Lo que hagas aquí en Safari no pasa a la app instalada, salvo que entres con una cuenta.',
+      steps: STORE ? [] : ['Toca Compartir, abajo o arriba en Safari', 'Elige «Agregar a Inicio»', 'Ábrela desde su ícono'],
+      stay: STORE ? '' : 'Seguir en Safari',
     },
 
     tour: {
@@ -147,11 +148,11 @@ export const es = {
     anchors: { breakfast: 'Desayunar', lunch: 'Almorzar', home: 'Llegar a casa', dinner: 'Cenar' } satisfies Record<AnchorId, string>,
     no: 'Después',
     set: (after: string) => `Mañana, después de ${after.toLowerCase()}`,
-    setNote: 'La app no manda avisos. Tu calendario sí puede recordártelo cada día.',
-    remind: (time: string) => `Poner un aviso diario (${time})`,
-    remindIos: (time: string) => `Si no se abre, pon una alarma en Reloj a las ${time}.`,
-    install: 'Ponerla en la pantalla de inicio',
-    installIos: 'Para tenerla como app: crea tu cuenta en Más (así lo de hoy no se queda en Safari), toca Compartir y «Agregar a Inicio».',
+    setNote: STORE ? '' : 'La app no manda avisos. Tu calendario sí puede recordártelo cada día.',
+    remind: (time: string) => STORE ? '' : `Poner un aviso diario (${time})`,
+    remindIos: (time: string) => STORE ? '' : `Si no se abre, pon una alarma en Reloj a las ${time}.`,
+    install: STORE ? '' : 'Ponerla en la pantalla de inicio',
+    installIos: STORE ? '' : 'Para tenerla como app: crea tu cuenta en Más (así lo de hoy no se queda en Safari), toca Compartir y «Agregar a Inicio».',
     done: 'Cerrar',
     event: (app: string) => `${app}: 2 minutos`,
     eventNote: 'Con 2 minutos basta.',
@@ -179,17 +180,17 @@ export const es = {
 
   /** Al volver de Hotmart. */
   paid: {
-    title: 'Gracias por tu compra',
-    note: 'Entra con el correo de tu compra y Plus se abre solo, con todo a la vista. Suele tardar minutos.',
-    back: 'Si esta pantalla se abrió encima de tu app, ciérrala con «Listo» o la X y entra allá.',
-    noteIn: (email: string) => `Si compraste con ${email}, Plus se abre solo, con todo a la vista. Suele tardar minutos.`,
+    title: STORE ? '' : 'Gracias por tu compra',
+    note: STORE ? '' : 'Entra con el correo de tu compra y Plus se abre solo, con todo a la vista. Suele tardar minutos.',
+    back: STORE ? '' : 'Si esta pantalla se abrió encima de tu app, ciérrala con «Listo» o la X y entra allá.',
+    noteIn: (email: string) => STORE ? '' : `Si compraste con ${email}, Plus se abre solo, con todo a la vista. Suele tardar minutos.`,
     go: 'Revisar mi Plus',
     close: 'Cerrar',
   },
 
   /** Dentro del navegador de una red social. */
   inApp: {
-    note: (app: string) => `Estás dentro de ${app}. Para que lo tuyo no se pierda, abre esta página en Safari o Chrome: toca el menú (⋯) y «Abrir en el navegador».`,
+    note: (app: string) => STORE ? '' : `Estás dentro de ${app}. Para que lo tuyo no se pierda, abre esta página en Safari o Chrome: toca el menú (⋯) y «Abrir en el navegador».`,
     copy: 'Copiar el enlace',
     copied: 'Enlace copiado',
   },
@@ -249,7 +250,7 @@ export const es = {
       title: 'Una confirmación',
       note: 'Para pagar debes ser mayor de edad.',
       check: 'Tengo 18 años o más y acepto los términos.',
-      go: 'Ir a pagar en Hotmart',
+      go: STORE ? '' : 'Ir a pagar en Hotmart',
     },
   },
 
@@ -462,7 +463,8 @@ export const es = {
     soundFailed: 'El sonido no arrancó. El tiempo sigue.',
     soundRetry: 'Probar de nuevo',
     noSound: '¿No se oye?',
-    noSoundHelp: 'Lo intenté de nuevo. Sube el volumen. Si sigue en silencio, cierra la app del todo y ábrela otra vez: es una falla del iPhone y tu tiempo no se pierde.',
+    noSoundHelp: STORE ? 'Lo intenté de nuevo. Sube el volumen. Si sigue en silencio, cierra la app del todo y ábrela otra vez: tu tiempo no se pierde.'
+      : 'Lo intenté de nuevo. Sube el volumen. Si sigue en silencio, cierra la app del todo y ábrela otra vez: es una falla del iPhone y tu tiempo no se pierde.',
 
     ended: (text: string) => `Terminaste ${text}`,
     short: 'Duró menos de un minuto, así que no se guarda.',
@@ -482,21 +484,21 @@ export const es = {
     open: 'En grupo',
     back: 'Volver a la sala',
     intro: 'Hasta seis personas cuidan una misma planta. Para unirte basta un código, sin cuenta.',
-    name: 'Tu apodo',
-    nameHint: 'Lo ven solo quienes entren a la sala.',
-    noName: 'Escribe un apodo corto.',
+    name: 'Tu nombre en la sala',
+    nameHint: 'Es una planta, para que nadie tenga que dar su nombre. Si alguien ya la tiene, te toca otra.',
+    otherNames: 'Ver otras',
     minutes: 'Minutos',
     create: 'Crear sala',
     plus: 'Crear salas es parte de Plus. Unirte a la de alguien más es gratis.',
     sample: 'Ejemplo: una sala con tres personas',
-    sampleNames: ['Tú', 'Leo', 'Ana'],
+    sampleNames: ['Tú', 'Menta', 'Helecho'],
     tomorrow: 'Mañana se concentran juntos: tus amigos entran gratis.',
     enter: 'Tienes Plus. Entra a tu cuenta para crear salas.',
     have: 'Si te pasaron una invitación.',
     code: 'Código de la sala',
     badCode: 'El código tiene 5 letras o números.',
     join: 'Unirme',
-    privacy: 'La sala ve tu apodo y si sigues en el enfoque, nada más. Se borra sola en 24 horas.',
+    privacy: 'La sala ve el nombre de tu planta y si sigues en el enfoque, nada más. Se borra sola en 24 horas.',
     busyNow: 'Termina la sesión que tienes en curso y vuelve aquí.',
     problems: {
       offline: 'No hay conexión con la sala. Inténtalo otra vez.',
@@ -1252,10 +1254,10 @@ export const es = {
     readable: 'Modo legible',
     readableNote: 'Refuerza el texto secundario y las líneas',
     title: 'Apariencia',
-    install: 'Instalar en el teléfono',
-    installNote: 'Abre a pantalla completa y protege mejor lo guardado.',
-    installNow: 'Instalar',
-    installIos: 'En Safari toca Compartir y luego «Agregar a Inicio». Lo que hagas en Safari no pasa a la app instalada: instálala antes de empezar.',
+    install: STORE ? '' : 'Instalar en el teléfono',
+    installNote: STORE ? '' : 'Abre a pantalla completa y protege mejor lo guardado.',
+    installNow: STORE ? '' : 'Instalar',
+    installIos: STORE ? '' : 'En Safari toca Compartir y luego «Agregar a Inicio». Lo que hagas en Safari no pasa a la app instalada: instálala antes de empezar.',
     status: 'Estado de la app',
     version: 'Versión',
     installed: 'Instalada',
@@ -1333,7 +1335,7 @@ export const es = {
       names: { google: 'Google Calendar', outlook: 'Outlook', notion: 'Notion' },
       on: 'Conectado',
       off: 'Sin permiso',
-      waiting: 'Acepta el permiso en la otra ventana y vuelve aquí.',
+      waiting: STORE ? 'Acepta el permiso y vuelve aquí.' : 'Acepta el permiso en la otra ventana y vuelve aquí.',
       linked: { google: 'Google conectado. Tus fechas ya van en camino', outlook: 'Outlook conectado. Tus fechas ya van en camino', notion: 'Notion conectado' },
       fresh: { google: 'Lo que cambia aquí, cambia allá', outlook: 'Lo que cambia aquí, cambia allá', notion: 'Tu revisión semanal llega sola' },
       lost: {
@@ -1401,7 +1403,7 @@ export const es = {
     single: {
       add: 'Agregar a mi calendario',
       made: 'Archivo listo. Ábrelo para agregarlo',
-      ios: 'En iPhone, envíatelo por Mail y ábrelo ahí. Para no hacerlo a mano, usa el calendario automático en Más, Conectores.',
+      ios: STORE ? 'En el menú, elige Calendario o guárdalo en Archivos y ábrelo ahí.' : 'En iPhone, envíatelo por Mail y ábrelo ahí. Para no hacerlo a mano, usa el calendario automático en Más, Conectores.',
     },
 
     shortcuts: {
@@ -1417,7 +1419,7 @@ export const es = {
       steps: ['Copia uno de los enlaces.', 'En la app Atajos toca +, agrega la acción Abrir URL y pégalo.', 'Ponle un nombre, como «Dos minutos». Eso es lo que le dices a Siri.'],
       dictate: 'Para dictar la idea',
       dictateNote: 'En el atajo de anotar, agrega antes la acción Solicitar entrada. Codifica la respuesta como URL y ponla al final del enlace.',
-      safari: 'En iPhone los enlaces abren Safari, no la app instalada. Entra a tu cuenta también en Safari: lo que anotes ahí llega a la app.',
+      safari: STORE ? '' : 'En iPhone los enlaces abren Safari, no la app instalada. Entra a tu cuenta también en Safari: lo que anotes ahí llega a la app.',
       android: 'En Android, mantén presionado el ícono de la app instalada y aparecen los tres.',
     },
 
@@ -1498,13 +1500,13 @@ export const es = {
     },
   },
   links: {
-    awayTitle: 'Estás en Safari',
-    away: 'Los atajos del iPhone abren Safari, y Safari no ve lo que guardas en la app instalada. Entra aquí con la misma cuenta y todo se junta solo.',
+    awayTitle: STORE ? '' : 'Estás en Safari',
+    away: STORE ? '' : 'Los atajos del iPhone abren Safari, y Safari no ve lo que guardas en la app instalada. Entra aquí con la misma cuenta y todo se junta solo.',
     text: 'Lo que ibas a anotar',
     copy: 'Copiar el texto',
     copied: 'Texto copiado',
     enter: 'Entrar a mi cuenta',
-    here: 'Seguir en Safari',
+    here: STORE ? '' : 'Seguir en Safari',
     noTimer: 'El temporizador está apagado. Enciéndelo en Más, Elegir uno por uno',
   },
 
@@ -1528,8 +1530,8 @@ export const es = {
     giftUntil: (day: string) => `Tu semana de regalo va hasta el ${day}. Después, lo de Plus se esconde, no se borra.`,
     behind: (app: string, city: string) => `${app} es un proyecto pequeño, hecho ${city ? `en ${city}` : 'en Colombia'}. Sin anuncios. Si algo falla, escribe a`,
     opens: 'Lo que abre',
-    buyNote: (email: string) => `Compra con ${email} y se activa sola.`,
-    buyAny: 'Al volver, entra aquí con el correo de tu compra.',
+    buyNote: (email: string) => STORE ? '' : `Compra con ${email} y se activa sola.`,
+    buyAny: STORE ? '' : 'Al volver, entra aquí con el correo de tu compra.',
     bought: 'Ya compré',
     enter: 'Entrar con el correo de mi compra',
     other: 'Compré con otro correo',
@@ -1552,7 +1554,7 @@ export const es = {
     ended: 'Tu plan terminó. Lo que guardaste sigue aquí y vuelve al renovar.',
     refunded: 'Tu compra se devolvió. Lo que guardaste sigue aquí.',
     closed: 'Tu acceso a Plus se cerró. Lo que guardaste sigue aquí.',
-    manage: 'Administrar en Hotmart',
+    manage: STORE ? '' : 'Administrar en Hotmart',
     fullList: 'Ver todo lo que abre',
     lessList: 'Ocultar la lista',
     sample: 'Ejemplo: así se ve un año en colores',
@@ -1605,25 +1607,25 @@ export const es = {
       label: 'Elige tu plan',
       year: 'Plan anual',
       month: 'Plan mensual',
-      founder: 'Pase Fundador',
+      founder: STORE ? '' : 'Pase Fundador',
       per: { year: '/ año', month: '/ mes', founder: 'una sola vez' },
-      money: (n: number) => `US$${n.toFixed(2)}`,
+      money: (n: number) => STORE ? '' : `US$${n.toFixed(2)}`,
       save: (percent: number) => `Ahorras ${percent}\u00a0%`,
       instead: (twelve: string) => `En vez de ${twelve} pagando mes a mes`,
       monthNote: 'Lo mismo, pagando mes a mes',
-      founderNote: 'Un solo pago, sin renovaciones',
+      founderNote: STORE ? '' : 'Un solo pago, sin renovaciones',
       founderLeft: (n: number, all: number) => `Quedan ${n} de ${all}`,
-      guarantee: (days: number) => `${days} días de garantía`,
+      guarantee: (days: number) => STORE ? '' : `${days} días de garantía`,
       guaranteeNote: 'Si no es para ti, pides la devolución de tu primer pago.',
-      choose: { year: 'Continuar con el plan anual', month: 'Continuar con el plan mensual', founder: 'Continuar con el Pase Fundador' },
+      choose: { year: 'Continuar con el plan anual', month: 'Continuar con el plan mensual', founder: STORE ? '' : 'Continuar con el Pase Fundador' },
       renews: {
-        year: (price: string) => `${price} cada año hasta que canceles. En Hotmart ves el total en tu moneda antes de pagar.`,
-        month: (price: string) => `${price} cada mes hasta que canceles. En Hotmart ves el total en tu moneda antes de pagar.`,
-        founder: (price: string) => `${price} una sola vez. No se renueva. En Hotmart ves el total en tu moneda antes de pagar.`,
+        year: (price: string) => STORE ? '' : `${price} cada año hasta que canceles. En Hotmart ves el total en tu moneda antes de pagar.`,
+        month: (price: string) => STORE ? '' : `${price} cada mes hasta que canceles. En Hotmart ves el total en tu moneda antes de pagar.`,
+        founder: (price: string) => STORE ? '' : `${price} una sola vez. No se renueva. En Hotmart ves el total en tu moneda antes de pagar.`,
       },
       bought: 'Ya hice mi compra',
       pendingTitle: 'El pago se está configurando',
-      pending: { year: 'El plan anual todavía no se puede pagar desde aquí.', month: 'El plan mensual todavía no se puede pagar desde aquí.', founder: 'El Pase Fundador todavía no se puede pagar desde aquí.' },
+      pending: { year: 'El plan anual todavía no se puede pagar desde aquí.', month: 'El plan mensual todavía no se puede pagar desde aquí.', founder: STORE ? '' : 'El Pase Fundador todavía no se puede pagar desde aquí.' },
       pendingNote: 'No se cobró nada, y todo lo gratis sigue abierto.',
       enter: 'Seguir con lo gratis',
       back: 'Ver los planes',
@@ -1681,10 +1683,11 @@ export const es = {
     erase: 'Quitar mis datos de este teléfono',
     left: 'Sesión cerrada. Tus datos siguen aquí',
 
-    remove: 'Borrar mi cuenta',
+    remove: 'Eliminar cuenta y todos mis datos',
     removeNote: 'Se borra tu cuenta y todo lo que está en la nube, también para tus otros dispositivos. No se puede deshacer.',
-    removeKeep: 'Lo que está en este teléfono se queda aquí.',
-    removeYes: 'Borrar para siempre',
+    removeAll: 'Borrar también lo de este teléfono',
+    removeKeep: 'Si no la marcas, lo que está en este teléfono se queda aquí.',
+    removeYes: 'Eliminar para siempre',
     removed: 'Cuenta borrada. Lo de este teléfono sigue aquí',
 
     problems: {

@@ -1,4 +1,4 @@
-import { readRoom, roomCode, type Room, type SeatState } from '../domain/index.ts';
+import { isPlant, readRoom, roomCode, type Room, type SeatState } from '../domain/index.ts';
 import { account } from './account.ts';
 import { phoneStore } from './phone.ts';
 import { CLOUD } from './session.ts';
@@ -9,15 +9,15 @@ export const seat = phoneStore<Seat | null>('room', (raw) => {
   const r = (typeof raw === 'object' && raw !== null ? raw : {}) as Partial<Seat>;
   return typeof r.code === 'string' && typeof r.key === 'string' ? { code: r.code, key: r.key } : null;
 });
-/** El último apodo, para no escribirlo cada vez. */
-export const nick = phoneStore<string>('nick', (raw) => (typeof raw === 'string' ? raw : ''));
+/** El último nombre que eligió. */
+export const nick = phoneStore<string>('nick', (raw) => (isPlant(raw) ? raw : ''));
 
 export type RoomProblem = 'offline' | 'busy' | 'missing' | 'full' | 'started' | 'plus' | 'account';
 export class RoomError extends Error {
   constructor(readonly problem: RoomProblem) { super(problem); }
 }
 
-/** Sin sesión: solo viajan el código, el apodo y cómo va el enfoque. `keepalive`: llega aunque se cierre la app. */
+/** Sin sesión: solo viajan el código, el nombre de planta y cómo va el enfoque. `keepalive`: llega aunque se cierre la app. */
 async function call(name: string, body: object, keepalive = false): Promise<unknown> {
   if (!CLOUD) throw new RoomError('offline');
   try {

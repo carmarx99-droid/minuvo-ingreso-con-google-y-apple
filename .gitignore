@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-tienda
 .env*
 test-results
 playwright-report

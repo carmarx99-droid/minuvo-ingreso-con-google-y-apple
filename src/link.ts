@@ -1,3 +1,4 @@
+import { STORE } from './config/store.ts';
 import { channel } from './data/channel.ts';
 import { phoneStore } from './data/phone.ts';
 import { savedUser } from './data/session.ts';
@@ -25,7 +26,24 @@ export function takeLink(): Opened | null {
   if (location.search) history.replaceState(history.state, '', location.pathname);
   if (link?.action === 'focus') setPrefs({ minutes: link.minutes }); // solo deja puesto el tiempo; empezar lo toca la persona
   // Una sala o el aviso de compra no guardan nada que haga falta en la app instalada: se pueden usar en Safari.
-  return link && { link, away: link.action !== 'group' && link.action !== 'paid' && isIos() && installMode() !== 'installed' && savedUser() === null && !here.get() };
+  return link && { link, away: !STORE && link.action !== 'group' && link.action !== 'paid' && isIos() && installMode() !== 'installed' && savedUser() === null && !here.get() };
+}
+
+/** Un enlace que abre la app de las tiendas ya abierta o cerrada: un atajo de Siri, el ícono de Android. Lo demás se ignora. */
+let hear: ((opened: Opened) => void) | null = null;
+let waiting: Opened | null = null;
+export function arriveLink(url: string): void {
+  const link = URL.canParse(url) ? readLink(new URL(url).search) : null;
+  if (!link || link.action === 'paid') return;
+  if (link.action === 'focus') setPrefs({ minutes: link.minutes });
+  if (hear) hear({ link, away: false });
+  else waiting = { link, away: false };
+}
+export function onLink(f: (opened: Opened) => void): () => void {
+  hear = f;
+  if (waiting) f(waiting);
+  waiting = null;
+  return () => { hear = null; };
 }
 
 /** Google, Outlook o Notion la devolvió después de pedirle permiso: la función `connect` ya guardó todo, aquí solo se dice cómo salió. */

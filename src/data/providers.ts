@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react';
 import { PROVIDERS, type Provider } from '../config/providers.ts';
+import { STORE } from '../config/store.ts';
+import { hint, inApp } from '../native/index.ts';
 import { installMode, isIos } from '../pwa.ts';
 import { account } from './account.ts';
 import type { Tokens } from './cloud.ts';
 import { consent } from './consent.ts';
-import { home } from './home.ts';
+import { DEEP, home } from './home.ts';
 import { phoneStore } from './phone.ts';
-import { challengeOf, newVerifier } from './pkce.ts';
+import { challengeOf, hexOf, newVerifier } from './pkce.ts';
 import { CLOUD, savedUser } from './session.ts';
 
 export type LoginProblem =
@@ -89,9 +91,51 @@ async function prepare(): Promise<void> {
 }
 
 /** En el iPhone instalado, salir de la página abre una ventana ajena que no comparte la sesión; una propia, sí. */
-const needsWindow = () => isIos() && installMode() === 'installed';
+const needsWindow = () => !STORE && isIos() && installMode() === 'installed';
+
+/** Google vuelve aquí. Debe estar en Redirect URLs de Supabase. */
+const BACK = `${DEEP}entrar`;
+
+/** En la app de las tiendas: Google, en el navegador seguro del teléfono; Apple, en su propia hoja. */
+function leaveInApp(provider: Provider) {
+  const cloud = CLOUD;
+  if (!cloud || !ready || !state.on?.[provider]) return set({ step: 'idle', problem: 'off' });
+  const { verifier, challenge } = ready;
+  ready = null;
+  if (provider === 'apple') {
+    set({ step: 'waiting' });
+    // Apple firma la huella de `verifier`, y Supabase la compara con el original: esa sesión solo sirve aquí.
+    inApp((phone) => phone.apple(hexOf(challenge))).then((said) => (said ? take(() => account.vouch('apple', said.token, verifier)) : set({ step: 'idle', problem: 'cancelled' })),
+      () => set({ step: 'idle', problem: 'failed' }));
+    return void prepare().catch(() => undefined);
+  }
+  trip.set({ provider, verifier, at: Date.now(), apart: false });
+  const query = new URLSearchParams({ provider, redirect_to: BACK, code_challenge: challenge, code_challenge_method: 's256' });
+  set({ step: 'waiting' });
+  // Si cerró el navegador sin entrar, se dice; un momento después, porque el regreso puede venir en camino.
+  const closed = () => setTimeout(() => { if (state.step === 'waiting') set({ step: 'idle', problem: 'cancelled' }); }, 1500);
+  inApp((phone) => phone.browse(`${cloud.url}/auth/v1/authorize?${query}`, closed)).catch(() => { trip.set(null); set({ step: 'idle', problem: 'blocked' }); });
+  void prepare().catch(() => undefined);
+}
+/** Vuelve de Google con un código de un solo uso. Sin un viaje empezado aquí, no se hace nada. */
+export function arriveInApp(url: string): boolean {
+  if (!url.startsWith(BACK)) return false;
+  hint((phone) => phone.closeBrowser());
+  const from = trip.get();
+  trip.set(null);
+  if (!from) return true;
+  const code = new URL(url).searchParams.get('code');
+  set({ provider: from.provider, returning: true });
+  if (code) void take(() => account.finish(code, from.verifier));
+  else set({ step: 'idle', problem: /access_denied/.test(url) ? 'cancelled' : 'failed' });
+  return true;
+}
+
+/** Una huella nueva para volver a preguntarle a Apple quién es, sin entrar. */
+export const appleAsks = async () => hexOf(await challengeOf(newVerifier()));
 
 function leave(provider: Provider) {
+  if (STORE) return leaveInApp(provider);
   if (!CLOUD || !ready || !state.on?.[provider]) return set({ step: 'idle', problem: 'off' });
   const { verifier, challenge } = ready;
   ready = null; // un solo uso

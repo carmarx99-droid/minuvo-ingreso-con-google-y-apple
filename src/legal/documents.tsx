@@ -1,10 +1,12 @@
 import { createContext, use, type ReactNode } from 'react';
 import { APP_NAME } from '../config/brand.ts';
+import { STORE } from '../config/store.ts';
 import { GUARANTEE_DAYS, PRICES } from '../config/plans.ts';
 import { FOUNDER_SEATS, usd, type Owner } from '../domain/index.ts';
 
 /**
  * La política de datos y los términos, en un solo lugar: los muestran la app, sus dos páginas públicas y el sitio de venta.
+ * La app de las tiendas muestra los mismos, sin lo que solo pasa en la web: ahí no se puede hablar de otra forma de pagar (`STORE`).
  * Si cambia algo que necesite una autorización nueva, cambia también `version.ts`.
  */
 export interface Doc {
@@ -50,7 +52,7 @@ export const DocBody = ({ doc }: { doc: Doc }) => (
 export const PRIVACY: Doc = {
   title: 'Política de tratamiento de datos personales',
   short: [
-      'Sin cuenta, lo que escribes se queda en tu teléfono y no lo recibimos. Las excepciones son el apodo que uses en «Enfoque en grupo», que se borra en un día, y la calificación que decidas enviarnos.',
+      'Sin cuenta, lo que escribes se queda en tu teléfono y no lo recibimos. Las excepciones son el nombre de planta que uses en «Enfoque en grupo», que se borra en un día, y la calificación que decidas enviarnos.',
       'Con cuenta, lo guardamos en la nube solo para sincronizar tus equipos y para los conectores que enciendas.',
     'Tu ánimo, tu energía y tus notas suben solo si lo autorizas aparte. Es opcional.',
       'No vendemos tus datos, no hay anuncios y no usamos rastreadores.',
@@ -71,8 +73,8 @@ export const PRIVACY: Doc = {
     ['datos', 'Qué datos usamos y para qué', (
     <>
       <Table heads={['Dato', 'Cuándo', 'Para qué']} rows={[
-        ['Todo lo que escribes en la app, salvo tu apodo en una sala', 'Sin cuenta', 'Nada: se guarda en tu dispositivo y no nos llega'],
-        ['Tu apodo, el código de la sala y si sigues en el enfoque', 'Con o sin cuenta, solo si entras a un «Enfoque en grupo»', 'Mostrarlos a las personas de esa sala'],
+        ['Todo lo que escribes en la app, salvo tu nombre en una sala', 'Sin cuenta', 'Nada: se guarda en tu dispositivo y no nos llega'],
+        ['El nombre de planta que eliges, el código de la sala y si sigues en el enfoque', 'Con o sin cuenta, solo si entras a un «Enfoque en grupo»', 'Mostrarlos a las personas de esa sala'],
         ['Tu correo', 'Al crear una cuenta', 'Enviarte el código de entrada e identificar tu cuenta'],
         ['Tu correo, tu nombre y, en el caso de Google, tu foto', 'Si eliges entrar con Google o Apple', 'Identificar tu cuenta. La app usa solo el correo'],
         ['La imagen de tu resumen', 'Con o sin cuenta, si la compartes', 'Nada: se crea en tu dispositivo y va solo a donde tú la envíes'],
@@ -82,13 +84,18 @@ export const PRIVACY: Doc = {
         ['Qué autorizaste, cuándo y con qué texto', 'Al crear la cuenta y cada vez que lo cambias', 'Poder probar tu autorización, como pide la ley'],
         ['El enlace privado de tu calendario, la dirección de tu webhook y cuántos avisos salieron en el día', 'Con cuenta, si enciendes esos conectores', 'Mostrar tus fechas en tu calendario y avisar a tu automatización'],
         ['El permiso que das en Google Calendar, Outlook o Notion, guardado cifrado, y una marca de lo que ya se envió, sin su contenido', 'Con cuenta, si conectas esos servicios', 'Llevar tus fechas a tu calendario y tu revisión semanal a Notion'],
-        ['La red desde la que abriste la app, como Instagram, sin nada que te identifique', 'Solo si vas a pagar: viaja en el enlace y Hotmart la anota junto a la compra', 'Saber qué publicaciones sirven'],
-        ['Correo de la compra, número de transacción, plan, valor, tipo de medio de pago, estado y fechas', 'Al comprar Plus', 'Abrir Plus, atender devoluciones y cumplir deberes contables'],
+        ...(STORE ? [] : [
+          ['La red desde la que abriste la app, como Instagram, sin nada que te identifique', 'Solo si vas a pagar en la versión web: viaja en el enlace y Hotmart la anota junto a la compra', 'Saber qué publicaciones sirven'],
+          ['Correo de la compra, número de transacción, plan, valor, tipo de medio de pago, estado y fechas', 'Al comprar Plus en la versión web', 'Abrir Plus, atender devoluciones y cumplir deberes contables'],
+        ]),
+        ['Un número interno al azar o el de tu cuenta, el plan, la fecha en que vence y si se renueva', 'Al comprar Plus en App Store o Google Play', 'Abrir Plus y saber si sigue vigente'],
+        ['La hora de tu recordatorio', 'Si enciendes los avisos en la app de iPhone o Android', 'Nada: los avisos los pone tu teléfono y no nos llega'],
         ['Dirección IP, tipo de navegador y hora de conexión', 'Al usar el sitio o la nube', 'Seguridad y funcionamiento. Los registran nuestros proveedores'],
-        ['Tus estrellas, tu reseña, si permites mostrarla y la versión de la app', 'Con o sin cuenta, solo si calificas la app y tocas Enviar', 'Mejorar la app y, solo si lo permites, mostrar tu reseña en este sitio sin tu nombre. No guardamos de quién es'],
+        ['Tus estrellas, tu reseña, si permites mostrarla y la versión de la app', 'Con o sin cuenta, solo si calificas la app en la versión web y tocas Enviar', 'Mejorar la app y, solo si lo permites, mostrar tu reseña en este sitio sin tu nombre. No guardamos de quién es'],
         ['Lo que nos escribes', 'Al pedir ayuda', 'Responderte y dejar constancia'],
       ]} />
-      <p>El pago lo haces en Hotmart. Si ya entraste a tu cuenta, el enlace lleva tu correo para que no tengas que escribirlo otra vez. No recibimos los datos de tu tarjeta, y el nombre, el documento, la dirección y el teléfono que Hotmart nos envía con cada venta se descartan al llegar, sin guardarlos.</p>
+      {!STORE && <p>En la versión web, el pago lo haces en Hotmart. Si ya entraste a tu cuenta, el enlace lleva tu correo para que no tengas que escribirlo otra vez. No recibimos los datos de tu tarjeta, y el nombre, el documento, la dirección y el teléfono que Hotmart nos envía con cada venta se descartan al llegar, sin guardarlos.</p>}
+      <p>{STORE ? 'El' : 'En la app de iPhone o Android, el'} pago lo haces en tu cuenta de App Store o Google Play. No recibimos tu tarjeta, tu nombre ni tu correo de la tienda.</p>
       <p>Ni la app ni este sitio usan cookies; si entras con Google o Apple, sus páginas pueden usar las suyas. La app guarda en tu dispositivo lo que necesita para funcionar sin internet.</p>
     </>
     )],
@@ -129,12 +136,14 @@ export const PRIVACY: Doc = {
       <Table heads={['Proveedor', 'Qué hace', 'Dónde']} rows={[
         ['Supabase', 'Guarda las cuentas y su contenido', 'Estados Unidos'],
         ['Resend', 'Envía los códigos de entrada', 'Estados Unidos'],
-        ['Netlify', 'Aloja la app y este sitio', 'Estados Unidos y su red mundial'],
-        ['Hotmart', 'Procesa la compra, con su propia política de privacidad', 'Países Bajos, Brasil y otros países'],
+        ['Netlify', 'Aloja la versión web y nuestro sitio', 'Estados Unidos y su red mundial'],
+        ['RevenueCat', 'En la app de iPhone y Android, confirma con la tienda si Plus está vigente. Recibe un número interno y tus compras de la app; nunca tu correo, tu nombre, lo que escribes ni un identificador de anuncios', 'Estados Unidos'],
+        ...(STORE ? [] : [['Hotmart', 'Procesa la compra en la versión web, con su propia política de privacidad', 'Países Bajos, Brasil y otros países']]),
+        ['App Store (Apple) y Google Play (Google)', 'Entregan la app y cobran lo que compres en ella, con su propia política de privacidad', 'Estados Unidos y otros países'],
         ['Google y Apple', 'Confirman quién eres, solo si eliges entrar con ellos y con su propia política de privacidad', 'Estados Unidos y otros países'],
         ['Google Calendar, Outlook (Microsoft) y Notion', 'Reciben lo que la app escribe en tu cuenta de cada uno, solo si los conectas y con su propia política de privacidad', 'Estados Unidos y otros países'],
       ]} />
-      <p>Los tres primeros tratan los datos por encargo nuestro y solo para esas tareas. También podemos entregar información a una autoridad cuando la ley nos obligue.</p>
+      <p>Los cuatro primeros tratan los datos por encargo nuestro y solo para esas tareas. También podemos entregar información a una autoridad cuando la ley nos obligue.</p>
       <p>Como los servidores están fuera de Colombia, al crear tu cuenta autorizas que tus datos se guarden y se procesen en esos países para prestarte el servicio.</p>
     </>
     )],
@@ -153,13 +162,13 @@ export const PRIVACY: Doc = {
     </>
     )],
     ['acceso', 'Quién puede ver lo que guardas', (
-    <p>Ninguna otra persona usuaria puede ver tu contenido, salvo lo que muestre el enlace de tu calendario si tú lo compartes y, en un «Enfoque en grupo», tu apodo y si sigues en el enfoque: los ven quienes tengan el código de esa sala. Quien administra {APP_NAME} tiene acceso técnico a la nube, como en casi cualquier app con cuenta, y solo lo usa para resolver un problema que reportes, proteger el servicio o cumplir la ley. El panel con el que atiende compras muestra tu correo, tu plan y los avisos de pago, no lo que escribes.</p>
+    <p>Ninguna otra persona usuaria puede ver tu contenido, salvo lo que muestre el enlace de tu calendario si tú lo compartes y, en un «Enfoque en grupo», el nombre de tu planta y si sigues en el enfoque: los ven quienes tengan el código de esa sala. Quien administra {APP_NAME} tiene acceso técnico a la nube, como en casi cualquier app con cuenta, y solo lo usa para resolver un problema que reportes, proteger el servicio o cumplir la ley. El panel con el que atiende compras muestra tu correo, tu plan y los avisos de pago, no lo que escribes.</p>
     )],
     ['tiempo', 'Cuánto tiempo los guardamos', (
     <ul>
-      <li><strong>Tu cuenta y su contenido:</strong> hasta que la borres. En Más, Cuenta, Borrar mi cuenta, se eliminan de la nube en ese momento. Lo que está en tu dispositivo lo quitas tú.</li>
-      <li><strong>Salas de «Enfoque en grupo»:</strong> se borran solas, con sus apodos, unas 24 horas después de abrirse.</li>
-      <li><strong>Tu calificación:</strong> hasta que la borres, en Más, Calificar {APP_NAME}, desde el mismo dispositivo con que la enviaste.</li>
+      <li><strong>Tu cuenta y su contenido:</strong> hasta que la borres. En Más, Cuenta, «Eliminar cuenta y todos mis datos», se eliminan de la nube en ese momento y, si dejas marcada la casilla, también de tu dispositivo.</li>
+      <li><strong>Salas de «Enfoque en grupo»:</strong> se borran solas, con sus nombres, unas 24 horas después de abrirse.</li>
+      {!STORE && <li><strong>Tu calificación:</strong> hasta que la borres, en Más, Calificar {APP_NAME}, desde el mismo dispositivo con que la enviaste.</li>}
       <li><strong>Datos de compra:</strong> mientras dure la suscripción y después el tiempo que exijan las normas contables y tributarias.</li>
       <li><strong>Registros técnicos:</strong> el plazo corto que aplique cada proveedor.</li>
       <li><strong>Mensajes de ayuda:</strong> mientras se atienden y el tiempo necesario para probar la respuesta.</li>
@@ -204,9 +213,9 @@ export const PRIVACY: Doc = {
 export const TERMS: Doc = {
   title: 'Términos y condiciones',
   short: [
-      `Lo básico de ${APP_NAME} es gratis. Plus cuesta ${usd(PRICES.year)} al año o ${usd(PRICES.month)} al mes.`,
+      STORE ? `Lo básico de ${APP_NAME} es gratis. El precio de Plus lo ves en la tienda, en tu moneda, antes de comprar.` : `Lo básico de ${APP_NAME} es gratis. En la versión web, Plus cuesta ${usd(PRICES.year)} al año o ${usd(PRICES.month)} al mes.`,
       'La suscripción se renueva sola. La cancelas cuando quieras, sin multas.',
-      `Tienes ${GUARANTEE_DAYS} días para pedir la devolución de tu primer pago.`,
+      STORE ? 'Los reembolsos los decide la tienda donde compraste, con sus reglas y con lo que exija la ley.' : `Si compras en la versión web, tienes ${GUARANTEE_DAYS} días para pedir la devolución de tu primer pago.`,
       `${APP_NAME} ayuda a organizarte; no reemplaza a un profesional de la salud.`,
     ],
   sections: [
@@ -225,12 +234,13 @@ export const TERMS: Doc = {
     )],
     ['servicio', 'Qué es el servicio', (
     <>
-      <p>{APP_NAME} es una app web para organizar hábitos, tareas y metas. Se abre en el navegador y se puede instalar en el teléfono. Funciona sin internet; la cuenta, la sincronización y el pago sí lo necesitan.</p>
-      <p>Necesitas un navegador actualizado: Safari en iPhone, Chrome en Android. Hoy no envía notificaciones.</p>
+      <p>{APP_NAME} es una app para organizar hábitos, tareas y metas. Funciona sin internet; la cuenta, la sincronización y el pago sí lo necesitan.</p>
+      {STORE ? <p>Los avisos son opcionales, empiezan apagados y los pone tu teléfono.</p>
+        : <p>La versión web se abre en un navegador actualizado y se puede instalar en el teléfono; no envía notificaciones. La app de iPhone y Android, si está disponible en tu país, se descarga de App Store o Google Play, y sus avisos son opcionales.</p>}
     </>
     )],
     ['cuenta', 'Tu cuenta', (
-    <p>La cuenta es opcional para usar lo gratis y necesaria para Plus. Debes tener 18 años o más. Se entra con un código que llega a tu correo o con tu cuenta de Google o Apple, así que cuida el acceso a ellos. La cuenta es personal.</p>
+    <p>{STORE ? 'La cuenta es opcional. Hace falta para crear salas, usar los conectores y ver lo tuyo en otros equipos.' : 'La cuenta es opcional para usar lo gratis y necesaria para Plus en la versión web. En la app de iPhone y Android, Plus se puede comprar sin cuenta.'} Debes tener 18 años o más. Se entra con un código que llega a tu correo o con tu cuenta de Google o Apple, así que cuida el acceso a ellos. La cuenta es personal.</p>
     )],
     ['planes', 'Lo gratis y Plus', (
     <>
@@ -240,7 +250,7 @@ export const TERMS: Doc = {
     )],
     ['precio', 'Precio, cobro y renovación', (
     <>
-      <Table heads={['Plan', 'Precio', 'Se cobra']} rows={[
+      {!STORE && <><p><strong>En la versión web:</strong></p><Table heads={['Plan', 'Precio', 'Se cobra']} rows={[
         ['Anual', usd(PRICES.year), 'Completo, una vez al año'],
         ['Mensual', usd(PRICES.month), 'Cada mes'],
       ]} />
@@ -248,27 +258,36 @@ export const TERMS: Doc = {
         <li>El pago lo procesa Hotmart, bajo sus <Out to="https://hotmart.com/es/legal/plazo-de-compra">condiciones de compra</Out>. Antes de confirmar ves el total en tu moneda y los impuestos que correspondan.</li>
         <li>Plus se abre cuando Hotmart confirma el pago, normalmente en minutos. Si pasaron 24 horas y no se abrió, escríbenos.</li>
         <li><strong>El Pase Fundador</strong> tiene {FOUNDER_SEATS} cupos: cuando se completan, deja de ofrecerse. Es un único pago, sin renovación, por el precio que ves antes de confirmar, y abre Plus mientras {APP_NAME} preste el servicio.</li>
+      </ul>
+      <p><strong>En la app de iPhone y Android:</strong></p></>}
+      <ul>
+        <li>El precio, en tu moneda y con impuestos, lo ves antes de confirmar. Lo cobra App Store o Google Play en tu cuenta de la tienda, bajo sus condiciones.</li>
+        <li>Hay un plan anual y uno mensual. Plus se abre en cuanto la tienda confirma el pago, sin necesidad de una cuenta, y con «Restaurar compras» lo recuperas en otro teléfono con la misma cuenta de la tienda.</li>
+      </ul>
+      {!STORE && <p><strong>En todas:</strong></p>}
+      <ul>
         <li><strong>Semana de regalo.</strong> Al tercer día con algo hecho puedes abrir 7 días de Plus una vez en tu dispositivo, sin medio de pago y sin cobro: termina sola. No incluye crear salas de grupo ni los conectores, y podemos cambiarla o dejar de ofrecerla.</li>
         <li><strong>La suscripción se renueva sola</strong> al final de cada periodo, por el mismo plazo, hasta que la canceles. No hay permanencia mínima.</li>
         <li>Si un cobro falla, Plus sigue abierto 7 días mientras lo resuelves.</li>
-        <li>Si cambia el precio, te avisamos por correo al menos 30 días antes de tu próxima renovación, para que decidas si sigues.</li>
+        <li>Si cambia el precio, {STORE ? 'la tienda te avisa antes de tu próxima renovación y, cuando la ley lo pide, te pregunta si aceptas.' : 'te avisamos por correo al menos 30 días antes de tu próxima renovación, para que decidas si sigues. Si compraste en una tienda, te avisa ella.'}</li>
       </ul>
     </>
     )],
     ['cancelar', 'Cancelar', (
-    <p>Cancelas cuando quieras desde <Out to="https://consumer.hotmart.com/purchase">tus compras en Hotmart</Out> o escribiéndonos. No se hacen más cobros y Plus sigue abierto hasta el final del periodo pagado. Después, los módulos de Plus se esconden con lo que guardaste adentro, sin borrarlo.</p>
+    <p>{STORE ? <>Cancelas cuando quieras en Más, Plus, «Administrar suscripción», o en las suscripciones de tu cuenta de la tienda, al menos 24 horas antes de la renovación. Borrar la app o tu cuenta de {APP_NAME} no cancela la suscripción.</> : <>Si compraste en la versión web, cancelas cuando quieras desde <Out to="https://consumer.hotmart.com/purchase">tus compras en Hotmart</Out> o escribiéndonos. Si compraste en la app, cancelas en las suscripciones de tu cuenta de App Store o Google Play; borrar la app o tu cuenta de {APP_NAME} no la cancela.</>} No se hacen más cobros y Plus sigue abierto hasta el final del periodo pagado. Después, los módulos de Plus se esconden con lo que guardaste adentro, sin borrarlo.</p>
     )],
-    ['devolucion', 'Garantía y derecho de retracto', (
+    ['devolucion', STORE ? 'Reembolsos y derecho de retracto' : 'Garantía y derecho de retracto', (
     <>
-      <p><strong>Garantía de {GUARANTEE_DAYS} días.</strong> Puedes pedir la devolución completa de tu primer pago dentro de los {GUARANTEE_DAYS} días siguientes a la compra, sin explicar por qué y aunque ya hayas usado Plus. Pídela en Hotmart; si no la tramita, escríbenos dentro de ese plazo y la autorizamos.</p>
-      <p><strong>Retracto en Colombia.</strong> Si la ley te da derecho de retracto, tienes cinco días hábiles desde la compra para ejercerlo, y el dinero se devuelve en máximo 15 días calendario desde que lo pides con tus datos completos. La garantía se suma a ese derecho; no lo reemplaza.</p>
-      <p><strong>Renovaciones.</strong> La garantía no cubre los cobros de renovación. Si uno fue un error, escríbenos y lo revisamos.</p>
+      <p><strong>{STORE ? 'Reembolsos.' : 'Compras en la app.'}</strong> Lo que compras en App Store o Google Play se reembolsa allá, porque ellas reciben el pago: en reportaproblem.apple.com o en tu cuenta de Google Play. Si no te responden, escríbenos y te ayudamos a pedirlo.</p>
+      {!STORE && <p><strong>Garantía de {GUARANTEE_DAYS} días en la versión web.</strong> Puedes pedir la devolución completa de tu primer pago dentro de los {GUARANTEE_DAYS} días siguientes a la compra, sin explicar por qué y aunque ya hayas usado Plus. Pídela en Hotmart; si no la tramita, escríbenos dentro de ese plazo y la autorizamos.</p>}
+      <p><strong>Retracto en Colombia.</strong> Si la ley te da derecho de retracto, tienes cinco días hábiles desde la compra para ejercerlo, y el dinero se devuelve en máximo 15 días calendario desde que lo pides con tus datos completos. {STORE ? 'Las reglas de la tienda se suman a ese derecho; no lo reemplazan.' : 'La garantía se suma a ese derecho; no lo reemplaza.'}</p>
+      {!STORE && <p><strong>Renovaciones.</strong> La garantía no cubre los cobros de renovación. Si uno fue un error, escríbenos y lo revisamos.</p>}
       <p><strong>Reversión del pago.</strong> Si hubo fraude, no hiciste la compra o no recibiste lo pagado, puedes pedir la reversión: avísanos y avisa a tu banco dentro de los cinco días hábiles siguientes a enterarte.</p>
       <p>Con una devolución se cierra Plus. Lo que guardaste sigue en tu cuenta.</p>
     </>
     )],
     ['uso', 'Uso permitido', (
-    <p>Puedes usar {APP_NAME} para tus asuntos personales y de trabajo. No puedes revender el acceso, intentar entrar a cuentas ajenas, sobrecargar el servicio ni copiar la app para ofrecerla como propia. Si ocurre algo así podemos suspender la cuenta, y te explicamos el motivo.</p>
+    <p>Puedes usar {APP_NAME} para tus asuntos personales y de trabajo. En las salas cada persona usa el nombre de una planta y no hay chat; si alguien las usa para molestar, sal de la sala y escríbenos. No puedes revender el acceso, intentar entrar a cuentas ajenas, sobrecargar el servicio ni copiar la app para ofrecerla como propia. Si ocurre algo así podemos suspender la cuenta, y te explicamos el motivo.</p>
     )],
     ['contenido', 'Lo tuyo y lo nuestro', (
     <p>Lo que escribes es tuyo; solo nos permites guardarlo y mostrártelo para prestar el servicio. El nombre, el diseño, los dibujos, los sonidos y el código de {APP_NAME} son nuestros o los usamos con licencia.</p>

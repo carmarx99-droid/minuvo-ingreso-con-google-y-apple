@@ -14,7 +14,7 @@ import { Sheet } from '../../ui/Sheet.tsx';
 import { LegalLinks } from '../legal/LegalLinks.tsx';
 
 const t = es.plan.offers;
-const facts = priceFacts(PRICES);
+const facts = /* @__PURE__ */ priceFacts(PRICES);
 export type Billing = 'year' | 'month' | 'founder';
 const priceOf = (plan: Billing, founder: number) => t.money(plan === 'founder' ? founder : PRICES[plan]);
 

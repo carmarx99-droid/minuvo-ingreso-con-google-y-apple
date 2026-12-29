@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { STORE } from '../config/store.ts';
 import { THOUGHTS } from '../content/thoughts.ts';
 import type { AppData } from '../data/hooks.ts';
 import { seen } from '../data/nudge.ts';
+import { rating } from '../data/rating.ts';
 import { repo } from '../data/store.ts';
 import {
   activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, shiftFor, sizeFor, splitMission, standing, unmoved,
@@ -9,6 +11,7 @@ import {
   momentOf, nudgeFor,
 } from '../domain/index.ts';
 import { es, longDate } from '../i18n/es.ts';
+import { hint } from '../native/index.ts';
 import { Battery } from '../ui/Battery.tsx';
 import { Pet } from '../ui/Pet.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -121,7 +124,13 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
     : nudgeFor({ today, activeDays: dates.size, doneToday: logsToday.length, settled, closed: closing === 'closed', locked: data.locked }, state);
   // Una sola tarjeta extra. La de la primera semana es la que cede el lugar a la de calificar.
   const rate = useMayRate(data.since, dates.size, today) && settled && logsToday.length > 0 && (due === null || due === 'week');
-  const nudge = rate ? null : due;
+  const nudge = rate && !STORE ? null : due;
+  // En la app de las tiendas pregunta la propia tienda, con su ventana, y ella decide si la muestra.
+  useEffect(() => {
+    if (!STORE || !rate) return;
+    rating.later(today);
+    hint((phone) => phone.review());
+  }, [rate, today]);
   const lit = lightsOf(logsToday.length, view.next.length + (now ? 1 : 0) + (row ? 1 : 0), settled);
   const news = data.wardrobe.filter((p) => p.fresh);
   const back = isBack(dates, today);
@@ -325,7 +334,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           </ul>
         </section>
       )}
-      {rate && <RateCard today={today} onRate={onRate} />}
+      {!STORE && rate && <RateCard today={today} onRate={onRate} />}
       {!closing && view.phase === 'open' && day?.energy != null && !askEnergy && (
         <Button kind="text" onPress={() => setAskEnergy(true)}>{t.energyIs(es.energy[day.energy])}</Button>
       )}

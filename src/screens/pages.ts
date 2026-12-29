@@ -18,6 +18,7 @@ export function usePages<P extends string>() {
     const onBack = (e: PopStateEvent) => {
       const to = (e.state as { depth?: number } | null)?.depth ?? 0;
       if (tabbing.current) tabbing.current = false; // `leave` ya la quitó
+      else if ((e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition) setStack((old) => old.slice(0, to)); // el gesto del iPhone ya la mostró
       else morph('back', () => setStack((old) => old.slice(0, to)));
     };
     addEventListener('popstate', onBack);

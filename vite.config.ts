@@ -50,15 +50,27 @@ const legal = (): Plugin => ({
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 const built = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Bogota' }).format(new Date());
 
+/** La app de las tiendas lleva sus propios límites en la página, porque dentro del teléfono no hay un servidor que ponga encabezados. */
+const here = "'self' capacitor://localhost https://localhost"; // el iPhone sirve la app desde capacitor://, y Android desde https://
+const limits = (): Plugin => ({
+  name: 'limits',
+  resolveId: (id) => (id === 'virtual:pwa-register' ? '\0sin-pwa' : null),
+  load: (id) => (id === '\0sin-pwa' ? 'export const registerSW = () => undefined;' : null),
+  transformIndexHtml: (html) => html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src ${here}; connect-src ${here} ${cloud.url}; img-src ${here} data: blob:; media-src ${here} blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />`),
+});
+
+/** La app de App Store y Google Play (`npm run build:tienda`): sin Hotmart, sin página propia y sin service worker, que ahí no hacen falta. */
+const store = process.env['STORE'] === '1';
+
 export default defineConfig({
   base: './',
-  define: { __BUILD__: JSON.stringify(`${version}, del ${built}`), __CLOUD__: JSON.stringify(cloud), __LAUNCH__: JSON.stringify(launch) },
+  ...(store ? { build: { outDir: 'dist-tienda' } } : {}),
+  define: { __STORE__: JSON.stringify(store), __BUILD__: JSON.stringify(`${version}, del ${built}`), __CLOUD__: JSON.stringify(cloud), __LAUNCH__: JSON.stringify(store ? { ...launch, year: '', month: '', founder: '', founder_price: 0 } : launch) },
   plugins: [
     react(),
     brand(),
-    headers(),
-    legal(),
-    VitePWA({
+    ...(store ? [limits()] : [headers(), legal(), VitePWA({
       registerType: 'prompt', // la versión nueva entra al volver a abrir, nunca a mitad de uso
       injectRegister: false,
       manifest: {
@@ -81,7 +93,7 @@ export default defineConfig({
         ],
       },
       workbox: { globPatterns: ['**/*.{js,css,html,png,webmanifest,m4a}'], navigateFallback: 'index.html' },
-    }),
+    })]),
   ],
   test: { include: ['src/**/*.test.{ts,tsx}', 'supabase/**/*.test.ts', 'web/*.test.tsx'] },
 });

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { STORE } from '../../config/store.ts';
 import { es } from '../../i18n/es.ts';
 import { applyUpdate, appStatus, install, installMode, type AppStatus } from '../../pwa.ts';
 import { Button } from '../../ui/Button.tsx';
@@ -20,7 +21,7 @@ export function Status() {
         <section>
           <ul className="group">
             <Row title={t.version} note={status.version} />
-            <Row title={t.installed} note={say(status.installed)} />
+            {!STORE && <Row title={t.installed} note={say(status.installed)} />}
             <Row title={t.offline} note={say(status.offline)} />
             <Row title={t.kept} note={say(status.kept)} />
           </ul>

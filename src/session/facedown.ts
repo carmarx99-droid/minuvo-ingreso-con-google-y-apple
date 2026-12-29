@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+import { STORE } from '../config/store.ts';
+import { hint } from '../native/index.ts';
 
 /**
  * El sensor de posición, para el modo «Boca abajo». Solo se lee mientras hay una sesión que lo usa,
@@ -76,4 +78,4 @@ export function stopFacing() {
   set('off');
 }
 /** Un toque en la mano. iPhone no lo permite desde la web: ahí avisan el sonido, la luz y el texto. */
-export const nudge = (): void => { try { navigator.vibrate?.([70, 60, 70]); } catch { /* bloqueado por el navegador */ } };
+export const nudge = (): void => { if (STORE) return hint((phone) => phone.buzz()); try { navigator.vibrate?.([70, 60, 70]); } catch { /* bloqueado por el navegador */ } };

@@ -19,6 +19,6 @@
     "allowJs": true,
     "skipLibCheck": true
   },
-  "include": ["src", "supabase", "e2e", "web", "scripts", "vite.config.ts", "playwright.config.ts", "eslint.config.js"],
-  "exclude": ["dist", "web/dist", "node_modules"]
+  "include": ["src", "supabase", "e2e", "web", "scripts", "vite.config.ts", "playwright.config.ts", "capacitor.config.ts", "eslint.config.js"],
+  "exclude": ["dist", "dist-tienda", "android", "ios", "web/dist", "node_modules"]
 }

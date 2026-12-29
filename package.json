@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:tienda": "STORE=1 vite build && node scripts/audit-tienda.mjs",
     "web": "node scripts/web.ts",
     "preview": "node scripts/serve.mjs",
     "typecheck": "tsc --noEmit",
@@ -16,9 +17,22 @@
     "test": "vitest run",
     "test:hotmart": "vitest run supabase/tests/billing.test.ts supabase/functions src/domain/access.test.ts",
     "e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build && node scripts/audit.mjs"
+    "check": "npm run typecheck && npm run lint && npm test && npm run build && node scripts/audit.mjs && npm run build:tienda"
   },
   "dependencies": {
+    "@capacitor-community/in-app-review": "^9.0.0",
+    "@capacitor-community/keep-awake": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@revenuecat/purchases-capacitor": "^15.5.2",
     "@supabase/auth-js": "^2.121.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
@@ -28,6 +42,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@capacitor/cli": "9.2.1",
     "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^10.0.1",
     "@fontsource-variable/gabarito": "^6.0.0",

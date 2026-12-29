@@ -3,7 +3,10 @@ import type { Run } from './focus.ts';
 /** Enfoque en grupo: hasta seis teléfonos cuidan una misma planta. */
 export const ROOM_MINUTES = [15, 25, 45] as const;
 export const ROOM_MAX = 6;
-export const NICK_MAX = 16;
+/** Los nombres de la sala: cada quien es una planta. No se escriben, para que nadie dé su nombre ni ponga algo que moleste. La base usa la misma lista. */
+export const PLANTS = ['Menta', 'Helecho', 'Lavanda', 'Bambú', 'Girasol', 'Musgo', 'Orquídea', 'Cactus', 'Trébol', 'Romero', 'Jazmín', 'Canela',
+  'Tulipán', 'Salvia', 'Hiedra', 'Loto', 'Albahaca', 'Magnolia', 'Tomillo', 'Amapola', 'Cerezo', 'Nogal', 'Azahar', 'Ceiba'] as const;
+export const isPlant = (v: unknown): v is (typeof PLANTS)[number] => PLANTS.some((p) => p === v);
 export const CODE_LENGTH = 5;
 /** Los gestos de la mascota: saltito, guiño, sacudida, estiramiento y saludo. */
 export const MOVES = 5;
