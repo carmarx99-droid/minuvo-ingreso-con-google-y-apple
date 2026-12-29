@@ -20,7 +20,8 @@ export interface Access {
   state: 'active' | 'past_due' | 'canceled' | 'revoked';
   valid_until: Instant | null;
   ref: string;
-  buyer: string;
+  /** null: compró dentro de la app; las tiendas no dicen el correo. */
+  buyer: string | null;
 }
 export type AccessState = Access['state'] | 'ended';
 /** Cómo está de verdad: con la fecha pasada, ya terminó aunque nadie lo haya cerrado. */

@@ -19,3 +19,7 @@ verify_jwt = false
 # Google, Microsoft y Notion devuelven aquí a la persona sin sesión: la dirección trae un valor de un solo uso. Lo demás lo comprueba la base.
 [functions.connect]
 verify_jwt = false
+
+# RevenueCat no trae una sesión de Supabase: la función comprueba su clave. La de una persona la comprueba el servicio de cuentas.
+[functions.store]
+verify_jwt = false

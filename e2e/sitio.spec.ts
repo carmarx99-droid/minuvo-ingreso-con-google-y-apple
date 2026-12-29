@@ -40,9 +40,9 @@ test('lo gratis y lo de Plus se abren al tocarlos', async ({ page }) => {
 });
 test('en la sala de muestra, una planta saluda y todas responden; levantar un teléfono la inclina', async ({ page }) => {
   await page.goto('./');
-  await boton(page, 'Saludar a la planta de Ana').tap();
+  await boton(page, 'Saludar a la planta de Menta').tap();
   await expect(page.locator('[data-sala] .brote[data-move]')).toHaveCount(3);
-  await boton(page, 'Levantar el teléfono de Leo').tap();
+  await boton(page, 'Levantar el teléfono de Helecho').tap();
   await expect(page.getByText('Lo levantó')).toBeVisible();
   await expect(page.locator('[data-sala] .linked-light[data-on]')).toHaveCount(0);
   await boton(page, 'Ponerlo boca abajo otra vez').tap();

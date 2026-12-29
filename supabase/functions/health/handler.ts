@@ -1,6 +1,8 @@
 // Dice si lo que se configura en el panel ya está listo. No guarda ni cambia nada.
 // `?app=dirección`: ¿Supabase devuelve ahí a quien entra con Google, Apple o el enlace del correo? Si no, lo llevaría a otra parte.
 // Con la sesión de quien administra, además dice cómo está el aviso de compras de Hotmart.
+import { APP_ID } from '../../../src/config/brand.ts';
+
 export interface Env {
   url: string;
   log: (line: string) => void;
@@ -18,11 +20,16 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 const LIFE = 5 * 60_000;
 const wait = () => AbortSignal.timeout(8000);
 
-/** Una página web, sin claves en la dirección ni nada después de la carpeta. */
+/** La app de las tiendas vuelve a sí misma con esta dirección, no con una página. */
+const DEEP = `${APP_ID}:`;
+/** Dónde termina una dirección, sin lo que le agregan. `origin` no sirve para la de la app: ahí es «null». */
+const bare = ({ protocol, host, pathname }: URL) => `${protocol}//${host}${pathname}`;
+
+/** Una página web, o la app de las tiendas, sin claves en la dirección ni nada después de la carpeta. */
 function page(text: string | null): string | null {
   if (!text || text.length > 300 || !URL.canParse(text)) return null;
   const { protocol, username, password, search, hash, href } = new URL(text);
-  return /^https?:$/.test(protocol) && !username && !password && !search && !hash ? href : null;
+  return (/^https?:$/.test(protocol) || protocol === DEEP) && !username && !password && !search && !hash ? href : null;
 }
 
 export function createHandler({ url, log }: Env) {
@@ -36,8 +43,7 @@ export function createHandler({ url, log }: Env) {
       await answer.body?.cancel();
       const to = answer.headers.get('location');
       if (!to || !URL.canParse(to)) return null;
-      const { origin, pathname } = new URL(to);
-      return origin + pathname;
+      return bare(new URL(to));
     } catch {
       return null;
     }

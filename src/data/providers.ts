@@ -64,10 +64,10 @@ const trip = phoneStore<Trip | null>('trip', (raw) => {
 
 /** Listo para salir con un solo toque: un teléfono solo deja abrir otra ventana en respuesta directa a él. */
 let ready: { verifier: string; challenge: string } | null = null;
-/** ¿Supabase devolvería a la persona a esta misma dirección? Si no, la dejaría en otra parte, y es mejor no salir. null: no se pudo saber. */
+/** ¿Supabase devolvería a la persona a esta misma dirección? Apple, en la app de las tiendas, no sale de ella. Si no, la dejaría en otra parte, y es mejor no salir. null: no se pudo saber. */
 async function returnsHere(url: string): Promise<boolean | null> {
   try {
-    const reply = await fetch(`${url}/functions/v1/health?app=${encodeURIComponent(home())}`, { signal: AbortSignal.timeout(5000) });
+    const reply = await fetch(`${url}/functions/v1/health?app=${encodeURIComponent(STORE ? BACK : home())}`, { signal: AbortSignal.timeout(5000) });
     const { returns } = (await reply.json()) as { returns?: unknown };
     return typeof returns === 'boolean' ? returns : null;
   } catch {
@@ -87,7 +87,7 @@ async function prepare(): Promise<void> {
   ]);
   if (!reply.ok) throw new Error(`settings: ${reply.status}`);
   const { external } = (await reply.json()) as { external?: Partial<Record<Provider, unknown>> };
-  set({ on: { google: back !== false && external?.google === true, apple: back !== false && external?.apple === true } });
+  set({ on: { google: back !== false && external?.google === true, apple: (STORE || back !== false) && external?.apple === true } });
 }
 
 /** En el iPhone instalado, salir de la página abre una ventana ajena que no comparte la sesión; una propia, sí. */

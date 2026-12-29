@@ -33,6 +33,8 @@ export const Pie = () => (
       <nav aria-label="Legal">
         <a href="privacidad.html">Privacidad</a>
         <a href="terminos.html">Términos</a>
+        <a href="soporte.html">Soporte</a>
+        <a href="borrar-cuenta.html">Borrar mi cuenta</a>
         <a href="https://consumer.hotmart.com/purchase">Administrar mi compra</a>
         <a href="https://www.sic.gov.co">Superintendencia de Industria y Comercio</a>
       </nav>

@@ -32,7 +32,7 @@ const MOMENTOS: [foto: string, alt: string, plan: 'Gratis' | 'Plus', titulo: str
   ['progreso', 'El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor', 'Plus', 'Tu año en colores', 'Cada día queda pintado. En los meses difíciles se ve todo lo que igual hiciste.'],
 ];
 /** La sala de muestra: las mismas plantas unidas que se ven en la app. */
-const SALA: [nombre: string, color: Tint, puesto: CompanionLook['wearing']][] = [['Ana', 'green', { face: 'glasses' }], ['Leo', 'sky', { head: 'beanie' }], ['Tú', 'lilac', { neck: 'bowtie' }]];
+const SALA: [nombre: string, color: Tint, puesto: CompanionLook['wearing']][] = [['Menta', 'green', { face: 'glasses' }], ['Helecho', 'sky', { head: 'beanie' }], ['Tú', 'lilac', { neck: 'bowtie' }]];
 /** Los tres beneficios de Plus que van primero, aquí y en la app. */
 const MEJOR: [id: keyof typeof es.plan.best, dibujo: React.ReactNode][] = [
   ['rooms', SALA.slice(0, 2).map(([n, tint, wearing]) => <Brote key={n} stage={2} mood="happy" bloom={false} look={{ tint, wearing }} size={64} />)],
@@ -216,7 +216,7 @@ export function Venta() {
               ))}
             </ul>
             <p className="sala-dice" aria-live="polite">Toca una planta: las demás le responden.</p>
-            <button type="button" className="ir" data-tipo="linea" data-levantar>Levantar el teléfono de Leo</button>
+            <button type="button" className="ir" data-tipo="linea" data-levantar>Levantar el teléfono de Helecho</button>
           </div>
         </div>
       </section>

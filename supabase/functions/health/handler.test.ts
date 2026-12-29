@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { APP_ID } from '../../../src/config/brand.ts';
 import { createHandler, type Health } from './handler.ts';
 
 const APP = 'https://app.ejemplo.com/';
@@ -32,6 +33,13 @@ it('dice si la app está entre las direcciones permitidas', async () => {
   expect(await ask('https://otra.ejemplo.com/')).toEqual([200, { returns: false }]);
   expect(new URL(net.mock.calls[0]![0]).searchParams.get('redirect_to')).toBe(APP);
   expect(net.mock.calls[0]![1]!.redirect).toBe('manual'); // no se sigue: solo se mira
+});
+it('la app de las tiendas vuelve con su propia dirección', async () => {
+  const deep = `${APP_ID}://entrar`;
+  expect(await ask(deep)).toEqual([200, { returns: false }]);
+  world.allowed = [deep];
+  expect(await ask(deep)).toEqual([200, { returns: true }]);
+  expect((await ask('otra.app://entrar'))[0]).toBe(400);
 });
 it('un «sí» se recuerda un rato; un «no» se vuelve a mirar, para que corregirlo se vea al momento', async () => {
   await ask(APP);

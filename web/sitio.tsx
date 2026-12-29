@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from '../src/config/brand.ts';
+import { BorrarCuenta, Soporte } from './ayuda.tsx';
 import { DATOS, faltan, HUECOS, PROPIOS, type Datos } from './datos.ts';
 import { Privacidad, Terminos } from './legal.tsx';
 import { Venta } from './venta.tsx';
@@ -18,6 +19,8 @@ export const PAGINAS: Pagina[] = [
   { archivo: 'index.html', titulo: `${APP_NAME}: la app de hábitos para los días sin ganas`, descripcion: APP_DESCRIPTION, guion: ['demo.js', 'vida.js', 'jardin.js', 'pila.js'], cuerpo: <Venta /> },
   { archivo: 'privacidad.html', titulo: `Política de tratamiento de datos de ${APP_NAME}`, descripcion: `Qué datos usa ${APP_NAME}, para qué y cómo borrarlos.`, cuerpo: <Privacidad /> },
   { archivo: 'terminos.html', titulo: `Términos y condiciones de ${APP_NAME}`, descripcion: `Precio, renovación, cancelación y garantía de ${APP_NAME}.`, cuerpo: <Terminos /> },
+  { archivo: 'soporte.html', titulo: `Soporte de ${APP_NAME}`, descripcion: `Dónde pedir ayuda con ${APP_NAME}, cómo cancelar y cómo recuperar una compra.`, cuerpo: <Soporte /> },
+  { archivo: 'borrar-cuenta.html', titulo: `Borrar mi cuenta de ${APP_NAME}`, descripcion: `Cómo borrar tu cuenta de ${APP_NAME} y todos tus datos, y qué se conserva.`, cuerpo: <BorrarCuenta /> },
 ];
 
 export function documento({ titulo, descripcion, guion, cuerpo }: Pagina): string {

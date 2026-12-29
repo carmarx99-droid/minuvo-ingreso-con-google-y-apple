@@ -51,14 +51,14 @@ function keep(value: Json, shape: Shape): Json | undefined {
 }
 
 /** Compara sin que el tiempo de respuesta revele cuántas letras acertaron. */
-async function same(a: string, b: string): Promise<boolean> {
+export async function same(a: string, b: string): Promise<boolean> {
   const hash = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
   const [x, y] = await Promise.all([hash(a), hash(b)]);
   return x.reduce((diff, byte, i) => diff | (byte ^ y[i]!), 0) === 0;
 }
 
 /** Lee hasta el límite, aunque el encabezado mienta sobre el tamaño. */
-async function read(req: Request): Promise<string | null> {
+export async function read(req: Request): Promise<string | null> {
   if (Number(req.headers.get('content-length') ?? 0) > MAX_BYTES || !req.body) return null;
   const parts: Uint8Array[] = [];
   let size = 0;

@@ -44,7 +44,7 @@ export function People({ onChanged }: { onChanged: () => void }) {
 
 const accessText = (a: Access, person: Person) => [
   `${t.sources[a.source]}${a.source === 'hotmart' ? `, ${t.kinds[a.kind]}` : ''}`, t.states[accessState(a, clock.now())].toLowerCase(),
-  ...(a.valid_until && a.state !== 'revoked' ? [t.until(dayOf(a.valid_until))] : []), ...(a.buyer !== person.email ? [t.bought(a.buyer)] : []),
+  ...(a.valid_until && a.state !== 'revoked' ? [t.until(dayOf(a.valid_until))] : []), ...(a.buyer && a.buyer !== person.email ? [t.bought(a.buyer)] : []),
 ].join(', ');
 
 function PersonCard({ person, onChange }: { person: Person; onChange: (person: Person) => void }) {

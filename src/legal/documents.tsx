@@ -268,7 +268,7 @@ export const TERMS: Doc = {
       <ul>
         <li><strong>Semana de regalo.</strong> Al tercer día con algo hecho puedes abrir 7 días de Plus una vez en tu dispositivo, sin medio de pago y sin cobro: termina sola. No incluye crear salas de grupo ni los conectores, y podemos cambiarla o dejar de ofrecerla.</li>
         <li><strong>La suscripción se renueva sola</strong> al final de cada periodo, por el mismo plazo, hasta que la canceles. No hay permanencia mínima.</li>
-        <li>Si un cobro falla, Plus sigue abierto 7 días mientras lo resuelves.</li>
+        <li>{STORE ? 'Si un cobro falla, la tienda te avisa y lo intenta otra vez.' : 'Si un cobro falla en la versión web, Plus sigue abierto 7 días mientras lo resuelves. En una tienda, el plazo lo pone ella.'}</li>
         <li>Si cambia el precio, {STORE ? 'la tienda te avisa antes de tu próxima renovación y, cuando la ley lo pide, te pregunta si aceptas.' : 'te avisamos por correo al menos 30 días antes de tu próxima renovación, para que decidas si sigues. Si compraste en una tienda, te avisa ella.'}</li>
       </ul>
     </>

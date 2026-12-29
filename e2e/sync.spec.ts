@@ -243,8 +243,9 @@ test.describe('salir', () => {
     await agregar(page, 'Se queda aquí');
     await creaCuenta(page, correo);
     const { access_token } = await page.evaluate(() => JSON.parse(localStorage.getItem('app.session')!) as { access_token: string });
-    await boton(page, 'Borrar mi cuenta').tap();
-    await boton(page, 'Borrar para siempre').tap();
+    await boton(page, /^Eliminar cuenta y todos mis datos/).tap();
+    await page.getByRole('checkbox', { name: /^Borrar también lo de este teléfono/ }).uncheck();
+    await boton(page, 'Eliminar para siempre').tap();
     await expect(page.getByText('Cuenta borrada. Lo de este teléfono sigue aquí')).toBeVisible();
     expect(await nombres(page)).toContain('Se queda aquí');
     const quedan = await fetch(`${NUBE}/rest/v1/items?select=id`, { headers: { apikey: CLAVE, Authorization: `Bearer ${access_token}` } });
@@ -253,6 +254,14 @@ test.describe('salir', () => {
     await entra(page, correo);
     await alDia(page);
     expect(await cola(page)).toEqual([]);
+
+    // Con la casilla, como viene marcada, tampoco queda nada en el teléfono.
+    await boton(page, /^Eliminar cuenta y todos mis datos/).tap();
+    await expect(page.getByRole('checkbox', { name: /^Borrar también lo de este teléfono/ })).toBeChecked();
+    await boton(page, 'Eliminar para siempre').tap();
+    await expect(boton(page, 'Bajar el ruido')).toBeVisible();
+    expect(await nombres(page)).toEqual([]);
+    expect(await page.evaluate(() => localStorage.getItem('app.session'))).toBeNull();
   });
 });
 
@@ -280,7 +289,7 @@ test.describe('pantallas', () => {
       await boton(page, 'Cerrar sesión').tap();
       await revisa('salir');
       await page.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).tap();
-      await boton(page, 'Borrar mi cuenta').tap();
+      await boton(page, /^Eliminar cuenta y todos mis datos/).tap();
       await revisa('borrar');
     });
   }

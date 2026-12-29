@@ -24,13 +24,20 @@ const puesto = (page: Page, nombre: string) => page.getByRole('listitem').filter
 const luces = (page: Page) => page.locator('.linked-light[data-on]').count();
 const codigoDe = async (page: Page) => (await page.locator('.room-code').textContent())!;
 
-async function abre(page: Page, apodo: string) {
+/** Los nombres son plantas de una lista: se elige una, y nadie escribe el suyo. */
+async function elige(page: Page, planta: string) {
+  const chip = page.getByRole('group', { name: 'Tu nombre en la sala' }).getByRole('button', { name: planta, exact: true });
+  for (let i = 0; i < 4 && !(await chip.isVisible()); i++) await boton(page, 'Ver otras').tap();
+  await chip.tap();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+}
+async function abre(page: Page, planta: string) {
   await conSensor(page);
   await page.goto('./');
   await creaCuenta(page, correoNuevo()); // con Plus
   await irAEnfoque(page);
   await boton(page, 'En grupo').tap();
-  await page.getByLabel('Tu apodo').fill(apodo);
+  await elige(page, planta);
   await boton(page, '15 min').tap();
   await sinFallas(page, 'crear o unirse');
   await sinCortes(page, 'crear o unirse');
@@ -38,10 +45,10 @@ async function abre(page: Page, apodo: string) {
   await expect(page.locator('.room-code')).toHaveText(/^[A-Z2-9]{5}$/);
   return codigoDe(page);
 }
-async function entraCon(page: Page, codigo: string, apodo: string) {
+async function entraCon(page: Page, codigo: string, planta: string) {
   await conSensor(page);
   await page.goto(`./?action=group&room=${codigo.toLowerCase()}`);
-  await page.getByLabel('Tu apodo').fill(apodo);
+  await elige(page, planta);
   await expect(page.getByLabel('Código de la sala')).toHaveValue(codigo);
   await boton(page, 'Unirme').tap();
   await expect(puesto(page, 'Tú')).toBeVisible();
@@ -56,12 +63,12 @@ test('dos teléfonos: empiezan juntos, se avisan, vuelven y celebran a la vez', 
   test.setTimeout(90_000);
   const ana = await telefono(browser), beto = await telefono(browser);
   const los = [ana, beto];
-  const codigo = await abre(ana, 'Ana');
+  const codigo = await abre(ana, 'Menta');
   await expect(ana.getByText('Invita a alguien para empezar.')).toBeVisible();
-  await entraCon(beto, codigo, 'Beto');
+  await entraCon(beto, codigo, 'Helecho');
   await pasa(los, 2100);
-  await expect(puesto(ana, 'Beto')).toBeVisible();
-  await expect(puesto(beto, 'Ana')).toBeVisible();
+  await expect(puesto(ana, 'Helecho')).toBeVisible();
+  await expect(puesto(beto, 'Menta')).toBeVisible();
   // Las plantas van al centro y a lo ancho, no apretadas a un lado.
   const caja = (await ana.locator('.linked').boundingBox())!, ancho = ana.viewportSize()!.width;
   expect(caja.width).toBeGreaterThan(200);
@@ -80,7 +87,7 @@ test('dos teléfonos: empiezan juntos, se avisan, vuelven y celebran a la vez', 
   await listoYAbajo(ana);
   await pasa(los, 4200);
   await expect(ana.getByRole('timer')).toHaveCount(0); // espera a Beto
-  await expect(puesto(beto, 'Ana')).toContainText('Boca abajo');
+  await expect(puesto(beto, 'Menta')).toContainText('Boca abajo');
   await listoYAbajo(beto);
   await pasa(los, 2100); await pasa(los, 2100);
   for (const p of los) {
@@ -96,8 +103,8 @@ test('dos teléfonos: empiezan juntos, se avisan, vuelven y celebran a la vez', 
   await expect(beto.getByRole('alert')).toHaveText('Todavía no terminas');
   await expect(beto.getByText('Tu sala ya lo sabe. Al volver, la luz los une otra vez.')).toBeVisible();
   await pasa([ana], 2100);
-  await expect(ana.getByText('Beto levantó el teléfono. Su planta se inclina hasta que vuelva.')).toBeAttached();
-  await expect(puesto(ana, 'Beto')).toHaveAttribute('data-state', 'up');
+  await expect(ana.getByText('Helecho levantó el teléfono. Su planta se inclina hasta que vuelva.')).toBeAttached();
+  await expect(puesto(ana, 'Helecho')).toHaveAttribute('data-state', 'up');
   expect(await ana.evaluate(() => (window as unknown as { alarmas: Set<unknown> }).alarmas.size)).toBeGreaterThan(0);
   expect(await vibra()).toBeGreaterThan(antes);
   expect(await luces(ana)).toBe(0);
@@ -106,7 +113,7 @@ test('dos teléfonos: empiezan juntos, se avisan, vuelven y celebran a la vez', 
   await boton(beto, 'Volver al enfoque').tap();
   await voltear(beto, 178);
   await pasa(los, 2100);
-  await expect(ana.getByText('Beto volvió. La luz los une otra vez.')).toBeAttached();
+  await expect(ana.getByText('Helecho volvió. La luz los une otra vez.')).toBeAttached();
   expect(await luces(ana)).toBe(1);
 
   await pasa(los, 15 * 60_000); await pasa(los, 2100); await pasa(los, 8100); await pasa(los, 8100);
@@ -125,8 +132,8 @@ test('en un computador empieza con un toque, y salir ya marchita la planta de la
   test.setTimeout(90_000);
   const ana = await telefono(browser), beto = await telefono(browser);
   const los = [ana, beto];
-  const codigo = await abre(ana, 'Ana');
-  await entraCon(beto, codigo, 'Beto');
+  const codigo = await abre(ana, 'Menta');
+  await entraCon(beto, codigo, 'Helecho');
   await boton(beto, 'Ya puedo empezar').tap(); // sin mover el sensor: como un computador
   await boton(ana, 'Ya puedo empezar').tap();
   await pasa(los, 2100);
@@ -142,7 +149,7 @@ test('en un computador empieza con un toque, y salir ya marchita la planta de la
   await boton(beto, 'Salir ya y que se marchite').tap();
   await expect(beto.getByText(/La planta de la sala descansa por hoy/)).toBeVisible();
   await pasa([ana], 2100); await pasa([ana], 2100);
-  await expect(ana.getByText(/^Beto salió antes\. La planta de la sala se marchitó por hoy/)).toBeVisible();
+  await expect(ana.getByText(/^Helecho salió antes\. La planta de la sala se marchitó por hoy/)).toBeVisible();
   await expect(ana.locator('.ring .plant')).toHaveAttribute('data-dry', 'true');
   await sinFallas(ana, 'planta marchita');
   await ana.reload();
@@ -150,7 +157,7 @@ test('en un computador empieza con un toque, y salir ya marchita la planta de la
   await expect(ana.getByRole('alert')).toBeVisible(); // recargar es salir: se le pregunta, como siempre
   await boton(ana, 'Volver al enfoque').tap();
   await pasa(los, 2100);
-  await expect(puesto(ana, 'Beto')).toHaveAttribute('data-state', 'out');
+  await expect(puesto(ana, 'Helecho')).toHaveAttribute('data-state', 'out');
   await irAHoy(beto);
   // Seguir la sesión revive la planta de todos.
   await irAEnfoque(beto);
@@ -166,9 +173,6 @@ test('un código que no existe se dice claro, y salir deja todo como estaba', as
   await irAEnfoque(ana);
   await boton(ana, 'En grupo').tap();
   await ana.getByLabel(/Código de la sala/).fill('zzzzz');
-  await boton(ana, 'Unirme').tap();
-  await expect(ana.getByText('Escribe un apodo corto.')).toBeVisible();
-  await ana.getByLabel('Tu apodo').fill('Ana');
   await boton(ana, 'Unirme').tap();
   await expect(ana.getByRole('alert')).toHaveText('No encuentro esa sala. Revisa el código.');
   await boton(ana, 'Crear sala').tap();

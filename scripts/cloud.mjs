@@ -17,6 +17,7 @@ import { createHandler as connect } from '../supabase/functions/connect/handler.
 import { createHandler as health } from '../supabase/functions/health/handler.ts';
 import { createHandler as hotmart } from '../supabase/functions/hotmart/handler.ts';
 import { createHandler as relay } from '../supabase/functions/relay/handler.ts';
+import { createHandler as store } from '../supabase/functions/store/handler.ts';
 import { FAKE_KEYS, fakeServices } from '../supabase/tests/services.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -143,6 +144,7 @@ const functions = {
   calendar: calendar({ url: here, secret: SECRET_KEY, log }),
   connect: connect({ url: here, secret: SECRET_KEY, done: 'http://localhost:4173/', keys: FAKE_KEYS, log, send: outside.send }),
   health: health({ url: here, log }),
+  store: store({ url: here, secret: SECRET_KEY, revenuecat: '', hook: '', log }), // aquí no hay tiendas: solo lo que pasa sin ellas
   relay: relay({
     url: here, log,
     send: (to, init) => {
@@ -166,7 +168,7 @@ const authEnv = {
   // El servicio de cuentas solo acepta direcciones propias en algunos proveedores: aquí Google es Keycloak con otro nombre.
   GOTRUE_EXTERNAL_KEYCLOAK_ENABLED: 'true', GOTRUE_EXTERNAL_KEYCLOAK_CLIENT_ID: 'local', GOTRUE_EXTERNAL_KEYCLOAK_SECRET: 'local',
   GOTRUE_EXTERNAL_KEYCLOAK_URL: `${here}/_google`, GOTRUE_EXTERNAL_KEYCLOAK_REDIRECT_URI: `${here}/auth/v1/callback`,
-  GOTRUE_URI_ALLOW_LIST: 'http://localhost:4173/**,http://localhost:4174/**',
+  GOTRUE_URI_ALLOW_LIST: 'http://localhost:4173/**,http://localhost:4174/**,app.minuvo://entrar',
   NO_PROXY: 'localhost', no_proxy: 'localhost', GOTRUE_LOG_LEVEL: 'warn',
 };
 /** La página donde la persona elige su cuenta, y lo que el servicio de cuentas pregunta después. */

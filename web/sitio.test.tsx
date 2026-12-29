@@ -33,6 +33,11 @@ it('la política nombra a cada proveedor y el mínimo que pide la ley', () => {
   const politica = texto(html['privacidad.html']!);
   for (const t of ['Supabase', 'Resend', 'Netlify', 'Hotmart', 'Google y Apple', 'no estás obligado', '10 días hábiles', '15 días hábiles', 'Superintendencia de Industria y Comercio', 'Rige desde']) expect(politica).toContain(t);
 });
+it('«Borrar mi cuenta» dice lo que pide Google Play, y «Soporte» cómo cancelar en cada lugar', () => {
+  const borrar = texto(html['borrar-cuenta.html']!), soporte = texto(html['soporte.html']!);
+  for (const t of [es.account.remove, es.account.removeYes, 'Si ya no tienes la app', 'Qué se borra', 'Qué se conserva', 'borrar la cuenta no detiene el cobro']) expect(borrar).toContain(t);
+  for (const t of ['iPhone:', 'Android:', 'Web:', 'Restaurar compras', 'Copia de seguridad']) expect(soporte).toContain(t);
+});
 it('todo enlace interno existe y nada se carga de afuera', () => {
   for (const [archivo, pagina] of Object.entries(html)) {
     for (const [, destino] of pagina.matchAll(/href="([^"]+)"/g)) {
