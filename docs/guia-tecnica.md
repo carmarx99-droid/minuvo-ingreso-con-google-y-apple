@@ -292,6 +292,13 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Se sube el contenido de `dist` en un ZIP con `index.html` en la raíz. Cambiar la dirección del sitio deja los datos de cada teléfono en la dirección anterior.
 - En iPhone, Safari y la app instalada no comparten datos.
 
+### Próximo despliegue semanal, en espera
+`claude/tiendas-app` ya trae `claude/pagina-pila` y `claude/deseo-plus`: es la única rama que sube. Textos legales y cambios del servidor aprobados el 29 de diciembre de 2026. El día del despliegue, con un sí, en este orden:
+1. Enlace del Pase Fundador comprobado y guardado en Administración.
+2. Servidor: migraciones `20261229210000_store` y `20261229210100_room_plants`, y la función `health`. La versión que ya está en vivo sigue sirviendo con ellas. La función `store` espera a que existan las cuentas de las tiendas y sus claves.
+3. Freno de `scripts/publicar.mjs` de 15 a 17, `main` al día con la rama y Publicador encendido una sola vez.
+4. Comprobar `soporte.html`, `borrar-cuenta.html`, los textos legales y una sala. Apagar el Publicador.
+
 ## Robots de GitHub
 - `vigia.yml` abre la página y la app cada hora; `inspectores.yml` corre `check` y todas las pruebas de pantallas con cada cambio y cada noche; `guardian.yml` revisa cada lunes las librerías y que no haya claves en los archivos. `tiendas.yml` arma la app de Android y la de iPhone, sin publicarlas.
 - `publicador.yml` es el único que publica: cuando un cambio de `main` pasa Inspectores, sube la app y la página de ventas con `scripts/publicar.mjs`. Deja `version.json` con el commit, comprueba que abra y, si no, vuelve a la versión anterior. Si nada cambió para la gente no publica, y se detiene a las 15 publicaciones en 30 días para no agotar los créditos gratis de Netlify. Necesita el secreto `NETLIFY_AUTH_TOKEN`; sin él no hace nada.
