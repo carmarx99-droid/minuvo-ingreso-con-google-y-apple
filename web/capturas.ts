@@ -28,6 +28,9 @@ for (const tema of ['light', 'dark'] as const) {
   await foto('hoy');
   await irAProgreso(page);
   await foto('progreso');
+  await boton(page, /^Tu semana en un minuto/).tap();
+  await foto('semana');
+  await page.getByRole('banner').getByRole('button', { name: 'Progreso' }).tap();
   await page.getByRole('navigation').getByRole('button', { name: 'Crecer' }).tap();
   // Dos metas ya cumplidas, que son sus flores.
   for (const [meta, dias] of [['Menos celular', '7'], ['Mi primera canción', '21']] as const) {

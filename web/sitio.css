@@ -52,6 +52,7 @@ a { color: var(--accent); text-underline-offset: .2em; }
 /* Un dato que aún no se escribe en Administración: su frase o su fila no se muestra. */
 :is(p, tr):has(.falta) { display: none; }
 
+.en-red { padding: 10px clamp(20px, 5vw, 40px); background: var(--flor); color: var(--flor-tinta); font-weight: 600; text-align: center; }
 .cabecera { position: sticky; top: 0; z-index: 5; }
 .cabecera > .ancho { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding-block: 10px; }
 .cabecera a:not(.ir) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
@@ -108,6 +109,11 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .momentos img { display: block; width: 100%; height: auto; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 30px; }
 .momentos h3 { margin-bottom: 6px; }
 .momentos p { color: var(--ink-2); }
+.sello { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border: 1.5px solid var(--line); border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.sello[data-plan='Plus'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.pasos { display: grid; gap: 4px; padding-left: 1.3em; list-style: decimal; }
+.quien { display: grid; gap: 12px; }
+.quien h2 { margin-bottom: 4px; }
 @media (min-width: 900px) { .momentos { gap: 28px; } .momentos li { flex: 1 1 0; } }
 
 .trae-nota { margin: -12px 0 28px; color: var(--ink-2); }
@@ -137,25 +143,11 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .sala-dice { max-width: 34ch; min-height: 3.1em; text-align: center; }
 @media (min-width: 900px) { .grupo { grid-template-columns: 1fr 1fr; } }
 
-/* ---------- Tu año con 10 minutos ---------- */
-.anio { display: grid; gap: 28px 64px; align-items: center; }
-.anio h2 { margin-bottom: 14px; }
-.tarjeta-anio { gap: 20px; padding: clamp(20px, 3vw, 32px); border-radius: 26px; background: var(--banda); }
-.tarjeta-anio .fichas button:not([aria-pressed='true']) { background: var(--hoja); }
-.lo-tuyo { display: grid; gap: 8px; }
-.lo-tuyo label { font-weight: 600; font-size: 1.15rem; }
-.lo-tuyo input { width: 100%; min-height: 52px; padding: 12px 16px; border: 1.5px solid var(--control); border-radius: 14px; background: var(--hoja); color: inherit; font: 1.1rem/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-.lo-tuyo input::placeholder { color: var(--ink-2); opacity: 1; }
-.sim-unit, .sim-spans .note { color: var(--ink-2); font-size: .94rem; }
-.sim-spans strong { font-family: 'Gabarito', system-ui, sans-serif; font-size: clamp(1.6rem, 1rem + 3vw, 2.4rem); }
-.head-line { display: flex; justify-content: space-between; gap: 12px; }
-.plant { --leaf: var(--brote-leaf); --bloom: var(--brote-bloom); }
-.plant { overflow: visible; }
+.plant { --leaf: var(--brote-leaf); --bloom: var(--brote-bloom); overflow: visible; }
 .plant[data-bloom='1'] { --bloom: var(--wear-coral); }
 .plant[data-bloom='3'] { --bloom: var(--bloom-lilac); }
-@media (min-width: 900px) { .anio { grid-template-columns: .8fr 1.2fr; } }
 
-/* ---------- Tu jardín y tu Brote ---------- */
+/* ---------- Tu jardín ---------- */
 [hidden] { display: none !important; }
 .jardin { display: grid; gap: 32px 64px; align-items: center; }
 .jardin > * { min-width: 0; }
@@ -172,19 +164,7 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .flores button[aria-pressed='true'] { background: var(--hoja); box-shadow: inset 0 0 0 2px var(--accent); }
 .plant[data-bloom='2'] { --bloom: var(--wear-mustard); }
 .plant[data-bloom='4'] { --bloom: var(--bloom-rose); }
-.tu-brote { display: grid; gap: 32px 64px; align-items: center; }
-.tu-brote > * { min-width: 0; }
-.mio { display: grid; justify-items: center; align-content: end; gap: 10px; }
-.mio-dice { display: grid; place-content: center; width: min(100%, 19rem); min-height: 5.6rem; padding: 14px 20px; border-radius: 24px 24px 24px 6px; background: var(--hoja); font: 600 1.2rem/1.3 'Gabarito', system-ui, sans-serif; text-align: center; }
-.mio-dice[data-grito] { background: var(--ink); color: var(--hoja); font-size: 1.7rem; }
-.mio-toca { display: grid; align-items: end; justify-items: center; height: 212px; padding: 0; border: 0; border-radius: 30px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mio-nombre { font: 650 1.5rem/1.1 'Gabarito', system-ui, sans-serif; text-align: center; }
-.mio-controles { display: grid; gap: 18px; }
-.mio-fila { display: flex; flex-wrap: wrap; gap: 10px; }
-.mio-color { width: 46px; height: 46px; padding: 0; border: 3px solid var(--banda); border-radius: 50%; background: var(--brote); box-shadow: 0 0 0 1.5px var(--control); cursor: pointer; }
-.mio-color[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--accent); }
-.tu-brote .fichas button:not([aria-pressed='true']) { background: var(--hoja); }
-@media (min-width: 900px) { .jardin { grid-template-columns: .9fr 1.1fr; } .tu-brote { grid-template-columns: .85fr 1.15fr; } }
+@media (min-width: 900px) { .jardin { grid-template-columns: .9fr 1.1fr; } }
 
 /* ---------- Precios ---------- */
 .precios { display: grid; gap: 40px 64px; }
@@ -266,7 +246,6 @@ th { border-top: 0; color: var(--ink-2); font-weight: 600; }
   .barras[data-entra='no'] div { scale: 0 1; }
   .barras div[data-anual] { transition-delay: .25s; }
   .recuerdos figure { animation: sube .5s cubic-bezier(.16, 1, .3, 1); }
-  .mio-dice[data-grito] { animation: grita .28s cubic-bezier(.16, 1, .3, 1); }
   details::details-content { height: 0; overflow: clip; transition: height .42s cubic-bezier(.2, .8, .2, 1), content-visibility .42s allow-discrete; }
   details[open]::details-content { height: auto; }
   summary::after { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
@@ -277,7 +256,6 @@ th { border-top: 0; color: var(--ink-2); font-weight: 600; }
   .caja > summary:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
 }
 @keyframes sube { from { opacity: 0; transform: translateY(22px); } }
-@keyframes grita { from { transform: scale(.8); } }
 @keyframes dibuja { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes amanece { from { opacity: 0; translate: 0 90px; } }
 @keyframes late { 50% { scale: 1.16; } }

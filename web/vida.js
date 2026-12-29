@@ -1,3 +1,23 @@
+// El canal del enlace (?de=ig) sigue hasta la app y el pago, sin cookies ni terceros. Y dentro de una red social, se avisa.
+{
+  const de = new URLSearchParams(location.search).get('de');
+  if (['ig', 'tt', 'fb', 'wa'].includes(de)) {
+    for (const a of document.querySelectorAll('a[href^="https://app."], a[href^="https://pay.hotmart.com/"]')) {
+      const to = new URL(a.href);
+      to.searchParams.set(to.hostname === 'pay.hotmart.com' ? 'sck' : 'de', de);
+      a.href = to.toString();
+    }
+  }
+  const red = /Instagram/.test(navigator.userAgent) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(navigator.userAgent) ? 'Facebook'
+    : /musical_ly|BytedanceWebview|trill_/.test(navigator.userAgent) ? 'TikTok' : null;
+  if (red) {
+    const aviso = document.createElement('p');
+    aviso.className = 'en-red';
+    aviso.textContent = `Estás dentro de ${red}. Para usar la app, abre esta página en Safari o Chrome: menú (⋯) y «Abrir en el navegador».`;
+    document.body.prepend(aviso);
+  }
+}
+
 // Lo que se mueve al bajar por la página, y la sala de muestra. Sin esto, todo se lee igual.
 {
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');

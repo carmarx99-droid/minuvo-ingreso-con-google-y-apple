@@ -15,7 +15,7 @@ export function Dato({ de }: { de: keyof Datos }) {
 export const Correo = () => (DATOS.email ? <a href={`mailto:${DATOS.email}`}>{DATOS.email}</a> : <Dato de="email" />);
 
 export const PAGINAS: Pagina[] = [
-  { archivo: 'index.html', titulo: `${APP_NAME}: la app de hábitos para los días sin ganas`, descripcion: APP_DESCRIPTION, guion: ['demo.js', 'anio.js', 'vida.js', 'jardin.js'], cuerpo: <Venta /> },
+  { archivo: 'index.html', titulo: `${APP_NAME}: la app de hábitos para los días sin ganas`, descripcion: APP_DESCRIPTION, guion: ['demo.js', 'vida.js', 'jardin.js'], cuerpo: <Venta /> },
   { archivo: 'privacidad.html', titulo: `Política de tratamiento de datos de ${APP_NAME}`, descripcion: `Qué datos usa ${APP_NAME}, para qué y cómo borrarlos.`, cuerpo: <Privacidad /> },
   { archivo: 'terminos.html', titulo: `Términos y condiciones de ${APP_NAME}`, descripcion: `Precio, renovación, cancelación y garantía de ${APP_NAME}.`, cuerpo: <Terminos /> },
 ];

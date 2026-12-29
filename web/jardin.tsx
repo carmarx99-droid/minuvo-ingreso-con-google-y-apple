@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react';
-import { THOUGHTS } from '../src/content/thoughts.ts';
-import { flowerFor, MOMENTS, TINTS, type CompanionLook, type Tint } from '../src/domain/index.ts';
-import { es } from '../src/i18n/es.ts';
+import { flowerFor, type Tint } from '../src/domain/index.ts';
 import { bloomOf, plantFor } from '../src/screens/grow/Trail.tsx';
-import { Brote } from '../src/ui/Brote.tsx';
 import { Plant } from '../src/ui/Plant.tsx';
 
 /** Las «fotos» de la muestra van dibujadas: no son de nadie. */
@@ -62,43 +59,6 @@ export const Jardin = () => (
         ))}
       </div>
       <p className="menor centro">Toca una flor. Es un jardín de ejemplo.</p>
-    </div>
-  </section>
-);
-
-const ROPA: [nombre: string, puesto: CompanionLook['wearing']][] = [
-  ['Nada', {}], [es.companion.pieces.scarf, { neck: 'scarf' }], [es.companion.pieces.glasses, { face: 'glasses' }], [es.companion.pieces.crown, { head: 'crown' }],
-];
-const HORAS = { morning: 'Mañana', noon: 'Mediodía', night: 'Noche' } as const;
-
-export const TuBrote = () => (
-  <section className="seccion banda" id="tu-brote" aria-labelledby="brote-titulo">
-    <div className="ancho tu-brote" data-mio data-quejas={JSON.stringify(es.companion.cries)} data-perdona={es.companion.forgives}>
-      <div className="mio" data-entra>
-        <p className="mio-dice" aria-live="polite">{THOUGHTS.morning[0]}</p>
-        <button type="button" className="mio-toca" aria-label="Tocar a Brote">
-          {ROPA.map(([nombre, wearing], i) => <span key={nombre} hidden={i !== 1}><Brote stage={2} mood="happy" bloom look={{ tint: 'lilac', wearing }} size={190} /></span>)}
-        </button>
-        <strong className="mio-nombre">Brote</strong>
-      </div>
-      <div className="mio-controles">
-        <h2 id="brote-titulo">Viste a Brote a tu gusto. Y no lo toques mucho</h2>
-        <p className="entrada">Tiene una frase corta para tu mañana, tu mediodía y tu noche. Si lo tocas cinco veces seguidas, se queja.</p>
-        <div className="lo-tuyo">
-          <label htmlFor="su-nombre">Ponle nombre</label>
-          <input id="su-nombre" type="text" maxLength={20} placeholder="Brote" autoComplete="off" />
-        </div>
-        <div className="mio-fila" role="group" aria-label="Color" data-colores>
-          {TINTS.map((tint) => <button key={tint} type="button" className="mio-color" data-tint={tint} aria-label={es.companion.tints[tint]} aria-pressed={tint === 'lilac'} />)}
-        </div>
-        <div className="fichas" role="group" aria-label="Accesorio" data-ropa>
-          {ROPA.map(([nombre], i) => <button key={nombre} type="button" aria-pressed={i === 1}>{nombre}</button>)}
-        </div>
-        <div className="fichas" role="group" aria-label="Momento del día" data-horas>
-          {MOMENTS.map((m, i) => <button key={m} type="button" aria-pressed={i === 0} data-frases={JSON.stringify(THOUGHTS[m].slice(0, 5))}>{HORAS[m]}</button>)}
-        </div>
-        <p className="menor">Gratis. En la app, los accesorios se ganan con lo que haces: no se compran. Las frases aparecen al abrirla.</p>
-      </div>
     </div>
   </section>
 );

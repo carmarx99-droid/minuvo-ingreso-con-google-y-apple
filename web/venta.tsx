@@ -1,13 +1,12 @@
 import { APP_NAME, APP_TAGLINE } from '../src/config/brand.ts';
 import { LIBRARY } from '../src/content/library.ts';
-import { BUILT, FREE, LIMITS, SIM, TABS, usd, type CompanionLook, type Tint } from '../src/domain/index.ts';
+import { BUILT, FREE, TABS, usd, type CompanionLook, type Tint } from '../src/domain/index.ts';
 import { es } from '../src/i18n/es.ts';
 import { Brote } from '../src/ui/Brote.tsx';
-import { simulator } from '../src/i18n/simulator.ts';
-import { Spans } from '../src/ui/Simulator.tsx';
 import { DATOS, FUNDADOR, GARANTIA_DIAS } from './datos.ts';
-import { Jardin, TuBrote } from './jardin.tsx';
+import { Jardin } from './jardin.tsx';
 import { Cabecera, Empezar, Ir, Pie } from './partes.tsx';
+import { Correo, Dato } from './sitio.tsx';
 import { cuentas } from './precios.ts';
 
 const $ = cuentas();
@@ -21,13 +20,11 @@ const DIAS: [pasa: string, hace: string][] = [
   ['Tienes cuarenta pendientes', 'Ves una sola acción a la vez. El resto espera guardado, sin fechas vencidas en rojo.'],
   ['Hoy no tienes energía', 'Dices cómo estás y la lista se acorta. En un día bajo, con una basta.'],
 ];
-/** Ejemplos para tocar y cambiar; las dos guías de la app van primero. */
-const IDEAS_ANIO = [simulator.guides.read, simulator.guides.language, ...simulator.ideas.slice(0, 3)];
-const MOMENTOS: [foto: string, alt: string, titulo: string, texto: string][] = [
-  ['hoy', 'La pantalla Hoy con una acción, «Dar una vuelta corta», y los botones Hecho, Iniciar 2 min, Otra y Hoy descanso', 'Por la mañana, una acción', 'Abres y ya sabes por dónde empezar. Si no te sirve, tocas «Otra». Y «Hoy descanso» también vale.'],
-  ['enfoque', 'La pantalla Enfoque: 25 minutos, la planta junto a la mascota, los botones «Modo caja / Boca abajo» y «En grupo», la duración, los sonidos y Empezar', 'Al concentrarte, compañía', 'Un temporizador con lluvia, olas o río. Mientras sigues, crece una planta. Y si lo pones boca abajo, te avisa cuando lo levantas. Solo o en grupo.'],
-  ['crecer', 'La pestaña Crecer: una meta escrita por la persona, con su camino de piedras, la mascota avanzando y la invitación al resumen «¿qué planta eres?»', 'Siembra tu meta', 'Escribe qué quieres lograr, elige en cuántos días y da un paso cada vez. Si faltas, el camino te espera. Un camino a la vez es gratis; con Plus, todos los que quieras y tarjetas de repaso.'],
-  ['progreso', 'El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor', 'De noche, un minuto', 'Anotas cómo estuviste y tres cosas buenas. Con Plus, tu año va tomando color.'],
+const MOMENTOS: [foto: string, alt: string, plan: 'Gratis' | 'Plus', titulo: string, texto: string][] = [
+  ['hoy', 'La pantalla Hoy con una acción, «Dar una vuelta corta», y los botones Hecho, Iniciar 2 min, Otra y Hoy descanso', 'Gratis', 'Una sola cosa a la vez', 'Abres y ya sabes por dónde empezar. Si no te sirve, tocas «Otra». Y «Hoy descanso» también vale.'],
+  ['enfoque', 'La pantalla Enfoque: 25 minutos, la planta junto a la mascota, los botones «Modo caja / Boca abajo» y «En grupo», la duración, los sonidos y Empezar', 'Gratis', 'Concentrarte acompañado', 'Lluvia, olas o río, y una planta que crece mientras sigues. Si pones el teléfono boca abajo, te avisa cuando lo levantas.'],
+  ['semana', 'Tu semana en un minuto: cuántas acciones hiciste y en qué días, con la cara de cómo estuviste cada uno', 'Plus', 'Ver que sí avanzaste', 'Tu semana en un minuto, ya armada: lo que hiciste, cómo estuviste y lo bueno que anotaste.'],
+  ['progreso', 'El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor', 'Plus', 'Tu año en colores', 'Cada día queda pintado. En los meses difíciles se ve todo lo que igual hiciste.'],
 ];
 /** La sala de muestra: las mismas plantas unidas que se ven en la app. */
 const SALA: [nombre: string, color: Tint, puesto: CompanionLook['wearing']][] = [['Ana', 'green', { face: 'glasses' }], ['Leo', 'sky', { head: 'beanie' }], ['Tú', 'lilac', { neck: 'bowtie' }]];
@@ -37,7 +34,7 @@ const PREGUNTAS: [string, string][] = [
   ['¿Cómo cancelo?', 'Desde tus compras en Hotmart, cuando quieras. Plus sigue abierto hasta el final del periodo que ya pagaste y no hay más cobros.'],
   ['Si dejo de pagar, ¿pierdo lo mío?', 'No. Los módulos de Plus se esconden con lo que guardaste adentro y vuelven si regresas. Todo lo gratis sigue funcionando.'],
   ['¿Puedo pagar en mi moneda?', 'Hotmart reconoce tu país y te muestra el total en tu moneda y los medios de pago disponibles antes de que confirmes.'],
-  ['¿Me manda recordatorios?', 'Por ahora no envía notificaciones. El temporizador suena mientras la app está abierta.'],
+  ['¿Me manda recordatorios?', 'No envía notificaciones. Desde la app puedes poner un aviso diario en el calendario de tu teléfono, atado a algo que ya haces, como desayunar.'],
   ['¿Y si cambio de teléfono?', 'Con una cuenta gratis, lo tuyo aparece en el nuevo; el ánimo, la energía y las notas, solo si autorizas guardarlos en la nube. Las fotos de tu jardín no se suben: pasan con la copia de seguridad, un archivo tuyo que también sirve si no tienes cuenta.'],
 ];
 
@@ -49,13 +46,13 @@ export function Venta() {
       <div className="campo cielo">
         <main className="portada ancho">
           <div className="portada-texto">
-            <h1>La app de hábitos para los días sin ganas</h1>
-            <p className="entrada">{APP_NAME} toma lo que llevas semanas dejando para después y te da una versión que cabe en dos minutos.</p>
+            <h1>Para los días sin ganas, {'2\u00a0minutos'} bastan</h1>
+            <p className="entrada">{APP_NAME} es la app de hábitos sin rachas que se rompen ni regaños. Haces la versión corta, y con las semanas ves que sí avanzaste.</p>
             <div className="acciones">
               <Empezar />
               <a className="ir" data-tipo="linea" href="#precios">Ver precios</a>
             </div>
-            <p className="menor">Empieza gratis, sin tarjeta. Con Plus se abre todo: {$.anio} al año. Se abre en el navegador de tu iPhone o Android.</p>
+            <p className="menor">Empieza gratis, sin tarjeta ni anuncios. Plus cuesta {$.anio} al año. Funciona en iPhone y Android, desde el navegador.</p>
           </div>
           <section className="demo" aria-labelledby="demo-titulo" data-etapa="0">
             <div className="demo-brote" aria-hidden="true">
@@ -83,14 +80,15 @@ export function Venta() {
 
       <section className="seccion banda" id="un-dia" aria-labelledby="dia-titulo">
         <div className="ancho">
-          <h2 id="dia-titulo">Un día con {APP_NAME}</h2>
+          <h2 id="dia-titulo">Lo que ves al usarla</h2>
           <ol className="momentos" tabIndex={0} aria-labelledby="dia-titulo">
-            {MOMENTOS.map(([foto, alt, titulo, texto]) => (
+            {MOMENTOS.map(([foto, alt, plan, titulo, texto]) => (
               <li key={foto} data-entra>
                 <picture>
                   <source srcSet={`img/${foto}-dark.webp`} media="(prefers-color-scheme: dark)" />
                   <img src={`img/${foto}-light.webp`} alt={alt} width="624" height="1248" loading="lazy" />
                 </picture>
+                <span className="sello" data-plan={plan}>{plan}</span>
                 <h3>{titulo}</h3>
                 <p>{texto}</p>
               </li>
@@ -99,64 +97,6 @@ export function Venta() {
           <p className="menor centro">Pantallas reales de la app con datos de ejemplo.</p>
         </div>
       </section>
-
-      <Jardin />
-
-      <section className="campo seccion" id="en-grupo" aria-labelledby="grupo-titulo">
-        <div className="ancho grupo">
-          <div className="grupo-texto" data-entra>
-            <h2 id="grupo-titulo">Concéntrate con alguien, aunque esté lejos</h2>
-            <p className="entrada">Hasta seis personas cuidan una misma planta. Comparten un código, ponen el teléfono boca abajo y empiezan a la vez.</p>
-            <p className="menor">Unirse es gratis y sin cuenta. Crear la sala es de Plus.</p>
-          </div>
-          <div className="sala" data-sala data-entra>
-            <ul className="linked" style={{ '--n': SALA.length, '--at': '0ms' } as React.CSSProperties}>
-              <svg className="linked-roots" viewBox={`0 0 ${SALA.length * 100} 30`} preserveAspectRatio="none" aria-hidden="true">
-                {SALA.slice(1).map(([n], i) => {
-                  const x = i * 100 + 50;
-                  const raiz = `M${x} 4C${x + 22} 34 ${x + 38} 2 ${x + 50} 16S${x + 78} 34 ${x + 100} 4`;
-                  return <g key={n}><path d={raiz} /><path d={raiz} className="linked-light" data-on="true" /></g>;
-                })}
-              </svg>
-              {SALA.map(([nombre, tint, wearing]) => (
-                <li key={nombre} className="linked-seat">
-                  <button type="button" className="linked-pet" aria-label={`Saludar a la planta de ${nombre === 'Tú' ? 'ti' : nombre}`}>
-                    <Brote stage={2} mood="calm" bloom={false} look={{ tint, wearing }} size={96} />
-                  </button>
-                  <strong>{nombre}</strong>
-                  <span>En el enfoque</span>
-                </li>
-              ))}
-            </ul>
-            <p className="sala-dice" aria-live="polite">Toca una planta: las demás le responden.</p>
-            <button type="button" className="ir" data-tipo="linea" data-levantar>Levantar el teléfono de Leo</button>
-          </div>
-        </div>
-      </section>
-
-      <section className="ancho seccion anio" id="tu-anio" aria-labelledby="anio-titulo">
-        <div>
-          <h2 id="anio-titulo">{simulator.title(SIM.start)}</h2>
-          <p className="entrada">{simulator.note}</p>
-        </div>
-        <div className="sim tarjeta-anio" data-simulador>
-          <div className="lo-tuyo">
-            <label htmlFor="lo-tuyo">{simulator.ask}</label>
-            <input id="lo-tuyo" type="text" maxLength={LIMITS.name} placeholder={simulator.example} autoComplete="off" />
-          </div>
-          <div className="fichas" role="group" aria-label={simulator.examples}>
-            {IDEAS_ANIO.map((a) => <button key={a.name} type="button" aria-pressed="false">{a.name}</button>)}
-          </div>
-          <div className="slider">
-            <div className="head-line"><label htmlFor="minutos">{simulator.minutes}</label><span className="slider-text" aria-hidden="true">{simulator.each(SIM.start)}</span></div>
-            <input id="minutos" type="range" min={SIM.min} max={SIM.max} defaultValue={SIM.start} aria-valuetext={simulator.each(SIM.start)} style={{ '--v': `${((SIM.start - SIM.min) / (SIM.max - SIM.min)) * 100}%` } as React.CSSProperties} />
-          </div>
-          <Spans of={{ name: '', measure: null }} minutes={SIM.start} />
-          <p className="menor" data-base>{simulator.basis(null, false)}</p>
-        </div>
-      </section>
-
-      <TuBrote />
 
       <section className="ancho seccion" aria-labelledby="trae">
         <h2 id="trae">Lo de cada día es gratis. Plus abre el resto</h2>
@@ -228,9 +168,57 @@ export function Venta() {
           <div className="letra">
             <h3>{GARANTIA_DIAS} días para cambiar de opinión</h3>
             <p>Si Plus no es para ti, pide la devolución de tu primer pago dentro de los {GARANTIA_DIAS} días siguientes a la compra. Lo que guardaste se queda contigo.</p>
+            <h3>Cómo se compra</h3>
+            <ol className="pasos">
+              <li>Eliges el plan y pagas en Hotmart.</li>
+              <li>Vuelves a la app.</li>
+              <li>Entras con el correo de tu compra y Plus se abre solo, normalmente en minutos.</li>
+            </ol>
+            <p>En pesos colombianos son, aproximadamente, $25.000 al mes o $140.000 al año. El total exacto lo ves antes de pagar.</p>
             <p>El pago lo procesa Hotmart. Antes de confirmar ves el total en tu moneda, con los impuestos de tu país si aplican. La suscripción se renueva sola hasta que la canceles. Lee los <a href="terminos.html">términos</a>.</p>
           </div>
         </div>
+      </section>
+
+      <section className="campo seccion" id="en-grupo" aria-labelledby="grupo-titulo">
+        <div className="ancho grupo">
+          <div className="grupo-texto" data-entra>
+            <h2 id="grupo-titulo">Concéntrate con alguien, aunque esté lejos</h2>
+            <p className="entrada">Hasta seis personas cuidan una misma planta. Comparten un código, ponen el teléfono boca abajo y empiezan a la vez.</p>
+            <p className="menor">Unirse es gratis y sin cuenta. Crear la sala es de Plus.</p>
+          </div>
+          <div className="sala" data-sala data-entra>
+            <ul className="linked" style={{ '--n': SALA.length, '--at': '0ms' } as React.CSSProperties}>
+              <svg className="linked-roots" viewBox={`0 0 ${SALA.length * 100} 30`} preserveAspectRatio="none" aria-hidden="true">
+                {SALA.slice(1).map(([n], i) => {
+                  const x = i * 100 + 50;
+                  const raiz = `M${x} 4C${x + 22} 34 ${x + 38} 2 ${x + 50} 16S${x + 78} 34 ${x + 100} 4`;
+                  return <g key={n}><path d={raiz} /><path d={raiz} className="linked-light" data-on="true" /></g>;
+                })}
+              </svg>
+              {SALA.map(([nombre, tint, wearing]) => (
+                <li key={nombre} className="linked-seat">
+                  <button type="button" className="linked-pet" aria-label={`Saludar a la planta de ${nombre === 'Tú' ? 'ti' : nombre}`}>
+                    <Brote stage={2} mood="calm" bloom={false} look={{ tint, wearing }} size={96} />
+                  </button>
+                  <strong>{nombre}</strong>
+                  <span>En el enfoque</span>
+                </li>
+              ))}
+            </ul>
+            <p className="sala-dice" aria-live="polite">Toca una planta: las demás le responden.</p>
+            <button type="button" className="ir" data-tipo="linea" data-levantar>Levantar el teléfono de Leo</button>
+          </div>
+        </div>
+      </section>
+
+      <Jardin />
+
+      <section className="ancho seccion quien" aria-labelledby="quien">
+        <h2 id="quien">Quién está detrás</h2>
+        <p className="entrada">{APP_NAME} es un proyecto pequeño, hecho en Colombia.</p>
+        <p>La ofrece <Dato de="name" />, desde <Dato de="city" />.</p>
+        <p>Si algo falla o no se entiende, escribe a <Correo />.</p>
       </section>
 
       <section className="ancho seccion tuyo" aria-labelledby="tuyo">

@@ -48,27 +48,13 @@ test('en la sala de muestra, una planta saluda y todas responden; levantar un te
   await boton(page, 'Ponerlo boca abajo otra vez').tap();
   await expect(page.locator('[data-sala] .linked-light[data-on]')).toHaveCount(2);
 });
-test('una flor abre su recuerdo; Brote se viste, cambia de frase y se queja al quinto toque', async ({ page }) => {
+test('una flor abre su recuerdo', async ({ page }) => {
   await page.goto('./');
   const recuerdo = page.locator('.recuerdos figure:visible');
   await expect(recuerdo).toContainText('Correr 5 km');
   await page.locator('.flores').getByRole('button', { name: 'Menos celular' }).tap();
   await expect(recuerdo).toHaveCount(1);
   await expect(recuerdo).toContainText('Menos celular');
-  await page.getByLabel('Ponle nombre').fill('Nilo');
-  await expect(page.locator('.mio-nombre')).toHaveText('Nilo');
-  await boton(page, 'Celeste').tap();
-  await boton(page, 'Corona de flores').tap();
-  const suyo = page.locator('.mio-toca .brote:visible');
-  await expect(suyo).toHaveAttribute('data-tint', 'sky');
-  await expect(suyo).toHaveAttribute('data-wearing', 'crown');
-  const dice = page.locator('.mio-dice');
-  const antes = await dice.textContent();
-  await boton(page, 'Noche').tap();
-  await expect(dice).not.toHaveText(antes!);
-  for (let i = 0; i < 5; i++) await boton(page, 'Tocar a Nilo').tap();
-  await expect(dice).toHaveText('¡Ya!');
-  await expect(dice).toHaveText('Ya pasó. Te quiero igual');
 });
 test('sin huecos a la vista, y lo de Administración aparece solo', async ({ page }) => {
   for (const archivo of PAGINAS) {
