@@ -494,13 +494,15 @@ test.describe('cómo llega', () => {
     await sinFallas(page, 'navegador de Instagram');
   });
 
-  test('al volver de Hotmart da las gracias y lleva a revisar el Plus', async ({ browser }) => {
+  test('al volver de Hotmart da las gracias y, sin cuenta, lleva directo a entrar con el correo', async ({ browser }) => {
     const page = await nuevo(browser);
     await page.goto('./?compra=1');
     const hoja = page.getByRole('dialog');
     await expect(hoja.getByRole('heading', { name: 'Gracias por tu compra' })).toBeVisible();
     await sinFallas(page, 'compra');
-    await boton(page, 'Revisar mi Plus').tap();
-    await expect(page.getByRole('heading', { name: 'Plus', level: 1 })).toBeVisible();
+    await boton(page, 'Entrar con el correo de mi compra').tap();
+    // Quien acaba de pagar no vuelve a ver precios.
+    await expect(page.getByRole('heading', { name: 'Cuenta', level: 1 })).toBeVisible();
+    await expect(page.getByText(/US\$/)).toHaveCount(0);
   });
 });

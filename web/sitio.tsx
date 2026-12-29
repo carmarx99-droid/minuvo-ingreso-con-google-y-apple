@@ -32,6 +32,9 @@ export function documento({ titulo, descripcion, guion, cuerpo }: Pagina): strin
         {borrador && <meta name="robots" content="noindex" />}
         <meta property="og:title" content={titulo} />
         <meta property="og:description" content={APP_TAGLINE} />
+        {/* Lo que se ve al compartir el enlace por WhatsApp o en una red. */}
+        {DATOS.site && <meta property="og:image" content={`https://${DATOS.site}/img/compartir.jpg`} />}
+        <meta name="twitter:card" content="summary_large_image" />
         <link rel="icon" href="icono.png" />
         <link rel="apple-touch-icon" href="icono.png" />
         <link rel="stylesheet" href="sitio.css" />

@@ -29,10 +29,14 @@ test('al tercer día con algo hecho se abre una semana de Plus; al terminar se e
   await irA(page, /^Conectores Plus/);
   await expect(page.getByRole('heading', { level: 1, name: 'Plus' })).toBeVisible();
   await expect(page.getByText('Tu semana de regalo va hasta el', { exact: false })).toBeVisible();
+  await page.getByRole('banner').getByRole('button', { name: 'Más' }).tap();
+  await expect(boton(page, /^Plus.*Regalo hasta el/)).toBeVisible();
 
-  await pasaA(page, '2027-01-02T10:00:00-05:00'); // el séptimo día todavía es suyo
+  await pasaA(page, '2027-01-02T10:00:00-05:00'); // el séptimo día todavía es suyo, y lo dice
   await aProgreso(page);
   await expect(boton(page, /^Tu semana en un minuto/)).toBeVisible();
+  await expect(page.getByText('Hoy es el último día de tu semana de regalo.', { exact: false })).toBeVisible();
+  await expect(boton(page, 'Ver los planes')).toBeVisible();
   await pasaA(page, '2027-01-03T10:00:00-05:00');
   await hazlo(page);
   await expect(page.getByRole('region', { name: 'Tu semana de Plus terminó' })).toContainText('Lo que guardaste sigue aquí.');

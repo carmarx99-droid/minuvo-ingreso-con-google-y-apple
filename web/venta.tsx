@@ -32,7 +32,7 @@ const SALA: [nombre: string, color: Tint, puesto: CompanionLook['wearing']][] = 
 const PREGUNTAS: [string, string][] = [
   ['¿Está en la App Store o en Google Play?', `Todavía no. ${APP_NAME} se instala desde el navegador. En iPhone: Safari, Compartir, Agregar a inicio. En Android, Chrome te ofrece instalarla. Queda con su ícono y abre sin internet.`],
   ['¿Cómo se activa Plus después de pagar?', 'Entras a la app con el correo de tu compra: con Google, si es de Google, o con un código que te llega ahí. Plus se abre solo. Si pagaste con otro correo, lo unes en Más, Plus.'],
-  ['¿Cómo cancelo?', 'Desde tus compras en Hotmart, cuando quieras. Plus sigue abierto hasta el final del periodo que ya pagaste y no hay más cobros.'],
+  ['¿Cómo cancelo?', 'Desde tus compras en Hotmart, cuando quieras. El plan anual y el mensual se renuevan solos hasta ese momento. Plus sigue abierto hasta el final del periodo que ya pagaste y no hay más cobros.'],
   ['Si dejo de pagar, ¿pierdo lo mío?', 'No. Los módulos de Plus se esconden con lo que guardaste adentro y vuelven si regresas. Todo lo gratis sigue funcionando.'],
   ['¿Puedo pagar en mi moneda?', 'Hotmart reconoce tu país y te muestra el total en tu moneda y los medios de pago disponibles antes de que confirmes.'],
   ['¿Me manda recordatorios?', 'No envía notificaciones. Desde la app puedes poner un aviso diario en el calendario de tu teléfono, atado a algo que ya haces, como desayunar.'],
@@ -145,12 +145,13 @@ export function Venta() {
             <p className="ahorro">Ahorras <strong>{$.ahorro} al año</strong>, un {$.porcentaje} %.</p>
           </div>
           <div className="planes">
+            <p className="planes-nota">Todos los planes abren lo mismo: tu semana en un minuto, tu año en colores, los caminos que quieras y tus propias salas. <a href="#trae">Ver la lista completa</a></p>
             {/* Sale solo si hay enlace y quedan cupos: lo dice el servidor al abrir (legal.js). */}
             <div className="plan" data-fundador hidden>
               <h3>Pase Fundador</h3>
               <p className="valor"><b data-precio>{usd(LAUNCH.founder_price)}</b> una sola vez</p>
-              <p>Un solo pago, sin renovaciones, por todo lo de Plus. <strong data-quedan /></p>
-              <a className="ir" data-tipo="linea" data-ir>Elegir el Pase Fundador</a>
+              <p>Un solo pago, sin renovaciones, por todo lo de Plus mientras {APP_NAME} preste el servicio. <strong data-quedan /></p>
+              <a className="ir" data-tipo="flor" data-ir>Elegir el Pase Fundador</a>
             </div>
             <div className="plan" data-anual>
               <h3>Plan anual</h3>
@@ -166,6 +167,8 @@ export function Venta() {
             </div>
           </div>
           <div className="letra">
+            <h3>Pruébalo antes de pagar</h3>
+            <p>Empieza gratis. Al tercer día con algo hecho puedes abrir una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas y los conectores llegan al comprar.</p>
             <h3>{GARANTIA_DIAS} días para cambiar de opinión</h3>
             <p>Si Plus no es para ti, pide la devolución de tu primer pago dentro de los {GARANTIA_DIAS} días siguientes a la compra. Lo que guardaste se queda contigo.</p>
             <h3>Cómo se compra</h3>
@@ -175,7 +178,7 @@ export function Venta() {
               <li>Entras con el correo de tu compra y Plus se abre solo, normalmente en minutos.</li>
             </ol>
             <p>En pesos colombianos son, aproximadamente, $25.000 al mes o $140.000 al año. El total exacto lo ves antes de pagar.</p>
-            <p>El pago lo procesa Hotmart. Antes de confirmar ves el total en tu moneda, con los impuestos de tu país si aplican. La suscripción se renueva sola hasta que la canceles. Lee los <a href="terminos.html">términos</a>.</p>
+            <p>El pago lo procesa Hotmart. Antes de confirmar ves el total en tu moneda, con los impuestos de tu país si aplican. La suscripción, anual o mensual, se renueva sola hasta que la canceles. Lee los <a href="terminos.html">términos</a>.</p>
           </div>
         </div>
       </section>

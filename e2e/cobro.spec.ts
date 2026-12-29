@@ -43,6 +43,12 @@ test.describe('el plan', () => {
     await page.reload();
     await irAPlus(page);
     await expect(page.getByRole('link', { name: 'Continuar con el plan anual' })).toHaveAttribute('href', 'https://pay.hotmart.com/prueba?off=anual');
+    // Al salir a pagar, lo que sigue queda junto al botón.
+    await expect(page.getByRole('heading', { name: '¿Ya pagaste?' })).toHaveCount(0);
+    await page.context().route('https://pay.hotmart.com/**', (r) => r.fulfill({ body: 'pago' }));
+    const [pago] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('link', { name: 'Continuar con el plan anual' }).tap()]);
+    await pago.close();
+    await expect(page.getByRole('status').filter({ hasText: '¿Ya pagaste?' }).getByRole('button', { name: 'Entrar con el correo de mi compra' })).toBeVisible();
     await page.getByRole('radio', { name: /Plan mensual/ }).tap();
     await expect(page.getByRole('link', { name: 'Continuar con el plan mensual' })).toHaveAttribute('href', 'https://pay.hotmart.com/prueba?off=mensual');
     await expect(page.getByText(/US\$6\.99 cada mes hasta que canceles/)).toBeVisible();
@@ -66,7 +72,7 @@ test.describe('el plan', () => {
     await alDia(page);
     await expect.poll(() => barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
     await irAPlus(page);
-    await expect(page.getByText('Es tuyo para siempre.')).toBeVisible();
+    await expect(page.getByText('Es tuyo, sin más pagos.')).toBeVisible();
     // Al pagar se abre todo solo: no hay que tocar nada más.
     await expect(boton(page, 'Mostrar todo')).toHaveCount(0);
     await irA(page, /^Conectores/);

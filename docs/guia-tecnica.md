@@ -96,6 +96,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Semana de regalo: 7 días en ese teléfono, sin cuenta ni cobro. `data.locked` pasa a falso, pero `data.plus` no: crear salas y los conectores los sigue pidiendo el servidor (`domain/access.ts`, `NOT_IN_GIFT`). Lo que el servidor cobra se decide siempre con `plus`.
 - Sin Plus, Progreso se asoma con los últimos 7 días propios (`screens/progress/Preview.tsx`), salvo en el nivel mínimo. Al activarse una compra se abre todo, con «Deshacer».
 - Pase Fundador: 20 cupos que cuenta `founder_left()` por el código `off=` del enlace. Sin código, sin número o sin cupos, no se ofrece. Hotmart no corta solo: con 20, apagar la oferta allá.
+- La semana de regalo dice hasta cuándo va en Progreso, en Más y en Plus, y avisa el último día. Al salir a pagar, «¿Ya pagaste?» queda bajo el botón (`Plan.tsx`); al volver con `?compra=1`, quien no tiene cuenta va directo a entrar con su correo, sin volver a ver precios.
 - Conteo: `count_event` suma por día, canal y suceso, sin identificadores; `data/count.ts` en la app y `legal/fill.js` en la página. Los navegadores automáticos no cuentan. Se lee en Administración. Si cambia qué se cuenta, cambia la política de datos.
 - No hay notificaciones: el aviso diario es un evento del calendario (`domain/reminder.ts`). En iPhone es un `aviso-HHMM.ics` que genera `npm run web`.
 - `?de=ig|tt|fb|wa` queda en el teléfono y viaja a Hotmart como `sck`, junto al correo de quien ya entró (`domain/origin.ts`). En el navegador de una red social no se ofrece Google.
@@ -261,6 +262,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Sin testimonios, cifras de usuarios ni urgencias que no sean reales. Junto al precio mensual equivalente va siempre lo que se cobra y cuándo.
 - Si la app empieza a guardar un dato nuevo, a usar otro proveedor o a cambiar un plazo, se actualiza `src/legal/documents.tsx` en el mismo cambio.
 - Lo que promete la política tiene que existir en la app. Las páginas `privacidad.html` y `terminos.html` van dentro del paquete de la app; `legal/fill.js` les pone los datos de Administración al abrirse.
+- `web/img/compartir.jpg` (1200 × 630) es lo que se ve al compartir el enlace. Si cambia la portada, se vuelve a hacer.
 - Capturas: `npm run preview` y `node web/capturas.ts <carpeta>`, después de cualquier prueba de navegador.
 
 ## Publicación
