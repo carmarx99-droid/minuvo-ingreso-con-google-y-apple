@@ -7,6 +7,7 @@ import { Brote } from '../src/ui/Brote.tsx';
 import { DATOS, GARANTIA_DIAS } from './datos.ts';
 import { Jardin } from './jardin.tsx';
 import { Cabecera, Empezar, Ir, Pie } from './partes.tsx';
+import { Pila } from './pila.tsx';
 import { Correo, Dato } from './sitio.tsx';
 import { cuentas } from './precios.ts';
 
@@ -19,10 +20,10 @@ const ETAPAS = [0, 1, 2, 3, 4] as const;
 const DIAS: [pasa: string, hace: string][] = [
   ['Ayer no hiciste nada', 'Ninguna racha vuelve a cero. Lo que ya hiciste sigue contando y hoy retomas donde ibas.'],
   ['Tienes cuarenta pendientes', 'Ves una sola acción a la vez. El resto espera guardado, sin fechas vencidas en rojo.'],
-  ['Hoy no tienes energía', 'Dices cómo estás y la lista se acorta. En un día bajo, con una basta.'],
+  ['Hoy no tienes energía', 'Bajas la pila y lo que no cabe pasa a otro día. Si la subes, vuelve.'],
 ];
 const MOMENTOS: [foto: string, alt: string, plan: 'Gratis' | 'Plus', titulo: string, texto: string][] = [
-  ['hoy', 'La pantalla Hoy con una acción, «Dar una vuelta corta», y los botones Hecho, Iniciar 2 min, Otra y Hoy descanso', 'Gratis', 'Una sola cosa a la vez', 'Abres y ya sabes por dónde empezar. Si no te sirve, tocas «Otra». Y «Hoy descanso» también vale.'],
+  ['hoy', 'La pantalla Hoy con una acción, «Caminar», los botones Hecho, Solo 2 min, Otra y Hoy descanso, y la pila de energía cargada, en verde', 'Gratis', 'Una sola cosa a la vez', 'Abres y ya sabes por dónde empezar. Si no te sirve, tocas «Otra». Y «Hoy descanso» también vale.'],
   ['enfoque', 'La pantalla Enfoque: 25 minutos, la planta junto a la mascota, los botones «Modo caja / Boca abajo» y «En grupo», la duración, los sonidos y Empezar', 'Gratis', 'Concentrarte acompañado', 'Lluvia, olas o río, y una planta que crece mientras sigues. Si pones el teléfono boca abajo, te avisa cuando lo levantas.'],
   ['semana', 'Tu semana en un minuto: cuántas acciones hiciste y en qué días, con la cara de cómo estuviste cada uno', 'Plus', 'Ver que sí avanzaste', 'Tu semana en un minuto, ya armada: lo que hiciste, cómo estuviste y lo bueno que anotaste.'],
   ['progreso', 'El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor', 'Plus', 'Tu año en colores', 'Cada día queda pintado. En los meses difíciles se ve todo lo que igual hiciste.'],
@@ -77,6 +78,7 @@ export function Venta() {
         <dl className="dias">
           {DIAS.map(([pasa, hace]) => <div key={pasa} data-entra><dt>{pasa}</dt><dd>{hace}</dd></div>)}
         </dl>
+        <Pila />
       </section>
 
       <section className="seccion banda" id="un-dia" aria-labelledby="dia-titulo">

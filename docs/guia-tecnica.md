@@ -35,7 +35,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - `src/screens/`: pantallas; componen, no calculan. `entry/` es lo primero que se ve; `today/`, `focus/`, `grow/`, `progress/` y `more/` llevan las partes de su pestaña.
 - `src/session/`: la sesión que corre. `engine.ts` es la única puerta: guarda y acomoda sonido, pantalla encendida y avisos.
 - `src/gallery/`: muestra de componentes; no entra en la compilación.
-- `web/`: página de venta y páginas legales. Se generan como HTML estático con las constantes, los módulos y los dibujos de la app. `vida.js` mueve las entradas y la sala de muestra. Un dato legal vacío esconde su frase; `legal.js` la completa con lo escrito en Administración.
+- `web/`: página de venta y páginas legales. Se generan como HTML estático con las constantes, los módulos y los dibujos de la app. `vida.js` mueve las entradas y la sala de muestra. `pila.js` mueve las tareas de la pila de muestra, con los cortes de `src/domain/today.ts`. Un dato legal vacío esconde su frase; `legal.js` la completa con lo escrito en Administración.
 - `supabase/`: tablas, funciones y plantilla del correo. Sus pruebas corren con `npm test`, en una base en memoria.
 
 ## Datos

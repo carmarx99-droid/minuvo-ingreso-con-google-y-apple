@@ -1,5 +1,5 @@
 import { chromium, type Page } from '@playwright/test';
-import { ambiente, boton, irA, irAEnfoque, irAHoy, irAProgreso, primeraAccion, reloj } from '../e2e/ayuda.ts';
+import { ambiente, boton, energia, irA, irAEnfoque, irAHoy, irAProgreso, primeraAccion, reloj } from '../e2e/ayuda.ts';
 import { historial, llenar } from '../e2e/progreso-datos.ts';
 
 /**
@@ -9,7 +9,7 @@ import { historial, llenar } from '../e2e/progreso-datos.ts';
 const [carpeta = '/tmp'] = process.argv.slice(2);
 const navegador = await chromium.launch(process.env['CI'] ? {} : { channel: 'chrome' });
 for (const tema of ['light', 'dark'] as const) {
-  const contexto = await navegador.newContext({ baseURL: 'http://localhost:4173/', storageState: 'node_modules/.cache/plus.json', viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, hasTouch: true, locale: 'es-CO', timezoneId: 'America/Bogota' });
+  const contexto = await navegador.newContext({ baseURL: 'http://localhost:4173/', storageState: 'node_modules/.cache/plus.json', viewport: { width: 396, height: 792 }, deviceScaleFactor: 2, hasTouch: true, locale: 'es-CO', timezoneId: 'America/Bogota' });
   await reloj(contexto);
   const page: Page = await contexto.newPage();
   if (tema === 'dark') await ambiente(page, 'plum', 'dark');
@@ -25,6 +25,10 @@ for (const tema of ['light', 'dark'] as const) {
   await page.getByLabel('Nombre').fill('Nilo');
   await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).tap();
   await page.waitForTimeout(6000);
+  // La pila, con carga y a la vista.
+  await energia(page, 'Alta');
+  await boton(page, 'Energía: alta').tap();
+  await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); scrollTo(0, 0); });
   await foto('hoy');
   await irAProgreso(page);
   await foto('progreso');

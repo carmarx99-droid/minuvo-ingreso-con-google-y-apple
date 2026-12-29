@@ -24,11 +24,11 @@ try {
   const lee = (f: string) => readFileSync(raiz + f, 'utf8');
   // Brote y el control deslizante son los de la app: se toma su parte de los estilos.
   const parte = (nombre: string) => new RegExp(`/\\* -+ ${nombre} -+ \\*/[\\s\\S]*?(?=\\n/\\* -+ |$)`).exec(lee('src/ui/components.css'))![0];
-  writeFileSync(`${salida}sitio.css`, [lee('src/ui/tokens.css'), lee('web/tokens.css'), parte('Brote'), parte('Plantas entrelazadas'), lee('web/sitio.css')].join('\n'));
+  writeFileSync(`${salida}sitio.css`, [lee('src/ui/tokens.css'), lee('web/tokens.css'), parte('Batería'), parte('Brote'), parte('Plantas entrelazadas'), lee('web/sitio.css')].join('\n'));
   const { CLOUD_KEY: key, CLOUD_URL: url } = (await servidor.ssrLoadModule('/src/config/cloud.ts')) as { CLOUD_KEY: string; CLOUD_URL: string };
   writeFileSync(`${salida}legal.js`, lee('src/legal/fill.js').replace("'%CLOUD%'", JSON.stringify({ url, key })));
   writeFileSync(`${salida}_headers`, lee('web/_headers').replace('%CLOUD%', url));
-  for (const f of ['demo.js', 'vida.js', 'jardin.js', 'gabarito.woff2', 'img']) cpSync(`${raiz}web/${f}`, salida + f, { recursive: true });
+  for (const f of ['demo.js', 'vida.js', 'jardin.js', 'pila.js', 'gabarito.woff2', 'img']) cpSync(`${raiz}web/${f}`, salida + f, { recursive: true });
   cpSync(`${raiz}public/icons/icon-192.png`, `${salida}icono.png`);
   // Los avisos diarios para el iPhone: un archivo de calendario por hora.
   const { ANCHORS, dailyIcs, icsFile } = (await servidor.ssrLoadModule('/src/domain/reminder.ts')) as typeof Aviso;

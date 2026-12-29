@@ -48,6 +48,31 @@ test('en la sala de muestra, una planta saluda y todas responden; levantar un te
   await boton(page, 'Ponerlo boca abajo otra vez').tap();
   await expect(page.locator('[data-sala] .linked-light[data-on]')).toHaveCount(2);
 });
+test('al subir la pila de muestra, las tareas vuelven a hoy; al bajarla, pasan a otro día', async ({ page }) => {
+  await page.goto('./');
+  const pila = page.locator('[data-pila]'), listas = pila.locator('ul');
+  const control = page.getByRole('slider', { name: 'Pila de ejemplo' });
+  const quedan = async (hoy: string[], otro: string[], nivel: string) => {
+    await expect(listas.first().locator('li')).toHaveText(hoy);
+    await expect(listas.last().locator('li')).toHaveText(otro);
+    await expect(control).toHaveAttribute('aria-valuetext', nivel);
+    await expect(pila.getByText(`${nivel}.`)).toBeVisible();
+  };
+  await quedan(['Pagar la luz'], ['Ir al banco', 'Comprar café', 'Lavar ropa'], 'Baja');
+  await control.scrollIntoViewIfNeeded();
+  const caja = (await control.boundingBox())!, alto = (await pila.boundingBox())!.height;
+  expect(caja.height).toBeGreaterThanOrEqual(44);
+  await page.mouse.move(caja.x + caja.width * .17, caja.y + caja.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(caja.x + caja.width * .5, caja.y + caja.height / 2, { steps: 5 });
+  await quedan(['Pagar la luz', 'Ir al banco', 'Comprar café'], ['Lavar ropa'], 'Media');
+  await page.mouse.move(caja.x + caja.width * .95, caja.y + caja.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await quedan(['Pagar la luz', 'Ir al banco', 'Comprar café', 'Lavar ropa'], [], 'Alta');
+  expect((await pila.boundingBox())!.height).toBe(alto); // la página no salta
+  await control.press('Home');
+  await quedan(['Pagar la luz'], ['Ir al banco', 'Comprar café', 'Lavar ropa'], 'Baja');
+});
 test('una flor abre su recuerdo', async ({ page }) => {
   await page.goto('./');
   const recuerdo = page.locator('.recuerdos figure:visible');
