@@ -2339,3 +2339,6 @@ pre.code {
 .year-peek i[data-later] {
   opacity: .4;
 }
+.nudge .chip {
+  border: var(--hairline) solid var(--line);
+}

@@ -249,6 +249,9 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
         </section>
       )}
 
+      {/* Justo debajo de lo hecho, para que se vea sin deslizar. */}
+      {nudge && <NudgeCard kind={nudge} today={today} dates={dates} state={state} onWeek={onWeek} onPlus={onPlus} />}
+
       {!closing && (
         <>
           {night !== null && (
@@ -303,7 +306,6 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           </ul>
         </section>
       )}
-      {nudge && <NudgeCard kind={nudge} today={today} dates={dates} state={state} onWeek={onWeek} onPlus={onPlus} />}
       {rate && <RateCard today={today} onRate={onRate} />}
       {!closing && view.phase === 'open' && day?.energy != null && !askEnergy && (
         <Button kind="text" onPress={() => setAskEnergy(true)}>{t.energyIs(es.energy[day.energy])}</Button>
