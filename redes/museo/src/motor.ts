@@ -37,12 +37,13 @@ export const enfoque = {
 };
 function pasa(m: T.ShaderMaterial, a: T.WebGLRenderTarget | null) { quad.material = m; R.setRenderTarget(a); R.render(escQ, camQ); }
 // ---------- materiales ----------
+const con = <M extends T.Material>(m: M, tx: string) => { m.userData['tx'] = tx; return m; };
 export const mat = {
   liso: (color: string, rough = .55, extra: object = {}) => new T.MeshStandardMaterial({ color, roughness: rough, ...extra }),
   metal: (color = '#D9DCE0', rough = .18) => new T.MeshStandardMaterial({ color, metalness: 1, roughness: rough }),
-  laton: () => new T.MeshStandardMaterial({ color: '#E2AE4A', metalness: 1, roughness: .24 }),
+  laton: () => con(new T.MeshStandardMaterial({ color: '#E2AE4A', metalness: 1, roughness: .24 }), 'cepillo'),
   esmalte: (color: string) => new T.MeshPhysicalMaterial({ color, roughness: .28, clearcoat: 1, clearcoatRoughness: .08 }),
-  tela: (color: string) => new T.MeshPhysicalMaterial({ color, roughness: .9, sheen: 1, sheenRoughness: .45, sheenColor: new T.Color(color).lerp(new T.Color('#fff'), .45) }),
+  tela: (color: string) => con(new T.MeshPhysicalMaterial({ color, roughness: .9, sheen: 1, sheenRoughness: .45, sheenColor: new T.Color(color).lerp(new T.Color('#fff'), .45) }), 'tela'),
   vidrio: (o = .06) => new T.MeshPhysicalMaterial({ color: '#EAF7FF', transparent: true, opacity: o, roughness: .02, metalness: 0, envMapIntensity: 2.6, clearcoat: 1, side: T.FrontSide, depthWrite: false }),
 };
 export function caja(w: number, h: number, d: number, m: T.Material, r = .04) { const s = new T.Shape(), x = w / 2 - r, y = h / 2 - r; s.absarc(x, y, r, 0, Math.PI / 2); s.absarc(-x, y, r, Math.PI / 2, Math.PI); s.absarc(-x, -y, r, Math.PI, 1.5 * Math.PI); s.absarc(x, -y, r, 1.5 * Math.PI, 2 * Math.PI); const b = Math.min(r * .5, d * .2); const g = new T.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 8, bevelOffset: -b }); g.translate(0, 0, -(d - 2 * b) / 2); return som(new T.Mesh(g, m)); }
@@ -61,7 +62,7 @@ export const PARED: Record<string, [pared: string, piso: string, tinta: string, 
   cielo: ['#8CCBEB', '#4A93BB', '#0B2C3F', '#FFFFFF'], noche: ['#1B2A63', '#0F1840', '#FFFFFF', '#8ADBBB'], rojo: ['#C41F33', '#710E1C', '#FFFFFF', '#FFD25E'], lima: ['#B9D93B', '#7E9A16', '#1C2A04', '#FFFFFF'], crema: ['#F3E4CC', '#C9A678', '#2B1B12', '#17694A'],
 };
 export let tinta = '#fff', acento = '#FFD25E';
-const mPared = mat.liso('#fff', .85), mMold = mat.liso('#fff', .7), mPiso = mat.liso('#fff', .3);
+const mPared = con(mat.liso('#fff', .85), 'yeso'), mMold = con(mat.liso('#fff', .7), 'yeso'), mPiso = con(mat.liso('#fff', .3), 'marmol');
 const cuadros = pintada(1024, 1024, (g) => { const r = azar(4); g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 1024); g.fillStyle = '#D8D8D8'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if ((i + j) % 2) g.fillRect(i * 128, j * 128, 128, 128); for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},.09)`; g.beginPath(); g.arc(r() * 1024, r() * 1024, 1 + r() * 4, 0, 7); g.fill(); } }); cuadros.wrapS = cuadros.wrapT = T.RepeatWrapping; cuadros.repeat.set(4, 4); mPiso.map = cuadros;
 export const cuarto = new T.Group(); esc.add(cuarto);
 { const p = new T.Mesh(new T.PlaneGeometry(40, 14), mPared); p.position.set(0, 7, -2.6); p.receiveShadow = true; cuarto.add(p);
@@ -70,7 +71,7 @@ export const cuarto = new T.Group(); esc.add(cuarto);
   for (let i = -7; i <= 7; i++) for (const [w, h, y] of [[1.9, 3.6, 2.75]] as const) { const m = new T.Group(); for (const [a, b, x, yy] of [[w, .06, 0, h / 2], [w, .06, 0, -h / 2], [.06, h, w / 2, 0], [.06, h, -w / 2, 0]] as const) { const q = new T.Mesh(new T.BoxGeometry(a + .06, b, .06), mMold); q.position.set(x, yy, 0); q.castShadow = q.receiveShadow = true; m.add(q); } m.position.set(i * 2.35, y, -2.57); cuarto.add(m); } }
 export function sala(k: string) { const [p, f, t, a] = PARED[k]!; mPared.color.set(p); mMold.color.set(p).multiplyScalar(1.12); mPiso.color.set(f); esc.background = new T.Color(p); tinta = t; acento = a; }
 // ---------- mobiliario ----------
-export function pedestal(alto = 1, ancho = 1.5, color = '#FBF6EC') { const g = new T.Group(); const c = caja(ancho, alto - .1, ancho, mat.liso(color, .5), .03); c.position.y = (alto - .1) / 2; const t = caja(ancho + .1, .1, ancho + .1, mat.liso(color, .4), .03); t.position.y = alto - .05; const b = caja(ancho + .06, .1, ancho + .06, mat.laton(), .02); b.position.y = .05; g.add(c, t, b); return g; }
+export function pedestal(alto = 1, ancho = 1.5, color = '#FBF6EC') { const g = new T.Group(); const c = caja(ancho, alto - .1, ancho, con(mat.liso(color, .5), 'terrazo'), .03); c.position.y = (alto - .1) / 2; const t = caja(ancho + .1, .1, ancho + .1, con(mat.liso(color, .4), 'terrazo'), .03); t.position.y = alto - .05; const b = caja(ancho + .06, .1, ancho + .06, mat.laton(), .02); b.position.y = .05; g.add(c, t, b); return g; }
 export function vitrina(w = 1.4, h = 1.6, conBrillo = true) { const g = new T.Group(); const v = new T.Mesh(new T.BoxGeometry(w, h, w), mat.vidrio()); v.position.y = h / 2; v.renderOrder = 5; g.add(v); const m = mat.laton(), a = .028;
   for (const y of [a / 2, h]) for (const [x, z, ww, d] of [[0, w / 2, w + a, a], [0, -w / 2, w + a, a], [w / 2, 0, a, w], [-w / 2, 0, a, w]] as const) { const q = new T.Mesh(new T.BoxGeometry(ww, a, d), m); q.position.set(x, y, z); q.castShadow = true; g.add(q); }
   for (const x of [-1, 1]) for (const z of [-1, 1]) { const q = new T.Mesh(new T.BoxGeometry(a, h, a), m); q.position.set(x * w / 2, h / 2, z * w / 2); q.castShadow = true; g.add(q); }

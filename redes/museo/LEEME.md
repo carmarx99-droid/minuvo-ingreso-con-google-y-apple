@@ -15,3 +15,13 @@ Hace los videos verticales de Minuvo (los 14 de la semana del 29 de diciembre de
 Las rutas de `cap.ts`, `clips-b.ts` y `arma.sh` apuntan a la carpeta donde se trabajó: cámbialas si lo mueves.
 
 **Videos viejos (01 a 13):** su canción está en `banda2.py` (id = 20 + número). `python banda2.py` calcula el ritmo según los cortes, `python suena.py 21` hace el audio y `mide-parecido-todos.py` compara las 28 canciones. Sus archivos y textos finales están en `plan/viejos-otra-vez.json`.
+
+## Textura y calidad (pedido del 29 de diciembre de 2026)
+
+Todo video nuevo lleva texturas, y cada tanda tiene que verse mejor que la anterior. Los ya aprobados se dejan como están: su número está en `LISOS` (`src/base.ts`).
+
+- `src/textura.ts` hace las texturas con código propio, sin imágenes de nadie: yeso (paredes), mármol (piso), terrazo (pedestales), tela (sofá, cuerdas) y latón cepillado. Un material la lleva si tiene `userData.tx`. Un objeto nuevo debe salir ya con la suya.
+- Las texturas no pueden quitarle lectura al título ni a la pantalla del teléfono.
+- Primeros con textura: 04 «Tu energía» y 24 «Sin energía», grabados otra vez con la batería nueva (`clips-f.ts`, `cap2.ts`; `mano` guarda el dedo que arrastra y `manoArrastra` lo dibuja).
+- Antes de cada tanda: grabar la app actual, comparar una hoja de prueba con el último video y anotar aquí qué mejoró.
+- Siguiente paso: hacer un video de prueba con Blender en una sesión nueva (esta configuración ya lo instala) y compararlo. Solo se cambia de motor si se nota la mejora y la persona lo aprueba.
