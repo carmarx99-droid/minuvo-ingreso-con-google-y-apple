@@ -81,12 +81,13 @@ export const PRIVACY: Doc = {
         ['Qué autorizaste, cuándo y con qué texto', 'Al crear la cuenta y cada vez que lo cambias', 'Poder probar tu autorización, como pide la ley'],
         ['El enlace privado de tu calendario, la dirección de tu webhook y cuántos avisos salieron en el día', 'Con cuenta, si enciendes esos conectores', 'Mostrar tus fechas en tu calendario y avisar a tu automatización'],
         ['El permiso que das en Google Calendar, Outlook o Notion, guardado cifrado, y una marca de lo que ya se envió, sin su contenido', 'Con cuenta, si conectas esos servicios', 'Llevar tus fechas a tu calendario y tu revisión semanal a Notion'],
+        ['La red desde la que abriste la app, como Instagram, sin nada que te identifique', 'Solo si vas a pagar: viaja en el enlace y Hotmart la anota junto a la compra', 'Saber qué publicaciones sirven'],
         ['Correo de la compra, número de transacción, plan, valor, tipo de medio de pago, estado y fechas', 'Al comprar Plus', 'Abrir Plus, atender devoluciones y cumplir deberes contables'],
         ['Dirección IP, tipo de navegador y hora de conexión', 'Al usar el sitio o la nube', 'Seguridad y funcionamiento. Los registran nuestros proveedores'],
         ['Tus estrellas, tu reseña, si permites mostrarla y la versión de la app', 'Con o sin cuenta, solo si calificas la app y tocas Enviar', 'Mejorar la app y, solo si lo permites, mostrar tu reseña en este sitio sin tu nombre. No guardamos de quién es'],
         ['Lo que nos escribes', 'Al pedir ayuda', 'Responderte y dejar constancia'],
       ]} />
-      <p>El pago lo haces en Hotmart. No recibimos los datos de tu tarjeta, y el nombre, el documento, la dirección y el teléfono que Hotmart nos envía con cada venta se descartan al llegar, sin guardarlos.</p>
+      <p>El pago lo haces en Hotmart. Si ya entraste a tu cuenta, el enlace lleva tu correo para que no tengas que escribirlo otra vez. No recibimos los datos de tu tarjeta, y el nombre, el documento, la dirección y el teléfono que Hotmart nos envía con cada venta se descartan al llegar, sin guardarlos.</p>
       <p>Ni la app ni este sitio usan cookies; si entras con Google o Apple, sus páginas pueden usar las suyas. La app guarda en tu dispositivo lo que necesita para funcionar sin internet.</p>
     </>
     )],
@@ -198,7 +199,14 @@ export const TERMS: Doc = {
   sections: [
     ['quien', 'Con quién haces el acuerdo', (
     <>
-      <p>{APP_NAME} es de <Fact of="name" />, NIT <Fact of="nit" />, con domicilio en <Fact of="city" />, Colombia. Dirección para notificaciones: <Fact of="address" />. Teléfono: <Fact of="phone" />. Correo: <Mail />.</p>
+      <Table heads={['Dato', 'Quién te vende y responde']} rows={[
+        ['Vendedor de ' + APP_NAME, <Fact key="v" of="name" />],
+        ['NIT o cédula', <Fact key="v" of="nit" />],
+        ['Dirección para notificaciones', <Fact key="v" of="address" />],
+        ['Ciudad', <><Fact of="city" />, Colombia</>],
+        ['Teléfono', <Fact key="v" of="phone" />],
+        ['Correo', <Mail key="v" />],
+      ]} />
       <p>Al usar la app o comprar Plus aceptas estos términos y la <a href="privacidad.html">política de datos</a>. Si no estás de acuerdo, no la uses.</p>
     </>
     )],
