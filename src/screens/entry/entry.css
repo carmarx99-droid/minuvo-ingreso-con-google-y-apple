@@ -423,55 +423,7 @@
   }
 }
 
-/* ---------- 3. Planes ---------- */
-.entry[data-at='offer'] {
-  grid-template-rows: auto 1fr auto;
-}
-.entry[data-at='offer'] .sky {
-  grid-template: auto / minmax(0, 1fr) 128px;
-  padding-right: calc(var(--side) - var(--edge));
-  align-items: end;
-}
-.entry[data-at='offer'] h1 {
-  font-size: 2.1rem;
-}
-.entry[data-at='offer'] .sky-text {
-  gap: 6px;
-  align-self: center;
-  padding-block: 22px 62px;
-  padding-right: 0;
-  font-size: 1rem;
-}
-.entry[data-at='offer'] .ground {
-  min-height: 170px;
-  margin-right: 8px;
-}
-.entry[data-at='offer'] .hills {
-  right: calc(var(--edge) - var(--side) - 8px);
-  left: auto;
-  width: 100vw;
-  height: 60px;
-}
-.entry[data-at='offer'] .sun {
-  right: 100px;
-  bottom: 100px;
-  width: 34px;
-  height: 34px;
-  box-shadow: 0 0 0 9px var(--glow);
-}
-.entry[data-at='offer'] .entry-panel {
-  align-content: start;
-  margin-top: -20px;
-}
-.entry[data-at='offer'] .entry-foot {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  border-top: var(--hairline) solid var(--line);
-}
-.entry[data-at='offer'] .entry-foot .note {
-  text-align: center;
-}
+/* ---------- Planes ---------- */
 .plans {
   display: grid;
   gap: 10px;
@@ -682,9 +634,6 @@
   }
   .entry-foot {
     padding-block: 8px calc(8px + var(--safe-b));
-  }
-  .entry[data-at='offer'] .entry-foot {
-    position: static;
   }
 }
 @media (prefers-reduced-motion: reduce) {

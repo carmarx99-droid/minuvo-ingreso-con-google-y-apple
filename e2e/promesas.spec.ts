@@ -76,6 +76,7 @@ test.describe('en la versión gratis', () => {
     await expect(page.getByText('En la versión gratis se ve igual que Esencial. Con Plus se abre todo lo demás.')).toBeVisible();
     await sinFallas(page, 'Más, gratis');
     await irA(page, /^Plus/);
+    await boton(page, 'Ver la lista completa').tap();
     const abre = page.getByRole('main').getByRole('listitem');
     for (const id of DE_PLUS) await expect(abre.filter({ hasText: nombre(id) }).first()).toBeVisible();
     for (const id of FREE) await expect(page.getByText(nombre(id), { exact: true })).toHaveCount(0);
@@ -118,14 +119,17 @@ test.describe('con Plus', () => {
   });
 });
 
-test('el paywall y Más > Plus prometen lo mismo, y todo cabe', async ({ browser }) => {
+test('entrar no muestra planes, y Más > Plus dice todo lo que abre', async ({ browser }) => {
   const page = await (await browser.newContext()).newPage();
   await page.goto('./');
   await boton(page, 'Explorar sin cuenta').tap();
   await boton(page, 'Saltar').tap();
-  const filas = page.getByRole('table').getByRole('row');
-  await expect(filas).toHaveCount(es.entry.offer.rows.length + 1);
-  for (const [i, [texto, gratis]] of es.entry.offer.rows.entries())
-    await expect(filas.nth(i + 1)).toHaveText(`${texto}${gratis ? 'Incluido' : 'No incluido'}Incluido`);
-  await sinCortes(page, 'los planes');
+  await expect(page.locator('.entry')).toHaveCount(0);
+  await expect(page.getByRole('radio')).toHaveCount(0);
+  await irA(page, /^Plus/);
+  for (const [grupo, filas] of es.plan.groups) {
+    const lista = page.getByRole('list', { name: grupo });
+    for (const [texto] of filas) await expect(lista.getByText(texto, { exact: true })).toBeVisible();
+  }
+  await sinCortes(page, 'Plus');
 });

@@ -38,7 +38,7 @@ export const es = {
     write: 'No se pudo guardar. Revisa si el teléfono tiene espacio.',
   },
 
-  /** Lo primero que se ve al abrir la app: bienvenida, recorrido y planes. */
+  /** Lo primero que se ve al abrir la app: bienvenida y recorrido. Los planes no salen aquí. */
   entry: {
     install: 'Instalar',
     promise: 'Hábitos que caben hasta en tus días difíciles.',
@@ -104,7 +104,7 @@ export const es = {
       step: (n: number, of: number) => `Paso ${n} de ${of}`,
       skip: 'Saltar',
       next: 'Siguiente',
-      end: 'Continuar',
+      end: 'Empezar',
       guilt: {
         title: 'Sin culpa',
         text: 'Si ayer fallaste, hoy no vuelves a cero.',
@@ -142,34 +142,6 @@ export const es = {
         apps: ['Calendario', 'Notion', 'Anki', 'Atajos'],
         appsLabel: 'Se conecta con',
       },
-    },
-
-    offer: {
-      title: 'Abre todo con Plus',
-      note: 'Lo de cada día sigue gratis.',
-      compare: 'Qué trae cada uno',
-      free: 'Gratis',
-      plus: 'Plus',
-      yes: 'Incluido',
-      no: 'No incluido',
-      keepFree: 'Continuar con la versión gratis',
-      /** Lo que se lee, si es gratis, y los módulos que lo cumplen. Una prueba exige que no falte ninguno ni cambie de lado. */
-      rows: [
-        ['Hoy, con versiones de 2 minutos', true, ['coach', 'mission', 'inbox']],
-        ['Cierre del día', true, ['closing']],
-        ['Temporizador con sonidos y Boca abajo', true, ['timer']],
-        ['Respira', true, ['breathe']],
-        ['Tu meta en Crecer: un camino a la vez', true, ['paths']],
-        ['Tu resumen para compartir: qué planta eres', true, ['recap']],
-        ['Unirte a un enfoque en grupo', true, []],
-        ['Ambientes, paisajes y tu cuenta en varios equipos', true, []],
-        ['Crear salas de enfoque en grupo', false, []],
-        ['Rutinas guiadas y tu invernadero', false, ['routines', 'greenhouse']],
-        ['Todos los caminos que quieras, repaso y postales', false, ['review', 'postcards']],
-        ['Progreso: tu semana, tu año, tu ritmo e identidad', false, ['week', 'pixels', 'simulator', 'patterns', 'rhythm', 'identity']],
-        ['Calendario, metas, revisión semanal y sistemas', false, ['calendar', 'goals', 'weekly', 'systems']],
-        ['5 conectores: calendario, Siri, Markdown para Notion, Anki y webhook', false, ['connectors']],
-      ] as readonly (readonly [text: string, free: boolean, modules: readonly BuiltId[]])[],
     },
   },
 
@@ -1276,7 +1248,7 @@ export const es = {
     goals: ['Metas', 'Con su porqué, su avance y sus pasos'],
     weekly: ['Revisión semanal', 'Pocas preguntas, con tus números ya puestos'],
     systems: ['Áreas y sistemas', 'Agrupa hábitos bajo una señal'],
-    connectors: ['Conectores', 'Calendario automático, Atajos y Siri, Markdown para Notion, Anki y webhook'],
+    connectors: ['Conectores', 'Tu calendario, Siri, Notion, Anki y otras apps'],
   } satisfies Record<BuiltId, [name: string, note: string]>,
 
   connectors: {
@@ -1504,6 +1476,37 @@ export const es = {
     refunded: 'Tu compra se devolvió. Lo que guardaste sigue aquí.',
     closed: 'Tu acceso a Plus se cerró. Lo que guardaste sigue aquí.',
     manage: 'Administrar en Hotmart',
+    fullList: 'Ver la lista completa',
+    lessList: 'Ocultar la lista',
+
+    /** Encabezado según lo que la persona acaba de tocar. Sin tocar nada, se ve `intro`. */
+    why: {
+      path: ['Tu segundo camino', 'Gratis tienes un camino a la vez. Con Plus siembras todos los que quieras.'],
+      room: ['Abre tu propia sala', 'Unirte siempre es gratis. Crear salas es de Plus.'],
+      week: ['Tu semana, cada semana', 'Y tu año entero en colores, día por día.'],
+      year: ['Tu año, día por día', 'Cada día que hiciste algo queda pintado.'],
+    } satisfies Record<string, [title: string, note: string]>,
+
+    /** Lo que abre Plus, en palabras de todos los días. Una prueba exige que no falte ningún módulo ni se cuele uno gratis. */
+    groups: [
+      ['Ver lo que sí avanzaste', [
+        ['Tu semana en un minuto, ya armada', ['week']],
+        ['Tu año entero en colores, día por día', ['pixels']],
+        ['Qué acompaña tus días buenos, qué días cumples más, en quién te conviertes y a dónde llegas con 10 minutos', ['patterns', 'rhythm', 'identity', 'simulator']],
+      ]],
+      ['Hacer crecer lo tuyo', [
+        ['Todos los caminos que quieras, no solo uno', []],
+        ['Tarjetas para repasar lo que estudias y postales de viaje', ['review', 'postcards']],
+        ['Rutinas paso a paso y las plantas que dejan tus sesiones', ['routines', 'greenhouse']],
+      ]],
+      ['Acompañarte', [
+        ['Crear tu sala para concentrarte con otras personas', []],
+      ]],
+      ['Y además', [
+        ['Calendario, metas, revisión de la semana y hábitos agrupados', ['calendar', 'goals', 'weekly', 'systems']],
+        ['Tus fechas en el calendario del teléfono, atajos de Siri y copias a otras apps', ['connectors']],
+      ]],
+    ] as readonly (readonly [title: string, rows: readonly (readonly [text: string, modules: readonly BuiltId[]])[]])[],
 
     otherTitle: 'Compra con otro correo',
     otherNote: 'Escribe el correo de tu compra. Te enviamos un código para confirmar que es tuyo.',

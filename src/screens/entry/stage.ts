@@ -2,7 +2,7 @@ import { phoneStore } from '../../data/phone.ts';
 import { savedUser } from '../../data/session.ts';
 import type { Energy } from '../../domain/index.ts';
 
-export type EntryStage = 'welcome' | 'tour' | 'offer' | 'off';
+export type EntryStage = 'welcome' | 'tour' | 'off';
 export interface EntrySaved {
   /** Terminó o saltó el recorrido: la entrada no vuelve a salir en este teléfono. */
   done: boolean;

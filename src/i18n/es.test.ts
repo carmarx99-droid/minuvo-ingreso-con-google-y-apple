@@ -23,16 +23,13 @@ it('ningún texto usa culpa ni cuenta fallos', () => {
   expect(all.filter((s) => s !== promise && /fallaste|perdiste|racha|vencid|deber[ií]as|otra vez no/i.test(s))).toEqual([]);
 });
 
-describe('lo que prometen los planes', () => {
-  const { rows } = es.entry.offer;
-  it('cada módulo está en una sola fila, del lado correcto', () => {
-    expect(rows.flatMap(([, , ids]) => ids).sort()).toEqual(BUILT.map((m) => m.id).sort());
-    for (const [text, free, ids] of rows) for (const id of ids) expect(FREE.has(id), `${text}: ${id}`).toBe(free);
+describe('lo que promete Plus', () => {
+  const ids = es.plan.groups.flatMap(([, rows]) => rows.flatMap(([, list]) => list));
+  it('cada módulo de Plus está una vez, y ninguno gratis', () => {
+    expect([...ids].sort()).toEqual(BUILT.filter((m) => !FREE.has(m.id)).map((m) => m.id).sort());
   });
-  it('los conectores que se cuentan son los que hay', () => {
-    const { connectors: c } = es;
-    const all = [c.feed.title, c.shortcuts.title, c.markdown.title, c.anki.title, c.webhook.title];
-    expect(rows.at(-1)![0]).toMatch(new RegExp(`^${all.length} conectores: calendario, Siri, Markdown para Notion, Anki y webhook$`));
+  it('los conectores se dicen sin palabras raras', () => {
+    expect(JSON.stringify([es.plan.groups, es.modules.connectors])).not.toMatch(/webhook|markdown/i);
   });
   it('nada promete que la mascota nunca se marchita', () => {
     expect(JSON.stringify(es)).not.toMatch(/nunca se marchita/);

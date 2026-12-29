@@ -26,10 +26,14 @@ function status({ source, kind, state, valid_until, renews_at }: PlanData, plus:
   return state === 'past_due' || !renews_at ? t.pastDue(day(valid_until)) : t.renews(day(renews_at));
 }
 
-export function Plan({ data: { plan, plus, modules }, onAccount }: { data: AppData; onAccount: () => void }) {
+/** Por qué se abrió: cambia solo el encabezado. */
+export type Why = keyof typeof t.why;
+
+export function Plan({ data: { plan, plus, modules }, why, onAccount }: { data: AppData; why?: Why | null; onAccount: () => void }) {
   const { notify, run } = useShell();
   const { user, busy } = useAccount();
   const [other, setOther] = useState(false);
+  const [all, setAll] = useState(false);
   const [billing, setBilling] = useState<Billing>('year');
   /** Plus abre los módulos, pero la persona sigue eligiendo cuáles ve: aquí los enciende todos de una vez. */
   const showAll = () => run(async () => {
@@ -56,8 +60,27 @@ export function Plan({ data: { plan, plus, modules }, onAccount }: { data: AppDa
       )}
       {!plus && (
         <>
+          {why && (
+            <section>
+              <h2>{t.why[why][0]}</h2>
+              <p>{t.why[why][1]}</p>
+            </section>
+          )}
+          <section aria-label={t.opens}>
+            {!plan && !why && <p>{t.intro}</p>}
+            {t.groups.map(([title, rows]) => (
+              <div key={title}>
+                <h2 className="quiet-head">{title}</h2>
+                <ul className="group" aria-label={title}>{rows.map(([text]) => <Row key={text} title={text} />)}</ul>
+              </div>
+            ))}
+            <Button kind="text" expanded={all} onPress={() => setAll(!all)}>{all ? t.lessList : t.fullList}</Button>
+            {all && TABS.map((tab) => {
+              const list = BUILT.filter((m) => m.tab === tab && !FREE.has(m.id));
+              return list.length > 0 && <ul key={tab} className="group" aria-label={es.tabs[tab]}>{list.map((m) => <Row key={m.id} title={es.modules[m.id][0]} note={es.modules[m.id][1]} />)}</ul>;
+            })}
+          </section>
           <section>
-            {!plan && <p>{t.intro}</p>}
             <PlanCards value={billing} onChange={setBilling} />
             <Buy plan={billing} />
             <Renewal plan={billing} />
@@ -74,13 +97,6 @@ export function Plan({ data: { plan, plus, modules }, onAccount }: { data: AppDa
                 </>
               ) : <Row title={t.enter} onOpen={onAccount} />}
             </ul>
-          </section>
-          <section>
-            <h2 className="quiet-head">{t.opens}</h2>
-            {TABS.map((tab) => {
-              const list = BUILT.filter((m) => m.tab === tab && !FREE.has(m.id));
-              return list.length > 0 && <ul key={tab} className="group" aria-label={es.tabs[tab]}>{list.map((m) => <Row key={m.id} title={es.modules[m.id][0]} note={es.modules[m.id][1]} />)}</ul>;
-            })}
             <p className="note">{t.lockedNote}</p>
           </section>
         </>

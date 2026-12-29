@@ -45,7 +45,7 @@ import { Shortcuts } from './screens/more/connectors/Shortcuts.tsx';
 import { Webhook } from './screens/more/connectors/Webhook.tsx';
 import { GoalEditor, GoalPage, Goals } from './screens/more/Goals.tsx';
 import { Look } from './screens/more/Look.tsx';
-import { Plan } from './screens/more/Plan.tsx';
+import { Plan, type Why } from './screens/more/Plan.tsx';
 import { Modules } from './screens/more/Modules.tsx';
 import { More, type MorePage } from './screens/more/More.tsx';
 import { Status } from './screens/more/Status.tsx';
@@ -104,6 +104,9 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   const [failed, setFailed] = useState(false);
   const [chosenTab, showTab] = useState<TabId>('today');
   const { page, under, push, back, leave } = usePages<Page>();
+  /** Qué se tocó para llegar a Plus. */
+  const [why, setWhy] = useState<Why | null>(null);
+  const seePlus = (reason: Why | null = null) => { setWhy(reason); push('plan'); };
   const run = useRun();
   const lostStrength = useWilted(today);
   /** Para qué es la sesión: undefined propone la misión del día. */
@@ -148,7 +151,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     setEntry(firstStage(data.started));
     if (data.chooseLevel) showPanel({ kind: 'level' });
   }
-  const entering = entry === 'welcome' || entry === 'tour' || entry === 'offer';
+  const entering = entry === 'welcome' || entry === 'tour';
   if (data && entering) {
     // Entró a una cuenta que ya tenía lo suyo: directo a Hoy.
     if (user && !busy && data.started) {
@@ -158,7 +161,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     else if (entry === 'welcome' && arrived === 'choose') {
       setEntry('off');
       showTab('more');
-    } else if (entry === 'offer' && data.plus) setEntry('off');
+    }
   }
   // Volvió de Google o Apple sin pasar por la entrada: lo había pedido en Cuenta.
   const answer = entry !== 'off' || !login.returning || login.step !== 'idle' ? null : (problemText(login) ?? (arrived ? es.account.welcome : null));
@@ -179,7 +182,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   useEffect(() => { if (invite) push('group'); }, [invite, push]);
   useEffect(() => { if (hello) shell.notify(hello); }, [hello, shell]);
   useEffect(() => {
-    if ((entry === 'offer' || entry === 'off') && !entrySaved.get().done) entrySaved.set({ ...entrySaved.get(), done: true });
+    if (entry === 'off' && !entrySaved.get().done) entrySaved.set({ ...entrySaved.get(), done: true });
   }, [entry]);
 
   const started = data?.started ?? false;
@@ -308,15 +311,14 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     session.begin({ kind: 'timer', title: item.title, level: 'micro', steps: [{ title: item.micro_action, seconds: item.micro_seconds, item_id: item.id }] });
     goTo('focus');
   };
-  const leaveEntry = (to?: 'plan') => {
+  const leaveEntry = () => {
     const { energy } = entrySaved.get();
     if (energy) {
       entrySaved.set({ done: true, energy: null });
       shell.run(() => repo.setDay({ energy }, today));
     }
     setEntry('off');
-    showTab(to ? 'more' : 'today');
-    if (to) push('plan');
+    showTab('today');
   };
   /** A dónde lleva lo que se escribe de corrido en Agregar y en Pendientes. */
   const routes: CaptureRoutes = {
@@ -388,14 +390,14 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     breathe: () => <Breathe onStart={() => goTo('focus')} />,
     routines: () => <Routines today={today} data={data} onEdit={(routine) => setPanel({ kind: 'routine', routine })} onStart={() => goTo('focus')} />,
     greenhouse: () => <Greenhouse today={today} sessions={data.sessions} />,
-    group: () => <Group data={data} code={invite} onReady={() => goTo('focus')} onPlan={() => push('plan')} onAccount={() => push('account')} />,
+    group: () => <Group data={data} code={invite} onReady={() => goTo('focus')} onPlan={() => seePlus('room')} onAccount={() => push('account')} />,
     browse: () => <Browse today={today} data={data} onEdit={edit} onSystem={(system) => setPanel({ kind: 'system', system })} />,
     calendar: () => <Calendar today={today} data={data} onDate={(mark, day) => setPanel({ kind: 'date', mark, day })} onItem={edit} />,
     goals: () => <Goals today={today} data={data} onOpen={seeGoal} onNew={() => setPanel({ kind: 'goal', goal: null })} />,
     goal: () => goal && <GoalPage key={goal.id} goal={goal} data={data} today={today} onEdit={() => setPanel({ kind: 'goal', goal })} />,
     weekly: () => <Weekly today={today} data={data} onCustomize={() => setPanel({ kind: 'questions' })} />,
-    modules: () => <Modules data={data} onPlan={() => push('plan')} />,
-    plan: () => <Plan data={data} onAccount={() => push('account')} />,
+    modules: () => <Modules data={data} onPlan={() => seePlus()} />,
+    plan: () => <Plan data={data} why={why} onAccount={() => push('account')} />,
     look: () => <Look look={look} time={time} onLook={changeLook} />,
     account: () => <Account onBackup={() => push('backup')} />,
     backup: () => <Backup data={data} onImported={() => goTo('today')} />,
@@ -447,10 +449,10 @@ export function App({ opened = null }: { opened?: Opened | null }) {
                     onClose={() => { session.close(); setTarget(undefined); if (run.level === 'micro') goTo('today'); }} />
                 : <Focus data={data} wilted={wilted} target={aim} onTarget={() => setPanel({ kind: 'target' })} onPage={push} />)
               : tab === 'grow' ? <Grow today={today} data={data} style={look.style} quests={quests} onPath={seePath} onNewPath={() => setPanel({ kind: 'path', path: null })}
-                  onNewCards={newCards} onPage={push} onPostcard={seePostcard} onQuest={goToQuest} onPlan={() => push('plan')} onFlower={seeFlower} />
+                  onNewCards={newCards} onPage={push} onPostcard={seePostcard} onQuest={goToQuest} onPlan={() => seePlus('path')} onFlower={seeFlower} />
               : tab === 'progress' ? <Progress today={today} data={data} onPage={push} onIdentity={(identity) => setPanel({ kind: 'identity', identity })}
                   onHabit={(name, minutes) => setPanel({ kind: 'item', item: null, start: { kind: 'habit', title: name, full: `${name} ${minutes} min`, weekdays: [0, 1, 2, 3, 4, 5, 6], minutes } })} />
-              : tab === 'more' ? <More today={today} timeZone={clock.timeZone} data={data} look={look} onPage={push} onInbox={inbox} onDress={dress} onRate={() => setPanel({ kind: 'rate', stars: null })} />
+              : tab === 'more' ? <More today={today} timeZone={clock.timeZone} data={data} look={look} onPage={(p) => (p === 'plan' ? seePlus() : push(p))} onInbox={inbox} onDress={dress} onRate={() => setPanel({ kind: 'rate', stars: null })} />
                 : <Today key={today} today={today} time={time} data={data} style={look.style} wilted={wilted} scene={look.scene} onAdd={add} onDress={dress} onEdit={edit}
                     onMission={() => setPanel({ kind: 'mission' })} onInbox={inbox} evening={evening} onEvening={setEvening}
                     quick={quick} onExport={data.active.has('connectors') ? (day) => setPanel({ kind: 'export', day }) : null}

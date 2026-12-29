@@ -84,7 +84,7 @@ test('no interrumpe a quien está escribiendo ni a quien ya tocó algo; entra a 
 
 test('no corta un enfoque', async ({ page }) => {
   await abre(page);
-  for (const paso of ['Explorar sin cuenta', 'Saltar', 'Continuar con la versión gratis', 'Bajar el ruido', 'Empezar (2 min)', 'Hecho', 'Sí, repetir']) await boton(page, paso).tap();
+  for (const paso of ['Explorar sin cuenta', 'Saltar', 'Bajar el ruido', 'Empezar (2 min)', 'Hecho', 'Sí, repetir']) await boton(page, paso).tap();
   await irAEnfoque(page);
   await boton(page, 'Empezar').tap();
   await expect(page.getByRole('timer')).toBeVisible();

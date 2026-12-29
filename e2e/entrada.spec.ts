@@ -26,13 +26,14 @@ async function conGoogle(page: Page) {
   await boton(page, 'Continuar con Google').tap();
   await autoriza(page, 'Continuar con Google');
 }
-async function hastaPlanes(page: Page) {
+/** Termina el recorrido. Los planes no salen al entrar. */
+async function alFinal(page: Page) {
   await boton(page, 'Saltar').tap();
-  await expect(titulo(page, 'Abre todo con Plus')).toBeFocused();
+  await expect(page.locator('.entry')).toHaveCount(0);
 }
 
-test.describe('los tres pasos', () => {
-  test('de abrir a Hoy: bienvenida, cuatro láminas y planes; no se repite', async ({ browser }) => {
+test.describe('la entrada', () => {
+  test('de abrir a Hoy: bienvenida y cuatro láminas, sin planes; no se repite', async ({ browser }) => {
     const page = await nuevo(browser);
     await page.goto('./');
     await expect(titulo(page, APP_TAGLINE)).toBeVisible();
@@ -45,13 +46,8 @@ test.describe('los tres pasos', () => {
       await expect(titulo(page, t)).toBeInViewport({ ratio: 1 });
       await expect(page.getByText(`Paso ${i + 1} de 4`)).toBeAttached();
       if (i > 0) await expect(titulo(page, t)).toBeFocused();
-      await boton(page, i < 3 ? 'Siguiente' : 'Continuar').tap();
+      await boton(page, i < 3 ? 'Siguiente' : 'Empezar').tap();
     }
-    await expect(titulo(page, 'Abre todo con Plus')).toBeFocused();
-    await expect(page.getByRole('radio', { name: /Plan anual/ })).toBeChecked();
-    for (const dato of ['US$39.00', 'US$6.99', 'Ahorras 53\u00a0%', 'Equivale a US$3.25/mes o US$0.11/día', '15 días de garantía.']) await expect(page.getByText(dato, { exact: true })).toBeVisible();
-    await expect(boton(page, 'Continuar con la versión gratis')).toBeInViewport({ ratio: 1 });
-    await boton(page, 'Continuar con la versión gratis').tap();
     await enHoy(page);
     await expect(page.getByRole('navigation')).toBeVisible();
     await page.reload();
@@ -73,8 +69,7 @@ test.describe('los tres pasos', () => {
     await expect(figura).toHaveAttribute('data-mood', 'happy');
     expect(await page.locator('.entry').evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(frio);
     await boton(page, 'Explorar sin cuenta').tap();
-    await hastaPlanes(page);
-    await boton(page, 'Continuar con la versión gratis').tap();
+    await alFinal(page);
     await enHoy(page);
     await expect.poll(async () => (await guardado<{ energy: string }>(page, 'day_states')).map((d) => d.energy)).toEqual(['high']);
   });
@@ -83,8 +78,7 @@ test.describe('los tres pasos', () => {
     const page = await nuevo(browser);
     await page.goto('./');
     await boton(page, 'Explorar sin cuenta').tap();
-    await hastaPlanes(page);
-    await boton(page, 'Continuar con la versión gratis').tap();
+    await alFinal(page);
     await enHoy(page);
     expect(await guardado(page, 'day_states')).toEqual([]);
   });
@@ -154,9 +148,7 @@ test.describe('los tres pasos', () => {
     await expect.poll(() => page.locator('.tour-track').evaluate((e) => Math.round(e.scrollLeft / e.clientWidth * 100))).toBe(200);
     await boton(page, 'Lluvia').tap();
     await expect(page.getByText('Tu planta está creciendo')).toBeVisible();
-    await hastaPlanes(page);
-    await boton(page, 'Continuar con el plan anual').tap();
-    await boton(page, 'Seguir con lo gratis').tap();
+    await alFinal(page);
     await boton(page, 'Bajar el ruido').tap();
     await boton(page, 'Empezar (2 min)').tap();
     await boton(page, 'Hecho').tap();
@@ -176,43 +168,42 @@ test.describe('los tres pasos', () => {
 });
 
 test.describe('planes', () => {
-  test('sin enlace de Hotmart, el botón lo dice y deja seguir con lo gratis', async ({ browser }) => {
+  /** Plus se abre cuando la persona lo busca, desde Más. */
+  async function aPlus(browser: Browser) {
     const page = await nuevo(browser);
     await page.goto('./');
     await boton(page, 'Explorar sin cuenta').tap();
-    await hastaPlanes(page);
+    await alFinal(page);
+    await irA(page, /^Plus/);
+    return page;
+  }
+
+  test('sin enlace de Hotmart, el botón lo dice y deja seguir con lo gratis', async ({ browser }) => {
+    const page = await aPlus(browser);
+    await expect(page.getByRole('radio', { name: /Plan anual/ })).toBeChecked();
+    for (const dato of ['US$39.00', 'US$6.99', 'Ahorras 53\u00a0%', 'Equivale a US$3.25/mes o US$0.11/día', '15 días de garantía.']) await expect(page.getByText(dato, { exact: true })).toBeVisible();
     await page.getByRole('radio', { name: /Plan mensual/ }).tap();
     await boton(page, 'Continuar con el plan mensual').tap();
     const hoja = page.getByRole('dialog');
     await expect(hoja.getByRole('heading', { name: 'El pago se está configurando' })).toBeVisible();
     await expect(hoja).toContainText('El plan mensual todavía no se puede pagar desde aquí.');
     await sinFallas(page, 'pago sin configurar');
-    await boton(page, 'Ver los planes').tap();
-    await expect(hoja).toBeHidden();
-    await boton(page, 'Continuar con el plan mensual').tap();
     await boton(page, 'Seguir con lo gratis').tap();
-    await enHoy(page);
+    await expect(hoja).toBeHidden();
     await expect(page.getByRole('navigation').getByRole('button')).toHaveText(['Hoy', 'Enfoque', 'Crecer', 'Más']);
   });
 
-  test('quien ya compró lo dice y llega a su plan', async ({ browser }) => {
-    const page = await nuevo(browser);
-    await page.goto('./');
-    await boton(page, 'Explorar sin cuenta').tap();
-    await hastaPlanes(page);
-    await boton(page, 'Ya hice mi compra').tap();
-    await expect(page.getByRole('heading', { name: 'Plus', level: 1 })).toBeVisible();
+  test('quien ya compró tiene a mano entrar con su correo', async ({ browser }) => {
+    const page = await aPlus(browser);
     await expect(boton(page, 'Entrar con el correo de mi compra')).toBeVisible();
-    await page.getByRole('navigation').getByRole('button', { name: 'Hoy' }).tap();
-    await enHoy(page);
   });
 
-  test('quien ya tiene Plus no ve los planes', async ({ browser }) => {
+  test('quien ya tiene Plus llega con todo abierto', async ({ browser }) => {
     const page = await nuevo(browser);
     await page.goto('./');
     await entra(page, correoNuevo());
     await expect(titulo(page, 'Sin culpa')).toBeVisible();
-    await boton(page, 'Saltar').tap();
+    await alFinal(page);
     await enHoy(page);
     await expect(page.getByRole('navigation').getByRole('button')).toHaveText(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
   });
@@ -241,8 +232,7 @@ test.describe('entrar', () => {
     await expect(titulo(page, 'Sin culpa')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(boton(page, 'Volver')).toHaveCount(0); // ya entró: no hay a qué volver
-    await hastaPlanes(page);
-    await boton(page, 'Continuar con la versión gratis').tap();
+    await alFinal(page);
     await enHoy(page);
     await irA(page, /^Cuenta/);
     await alDia(page);
@@ -277,8 +267,7 @@ test.describe('entrar', () => {
     await expect(titulo(page, 'Sin culpa')).toBeVisible();
     expect(new URL(page.url()).search).toBe('');
     expect(await page.evaluate(() => localStorage.getItem('app.trip'))).toBe('null'); // el secreto se usa una vez
-    await hastaPlanes(page);
-    await boton(page, 'Continuar con la versión gratis').tap();
+    await alFinal(page);
     await enHoy(page);
     await expect.poll(async () => (await guardado<{ energy: string }>(page, 'day_states')).map((d) => d.energy)).toEqual(['low']);
     await page.reload();
@@ -473,10 +462,10 @@ test.describe('se ve y se lee', () => {
           await boton(page, 'Con 10 minutos').tap();
           await revisa('simulador');
         }
-        await boton(page, t === 'Progreso real' ? 'Continuar' : 'Siguiente').tap();
+        await boton(page, t === 'Progreso real' ? 'Empezar' : 'Siguiente').tap();
       }
-      await expect(titulo(page, 'Abre todo con Plus')).toBeVisible();
-      await revisa('planes');
+      await enHoy(page);
+      await revisa('Hoy');
     });
   }
 
