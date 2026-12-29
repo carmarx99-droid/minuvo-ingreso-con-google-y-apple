@@ -169,7 +169,7 @@ def efecto(n, x, r, k0, idv, i):
 NIVEL = {'golpe':.5,'aire':.42,'sube':.42,'vidrio':.34,'sello':.7,'brote':.72,'toque':.5,'hoja':.5,'cristal':.42,'tecla':.4,'tic':.32,'campana':.75,'alarma':.55,'ronca':.35,'latido':.9,'vibra':.55,'interruptor':.75,'corcho':.7,'goma':.34,'inhala':.3,'exhala':.34}
 def arma(idv, perfil=None, voz=None):
     sal = f"salida/{idv}{'-'+perfil if perfil else ''}"; m = json.load(open(sal+'.json')); pf = m['perfil']; bpm = m['bpm']; dur = m['dur']; pulsos = round(dur*bpm/60); r = np.random.default_rng(7); L = int(dur*SR)
-    M = (musica(pf, bpm, pulsos, idv) if perfil else __import__('banda2').musica(idv, bpm, pulsos)); aut = np.ones(L); M = M[:L].copy(); S = np.zeros((L,2)); A = np.zeros((L,2)); k0 = TONO[idv] if perfil else __import__('banda2').TONO[idv]
+    M = (musica(pf, bpm, pulsos, idv) if perfil else __import__('banda3').musica(idv, bpm, pulsos)); aut = np.ones(L); M = M[:L].copy(); S = np.zeros((L,2)); A = np.zeros((L,2)); k0 = TONO[idv] if perfil else __import__('banda3').TONO[idv]
     def tapa(a, b, g, s=.12): t = np.arange(L)/SR; nonlocal aut; aut = np.minimum(aut, 1-(1-g)*np.clip((t-a)/s+1,0,1)*np.clip((b-t)/s+1,0,1))
     for i,(t,n,g,x) in enumerate(m['sonidos']):
         if n.startswith('ambiente:'):

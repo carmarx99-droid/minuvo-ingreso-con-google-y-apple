@@ -1,10 +1,68 @@
-# Textos para subir (2 por día)
+# Qué se sube y por dónde
 
-Copia el texto que está debajo de cada video. Archivo: minuvo-NÚMERO.mp4
+| Videos | Dónde | Quién |
+|---|---|---|
+| 12 rehechos (minuvo-21 a 33) | TikTok, mañana 8:15 a. m. | Buffer. **No los subas a mano en TikTok**: saldrían repetidos |
+| minuvo-28 | Facebook, mañana 8:15 a. m. | Buffer |
+| Los otros 11 rehechos en Facebook y los 12 en Instagram | cuando quieras | Tú, a mano, con los textos de abajo |
+| Museo (01 a 16) | las tres redes | Buffer |
+| Nuevos (41 a 46) | las tres redes, desde el 6 de enero | Buffer, solo con tu sí |
 
-## Lunes 28 (hoy)
+Sube 2 por día: así llegan más que todos juntos.
 
-### Mediodía · video 23
+## minuvo-21
+
+Instagram
+```
+Otra vez dejé mi meta a medias. El primer paso era demasiado grande.
+
+En Minuvo escribes lo que quieres, empiezas con un paso que dé risa y la planta crece con cada uno.
+
+¿Qué meta vas a sembrar hoy? Entra a minuvo.app. Con Plus abres todos los caminos.
+
+Enlace en el perfil.
+
+#metas #hábitos #propósitos2027
+```
+Facebook
+```
+Otra vez dejé mi meta a medias. El primer paso era demasiado grande.
+
+En Minuvo escribes lo que quieres, empiezas con un paso que dé risa y la planta crece con cada uno.
+
+¿Qué meta vas a sembrar hoy? Entra a https://minuvo.app. Con Plus abres todos los caminos.
+
+#metas #hábitos
+```
+
+## minuvo-22
+
+Instagram
+```
+¿Qué llevas semanas dejando para después?
+
+Hoy solo una cosa, en versión de 2 minutos.
+
+minuvo.app
+
+Enlace en el perfil.
+
+#procrastinación #hábitos #2minutos
+```
+Facebook
+```
+¿Qué llevas semanas dejando para después?
+
+Hoy solo una cosa, en versión de 2 minutos.
+
+https://minuvo.app
+
+#procrastinación #hábitos
+```
+
+## minuvo-23
+
+Instagram
 ```
 ¿Tu app de hábitos te regaña?
 
@@ -12,10 +70,145 @@ Aquí el que se queja es él. Faltas un día y lo hecho se queda.
 
 ¿Qué nombre le pondrías? minuvo.app
 
+Enlace en el perfil.
+
 #hábitos #mascotavirtual #sinculpa
 ```
+Facebook
+```
+¿Tu app de hábitos te regaña?
 
-### Noche · video 30
+Aquí el que se queja es él. Faltas un día y lo hecho se queda.
+
+¿Qué nombre le pondrías? https://minuvo.app
+
+#hábitos #mascotavirtual
+```
+
+## minuvo-24
+
+Instagram
+```
+Hoy no tengo energía para nada.
+
+Se lo dices a la app y el día pesa menos. O descansas: también vale.
+
+¿Hoy vas en baja o en alta? minuvo.app
+
+Enlace en el perfil.
+
+#energía #cansancio #hábitos
+```
+Facebook
+```
+Hoy no tengo energía para nada.
+
+Se lo dices a la app y el día pesa menos. O descansas: también vale.
+
+¿Hoy vas en baja o en alta? https://minuvo.app
+
+#energía #cansancio
+```
+
+## minuvo-26
+
+Instagram
+```
+Tu meta de 2027 no necesita ganas. Necesita un paso.
+
+¿Cuál es la tuya? Siémbrala en minuvo.app. Con Plus abres todos los caminos.
+
+Enlace en el perfil.
+
+#metas2027 #añonuevo #empezar
+```
+Facebook
+```
+Tu meta de 2027 no necesita ganas. Necesita un paso.
+
+¿Cuál es la tuya? Siémbrala en https://minuvo.app. Con Plus abres todos los caminos.
+
+#metas2027 #añonuevo
+```
+
+## minuvo-27
+
+Instagram
+```
+Así se ve un año de tu vida: cada cuadro es un día.
+
+El año en píxeles es parte de Plus (US$39 al año).
+
+¿Cómo quieres ver tu 2027? minuvo.app
+
+Enlace en el perfil.
+
+#añoenpíxeles #2027 #recuerdos
+```
+Facebook
+```
+Así se ve un año de tu vida: cada cuadro es un día.
+
+El año en píxeles es parte de Plus (US$39 al año).
+
+¿Cómo quieres ver tu 2027? https://minuvo.app
+
+#añoenpíxeles #2027
+```
+
+## minuvo-28
+
+Instagram
+```
+Fallaste ayer. Y antier.
+
+Aquí lo que hiciste se queda. Hoy solo haces una cosa.
+
+Ya volviste. Sin culpa. minuvo.app
+
+Enlace en el perfil.
+
+#constancia #hábitos #sinculpa
+```
+Facebook
+```
+Fallaste ayer. Y antier.
+
+Aquí lo que hiciste se queda. Hoy solo haces una cosa.
+
+Ya volviste. Sin culpa. https://minuvo.app
+
+#constancia #hábitos
+```
+
+## minuvo-29
+
+Instagram
+```
+Estudien juntos aunque estén lejos: un código y todos en la misma sala. El que levante el celular, suena.
+
+Unirse no pide Plus; crear la sala es de Plus.
+
+Etiqueta a quien estudia contigo. minuvo.app
+
+Enlace en el perfil.
+
+#estudiarjuntos #universidad #enfoque
+```
+Facebook
+```
+Estudien juntos aunque estén lejos: un código y todos en la misma sala. El que levante el celular, suena.
+
+Unirse no pide Plus; crear la sala es de Plus.
+
+Etiqueta a quien estudia contigo. https://minuvo.app
+
+#estudiarjuntos #universidad
+```
+
+## minuvo-30
+
+Instagram
 ```
 «Mañana empiezo». 2027 tiene 52 lunes. ¿Cuántos vas a gastar en empezar?
 
@@ -25,93 +218,51 @@ Plus: US$39 al año (unos 11 centavos al día), con 15 días para pedir la devol
 
 Hoy también sirve como lunes. minuvo.app
 
+Enlace en el perfil.
+
 #mañanaempiezo #propósitos2027 #hábitos
 ```
-
-## Martes 29
-
-### Mediodía · video 22
+Facebook
 ```
-¿Qué llevas semanas dejando para después?
+«Mañana empiezo». 2027 tiene 52 lunes. ¿Cuántos vas a gastar en empezar?
 
-Hoy solo una cosa, en versión de 2 minutos.
+Dos minutos al día son 12 horas al año.
 
-minuvo.app
+Plus: US$39 al año (unos 11 centavos al día), con 15 días para pedir la devolución.
 
-#procrastinación #hábitos #2minutos
-```
+Hoy también sirve como lunes. https://minuvo.app
 
-### Noche · video 10
-```
-Seis teléfonos boca abajo. El primero que lo levante, suena. Su planta se inclina y toda la sala lo ve.
-
-Etiqueta al que siempre lo levanta. Crear la sala es de Plus. minuvo.app
-
-#estudiarjuntos #reto #amigos
+#mañanaempiezo #propósitos2027
 ```
 
-## Miércoles 30
+## minuvo-31
 
-### Mediodía · video 05
+Instagram
 ```
-¿Qué hiciste el 14 de marzo? No te acuerdas. Nadie se acuerda.
+¿Agarras el celular cada 5 minutos?
 
-Un minuto cada noche deja un cuadro. El año en píxeles es parte de Plus.
+Pon lluvia, empieza y suéltalo. Mientras tanto crece una planta.
 
-¿De qué color fue tu 2026? minuvo.app
+Guárdalo para tu próximo rato. minuvo.app
 
-#añoenpíxeles #31dediciembre #recuerdos
+Enlace en el perfil.
+
+#concentración #estudiar #lluvia
 ```
-
-### Noche · video 04
+Facebook
 ```
-No fue la hora. Fue la energía.
+¿Agarras el celular cada 5 minutos?
 
-Minuvo primero te pregunta cómo andas.
+Pon lluvia, empieza y suéltalo. Mientras tanto crece una planta.
 
-¿Hoy andas BAJA, MEDIA o ALTA? minuvo.app
+Guárdalo para tu próximo rato. https://minuvo.app
 
-#mañanas #despertador #energía
-```
-
-## Jueves 31
-
-### Mediodía · video 06
-```
-Reservada. 2027. A nombre de: tú.
-
-Escribe qué quieres lograr y un primer paso que dé risa de lo pequeño.
-
-¿Qué pones en tu vitrina? minuvo.app
-
-#metas2027 #añonuevo #empezar
+#concentración #estudiar
 ```
 
-### Noche · video 28
-```
-Fallaste ayer. Y antier.
+## minuvo-32
 
-Aquí lo que hiciste se queda. Hoy solo haces una cosa.
-
-Ya volviste. Sin culpa. minuvo.app
-
-#constancia #hábitos #sinculpa
-```
-
-## Viernes 1
-
-### Mediodía · video 07
-```
-Pieza más visitada hoy: el sofá.
-
-Todo el mundo empieza algo el 1 de enero. Tú descansa: Minuvo tiene un botón para eso y no te quita nada de lo hecho.
-
-Mándaselo a quien ya se agotó. minuvo.app
-
-#1deenero #descanso #añonuevo
-```
-
-### Noche · video 32
+Instagram
 ```
 Esta app se instala sin tienda.
 
@@ -120,223 +271,39 @@ Android: ábrela en Chrome, tres puntos, Instalar app.
 
 Guarda este video. Con Plus se abre todo.
 
+Enlace en el perfil.
+
 #iphone #android #apps
 ```
+Facebook
+```
+Esta app se instala sin tienda.
 
-## Sábado 2
+iPhone: abre https://app.minuvo.app en Safari, Compartir, Agregar a inicio.
+Android: ábrela en Chrome, tres puntos, Instalar app.
 
-### Mediodía · video 33
+Guarda este video. Con Plus se abre todo.
+
+#iphone #android
+```
+
+## minuvo-33
+
+Instagram
 ```
 Aquí la ropa no se compra: se gana con lo que haces.
 
 ¿Cuál le pondrías primero? minuvo.app
 
+Enlace en el perfil.
+
 #mascotavirtual #hábitos #logros
 ```
-
-### Noche · video 09
+Facebook
 ```
-Pieza descartada por ser muy poco: 10 minutos.
+Aquí la ropa no se compra: se gana con lo que haces.
 
-10 al día son 61 horas al año.
+¿Cuál le pondrías primero? https://minuvo.app
 
-¿En qué gastarías 61 horas? El simulador «Tu año» es parte de Plus. minuvo.app
-
-#10minutos #productividad #propósitos2027
-```
-
-## Domingo 3
-
-### Mediodía · video 16
-```
-Domingo, 6 p. m. Lleno de lunes.
-
-Toma aire en cuatro segundos y suéltalo en seis, con el video.
-
-¿Cuánto pesa tu lunes, del 1 al 10? minuvo.app
-
-#domingo #lunes #respira
-```
-
-### Noche · video 31
-```
-¿Agarras el celular cada 5 minutos?
-
-Pon lluvia, empieza y suéltalo. Mientras tanto crece una planta.
-
-Guárdalo para tu próximo rato. minuvo.app
-
-#concentración #estudiar #lluvia
-```
-
-## Lunes 4
-
-### Mediodía · video 01
-```
-Pieza 001: tu mancuerna. Usada dos veces en enero.
-
-No te faltó disciplina, te sobró meta. Minuvo la encoge a dos minutos.
-
-¿Qué pieza donarías tú a este museo? minuvo.app
-
-#hábitos #añonuevo #propósitos2027
-```
-
-### Noche · video 26
-```
-Tu meta de 2027 no necesita ganas. Necesita un paso.
-
-¿Cuál es la tuya? Siémbrala en minuvo.app. Con Plus abres todos los caminos.
-
-#metas2027 #añonuevo #empezar
-```
-
-## Martes 5
-
-### Mediodía · video 02
-```
-Regla única del museo: no tocar.
-Tú: ya lo tocaste.
-
-En Minuvo tu planta se queja, se ríe, tiene nombre y usa gafas.
-
-¿Cómo se llamaría la tuya? minuvo.app
-
-#mascotavirtual #hábitos #cosasbonitas
-```
-
-### Noche · video 24
-```
-Hoy no tengo energía para nada.
-
-Se lo dices a la app y el día pesa menos. O descansas: también vale.
-
-¿Hoy vas en baja o en alta? minuvo.app
-
-#energía #cansancio #hábitos
-```
-
-## Miércoles 6
-
-### Mediodía · video 29
-```
-Estudien juntos aunque estén lejos: un código y todos en la misma sala. El que levante el celular, suena.
-
-Unirse no pide Plus; crear la sala es de Plus.
-
-Etiqueta a quien estudia contigo. minuvo.app
-
-#estudiarjuntos #universidad #enfoque
-```
-
-### Noche · video 15
-```
-Colección completa de «ahorita», 2019 – 2026. Ya no cabía ni uno más.
-
-Escribes el pendiente como lo dirías, «llamar al banco mañana», y queda con su día.
-
-¿Cuál es tu «ahorita» más viejo? minuvo.app
-
-#ahorita #pendientes #organización
-```
-
-## Jueves 7
-
-### Mediodía · video 12
-```
-Estudiaste tres horas. Duraron hasta el lunes.
-
-Guárdalo en una tarjeta y vuelve justo cuando se te olvida. Las tarjetas de repaso son parte de Plus.
-
-Etiqueta a quien estudia y olvida. minuvo.app
-
-#estudiar #universidad #memoria
-```
-
-### Noche · video 21
-```
-Otra vez dejé mi meta a medias. El primer paso era demasiado grande.
-
-En Minuvo escribes lo que quieres, empiezas con un paso que dé risa y la planta crece con cada uno.
-
-¿Qué meta vas a sembrar hoy? Entra a minuvo.app. Con Plus abres todos los caminos.
-
-#metas #hábitos #propósitos2027
-```
-
-## Viernes 8
-
-### Mediodía · video 27
-```
-Así se ve un año de tu vida: cada cuadro es un día.
-
-El año en píxeles es parte de Plus (US$39 al año).
-
-¿Cómo quieres ver tu 2027? minuvo.app
-
-#añoenpíxeles #2027 #recuerdos
-```
-
-### Noche · video 08
-```
-Ponte audífonos. Ahí dentro llueve de verdad.
-
-Es el sonido que trae Minuvo para concentrarte: lluvia, olas o río.
-
-¿Cuál eliges? minuvo.app
-
-#sonidodelluvia #concentración #estudiar
-```
-
-## Sábado 9
-
-### Mediodía · video 11
-```
-No la busques en la App Store. Nos saltamos la fila.
-
-iPhone: abre app.minuvo.app en Safari, Compartir, Agregar a inicio.
-Android: ábrela en Chrome y toca Instalar app.
-
-Sigue funcionando sin internet. Guárdalo para instalarla.
-
-#iphone #android #apps
-```
-
-### Noche · video 13
-```
-Se llevaron la mancuerna, el despertador y la guitarra. Donde había una excusa hay una flor.
-
-Cada meta cumplida deja una en tu jardín, con tu foto y la fecha.
-
-¿Qué flor plantas primero? minuvo.app
-
-#metas #jardín #logros
-```
-
-## Domingo 10
-
-### Mediodía · video 03
-```
-AGENDA 2026
-3 ene. – 9 ene.
-Causa: demasiado.
-
-Te recordaba todo lo que no hiciste. Minuvo te muestra una sola cosa.
-
-¿En qué mes murió la tuya? minuvo.app
-
-#agenda2027 #organización #propósitos
-```
-
-### Noche · video 14
-```
-Cerramos el museo. Culpa de una planta: vació todas las vitrinas.
-
-Con Plus se abre todo: crear salas en grupo, tu año en píxeles, tarjetas de repaso, rutinas guiadas y todos los caminos.
-
-US$39 al año o US$6.99 al mes, con 15 días de garantía.
-
-¿Entras tú o tu mancuerna? minuvo.app
-
-#hábitos #2027 #apps
+#mascotavirtual #hábitos
 ```
