@@ -138,6 +138,8 @@ test.describe('los tres pasos', () => {
 
   test('funciona entera sin internet', async ({ browser }) => {
     const page = await nuevo(browser);
+    // Las láminas pasan sin animación: tocar mientras se deslizaban las movía y la prueba fallaba de vez en cuando.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');
     await sinRed(page);
     await page.reload();
