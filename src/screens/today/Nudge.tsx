@@ -1,5 +1,4 @@
 import { APP_DOMAIN, APP_NAME } from '../../config/brand.ts';
-import { launch } from '../../data/launch.ts';
 import { seen } from '../../data/nudge.ts';
 import { addDays, ANCHORS, googleReminder, icsFile, type AnchorId, type LocalDate, type Nudge, type Seen } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
@@ -58,7 +57,6 @@ export function NudgeCard({ kind, today, dates, state, onWeek, onPlus }: NudgePr
 
 /** Primero a qué hábito suyo se ata; después, cómo acordarse. */
 function Tomorrow({ today, anchor }: { today: LocalDate; anchor: AnchorId | null }) {
-  const { owner } = launch.use();
   const mode = installMode();
   const close = () => seen.set({ tomorrow: true });
   if (anchor === null)
@@ -73,7 +71,7 @@ function Tomorrow({ today, anchor }: { today: LocalDate; anchor: AnchorId | null
       </section>
     );
   const ios = isIos();
-  const to = ios ? `https://${owner.site || APP_DOMAIN}/${icsFile(anchor)}`
+  const to = ios ? `https://${APP_DOMAIN}/${icsFile(anchor)}`
     : googleReminder(anchor, today, t.event(APP_NAME), `${t.eventNote} ${location.origin}${location.pathname}`);
   return (
     <section className="card nudge" aria-label={t.set(t.anchors[anchor])}>

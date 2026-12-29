@@ -88,13 +88,18 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Con todo encendido, Hoy muestra sin deslizar la acción, «Hecho», «Solo 2 min» y la misión, con un solo botón principal. Lo mide `modulos.spec.ts`.
 - El coach son reglas locales (`domain/coach.ts`): una frase de 60 caracteres o menos, sin red.
 - Sin rachas que vuelvan a cero, listas vencidas ni mensajes de culpa. La única consecuencia de la app es la de «Boca abajo», que la persona enciende.
-- Cada fila de la tabla de planes (`es.entry.offer.rows`) dice qué módulos la cumplen, y una prueba exige que coincida con `FREE`. `npm run e2e -- promesas` abre todo lo prometido, gratis y con Plus.
+- La pantalla Plus agrupa lo que abre en `es.plan.groups`, en palabras sencillas; una prueba exige que estén todos los módulos de Plus y ninguno gratis. `npm run e2e -- promesas` abre todo lo prometido, gratis y con Plus.
 - Textos en español neutro de Latinoamérica, de tú.
 
+## Volver y conocer Plus
+- Hoy muestra como mucho una tarjeta extra y solo después de hacer algo (`domain/nudge.ts`): los tres primeros días, «¿Y mañana?»; al quinto, una «Tu semana en un minuto» de regalo; después del cierre, el año en colores; y la primera semana en macetas. «Después» calla lo de Plus 30 días.
+- No hay notificaciones: el aviso diario es un evento del calendario (`domain/reminder.ts`). En iPhone es un `aviso-HHMM.ics` que genera `npm run web`.
+- `?de=ig|tt|fb|wa` queda en el teléfono y viaja a Hotmart como `sck`, junto al correo de quien ya entró (`domain/origin.ts`). En el navegador de una red social no se ofrece Google.
+
 ## Entrada
-- Tres pasos en `screens/entry/`: bienvenida, recorrido y planes. `firstStage` decide una sola vez al abrir: quien ya tiene algo, una sesión o el recorrido hecho va directo a Hoy. Entrar a una cuenta con datos también salta el resto; con Plus, se saltan los planes.
-- Todo funciona sin internet, salvo entrar a una cuenta. Siempre hay cómo seguir: «Explorar sin cuenta», «Saltar» y «Continuar con la versión gratis».
-- La escena es una sola: `--e` (0 a 1) lleva el cielo y el sol. En la bienvenida la mueve la energía; en el recorrido, el dedo; en los planes ya es de día. El texto va sobre el cielo: cada color nuevo se mide en `tokens.test.ts`.
+- Dos pasos en `screens/entry/`: bienvenida y recorrido. Los planes no salen aquí. `firstStage` decide una sola vez al abrir: quien ya tiene algo, una sesión o el recorrido hecho va directo a Hoy. Entrar a una cuenta con datos también salta el resto. Quien vuelve de pagar (`?compra=1`) entra directo.
+- Todo funciona sin internet, salvo entrar a una cuenta. Siempre hay cómo seguir: «Explorar sin cuenta» y «Saltar».
+- La escena es una sola: `--e` (0 a 1) lleva el cielo y el sol. En la bienvenida la mueve la energía; en el recorrido, el dedo. El texto va sobre el cielo: cada color nuevo se mide en `tokens.test.ts`.
 - La energía elegida espera en `entrySaved` y se guarda al llegar a Hoy. Si no se tocó el control, no se guarda nada.
 - Cada lámina se puede probar y dice algo que la app hace de verdad. No avanzan solas, y el sonido se calla al pasar.
 - Hoy sin nada muestra `today/First.tsx`: se toca una categoría y sale una sola idea, con tres opciones exactas: «Empezar (2 min)», «Otra idea» y «Escribir la mía». Con lo primero creado no vuelve nunca, ni al quitarlo todo (`started`).
@@ -175,7 +180,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - La semana va de lunes a domingo. Lunes y martes se muestra la que terminó. Sus láminas no avanzan solas.
 - Los colores del año son `--year-0` a `--year-5`: un solo tono. Todo gráfico se puede leer también como texto.
 
-- El simulador (`domain/simulator.ts`) empieza por lo que la persona escribe: cuenta horas, o la medida que ella diga. Leer e Idioma son guías que se cambian. Siempre dice con qué cuenta (`simulator.basis`). Lo comparten Progreso (`MyYear.tsx`), el recorrido y la página de venta (`web/anio.ts`); sus textos van en `i18n/simulator.ts`. Lo último probado queda solo en el teléfono (`yearPlan.ts`).
+- El simulador (`domain/simulator.ts`) empieza por lo que la persona escribe: cuenta horas, o la medida que ella diga. Leer e Idioma son guías que se cambian. Siempre dice con qué cuenta (`simulator.basis`). Lo comparten Progreso (`MyYear.tsx`) y el recorrido; sus textos van en `i18n/simulator.ts`. Lo último probado queda solo en el teléfono (`yearPlan.ts`).
 
 ## Más
 - Calendario: una fecha es algo que pasa; una tarea, algo por hacer. La fecha se dice en Hoy solo ese día, en una línea bajo el encabezado.

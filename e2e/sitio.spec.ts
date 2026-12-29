@@ -84,3 +84,10 @@ for (const archivo of PAGINAS) {
     await sinCortes(page, archivo);
   });
 }
+
+test('el canal del enlace sigue hasta la app, sin guardar nada', async ({ page }) => {
+  await page.goto('./?de=ig');
+  await expect(page.getByRole('link', { name: 'Empezar gratis' }).first()).toHaveAttribute('href', /^https:\/\/app\.[^?]+\?de=ig$/);
+  const aviso = await page.request.get('aviso-0700.ics');
+  expect(await aviso.text()).toContain('RRULE:FREQ=DAILY');
+});
