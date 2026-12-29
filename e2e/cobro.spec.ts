@@ -150,6 +150,14 @@ test.describe('el plan', () => {
       await page.getByLabel('Correo de la compra').fill(correo);
       await boton(page, 'Enviar código').tap();
     };
+    // Sale a pagar y vuelve: revisar y «otro correo» quedan junto al botón, una sola vez.
+    await page.context().route('https://pay.hotmart.com/**', (r) => r.fulfill({ body: 'pago' }));
+    // Al crear la cuenta ya confirmó su edad: el botón va directo.
+    const [pago] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('link', { name: 'Continuar con el plan anual' }).tap()]);
+    await pago.close();
+    await expect(page.getByRole('heading', { name: '¿Ya pagaste?' })).toBeVisible();
+    await expect(boton(page, 'Revisar otra vez')).toHaveCount(1);
+    await sinFallas(page, 'de vuelta del pago');
     await pide(mio.toUpperCase());
     await expect(page.getByRole('alert')).toHaveText('Ese es el correo de tu cuenta. Usa «Revisar otra vez».');
     await sinFallas(page, 'otro correo');
