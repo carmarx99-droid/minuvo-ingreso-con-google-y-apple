@@ -173,6 +173,7 @@
 }
 .bubble {
   position: absolute;
+  z-index: 2; /* sobre Brote: siempre se lee y se puede tocar */
   top: 10px;
   right: max(12px, 50% - 230px);
   display: grid;
@@ -2497,7 +2498,7 @@ pre.code {
 /* En Safari del iPhone queda menos alto: el paisaje y los espacios se aprietan para que la misión y el botón de comprar entren. */
 @media (max-height: 700px) {
   .scene {
-    height: 132px;
+    height: max(132px, 8.2rem);
   }
   .page[data-grid] {
     gap: var(--gap-3);
