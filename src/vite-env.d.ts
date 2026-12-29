@@ -8,3 +8,5 @@ declare const __CLOUD__: { url: string; key: string };
 declare const __LAUNCH__: { year: string; month: string; founder: string; founder_price: number; founder_left: number | null; owner: Record<'name' | 'nit' | 'city' | 'address' | 'phone' | 'email' | 'since' | 'site', string> };
 /** Verdadero solo en la app de App Store y Google Play (`npm run build:tienda`). La pone vite.config.ts. */
 declare const __STORE__: boolean;
+/** Las claves de compra de las pruebas; vacío siempre que se publica. La pone vite.config.ts. */
+declare const __SHOP__: Partial<Record<'ios' | 'android', string>>;

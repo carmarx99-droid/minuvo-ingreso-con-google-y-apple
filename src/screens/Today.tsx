@@ -221,7 +221,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           </div>
           <p className="note">{micro ? t.partOf(now.title) : t.micro(now.micro_action)}</p>
           {now.id === mission?.id && <p className="note">{es.mission.isMission}</p>}
-          <Button kind="primary" wide onPress={() => mark(now, micro ? 'micro' : 'full')}>{t.done}</Button>
+          <Button kind="primary" wide onPress={() => { hint((phone) => phone.tap()); mark(now, micro ? 'micro' : 'full'); }}>{t.done}</Button>
           {/* La promesa de la app a la vista: un botón suave, sin competir con «Hecho». */}
           {!micro && <Button wide onPress={() => setSmall([...small, now.id])}>{t.small}</Button>}
           {micro && timer && <Button wide onPress={() => onTimer(now)}>{timer === 'running' ? t.running : t.timer}</Button>}

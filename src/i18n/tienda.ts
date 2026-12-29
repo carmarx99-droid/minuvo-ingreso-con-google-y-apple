@@ -28,7 +28,6 @@ export const tienda = {
     failed: 'La compra no se completó. No se cobró nada. Intenta otra vez.',
     restore: 'Restaurar compras',
     restoring: 'Buscando tus compras…',
-    restored: 'Listo. Plus está activo',
     nothing: 'No encontramos una compra activa en esta cuenta de la tienda.',
     manage: 'Administrar suscripción',
     already: 'Ya tengo Plus',
@@ -58,6 +57,10 @@ export const tienda = {
     set: (time: string) => `Avisarme cada día a las ${time}`,
     active: (time: string) => `Te avisa cada día a las ${time}. Lo cambias en Más, Avisos.`,
     ended: { breakfast: 'Desayunar', lunch: 'Almorzar', home: 'Llegar a casa', dinner: 'Cenar' } satisfies Record<AnchorId, string>,
+  },
+  account: {
+    /** Lo guardado en la versión web no pasa solo a esta app. */
+    moving: `¿Ya usas ${APP_NAME} en otro lado? Lo tuyo no pasa solo a esta app: entra con la misma cuenta o, si no tienes, trae tu archivo desde Más, Copia de seguridad.`,
   },
   remove: {
     /** Quien no tiene cuenta también puede dejar el teléfono limpio. */

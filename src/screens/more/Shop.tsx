@@ -24,7 +24,6 @@ const STORE_NAME = () => (isIos() ? 'App Store' : 'Google Play');
  * No necesita cuenta. Junto al botón va todo lo que piden: cuánto, cada cuánto, cómo se cancela, la política y los términos.
  */
 export function Shop({ onAccount }: { onAccount: () => void }) {
-  const { notify } = useShell();
   const { user } = useAccount();
   const [offers, setOffers] = useState<Offer[] | 'busy' | 'offline'>('busy');
   const [period, setPeriod] = useState<Period>('year');
@@ -51,8 +50,7 @@ export function Shop({ onAccount }: { onAccount: () => void }) {
     setSaid(null);
     const found = await shop.restore().catch(() => null);
     setDoing(null);
-    if (found) notify(t.restored);
-    else setSaid(found === null ? t.offline : t.nothing);
+    if (!found) setSaid(found === null ? t.offline : t.nothing); // si la hay, Plus se abre y lo dice la app entera
   };
   const list = Array.isArray(offers) ? offers : [];
   const year = list.find((o) => o.period === 'year'), month = list.find((o) => o.period === 'month');

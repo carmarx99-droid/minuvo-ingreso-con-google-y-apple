@@ -66,7 +66,7 @@ const store = process.env['STORE'] === '1';
 export default defineConfig({
   base: './',
   ...(store ? { build: { outDir: 'dist-tienda' } } : {}),
-  define: { __STORE__: JSON.stringify(store), __BUILD__: JSON.stringify(`${version}, del ${built}`), __CLOUD__: JSON.stringify(cloud), __LAUNCH__: JSON.stringify(store ? { ...launch, year: '', month: '', founder: '', founder_price: 0 } : launch) },
+  define: { __STORE__: JSON.stringify(store), __SHOP__: process.env['SHOP'] ?? '{}', __BUILD__: JSON.stringify(`${version}, del ${built}`), __CLOUD__: JSON.stringify(cloud), __LAUNCH__: JSON.stringify(store ? { ...launch, year: '', month: '', founder: '', founder_price: 0 } : launch) },
   plugins: [
     react(),
     brand(),

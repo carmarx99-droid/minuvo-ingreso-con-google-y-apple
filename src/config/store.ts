@@ -5,11 +5,13 @@
 export const STORE: boolean = typeof __STORE__ !== 'undefined' && __STORE__;
 
 /** Lo que se crea una vez en RevenueCat. Las dos claves son públicas, como la de Supabase: solo sirven para comprar. Vacías: la compra todavía no se puede abrir. */
-export const SHOP = {
+export const SHOP: Readonly<Record<'ios' | 'android' | 'entitlement', string>> = {
   ios: '',
   android: '',
   /** El nombre de lo que se abre al pagar («Entitlement»). */
   entitlement: 'plus',
-} as const;
+  /** En las pruebas de pantallas, unas claves de mentira. */
+  ...(typeof __SHOP__ !== 'undefined' ? __SHOP__ : {}),
+};
 /** Dónde se administra o cancela una suscripción, si la tienda no da una dirección propia. */
 export const MANAGE = { app_store: 'https://apps.apple.com/account/subscriptions', google_play: 'https://play.google.com/store/account/subscriptions' } as const;

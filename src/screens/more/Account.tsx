@@ -50,6 +50,7 @@ function Outside({ owner, asked }: { owner: string | null; asked: boolean }) {
         <section>
           <p>{owner ? t.back(owner) : t.intro}</p>
           {!owner && <p className="note">{t.optional}</p>}
+          {STORE && !owner && <p className="note">{tienda.account.moving}</p>}
         </section>
       )}
       {writing

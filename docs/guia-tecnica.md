@@ -12,13 +12,14 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Pruebas: `npm test`
 - Todo lo anterior: `npm run check` (debe pasar antes de cada commit)
 - Servir `dist` como el hosting: `npm run preview`
-- Navegador, sobre la compilación real: `npm run e2e` o solo una parte, `npm run e2e -- hoy modulos` (usa Chrome instalado). Todas corren con Plus abierto (`e2e/plus.ts`), menos `cobro`, `entrada`, `legal`, `promesas` y `sitio`.
+- Navegador, sobre la compilación real: `npm run e2e` o solo una parte, `npm run e2e -- hoy modulos` (usa Chrome instalado). Todas corren con Plus abierto (`e2e/plus.ts`), menos `cobro`, `entrada`, `legal`, `promesas`, `sitio` y `tienda`.
 - Cuenta y dos teléfonos: `npm run e2e -- sync` (levanta la nube local de `scripts/cloud.mjs`: Postgres 16 instalado y los servicios de Supabase, sin Docker)
 - Entrada: `npm run e2e -- entrada` (nube local, con un Google simulado en `/_google`). Las demás pruebas la saltan con `sinEntrada`.
 - Conectores: `npm run e2e -- conectores` (también levanta la nube local; los webhooks no salen, se leen en `/_hooks`)
 - Reglas del cobro: `npm run test:hotmart`. De punta a punta: `npm run e2e -- cobro`
 - Autorizaciones y páginas legales: `npm run e2e -- legal`. Panel de administración, y que nadie más pueda usarlo: `npm run e2e -- admin`
 - Sitio de venta y páginas legales: `npm run web` (en `web/dist`), `npm run web -- --publicar` (falla si falta un dato), `npm run e2e -- sitio`
+- App de las tiendas: `npm run build:tienda` (en `dist-tienda`), `npx cap sync` (pide Node 24) y `npm run e2e -- tienda`, con un teléfono de mentira (`e2e/bolsillo.ts`)
 - Muestra de componentes: `npm run dev` y abrir `/gallery.html`
 - Iconos: `node scripts/icons.mjs`
 - Sonidos: `python3 scripts/sounds.py` (numpy y ffmpeg); se crean desde cero, sin licencias
@@ -35,6 +36,8 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - `src/screens/`: pantallas; componen, no calculan. `entry/` es lo primero que se ve; `today/`, `focus/`, `grow/`, `progress/` y `more/` llevan las partes de su pestaña.
 - `src/session/`: la sesión que corre. `engine.ts` es la única puerta: guarda y acomoda sonido, pantalla encendida y avisos.
 - `src/gallery/`: muestra de componentes; no entra en la compilación.
+- `src/native/`: lo que la app de las tiendas le pide al teléfono. Solo se entra por `index.ts`; en la web no viaja.
+- `android/` e `ios/`: los dos proyectos de Capacitor. La app web se copia adentro al sincronizar y no se guarda en el repositorio.
 - `web/`: página de venta y páginas legales. Se generan como HTML estático con las constantes, los módulos y los dibujos de la app. `vida.js` mueve las entradas y la sala de muestra. `pila.js` mueve las tareas de la pila de muestra, con los cortes de `src/domain/today.ts`. Un dato legal vacío esconde su frase; `legal.js` la completa con lo escrito en Administración.
 - `supabase/`: tablas, funciones y plantilla del correo. Sus pruebas corren con `npm test`, en una base en memoria.
 
@@ -142,7 +145,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 
 ## Enfoque en grupo
 - Crear una sala es de Plus y pide sesión: lo decide `room_open` en la base (`plus_open`), y la pantalla solo lo refleja. Unirse es gratis y sin cuenta. Los gestos de la mascota son gratis.
-- Sala de 2 a 6 teléfonos: código de cinco letras y apodo. Reglas en `domain/room.ts`; la red, en `data/room.ts`; quién manda qué y cuándo, en `session/room.ts` (pregunta cada 2 segundos; sin Realtime ni librerías).
+- Sala de 2 a 6 teléfonos: código de cinco letras y el nombre de una planta (`PLANTS`), de una lista cerrada que también revisa la base (`room_plant`): nadie escribe un nombre, y por eso no hace falta moderar. Reglas en `domain/room.ts`; la red, en `data/room.ts`; quién manda qué y cuándo, en `session/room.ts` (pregunta cada 2 segundos; sin Realtime ni librerías).
 - Cada teléfono corre su propia sesión (`run.room`) con las reglas de «Boca abajo»; la sala solo dice cuándo empezar y cómo van los demás. Sin señal, el tiempo sigue igual.
 - `armed` con sala no empieza al voltearlo: marca `flat` y espera. Empieza con todos boca abajo, o con «Empezar ya» de quien la creó.
 - Al levantarlo suena la alarma de quien lo hizo y se inclina solo su planta; a los demás les suena un aviso bajito de 4 segundos y, en Android, vibra. «Salir ya» marchita la planta de la sala para todos, nunca la mascota de los demás. Seguir la sesión la revive.
@@ -258,7 +261,20 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Todo resultado conocido responde 200, también `unknown_offer`: Hotmart apaga un webhook que devuelve errores. 500 solo cuando conviene que reintente.
 - Una oferta nueva se registra en `hotmart_offers`; lo vendido antes de registrarla se aplica solo.
 - `review` lo mira una persona: reembolso parcial, reclamo, contracargo ganado o devolución de un cobro anterior. No se automatiza.
-- Al cambiar una función (`hotmart`, `calendar`, `relay`, `health`), desplegarla con `verify_jwt` apagado y comparar con la copia del proyecto. `calendar` y `relay` suben también los archivos de `src` que importan, con la misma ruta.
+- Al cambiar una función (`hotmart`, `calendar`, `relay`, `health`, `store`), desplegarla con `verify_jwt` apagado y comparar con la copia del proyecto. `calendar` y `relay` suben también los archivos de `src` que importan, con la misma ruta.
+
+## App de las tiendas
+- Es la misma app con `STORE` en verdadero (`config/store.ts`), decidido al compilar. Sin Hotmart, precios de la web, instalar, Administración ni service worker; `scripts/audit-tienda.mjs` detiene la compilación si se cuela algo. Los textos propios van en `i18n/tienda.ts`.
+- Todo viaja dentro de la app: no se carga la página de internet ni se actualiza por fuera de la tienda (Apple 2.5.2 y 4.2).
+- Nunca mencionar otra forma de pagar ni otra tienda (Apple 3.1.1 y 2.3.10). Quien compró en la web entra a su cuenta y tiene Plus (3.1.3 b). El Pase Fundador es solo de la web.
+- Compras (`native/shop.ts`, `data/shop.ts`) por RevenueCat, con las claves públicas de `SHOP`. Vacías, la pantalla dice que los planes no están disponibles. Se compra sin cuenta: lo de la tienda queda en `meta.store_plan`, y entre eso y lo de la cuenta manda `bestPlan`. No se le habla a la tienda hasta abrir Plus. RevenueCat recibe un número interno, nunca el correo ni un identificador de anuncios.
+- `functions/store` guarda en la cuenta lo comprado (`store_access`), escucha los avisos de RevenueCat y corta el permiso de Apple al borrar la cuenta. Secretos: `REVENUECAT_SECRET`, `REVENUECAT_HOOK`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_KEY_P8`.
+- Google se abre en el navegador seguro del teléfono y vuelve por `<APP_ID>://entrar`, que debe estar en Redirect URLs. Apple usa su propia hoja (`ios/App/App/AppleLogin.swift`), y Supabase debe aceptar ese mismo `APP_ID` (`config/brand.ts`).
+- El identificador y las direcciones internas (`capacitor://localhost`, `https://localhost`) no se cambian nunca: con otros, la persona pierde lo guardado.
+- Avisos: los pone el teléfono, uno al día como mucho, apagados al empezar. Sin permiso de alarma exacta ni notificaciones por internet.
+- Android no copia los datos a la nube de Google (`allowBackup`, `xml/copia.xml`). En iPhone, el iCloud de la persona sí puede incluirlos, y la política lo dice.
+- La versión sale de `package.json`; el número de paquete, de `BUILD`. La firma llega por variables (`ANDROID_KEYSTORE`) y nunca entra al repositorio.
+- `tiendas.yml` arma las dos y las abre en teléfonos simulados. No firma ni envía: eso pide las cuentas de desarrollador.
 
 ## Sitio y textos legales
 - Los datos del negocio van en `config/launch.ts` o en Administración; los precios, en `PRICES` (`config/plans.ts`). Las cuentas del ahorro se calculan, no se escriben.
@@ -275,7 +291,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - En iPhone, Safari y la app instalada no comparten datos.
 
 ## Robots de GitHub
-- `vigia.yml` abre la página y la app cada hora; `inspectores.yml` corre `check` y todas las pruebas de pantallas con cada cambio y cada noche; `guardian.yml` revisa cada lunes las librerías y que no haya claves en los archivos.
+- `vigia.yml` abre la página y la app cada hora; `inspectores.yml` corre `check` y todas las pruebas de pantallas con cada cambio y cada noche; `guardian.yml` revisa cada lunes las librerías y que no haya claves en los archivos. `tiendas.yml` arma la app de Android y la de iPhone, sin publicarlas.
 - `publicador.yml` es el único que publica: cuando un cambio de `main` pasa Inspectores, sube la app y la página de ventas con `scripts/publicar.mjs`. Deja `version.json` con el commit, comprueba que abra y, si no, vuelve a la versión anterior. Si nada cambió para la gente no publica, y se detiene a las 15 publicaciones en 30 días para no agotar los créditos gratis de Netlify. Necesita el secreto `NETLIFY_AUTH_TOKEN`; sin él no hace nada.
 - Los demás solo leen: sin secretos, sin publicar. Ninguno fusiona. Las acciones van fijadas por su código, no por su versión. Si uno falla, GitHub avisa por correo.
 - GitHub apaga los de horario tras 60 días sin cambios en el proyecto; se vuelven a encender en la pestaña Actions.
@@ -283,7 +299,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 ## Seguridad
 - RLS en toda tabla nueva, con prueba de acceso cruzado.
 - La clave de servicio y el Hottok viven solo en los secretos de Supabase.
-- `entitlements` se escribe solo desde `process_hotmart_event` y las funciones de administración.
+- `entitlements` se escribe solo desde `process_hotmart_event`, `store_access` y las funciones de administración.
 - No registrar correos ni contenido personal en consola.
 
 ## Forma de trabajo
