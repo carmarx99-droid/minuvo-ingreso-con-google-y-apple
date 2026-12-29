@@ -22,7 +22,7 @@ function aviso(t: number, a: number, b: number, ic: string, txt: string, x: numb
 // 41 · La misión del día
 video('41', 15, async (c, s) => { const { son } = c; sala('gris'); const [t1, t2, t3, fin] = [s(2.7), s(4.5), s(9.8), s(12)];
   const COL = ['#FFE04A', '#7FD6FF', '#A6EE7A', '#FFB04A', '#FFFFFF', '#C9B0FF', '#FF9EC4', '#FFE04A', '#7FD6FF'];
-  const notas = ['el correo', 'la ropa', 'el informe', 'llamar', 'la cita', 'el pago', 'estudiar', 'ordenar', 'el gym'].map((txt, i) => { const m = papel(txt, COL[i]!, .6); const x = [-.62, .05, .66, -.5, .55, -.2, .3, -.68, .7][i]!, y = [2.7, 2.95, 2.6, 2.1, 2, 1.55, 1.25, 1.2, 1.35][i]!; m.userData['p'] = [x, y, i * .05]; m.rotation.z = (i % 3 - 1) * .18; m.castShadow = true; esc.add(m); return m; });
+  const notas = ['el correo', 'la ropa', 'el informe', 'llamar', 'la cita', 'el pago', 'estudiar', 'ordenar', 'el gym'].map((txt, i) => { const m = papel(txt, COL[i]!, .6); const x = [-.62, .05, .66, -.5, .55, -.2, .3, -.68, .7][i]!, y = [2.25, 2.38, 2.18, 1.82, 1.74, 1.42, 1.18, 1.1, 1.24][i]!; m.userData['p'] = [x, y, i * .05]; m.rotation.z = (i % 3 - 1) * .18; m.castShadow = true; esc.add(m); return m; });
   const br = br0(.9); br.pose = (t: number) => t < t1 ? { face: 1, droop: .7 } : { stage: 3, bloom: t > t3, wearing: t > fin ? { head: 'crown' } : { neck: 'bowtie' } }; br.golpes.push(s(.9), s(1.8)); br.saltos.push(t1 + .5, t3 + .2, t3 + 1, fin + .2, fin + .9);
   const te = await tel(c, [[t2, 'mision', .3, 1.22]], t3);
   plano(0, t1, [-.6, 2, 7.6], [.3, 1.9, 6.6], [0, 1.8, 0], 30); plano(t1, t2, [.4, 2, 6.8], [-.2, 2, 5.6], [0, 1.95, 0], 30); toma.tel(t2, s(6.3)); toma.punto(s(6.3), t3, .5, .66, 4.8, -1); plano(t3, fin, [-.8, 1.9, 7.2], [.6, 2, 7.8], [0, 1.75, 0], 30); toma.fin(fin, c.dur);
