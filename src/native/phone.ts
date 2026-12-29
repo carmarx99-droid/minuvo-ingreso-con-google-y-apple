@@ -24,6 +24,23 @@ export async function start({ onUrl, onBack }: { onUrl: (url: string) => void; /
 /** El color de la hora y la batería: claro sobre un fondo oscuro, y al revés. */
 export const bars = (tone: 'light' | 'dark') => SystemBars.setStyle({ style: tone === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
 
+const Edges = registerPlugin<{ paint(colors: { top: string; bottom: string }): Promise<void> }>('Edges');
+let last = '';
+/** En Android, lo que queda detrás de la hora y de la barra de gestos sigue el color de la pantalla. En iPhone la app ya llega hasta el borde. */
+export async function edges(top: string, bottom: string) {
+  if (isIos() || last === top + bottom) return;
+  last = top + bottom;
+  // Un color mezclado llega como `oklab(…)`, que Android no entiende: se pinta un punto y se lee en hexadecimal.
+  const dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  if (!dot) return;
+  const hex = (color: string) => {
+    dot.fillStyle = color;
+    dot.fillRect(0, 0, 1, 1);
+    return `#${[...dot.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+  };
+  await Edges.paint({ top: hex(top), bottom: hex(bottom) });
+}
+
 /** Un golpecito en el dedo al marcar algo. */
 export const tap = () => Haptics.impact({ style: ImpactStyle.Light });
 /** Se siente con el teléfono en la mesa. */

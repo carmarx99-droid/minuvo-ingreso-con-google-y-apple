@@ -53,10 +53,13 @@ export function saveAppearance(next: Appearance): void {
   }
 }
 
+/** El color de fondo de una parte de la pantalla; si no está, el de la página. */
+const fill = (part: string) => getComputedStyle(document.querySelector(part) ?? document.body).backgroundColor;
 /** La franja del teléfono toma el color de lo que está debajo: el encabezado, o el cielo de la entrada. */
 export function paintBar(token?: '--sky-low' | '--sky-high'): void {
   const top = document.querySelector('.top');
   const color = token ? getComputedStyle(document.documentElement).getPropertyValue(token).trim() : top && getComputedStyle(top).backgroundColor;
   if (!color) return;
+  if (STORE) hint((phone) => phone.edges(fill('.entry, .top'), fill('.entry-panel, .tabs')));
   for (const tag of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) tag.content = color;
 }

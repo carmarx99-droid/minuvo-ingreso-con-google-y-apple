@@ -19,6 +19,6 @@ export function Ground({ children }: { children?: ReactNode }) {
 }
 
 /** La barra del teléfono toma el color del cielo mientras dura la entrada. */
-export function useSkyBar(token: '--sky-low' | '--sky-high') {
-  useEffect(() => paintBar(token), [token]);
+export function useSkyBar(token: '--sky-low' | '--sky-high', level = 0) {
+  useEffect(() => paintBar(token), [token, level]);
 }

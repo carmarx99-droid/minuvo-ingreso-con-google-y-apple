@@ -271,6 +271,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - `functions/store` guarda en la cuenta lo comprado (`store_access`), escucha los avisos de RevenueCat y corta el permiso de Apple al borrar la cuenta. Secretos: `REVENUECAT_SECRET`, `REVENUECAT_HOOK`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_KEY_P8`.
 - Google se abre en el navegador seguro del teléfono y vuelve por `<APP_ID>://entrar`, que debe estar en Redirect URLs. Apple usa su propia hoja (`ios/App/App/AppleLogin.swift`), y Supabase debe aceptar ese mismo `APP_ID` (`config/brand.ts`).
 - El identificador y las direcciones internas (`capacitor://localhost`, `https://localhost`) no se cambian nunca: con otros, la persona pierde lo guardado.
+- En los Android con un WebView anterior al 140 la app no llega a los bordes: `Edges.java` pinta detrás de la hora y de la barra de gestos con los colores de la pantalla (`paintBar`).
 - Avisos: los pone el teléfono, uno al día como mucho, apagados al empezar. Sin permiso de alarma exacta ni notificaciones por internet.
 - Android no copia los datos a la nube de Google (`allowBackup`, `xml/copia.xml`). En iPhone, el iCloud de la persona sí puede incluirlos, y la política lo dice.
 - La versión sale de `package.json`; el número de paquete, de `BUILD`. La firma llega por variables (`ANDROID_KEYSTORE`) y nunca entra al repositorio.

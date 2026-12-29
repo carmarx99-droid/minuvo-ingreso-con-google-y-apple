@@ -39,6 +39,25 @@ for (const sistema of SISTEMAS) {
       await expect(page.getByText('Administración')).toHaveCount(0);
     });
 
+    test('la franja de la hora y la de abajo siguen el color de la pantalla', async ({ browser }) => {
+      const page = await bolsillo(browser, sistema, { entrada: true });
+      await page.goto('./');
+      const franjas = async () => (await pedidos(page, 'Edges', 'paint')).at(-1);
+      await expect(boton(page, 'Probar sin cuenta')).toBeVisible();
+      if (sistema === 'iphone') return expect(await franjas()).toBeUndefined(); // ahí la app llega hasta el borde
+      await expect.poll(async () => (await franjas())?.['bottom']).toBe('#f2f7f5');
+      const media = (await franjas())!['top'];
+      expect(media).toMatch(/^#[0-9a-f]{6}$/);
+      await page.getByRole('slider').fill('100');
+      await expect.poll(async () => (await franjas())!['top']).not.toBe(media);
+      await page.evaluate(() => { localStorage.setItem('app.entry', '{"done":true}'); localStorage.setItem('app.appearance', '{"ambient":"plum"}'); });
+      await page.reload();
+      await expect(page.getByRole('navigation')).toBeVisible();
+      // La barra de secciones es lo de abajo; la hora va sobre el encabezado.
+      const color = (parte: string) => page.locator(parte).first().evaluate((el) => `#${[...getComputedStyle(el).backgroundColor.matchAll(/\d+/g)].slice(0, 3).map(([n]) => Number(n).toString(16).padStart(2, '0')).join('')}`);
+      await expect.poll(franjas).toEqual({ top: await color('.top'), bottom: await color('.tabs') });
+    });
+
     test('compra el plan anual sin cuenta, con el precio de la tienda, y Plus se abre', async ({ browser }) => {
       const page = await bolsillo(browser, sistema);
       await page.goto('./');

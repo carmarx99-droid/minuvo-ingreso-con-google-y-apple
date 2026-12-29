@@ -25,7 +25,7 @@ export function Welcome({ style, title, onEmail, onIos, onExplore }: {
   const { step } = useLogin();
   /** Dentro de una red social no se puede instalar: ni se ofrece ni estorba al probar. */
   const [mode] = useState(() => (inAppBrowser(navigator.userAgent) ? 'none' : installMode()));
-  useSkyBar('--sky-low');
+  useSkyBar('--sky-low', level);
   const energy = energyOf(level);
   const move = (next: number) => {
     setLevel(next);

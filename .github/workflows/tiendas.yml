@@ -55,6 +55,8 @@ jobs:
           "$adb" exec-out screencap -p > fotos/entrada.png
           "$adb" shell am start -W -a android.intent.action.VIEW -d 'app.minuvo://abrir' && sleep 5
           "$adb" exec-out screencap -p > fotos/enlace.png
+          "$adb" shell input tap 540 1790 && sleep 6 # «Probar sin cuenta»
+          "$adb" exec-out screencap -p > fotos/dentro.png
           "$adb" logcat -d | grep -iE 'capacitor|chromium|AndroidRuntime' | tail -60 > fotos/registro.txt
           "$adb" shell pidof app.minuvo
       - name: Dejar las fotos en el registro
