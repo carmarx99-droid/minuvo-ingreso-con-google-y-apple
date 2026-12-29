@@ -145,7 +145,6 @@ export const es = {
     },
   },
 
-  /** La única tarjeta extra de Hoy, después de hacer algo. */
   /** Progreso sin Plus, y las frases de «qué gana mañana». */
   preview: {
     days: 'Tus últimos 7 días',
@@ -159,6 +158,7 @@ export const es = {
     tomorrow: 'Mañana ves cuánto llevas esta semana.',
     week: 'Ver mi semana',
   },
+  /** La única tarjeta extra de Hoy, después de hacer algo. */
   nudge: {
     ask: '¿Y mañana?',
     askNote: '¿Después de qué harás tus 2 minutos?',

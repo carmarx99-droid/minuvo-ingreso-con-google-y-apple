@@ -190,7 +190,7 @@ test.describe('planes', () => {
     await sinFallas(page, 'pago sin configurar');
     await boton(page, 'Seguir con lo gratis').tap();
     await expect(hoja).toBeHidden();
-    await expect(page.getByRole('navigation').getByRole('button')).toHaveText(['Hoy', 'Enfoque', 'Crecer', 'Más']);
+    await expect(page.getByRole('navigation').getByRole('button')).toHaveText(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
   });
 
   test('quien ya compró tiene a mano entrar con su correo', async ({ browser }) => {

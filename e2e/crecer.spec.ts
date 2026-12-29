@@ -252,7 +252,7 @@ test.describe('en la versión gratis', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
   test('hay un camino a la vez; terminarlo o dejarlo para después abre lugar', async ({ page }) => {
     await primeraAccion(page);
-    await expect(pestanas(page)).toHaveText(['Hoy', 'Enfoque', 'Crecer', 'Más']);
+    await expect(pestanas(page)).toHaveText(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
     await irACrecer(page);
     await expect(page.getByRole('heading', { name: 'Repaso' })).toHaveCount(0);
     await siembra(page, 'Correr 5 km', '7', 'Trotar hasta la esquina');

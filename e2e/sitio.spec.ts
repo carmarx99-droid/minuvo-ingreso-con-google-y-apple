@@ -91,3 +91,24 @@ test('el canal del enlace sigue hasta la app, sin guardar nada', async ({ page }
   const aviso = await page.request.get('aviso-0700.ics');
   expect(await aviso.text()).toContain('RRULE:FREQ=DAILY');
 });
+
+test('el Pase Fundador aparece solo con enlace y cupos, con el número real', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('.pie').getByRole('link', { name: 'ayuda@ejemplo.test' })).toBeVisible();
+  const tarjeta = page.locator('[data-fundador]');
+  await expect(tarjeta).toBeHidden();
+  const responde = (founder_left: number) => page.route('**/rest/v1/rpc/launch_settings', (r) => r.fulfill({
+    json: { owner: { email: 'ayuda@ejemplo.test' }, founder: 'https://pay.hotmart.com/F1?off=fundador', founder_price: 19.99, founder_left }, headers: { 'Access-Control-Allow-Origin': '*' },
+  }));
+  await responde(7);
+  await page.goto('./?de=ig');
+  await expect(tarjeta).toBeVisible();
+  await expect(tarjeta).toContainText('US$19.99');
+  await expect(tarjeta).toContainText('Quedan 7 de 20.');
+  await expect(tarjeta.locator('[data-ir]')).toHaveAttribute('href', 'https://pay.hotmart.com/F1?off=fundador&sck=ig');
+  await sinCortes(page, 'con Pase Fundador');
+  await responde(0);
+  await page.reload();
+  await expect(page.locator('.pie').getByRole('link', { name: 'ayuda@ejemplo.test' })).toBeVisible();
+  await expect(tarjeta).toBeHidden();
+});

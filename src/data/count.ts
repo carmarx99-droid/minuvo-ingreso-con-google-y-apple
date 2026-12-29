@@ -39,7 +39,7 @@ export function count(what: Counted) {
 export function countOpen(started: boolean) {
   const today = clock.today(), sent = store.get();
   if (sent.first === null) {
-    store.set({ ...sent, first: today });
+    store.set(started ? { first: today, days: { first_action: today } } : { ...sent, first: today });
     if (!started) count('start');
   } else if (sent.first < today) count('return');
 }

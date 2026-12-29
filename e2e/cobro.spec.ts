@@ -22,7 +22,7 @@ test.describe('el plan', () => {
   test('gratis queda Hoy completo, y Plus solo se ofrece en Más', async ({ browser }) => {
     const page = await telefono(browser, VENTA);
     await primeraAccion(page);
-    expect(await barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
+    expect(await barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
     for (const pestana of ['Hoy', 'Enfoque', 'Crecer']) {
       await page.getByRole('navigation').getByRole('button', { name: pestana }).tap();
       await expect(page.getByRole('main')).toBeVisible();
@@ -67,7 +67,7 @@ test.describe('el plan', () => {
     await expect.poll(() => barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
     await irAPlus(page);
     await expect(page.getByText('Es tuyo para siempre.')).toBeVisible();
-    await boton(page, 'Mostrar todo').tap();
+    // Al pagar se abre todo solo: no hay que tocar nada más.
     await expect(boton(page, 'Mostrar todo')).toHaveCount(0);
     await irA(page, /^Conectores/);
     await expect(boton(page, /^Webhook/)).toBeVisible();
@@ -98,7 +98,7 @@ test.describe('el plan', () => {
     await hotmart(purchase('PURCHASE_REFUNDED', { day: 351, tx, email: correo, status: 'REFUNDED' }));
     await irA(page, /^Cuenta/);
     await boton(page, 'Sincronizar ahora').tap();
-    await expect.poll(() => barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
+    await expect.poll(() => barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
     await irAPlus(page);
     await expect(page.getByText('Tu compra se devolvió. Lo que guardaste sigue aquí.')).toBeVisible();
     expect(await guardado(page, 'goals')).toHaveLength(1);
@@ -160,7 +160,7 @@ test.describe('el plan', () => {
     await pide(otro);
     await page.getByLabel('Código').fill(await codigo(otro));
     await boton(page, 'Traer mi compra').tap();
-    await expect(page.getByText('Listo. Tu compra ya está en esta cuenta')).toBeVisible();
+    await expect(page.getByText('Plus está activo. Ya está todo abierto')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Tienes Plus' })).toBeVisible();
     // Sigue en su cuenta, con lo suyo.
     await irA(page, /^Cuenta/);
@@ -177,7 +177,7 @@ test.describe('el plan', () => {
     await expect.poll(() => barra(page)).toContain('Crecer');
     await boton(page, 'Cerrar sesión').tap();
     await boton(page, 'Dejar mis datos en este teléfono').tap();
-    await expect.poll(() => barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
+    await expect.poll(() => barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
     expect(await guardado(page, 'items')).toHaveLength(1);
   });
 
@@ -205,7 +205,7 @@ test.describe('el plan', () => {
 test('sin los enlaces de Hotmart el botón avisa con calma y nada se rompe', async ({ browser }) => {
   const page = await telefono(browser);
   await primeraAccion(page);
-  expect(await barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
+  expect(await barra(page)).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
   await irAPlus(page);
   await page.getByRole('radio', { name: /Plan mensual/ }).tap();
   await boton(page, 'Continuar con el plan mensual').tap();

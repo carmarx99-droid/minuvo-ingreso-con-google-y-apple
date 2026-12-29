@@ -9,7 +9,7 @@ const asked = process.argv.slice(3).filter((a) => !a.startsWith('-'));
 const wants = (name: string) => !asked.length || asked.some((a) => new RegExp(`\\b${name}\\b`).test(a));
 const env = { CLOUD_URL: `http://localhost:${CLOUD}`, CLOUD_KEY: 'sb_publishable_local', LAUNCH: '{"year":"","month":""}' };
 /** Lo que prueba el plan gratis, la compra o la entrada. Las demás corren con Plus, para poder abrirlo todo. */
-const FREE = /(cobro|entrada|legal|promesas|sitio)\.spec\.ts$/;
+const FREE = /(cobro|entrada|legal|promesas|regalo|sitio)\.spec\.ts$/;
 /** Corre sobre la compilación real, con su service worker y los encabezados del hosting. */
 export default defineConfig({
   testDir: 'e2e',

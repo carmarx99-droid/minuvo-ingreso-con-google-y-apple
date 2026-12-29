@@ -56,7 +56,7 @@ test('busca un correo, le da Plus, lo extiende y lo quita sin borrar nada', asyn
   const pestanas = () => clienta.getByRole('navigation').getByRole('button').allTextContents();
   const sincroniza = async () => { await irA(clienta, /^Cuenta/); await boton(clienta, 'Sincronizar ahora').tap(); await alDia(clienta); };
   // Sigue con el almacenamiento de Plus de las pruebas hasta la primera sincronización.
-  await expect.poll(pestanas).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
+  await expect.poll(pestanas).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
 
   await enPanel(panel);
   await busca(panel, 'ab');
@@ -88,7 +88,7 @@ test('busca un correo, le da Plus, lo extiende y lo quita sin borrar nada', asyn
   await panel.getByRole('dialog').getByRole('button', { name: 'Quitar Plus' }).tap();
   await expect(ficha.getByText('Sin Plus')).toBeVisible();
   await sincroniza();
-  await expect.poll(pestanas).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Más']);
+  await expect.poll(pestanas).toEqual(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
   expect(await guardado(clienta, 'items')).toHaveLength(1);
   await irA(clienta, /^Plus/);
   await expect(clienta.getByText('Tu acceso a Plus se cerró. Lo que guardaste sigue aquí.')).toBeVisible();
@@ -135,6 +135,10 @@ test('pega los enlaces de Hotmart y quién responde, y todos los ven sin subir o
   await expect(page.getByRole('alert')).toHaveText('Debe ser un enlace https de hotmart.com');
   await page.getByLabel('Enlace del plan anual').fill('https://pay.hotmart.com/panel?off=anual');
   await page.getByLabel(/^Enlace del Pase Fundador/).fill('https://pay.hotmart.com/fundador');
+  await boton(page, 'Guardar datos').tap();
+  // Sin el código de la oferta no se podrían contar los cupos.
+  await expect(page.getByRole('alert')).toContainText('?off=');
+  await page.getByLabel(/^Enlace del Pase Fundador/).fill('https://pay.hotmart.com/fundador?off=fundador');
   await page.getByLabel('Precio del Pase Fundador, en dólares').fill('24.50');
   await page.getByLabel('Nombre completo o razón social').fill('Quien Vende SAS');
   await boton(page, 'Guardar datos').tap();
@@ -152,10 +156,13 @@ test('pega los enlaces de Hotmart y quién responde, y todos los ven sin subir o
   await irA(nueva, /^Plus/);
   // Con su correo ya escrito, para que Hotmart no se lo pida y la compra le llegue a esta cuenta.
   const suCorreo = `email=${encodeURIComponent(correo)}`;
-  await expect(nueva.getByRole('link', { name: 'Continuar con el plan anual' })).toHaveAttribute('href', `https://pay.hotmart.com/panel?off=anual&${suCorreo}`);
-  await nueva.getByRole('radio', { name: /^Pase Fundador/ }).check({ force: true });
+  // Con cupos, el Pase Fundador va primero y marcado.
+  await expect(nueva.getByRole('radio', { name: /^Pase Fundador/ })).toBeChecked();
+  await expect(nueva.getByText('Quedan 20 de 20')).toBeVisible();
   await expect(nueva.getByText('US$24.50 una sola vez. No se renueva.', { exact: false })).toBeVisible();
-  await expect(nueva.getByRole('link', { name: 'Continuar con el Pase Fundador' })).toHaveAttribute('href', `https://pay.hotmart.com/fundador?${suCorreo}`);
+  await expect(nueva.getByRole('link', { name: 'Continuar con el Pase Fundador' })).toHaveAttribute('href', `https://pay.hotmart.com/fundador?off=fundador&${suCorreo}`);
+  await nueva.getByRole('radio', { name: /^Plan anual/ }).check({ force: true });
+  await expect(nueva.getByRole('link', { name: 'Continuar con el plan anual' })).toHaveAttribute('href', `https://pay.hotmart.com/panel?off=anual&${suCorreo}`);
   // Se deja como estaba para las demás pruebas.
   await page.getByLabel('Enlace del plan anual').fill('');
   await page.getByLabel(/^Enlace del Pase Fundador/).fill('');
