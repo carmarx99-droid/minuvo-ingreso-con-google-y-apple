@@ -92,6 +92,10 @@ jobs:
       - name: Abrirla en un iPhone simulado
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
+          # Como si fueran las diez de la mañana: de noche ya se vio, y los colores cambian con la hora. El teléfono toma la hora del Mac.
+          hora=$((10 - 10#$(date -u +%H))); [ "$hora" -lt -12 ] && hora=$((hora + 24))
+          [ "$hora" -gt 0 ] && zona="Etc/GMT-$hora" || zona="Etc/GMT+${hora#-}"
+          sudo ln -sf "/usr/share/zoneinfo/$zona" /etc/localtime && date
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')))")
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
           xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
@@ -116,12 +120,8 @@ jobs:
           foto entrada || { registro; exit 1; }
           registro
           xcrun simctl spawn "$id" launchctl list | grep app.minuvo
-          # Otra vez, como si fueran las diez de la mañana: los colores cambian con la hora.
-          hora=$((10 - 10#$(date -u +%H))); [ "$hora" -lt -12 ] && hora=$((hora + 24))
-          [ "$hora" -gt 0 ] && zona="Etc/GMT-$hora" || zona="Etc/GMT+${hora#-}"
-          xcrun simctl terminate "$id" app.minuvo
-          SIMCTL_CHILD_TZ="$zona" xcrun simctl launch "$id" app.minuvo
-          foto manana
+          # Otras dos, para distinguir una falla de verdad de una foto tomada a medio dibujar.
+          for n in 2 3; do sleep 7; xcrun simctl io "$id" screenshot "fotos/entrada$n.png"; done
       - name: Dejar las fotos en el registro
         if: always()
         run: |
