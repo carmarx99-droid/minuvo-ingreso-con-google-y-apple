@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { SIGN_HOLD, type Tally, type Verdict } from '../../domain/index.ts';
+import { SIGN_HOLD, type SignedHabit, type Tally, type Verdict } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { estricto } from '../../i18n/estricto.ts';
 import { feel } from '../../ui/feel.ts';
@@ -9,6 +9,10 @@ export const WEEK = [1, 2, 3, 4, 5, 6, 0]; // empieza en lunes
 /** «Todos los días», o «L, X, V». */
 export const daysText = (weekdays: readonly number[]) =>
   (weekdays.length === 7 ? estricto.pact.every : WEEK.filter((d) => weekdays.includes(d)).map((d) => es.weekdaysShort[d]).join(', '));
+
+/** Las reglas de siempre, y las que la persona agregó. */
+export const rulesOf = (habits: readonly SignedHabit[], witness: string | null): string[] =>
+  [...estricto.sign.rules, ...(habits.some((h) => h.proof) ? [estricto.sign.proofRule] : []), ...(witness !== null ? [estricto.sign.witnessRule] : [])];
 
 export function DayPicker({ label, value, onChange }: { label: string; value: readonly number[]; onChange: (days: number[]) => void }) {
   return (

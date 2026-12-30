@@ -2,16 +2,22 @@ import { useState } from 'react';
 import { useAccount } from '../../data/account.ts';
 import type { AppData } from '../../data/hooks.ts';
 import { repo } from '../../data/store.ts';
-import { addDays, dayNumber, endOf, openDayOf, recordOf, stageOf, TERMS, TRIAL_DAYS, trialUsed, type Commitment, type Instant, type LocalDate, type UUID } from '../../domain/index.ts';
+import { startExtras } from '../../data/strict.ts';
+import { addDays, dayNumber, endOf, openDayOf, recordOf, stageOf, TERMS, TRIAL_DAYS, trialUsed, type Commitment, type Instant, type LocalDate, type Proof, type UUID } from '../../domain/index.ts';
 import { es, plainDate } from '../../i18n/es.ts';
 import { estricto } from '../../i18n/estricto.ts';
 import { Button } from '../../ui/Button.tsx';
+import { Field } from '../../ui/Field.tsx';
 import { morph, morphSave } from '../../ui/motion.ts';
 import { Row } from '../../ui/Row.tsx';
+import { Segments } from '../../ui/Segments.tsx';
 import { useShell } from '../shared.ts';
-import { DayPicker, daysText, HoldButton } from './shared.tsx';
+import { SignedRows } from './Proof.tsx';
+import { DayPicker, HoldButton, rulesOf } from './shared.tsx';
 
 const t = estricto.sign;
+const p = estricto.proof;
+const KINDS = (['none', 'photo', 'code'] as const).map((k) => [k, p.kinds[k]] as const);
 const EVERY = [0, 1, 2, 3, 4, 5, 6];
 
 export interface SignProps {
@@ -39,7 +45,7 @@ function Waiting({ pact, today }: { pact: Commitment; today: LocalDate }) {
     <section>
       <h2>{w.title(pact.days)}</h2>
       <p>{estricto.pact.range(plainDate(pact.starts_on, today), plainDate(addDays(endOf(pact), -1), today))}</p>
-      <ul className="group">{pact.habits.map((h) => <Row key={h.id} title={h.title} value={daysText(h.weekdays)} />)}</ul>
+      <SignedRows habits={pact.habits} />
       <p className="note">{w.note}</p>
       <Button wide onPress={() => run(async () => { await morphSave('swap', () => repo.cancelPact(pact.id)); notify(w.cancelled); })}>{w.cancel}</Button>
     </section>
@@ -62,7 +68,13 @@ function Form({ data, today, onPlus }: SignProps) {
     else next.delete(id);
     return next;
   });
+  const [proofs, setProofs] = useState<ReadonlyMap<UUID, Proof>>(new Map());
+  const [witness, setWitness] = useState<string | null>(null);
   const signed = habits.filter((h) => chosen.has(h.id));
+  const terms = signed.map((h) => {
+    const proof = proofs.get(h.id);
+    return { id: h.id, title: h.title, weekdays: chosen.get(h.id)!, ...(proof ? { proof } : {}) };
+  });
   const ready = signed.length > 0 && signed.every((h) => chosen.get(h.id)!.length > 0);
   const from = addDays(today, 1);
   const move = (to: number) => morph(to > step ? 'push' : 'back', () => setStep(to), () => scrollTo(0, 0));
@@ -118,19 +130,45 @@ function Form({ data, today, onPlus }: SignProps) {
       )}
       {step === 2 && (
         <>
+          <p>{t.harder}</p>
+          <ul className="group">
+            {signed.map((h) => (
+              <Row key={h.id} title={h.title} expanded>
+              <Segments label={`${p.label}: ${h.title}`} options={KINDS} value={proofs.get(h.id) ?? 'none'} onChange={(kind) => setProofs((old) => {
+                const next = new Map(old);
+                if (kind === 'none') next.delete(h.id);
+                else next.set(h.id, kind);
+                return next;
+              })} />
+              {proofs.has(h.id) && <p className="note" role="status">{p.notes[proofs.get(h.id)!]}</p>}
+              </Row>
+            ))}
+          </ul>
+          <ul className="group">
+            <Row title={t.witness} note={t.witnessNote} check={{ checked: witness !== null, onChange: (on) => setWitness(on ? t.messageUsual : null) }} expanded={witness !== null}>
+              <Field label={t.message} value={witness ?? ''} onChange={setWitness} maxLength={160} multiline rows={2} />
+            </Row>
+          </ul>
+          <Button kind="primary" wide onPress={() => move(3)}>{t.next}</Button>
+          <Button kind="text" onPress={() => move(1)}>{t.back}</Button>
+        </>
+      )}
+      {step === 3 && (
+        <>
           <p><strong>{t.summary(term, plainDate(from, today), plainDate(addDays(from, term - 1), today))}</strong></p>
-          <ul className="group">{signed.map((h) => <Row key={h.id} title={h.title} value={daysText(chosen.get(h.id)!)} />)}</ul>
-          <ol className="strict-rules">{t.rules.map((r) => <li key={r}>{r}</li>)}</ol>
+          <SignedRows habits={terms} plain />
+          <ol className="strict-rules">{rulesOf(terms, witness).map((r) => <li key={r}>{r}</li>)}</ol>
           <p className="strict-warn">{t.warn}</p>
           {!user && <p className="strict-warn">{t.noAccount}</p>}
           <HoldButton label={t.hold} busy={t.holding} onDone={() => run(async () => {
             await morphSave('push', async () => {
-              await repo.signPact({ days: term, habits: signed.map((h) => ({ id: h.id, weekdays: chosen.get(h.id)! })) }, plus);
+              await repo.signPact({ days: term, habits: terms }, plus);
+              startExtras(witness?.trim() || null);
               scrollTo(0, 0);
             });
             notify(t.signed);
           })} />
-          <Button kind="text" onPress={() => move(1)}>{t.back}</Button>
+          <Button kind="text" onPress={() => move(2)}>{t.back}</Button>
         </>
       )}
     </section>

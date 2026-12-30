@@ -15,6 +15,8 @@ export const TRIAL_DAYS = 7;
 export const QUIT_WAIT = 24 * 3_600_000;
 /** Cuánto se mantiene el botón para firmar. */
 export const SIGN_HOLD = 3000;
+/** Un día de emergencia cada tantos días. */
+export const EMERGENCY_EVERY = 14;
 /** Quitar algo recién escrito es corregir, no saltárselo. */
 const OOPS = 20_000;
 
@@ -70,11 +72,25 @@ export interface Duty {
 export type Verdict = 'kept' | 'failed' | 'free';
 
 type Logs = Map<UUID, LocalDate[]>;
-/** Solo cuenta hacerlo completo. */
-export function fullLogs(logs: readonly ItemLog[]): Logs {
+/**
+ * Los días de emergencia: los que tienen algo hecho en su versión corta. No se guardan aparte, salen de las marcas.
+ * Uno que llegue antes de tiempo, por ejemplo desde otro teléfono, no vale.
+ */
+export function emergenciesOf(c: Pick<Commitment, 'starts_on' | 'days'>, logs: readonly ItemLog[]): LocalDate[] {
+  const short = logs.filter((l) => l.deleted_at === null && l.level === 'micro' && l.local_date >= c.starts_on && l.local_date < endOf(c));
+  return [...new Set(short.map((l) => l.local_date))].sort()
+    .reduce<LocalDate[]>((good, day) => (good.length === 0 || daysBetween(good.at(-1)!, day) >= EMERGENCY_EVERY ? [...good, day] : good), []);
+}
+/** El próximo día en que se puede usar: hoy, si está disponible o si ya se está usando. */
+export function nextEmergency(c: Pick<Commitment, 'starts_on' | 'days'>, logs: readonly ItemLog[], today: LocalDate): LocalDate {
+  const last = emergenciesOf(c, logs).findLast((d) => d < today);
+  return last === undefined || daysBetween(last, today) >= EMERGENCY_EVERY ? today : addDays(last, EMERGENCY_EVERY);
+}
+/** Cuenta hacerlo completo. La versión corta, solo en los días de emergencia. */
+export function fullLogs(logs: readonly ItemLog[], emergencies: readonly LocalDate[] = []): Logs {
   const by: Logs = new Map();
   for (const l of logs) {
-    if (l.deleted_at !== null || l.level !== 'full') continue;
+    if (l.deleted_at !== null || (l.level !== 'full' && !emergencies.includes(l.local_date))) continue;
     const list = by.get(l.item_id);
     if (list) list.push(l.local_date);
     else by.set(l.item_id, [l.local_date]);
@@ -101,7 +117,7 @@ export function dutiesOn(c: Pick<Commitment, 'time_zone'>, items: readonly Item[
 }
 export const verdictOf = (duties: readonly Pick<Duty, 'done'>[]): Verdict => (duties.length === 0 ? 'free' : duties.every((d) => d.done) ? 'kept' : 'failed');
 
-export interface DayRecord { day: LocalDate; n: number; verdict: Verdict; done: number; planned: number }
+export interface DayRecord { day: LocalDate; n: number; verdict: Verdict; done: number; planned: number; emergency: boolean }
 export interface Tally {
   /** Solo días cerrados, del primero al último. */
   days: DayRecord[];
@@ -110,12 +126,13 @@ export interface Tally {
   share: number | null;
 }
 export function recordOf(c: Row, stage: Stage, items: readonly Item[], logs: readonly ItemLog[], today: LocalDate): Tally {
-  const by = fullLogs(logs);
+  const emergencies = emergenciesOf(c, logs);
+  const by = fullLogs(logs, emergencies);
   const until = openDayOf(c, stage, today);
   const days: DayRecord[] = [];
   for (let day = c.starts_on, n = 1; day < until && n <= c.days; day = addDays(day, 1), n++) {
     const duties = dutiesOn(c, items, by, day);
-    days.push({ day, n, verdict: verdictOf(duties), done: duties.filter((d) => d.done).length, planned: duties.length });
+    days.push({ day, n, verdict: verdictOf(duties), done: duties.filter((d) => d.done).length, planned: duties.length, emergency: emergencies.includes(day) });
   }
   const count = (v: Verdict) => days.filter((d) => d.verdict === v).length;
   const done = days.reduce((sum, d) => sum + d.done, 0), planned = days.reduce((sum, d) => sum + d.planned, 0);
@@ -181,7 +198,7 @@ export function releaseSchedule(habit: Habit, end: LocalDate, at: LocalDate): Ha
 // ---------- Lo que no se puede ----------
 
 /** Por qué no se guardó un cambio. */
-export type StrictRule = 'habit' | 'arrived' | 'past' | 'rest';
+export type StrictRule = 'habit' | 'arrived' | 'past' | 'rest' | 'proof' | 'emergency';
 
 /** Si un cambio a una tarea respeta el reto. Una vez llega su día, ya no se mueve ni se renombra. */
 export function taskRule(item: Item, change: { title?: string | undefined; due_on?: LocalDate | null | undefined; paused?: boolean | undefined }, c: Pick<Commitment, 'starts_on'>, today: LocalDate): StrictRule | null {

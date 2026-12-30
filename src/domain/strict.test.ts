@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closesIn, currentOf, dayNumber, dutiesOn, endOf, fullLogs, holdSchedule, maySign, midnightAfter, recordOf, releaseSchedule, roleOn, stageOf, strictDay, taskRule, trialUsed, verdictOf, type Commitment, type Habit, type Item, type ItemLog, type Task } from './index.ts';
+import { closesIn, currentOf, dayNumber, dutiesOn, emergenciesOf, endOf, fullLogs, holdSchedule, maySign, midnightAfter, nextEmergency, recordOf, releaseSchedule, roleOn, stageOf, strictDay, taskRule, trialUsed, verdictOf, type Commitment, type Habit, type Item, type ItemLog, type Task } from './index.ts';
 
 const Z = 'America/Bogota';
 const synced = { user_id: 'u', created_at: '2027-01-01T12:00:00.000Z', updated_at: '2027-01-01T12:00:00.000Z', deleted_at: null, rev: 0 };
@@ -34,6 +34,25 @@ describe('en qué va el reto', () => {
     expect(currentOf([pact({ deleted_at: now })], now, '2027-01-05')).toBeNull();
     expect(currentOf([pact({ closed_at: now })], now, '2027-01-05')).toBeNull();
     expect(currentOf([pact({ id: 'viejo', starts_on: '2026-10-01' }), pact()], now, '2027-01-05')?.pact.id).toBe('c');
+  });
+});
+
+describe('día de emergencia', () => {
+  const short = (day: string) => log('a', day, 'micro');
+  it('sin usarlo está siempre a mano; usado, vuelve a los 14 días', () => {
+    expect(nextEmergency(pact(), [], '2027-01-04')).toBe('2027-01-04');
+    expect(nextEmergency(pact(), [short('2027-01-05')], '2027-01-05')).toBe('2027-01-05'); // todavía es ese día
+    expect(nextEmergency(pact(), [short('2027-01-05')], '2027-01-18')).toBe('2027-01-19');
+    expect(nextEmergency(pact(), [short('2027-01-05')], '2027-01-19')).toBe('2027-01-19');
+  });
+  it('la versión corta cuenta ese día y ningún otro', () => {
+    const logs = [short('2027-01-05'), short('2027-01-06'), log('a', '2027-01-04')];
+    expect(emergenciesOf(pact(), logs)).toEqual(['2027-01-05']);
+    const { days } = recordOf(pact(), 'active', [habit('a')], logs, '2027-01-07');
+    expect(days.map((d) => [d.verdict, d.emergency])).toEqual([['kept', false], ['kept', true], ['failed', false]]);
+  });
+  it('una marca corta de antes del reto no lo gasta', () => {
+    expect(nextEmergency(pact(), [short('2027-01-03')], '2027-01-04')).toBe('2027-01-04');
   });
 });
 

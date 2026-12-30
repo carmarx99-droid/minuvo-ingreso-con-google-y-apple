@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AppData } from '../../data/hooks.ts';
 import { clock, repo } from '../../data/store.ts';
+import { extras } from '../../data/strict.ts';
 import { addDays, endOf, localDateOf, quitsAt, sameWords, type Commitment, type Instant, type LocalDate } from '../../domain/index.ts';
 import { plainDate } from '../../i18n/es.ts';
 import { estricto, leftText } from '../../i18n/estricto.ts';
@@ -8,10 +9,10 @@ import { Button } from '../../ui/Button.tsx';
 import { feel } from '../../ui/feel.ts';
 import { Field } from '../../ui/Field.tsx';
 import { morph, morphSave } from '../../ui/motion.ts';
-import { Row } from '../../ui/Row.tsx';
 import { Ticked } from '../../ui/Tick.tsx';
 import { useShell } from '../shared.ts';
-import { daysText } from './shared.tsx';
+import { SignedRows } from './Proof.tsx';
+import { rulesOf } from './shared.tsx';
 import { Past } from './Sign.tsx';
 
 const t = estricto.pact;
@@ -23,6 +24,7 @@ export function Pact({ pact, data, today, now }: { pact: Commitment; data: AppDa
   const [text, setText] = useState('');
   const [wrong, setWrong] = useState(false);
   const [misses, setMisses] = useState(0);
+  const { witness } = extras.use();
   const quit = quitsAt(pact);
   const open = (on: boolean) => {
     feel(on ? 'warn' : 'on');
@@ -50,11 +52,11 @@ export function Pact({ pact, data, today, now }: { pact: Commitment; data: AppDa
       </section>
       <section>
         <h2 className="quiet-head">{t.habits}</h2>
-        <ul className="group">{pact.habits.map((h) => <Row key={h.id} title={h.title} value={daysText(h.weekdays)} />)}</ul>
+        <SignedRows habits={pact.habits} />
       </section>
       <section>
         <h2 className="quiet-head">{t.rules}</h2>
-        <ol className="strict-rules">{estricto.sign.rules.slice(1).map((r) => <li key={r}>{r}</li>)}</ol>
+        <ol className="strict-rules">{rulesOf(pact.habits, witness).slice(1).map((r) => <li key={r}>{r}</li>)}</ol>
       </section>
       <section>
         <h2 className="quiet-head">{t.quit}</h2>

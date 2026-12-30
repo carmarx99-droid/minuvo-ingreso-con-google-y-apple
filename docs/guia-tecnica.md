@@ -122,6 +122,12 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - La guardia está en `data/repo.ts` y no en las pantallas: cualquier camino que cambie lo firmado, mueva algo de hoy o marque otro día lanza `StrictError`, y App lo dice con `estricto.rules`.
 - El día cierra a las 12:00 a. m., y al viajar, en la última de las dos medianoches. `data/strict.ts` guarda en el teléfono el día abierto y `clock.today()` lo sigue: atrasar el reloj no reabre un día.
 - Salir: escribir la frase y esperar 24 horas; «Sigo» lo deshace. Cuenta, copia, borrar datos, cancelar Plus, soporte y legales no se cierran nunca (`STRICT_PAGES`).
+- Más exigente (opcional, al firmar): un hábito puede pedir foto o código (`SignedHabit.proof`, dentro de `habits`). La cámara la abre el propio teléfono (`<input capture>`): no hay permiso de cámara ni video en la página. El código (`strict/code.ts`) sale del `id` del hábito y se lee en el teléfono con `jsqr`, que se baja solo al usarlo. La foto se guarda en `photos` con el `id` de la marca: no viaja, sí entra en la copia. `repo.mark` rechaza sin prueba. Es para uno mismo: quien quiera engañarla, puede.
+- Día de emergencia: uno cada 14 días cuenta la versión corta y no pide prueba. No se guarda aparte: es el día con una marca `micro` (`emergenciesOf`).
+- El testigo, el cierre de la noche («Deja listo mañana», desde la hora de `closing_from`) y el aviso al salirse de Enfoque viven en este teléfono (`extras`). El mensaje lo envía la persona desde el menú de compartir; la app no escribe a nadie. Ninguno tapa salir, la cuenta, la copia ni los legales.
+- No se hace, y por qué: bloquear otras apps, impedir desinstalar y alarmas que no paran necesitan la app de las tiendas y permisos especiales de Apple y Google; cobrar por fallar y mandar mensajes solos no se hacen; el lugar por GPS se cambió por el código pegado en el sitio, que no pide la ubicación.
+- Se siente: `ui/feel.ts` decide cada golpe. En Android web vibra; en las tiendas usa los del teléfono; en iPhone web solo hay un clic por toque, y únicamente si el dedo cae en un interruptor del sistema (`Tick.tsx`). Nada depende de sentirlo.
+- Se mueve: resortes propios en `strict.css`, más secos que los de la app. Guardar y cambiar la pantalla van en una sola transición con `morphSave`.
 - Se ve en blanco y negro (`mono`, `mono-dark`) según el claro u oscuro del teléfono: `applyAppearance({ strict })` y `ui/strict.css`. Ningún significado depende del color: el cuadro lleno, tachado o vacío lleva siempre su palabra.
 
 ## Entrada

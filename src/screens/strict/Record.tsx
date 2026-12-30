@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { AppData } from '../../data/hooks.ts';
-import { addDays, dutiesOn, fullLogs, recordOf, type Commitment, type LocalDate, type Stage } from '../../domain/index.ts';
+import { addDays, dutiesOn, emergenciesOf, fullLogs, recordOf, type Commitment, type LocalDate, type Stage } from '../../domain/index.ts';
 import { longDate, plainDate, shortDay } from '../../i18n/es.ts';
 import { estricto } from '../../i18n/estricto.ts';
 import { Row } from '../../ui/Row.tsx';
 import { useThumb } from '../../ui/thumb.ts';
+import { DayPhotos } from './Proof.tsx';
 import { Numbers, Square, type Cell } from './shared.tsx';
 
 const t = estricto.record;
@@ -20,7 +21,8 @@ export function Days({ pact, stage, data, today }: { pact: Commitment; stage: St
   const shown = picked === null ? record.days.at(-1) : by.get(picked);
   /** El marco se desliza de un día a otro. */
   const grid = useThumb<HTMLDivElement>(shown?.day, '[aria-pressed="true"]');
-  const duties = shown ? dutiesOn(pact, data.allItems, fullLogs(data.logs), shown.day) : [];
+  const duties = shown ? dutiesOn(pact, data.allItems, fullLogs(data.logs, emergenciesOf(pact, data.logs)), shown.day) : [];
+  const marks = new Map(shown ? data.logs.filter((l) => l.local_date === shown.day).map((l) => [l.item_id, l]) : []);
   return (
     <>
       <section>
@@ -42,12 +44,13 @@ export function Days({ pact, stage, data, today }: { pact: Commitment; stage: St
         <section aria-live="polite">
           <div key={shown.day} className="strict-detail" data-picked={picked !== null || undefined}>
           <h2 className="strict-day">{longDate(shown.day)}</h2>
-          <p>{t.result(shown.verdict, shown.done, shown.planned)}</p>
+          <p>{t.result(shown.verdict, shown.done, shown.planned)}{shown.emergency && ` ${t.emergency}`}</p>
           {duties.length > 0 && (
             <ul className="group">
-              {duties.map(({ item, done, late }) => <Row key={item.id} title={item.title} {...(late ? { note: t.late(plainDate(late, today)) } : {})} value={done ? t.done : t.missed} />)}
+              {duties.map(({ item, done, late }) => <Row key={item.id} title={item.title} {...(late ? { note: t.late(plainDate(late, today)) } : {})} value={!done ? t.missed : marks.get(item.id)?.level === 'micro' ? t.short : t.done} />)}
             </ul>
           )}
+          <DayPhotos logs={duties.flatMap(({ item }) => { const id = marks.get(item.id)?.id; return id ? [{ id, title: item.title }] : []; })} />
           </div>
         </section>
       ) : <p className="note">{t.start}</p>}

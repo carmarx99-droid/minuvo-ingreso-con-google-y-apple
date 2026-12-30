@@ -152,16 +152,30 @@
 [data-strict] .sheet {
   border-top: 1px solid var(--ink);
 }
+/* Lo que sigue igual no parpadea: la imagen de antes y la de después se cruzan a la par. */
+[data-strict]:not([data-move='look'])::view-transition-old(*),
+[data-strict]:not([data-move='look'])::view-transition-new(*),
+[data-move='swap']::view-transition-old(*),
+[data-move='swap']::view-transition-new(*) {
+  animation-duration: .2s;
+  animation-timing-function: linear;
+}
+[data-strict][data-move='tab']::view-transition-old(page) {
+  animation-duration: .12s;
+}
 /* Entre pantallas: las mismas direcciones de la app, con menos recorrido y más peso. */
 [data-strict][data-move='tab']::view-transition-new(page) {
+  animation-timing-function: var(--ease-spring-soft);
   --from: 0, 8px;
   animation-duration: .3s;
 }
 [data-strict][data-move='push']::view-transition-new(page) {
+  animation-timing-function: var(--ease-spring-soft);
   --from: 28px, 0;
   animation-duration: .36s;
 }
 [data-strict][data-move='back']::view-transition-new(page) {
+  animation-timing-function: var(--ease-spring-soft);
   --from: -28px, 0;
   animation-duration: .36s;
 }
@@ -458,4 +472,54 @@
 }
 .strict-over > section:nth-child(3) {
   animation-delay: .12s;
+}
+
+/* ---------- Pruebas ---------- */
+.strict-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+.strict-photos img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+
+/* Volver después de salirse de Enfoque: negro en claro y en oscuro. */
+.strict-gone {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--black);
+  color: var(--white);
+}
+.strict-gone[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  overflow-y: auto;
+  --from: 0, 12px;
+  animation: view-in .36s var(--ease-spring-soft);
+}
+.strict-gone-what {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.strict-gone small {
+  display: block;
+  font-size: .8125rem;
+}
+.strict-gone .btn[data-kind='primary'] {
+  background: var(--white);
+  color: var(--black);
 }

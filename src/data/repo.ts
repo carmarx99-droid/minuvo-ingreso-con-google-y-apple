@@ -1,9 +1,9 @@
 import { v4, v5 } from 'uuid';
 import {
-  addDays, answer, changeSchedule, currentOf, endOf, habitStarted, holdSchedule, maySign, openDayOf, releaseSchedule, stageOf, taskRule, TRIAL_DAYS, CLOSING_FROM, DEFAULT_LOOK, DEFAULT_MODULES, HOOK_WAIT, postcardFor, readLook, readShift, REVIEW_DAY, sameIdentity, shiftFor, standing, tidyIdentity,
+  addDays, answer, changeSchedule, currentOf, endOf, habitStarted, holdSchedule, maySign, nextEmergency, openDayOf, releaseSchedule, stageOf, taskRule, TRIAL_DAYS, CLOSING_FROM, DEFAULT_LOOK, DEFAULT_MODULES, HOOK_WAIT, postcardFor, readLook, readShift, REVIEW_DAY, sameIdentity, shiftFor, standing, tidyIdentity,
   type Area, type CompanionLook, type DayState, type DoneLevel, type Energy, type Habit, type Instant,
   type Card, type CardAnswer, type CardReview, type Commitment, type DateMark, type FocusSession, type Goal, type HookEvent, type Item, type ItemLog, type LocalDate, type LocalTime, type Note, type Path, type PathStep, type PathStepDone, type Postcard, type PostcardId, type Profile, type Routine, type RoutineStep,
-  type Move, type ScheduleStep, type Shift, type StrictRule, type System, type Task, type UUID, type WeeklyReview,
+  type Move, type ScheduleStep, type Shift, type SignedHabit, type StrictRule, type System, type Task, type UUID, type WeeklyReview,
 } from '../domain/index.ts';
 import { suggestMicro } from '../content/library.ts';
 import { EMPTY_DAY, type AllRows, type AppDb, type Photo, type Rows, type SyncTable } from './db.ts';
@@ -343,9 +343,16 @@ export function createRepo(db: AppDb, clock: Clock) {
       return () => tx(async () => { for (const [id, identity] of before) await patch('items', id, { identity }); });
     }),
 
-    mark: (item_id: UUID, level: DoneLevel, day: LocalDate = clock.today(), late = false) => tx(async () => {
+    /** `proof`: ya se revisó lo que pide el reto. La foto se queda en este teléfono. */
+    mark: (item_id: UUID, level: DoneLevel, day: LocalDate = clock.today(), late = false, proof?: { image: string | null }) => tx(async () => {
       await onlyToday(day, late);
+      const { active } = await pactNow();
+      if (active && day >= active.starts_on) {
+        if (level === 'full' && !proof && active.habits.some((h) => h.id === item_id && h.proof)) throw new StrictError('proof');
+        if (level === 'micro' && nextEmergency(active, await db.item_logs.toArray(), day) !== day) throw new StrictError('emergency');
+      }
       const id = derivedId('log', item_id, day);
+      if (proof?.image) await db.photos.put({ id, image: proof.image });
       const old = await db.item_logs.get(id);
       const draft: Draft<ItemLog> = { id, item_id, local_date: day, level, value: null, deleted_at: null };
       const row = await save('item_logs', draft);
@@ -357,6 +364,7 @@ export function createRepo(db: AppDb, clock: Clock) {
       await onlyToday(day, late);
       const id = derivedId('log', item_id, day);
       await db.hooks.delete(id);
+      await db.photos.delete(id);
       return patch('item_logs', id, { deleted_at: clock.now() });
     }),
 
@@ -632,19 +640,24 @@ export function createRepo(db: AppDb, clock: Clock) {
     // ---------- Modo Estricto ----------
 
     /** Firma un reto que empieza mañana. Los hábitos que no entran descansan hasta el final. */
-    signPact: ({ days, habits }: { days: number; habits: { id: UUID; weekdays: number[] }[] }, plus: boolean) => tx(async () => {
+    signPact: ({ days, habits }: { days: number; habits: Omit<SignedHabit, 'title'>[] }, plus: boolean) => tx(async () => {
       const all = await db.commitments.toArray();
       const today = clock.today();
       const now = currentOf(all, clock.now(), today);
       if (!maySign(days, plus, all) || now?.stage === 'active' || now?.stage === 'waiting') throw new Error('No se puede firmar');
-      const chosen = new Map(habits.filter((h) => h.weekdays.length > 0).map((h) => [h.id, h.weekdays]));
+      const terms = habits.filter((h) => h.weekdays.length > 0);
+      const chosen = new Map(terms.map((h) => [h.id, h.weekdays]));
+      const proofs = new Map(terms.map((h) => [h.id, h.proof]));
       const own = (await db.items.toArray()).filter((i): i is Habit => i.kind === 'habit' && i.deleted_at === null).sort((a, b) => a.position - b.position);
       const signed = own.filter((h) => chosen.has(h.id));
       if (signed.length === 0) throw new Error('Falta un hábito');
       const starts_on = addDays(today, 1);
       const draft: Draft<Commitment> = {
         id: days === TRIAL_DAYS ? ownId(await userId()).trial() : v4(), starts_on, days, time_zone: clock.timeZone,
-        habits: signed.map((h) => ({ id: h.id, title: h.title, weekdays: [...chosen.get(h.id)!].sort((a, b) => a - b) })),
+        habits: signed.map((h) => {
+          const proof = proofs.get(h.id);
+          return { id: h.id, title: h.title, weekdays: [...chosen.get(h.id)!].sort((a, b) => a - b), ...(proof ? { proof } : {}) };
+        }),
         quit_asked_at: null, closed_at: null, deleted_at: null,
       };
       for (const habit of own) {

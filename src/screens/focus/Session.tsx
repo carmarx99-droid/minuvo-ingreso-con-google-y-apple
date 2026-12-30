@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { AppData } from '../../data/hooks.ts';
 import { repo } from '../../data/store.ts';
 import {
-  activeDates, bloomOf, canPause, companion, canReopen, elapsed, growth, inLobby, isArmed, isPaused, plantSize, remaining, type Run, type UUID,
+  activeDates, bloomOf, canPause, companion, canReopen, elapsed, growth, inLobby, isArmed, isPaused, plantSize, remaining, type Item, type Run, type UUID,
 } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { estricto } from '../../i18n/estricto.ts';
@@ -16,6 +16,7 @@ import { prepare, retry, useSound } from '../../session/sound.ts';
 import { Button } from '../../ui/Button.tsx';
 import { feel } from '../../ui/feel.ts';
 import { InboxIcon } from '../../ui/icons.tsx';
+import { morph } from '../../ui/motion.ts';
 import { Pet } from '../../ui/Pet.tsx';
 import { Plant } from '../../ui/Plant.tsx';
 import { Ring } from '../../ui/Ring.tsx';
@@ -123,9 +124,35 @@ function Running({ run, data, first, onNote, onClose }: SessionProps) {
         <SoundNote key={sound} silent={sound === 'silence' || paused} strict={run.strict} />
         {onNote && <Button kind="text" icon={<InboxIcon />} onPress={onNote}>{t.note}</Button>}
       </section>
+      {data.strict && run.dried && <Gone run={run} item={item} data={data} />}
       {run.box && createPortal(<div className="dim" data-on={run.box === 'down' || undefined} aria-hidden="true" onClick={session.lift} />, document.body)}
     </main>
   );
+}
+
+let answered: UUID | null = null;
+/** Volvió después de salirse: antes de seguir, su propia regla en una pantalla negra. Una vez por sesión. */
+function Gone({ run, item, data }: { run: Run; item: Item | null; data: AppData }) {
+  const [open, setOpen] = useState(answered !== run.id);
+  const g = estricto.focus;
+  const cue = data.systems.find((s) => s.id === item?.system_id)?.cue;
+  const back = () => { feel('on'); answered = run.id; morph('swap', () => setOpen(false)); };
+  const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    feel('warn');
+    box.current?.showModal();
+  }, [open]);
+  if (!open) return null;
+  return createPortal(
+    <dialog ref={box} className="strict-gone" aria-labelledby="strict-gone" onCancel={(e) => { e.preventDefault(); back(); }}>
+      <h2 id="strict-gone">{g.gone}</h2>
+      {item && <p className="strict-gone-what">{item.title}</p>}
+      {cue && <p><small>{g.mine}</small>{cue}</p>}
+      {item?.identity && <p><small>{g.who}</small>{item.identity}</p>}
+      <p>{g.still}</p>
+      <Button kind="primary" wide onPress={back}>{g.again}</Button>
+    </dialog>, document.body);
 }
 
 /** Lo que pasa con el sonido, dicho claro. Nunca detiene el tiempo. */
@@ -157,7 +184,7 @@ function Finished({ run, data, first, onClose, onWeek }: SessionProps) {
   const short = seconds < 60;
   const pet = petOf(data);
   const item = run.kind === 'timer' ? find(run.steps[0]?.item_id) : null;
-  const ask = item !== null && !done(item.id);
+  const ask = item !== null && !done(item.id) && !data.pacts.some((c) => data.strict && c.closed_at === null && c.habits.some((h) => h.id === item.id && h.proof)); // lo que pide prueba se marca en Hoy
   const title = run.kind === 'routine' && run.title && run.index === run.steps.length - 1 ? r.finished(run.title) : t.ended(short ? `${seconds} s` : t.time(Math.floor(seconds / 60)));
   return (
     <main className="page">

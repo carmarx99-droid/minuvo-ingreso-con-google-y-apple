@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ambiente, agregar, boton, energia, guardado, irA, irAEnfoque, irAHoy, letraGrande, pasaA, primeraAccion, reloj, sinCortes, sinFallas, sinRed } from './ayuda.ts';
+import { agregar, ambiente, boton, energia, guardado, irA, irAEnfoque, irAHoy, letraGrande, pasaA, primeraAccion, reloj, saleYVuelve, sinCortes, sinFallas, sinRed, visible } from './ayuda.ts';
 
 test.beforeEach(async ({ context }) => {
   await reloj(context);
@@ -18,17 +18,6 @@ const pestanas = (page: Page) => page.getByRole('navigation').getByRole('button'
 interface Sesion { kind: string; title: string | null; done_seconds: number; planned_seconds: number; strict: boolean; dried: boolean; deleted_at: string | null; local_date: string }
 const sesiones = async (page: Page) => (await guardado<Sesion>(page, 'focus_sessions')).filter((s) => s.deleted_at === null);
 
-/** Lo que ve la página cuando la persona sale de la app o bloquea el teléfono. */
-const visible = (page: Page, si: boolean) => page.evaluate((v) => {
-  Object.defineProperty(document, 'hidden', { value: !v, configurable: true });
-  Object.defineProperty(document, 'visibilityState', { value: v ? 'visible' : 'hidden', configurable: true });
-  document.dispatchEvent(new Event('visibilitychange'));
-}, si);
-async function saleYVuelve(page: Page, segundos: number) {
-  await visible(page, false);
-  await page.clock.runFor(segundos * 1000);
-  await visible(page, true);
-}
 /** El teléfono cierra la app en segundo plano; se abre de nuevo a esa hora. */
 async function cerradaHasta(page: Page, cuando: string) {
   await visible(page, false);

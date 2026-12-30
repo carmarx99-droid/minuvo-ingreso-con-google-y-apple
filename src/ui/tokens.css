@@ -56,6 +56,9 @@
   --sky-ink: #0E3346;
   --sky-soft: #315566;
   --sky-press: #ACD5E9;
+  /* La pantalla de quien se sale de Enfoque en el Modo Estricto: igual en claro y en oscuro. */
+  --black: #000000;
+  --white: #FFFFFF;
   /* Los colores que piden Google y Apple para sus botones. */
   --google: #FFFFFF;
   --google-line: #747775;

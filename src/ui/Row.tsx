@@ -6,8 +6,8 @@ import { Tick } from './Tick.tsx';
 export interface RowProps {
   title: string;
   note?: string;
-  /** Marcar y abrir son dos controles separados, cada uno con su área táctil. `fresh`: se acaba de marcar, y se celebra. `firm`: del Modo Estricto; `last`: con esta queda todo hecho. */
-  check?: { checked: boolean; onChange: (checked: boolean) => void; fresh?: boolean; firm?: boolean; last?: boolean };
+  /** Marcar y abrir son dos controles separados, cada uno con su área táctil. `fresh`: se acaba de marcar, y se celebra. `firm`: del Modo Estricto; `last`: con esta queda todo hecho; `asks`: antes de marcarla pide algo, así que todavía no está hecha. */
+  check?: { checked: boolean; onChange: (checked: boolean) => void; fresh?: boolean; firm?: boolean; last?: boolean; asks?: boolean };
   onOpen?: () => void;
   /** Dibujo decorativo al inicio. */
   figure?: ReactNode;
@@ -27,7 +27,7 @@ export interface RowProps {
 export function Row({ title, note, check, onOpen, figure, icon, value, action, fly, expanded, children }: RowProps) {
   const toggle = () => {
     if (!check) return;
-    feel(check.checked ? 'off' : check.last ? 'complete' : 'on');
+    feel(check.checked ? 'off' : check.asks ? 'pick' : check.last ? 'complete' : 'on');
     check.onChange(!check.checked);
   };
   const text = (

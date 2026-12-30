@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { boton, guardado, letraGrande, pasaA, quieta, reloj, sinCortes, sinFallas } from './ayuda.ts';
+import { boton, guardado, letraGrande, pasaA, quieta, reloj, saleYVuelve, sinCortes, sinFallas } from './ayuda.ts';
 import { historial, llenar } from './progreso-datos.ts';
 
 /** Estas pruebas firman con Plus (el teléfono con compra). La prueba gratis de 7 días está en `promesas.spec.ts`. */
@@ -29,8 +30,7 @@ async function lleno(page: Page) {
 }
 async function firmar(page: Page) {
   await abre(page);
-  await boton(page, 'Continuar').tap();
-  await boton(page, 'Continuar').tap();
+  for (let i = 0; i < 3; i++) await boton(page, 'Continuar').tap();
   await sostener(page, 3200);
   await expect(page.getByRole('heading', { name: /días, desde mañana/ })).toBeVisible();
 }
@@ -52,6 +52,8 @@ test('se firma sosteniendo tres segundos; antes de mañana se cancela en un toqu
   await marca(page, 'Ordenar el escritorio').tap(); // fuera
   await expect(page.getByText('quedan en pausa hasta el final')).toBeVisible();
   await sinFallas(page, 'qué entra');
+  await boton(page, 'Continuar').tap();
+  await expect(page.getByText('Opcional.')).toBeVisible();
   await boton(page, 'Continuar').tap();
   await expect(page.getByText('60 días. Del 26 de diciembre al 23 de febrero de 2027.')).toBeVisible();
   await sinFallas(page, 'firma');
@@ -224,6 +226,10 @@ for (const ancho of [360, 430]) {
     await boton(page, 'Continuar').tap();
     await sinCortes(page, 'qué entra');
     await boton(page, 'Continuar').tap();
+    await page.getByRole('group', { name: 'Cómo se marca: Caminar' }).getByRole('button', { name: 'Con código' }).tap();
+    await marca(page, 'Con testigo').tap();
+    await sinCortes(page, 'más exigente');
+    await boton(page, 'Continuar').tap();
     await sinCortes(page, 'firma');
     await sostener(page, 3200);
     await pasaA(page, '2026-12-27T09:00:00-05:00');
@@ -237,3 +243,129 @@ for (const ancho of [360, 430]) {
     await sinCortes(page, 'Compromiso');
   });
 }
+
+/** La cámara del teléfono, con esta imagen. */
+const camara = async (page: Page, name: string, image: Buffer, mimeType = 'image/png') => {
+  const abre = page.waitForEvent('filechooser');
+  await marca(page, name).tap();
+  await (await abre).setFiles({ name: 'foto.png', mimeType, buffer: image });
+};
+const guardaCodigo = async (page: Page, name: string) => {
+  const baja = page.waitForEvent('download');
+  await boton(page, `Guardar código de ${name}`).tap();
+  return readFileSync(await (await baja).path());
+};
+
+test('lo que pide prueba solo se marca con su foto o su código', async ({ page, context }) => {
+  await reloj(context);
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); }); // sin menú de compartir se descarga
+  await lleno(page);
+  await abre(page);
+  await boton(page, 'Continuar').tap();
+  await boton(page, 'Continuar').tap();
+  await page.getByRole('group', { name: 'Cómo se marca: Caminar' }).getByRole('button', { name: 'Con código' }).tap();
+  await page.getByRole('group', { name: 'Cómo se marca: Leer 15 minutos' }).getByRole('button', { name: 'Con foto' }).tap();
+  await page.getByRole('group', { name: 'Cómo se marca: Dibujar' }).getByRole('button', { name: 'Con código' }).tap();
+  await expect(page.getByText('nadie la revisa')).toBeVisible();
+  await sinFallas(page, 'pruebas');
+  await boton(page, 'Continuar').tap();
+  await expect(page.getByText('Lo que pide prueba se marca solo con su foto')).toBeVisible();
+  await sostener(page, 3200);
+  await expect(page.getByRole('heading', { name: /días, desde mañana/ })).toBeVisible();
+  await quieta(page);
+  const caminar = await guardaCodigo(page, 'Caminar'), dibujar = await guardaCodigo(page, 'Dibujar');
+
+  await pasaA(page, '2026-12-26T09:00:00-05:00');
+  await expect(page.getByText('Pide su código')).toBeVisible();
+  await camara(page, 'Caminar', dibujar);
+  await expect(page.getByText('Ese código no es el de Caminar.')).toBeVisible();
+  await camara(page, 'Caminar', await page.screenshot());
+  await expect(page.getByText('No se ve un código en la foto.')).toBeVisible();
+  await expect(marca(page, 'Caminar')).not.toBeChecked();
+  await camara(page, 'Caminar', caminar);
+  await expect(marca(page, 'Caminar')).toBeChecked();
+  await camara(page, 'Leer 15 minutos', await page.screenshot());
+  await expect(page.getByText('Día cumplido. 2 de 2.')).toBeVisible();
+
+  await pasaA(page, '2026-12-27T09:00:00-05:00');
+  await barra(page, 'Registro').tap();
+  await expect(page.getByRole('img', { name: 'Prueba de Leer 15 minutos' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Prueba de Caminar' })).toHaveCount(0); // la del código no se guarda
+  await sinFallas(page, 'registro con foto');
+});
+
+test('un día de emergencia cada 14: ese día cuenta la versión corta', async ({ page, context }) => {
+  await reloj(context);
+  await lleno(page);
+  await firmar(page);
+  await pasaA(page, '2026-12-26T09:00:00-05:00');
+  await boton(page, 'Usar mi día de emergencia').tap();
+  await expect(page.getByText('El siguiente sería el 9 de enero')).toBeVisible();
+  await boton(page, 'Usarlo hoy').tap();
+  await expect(page.getByText('Hoy cuenta la versión corta.')).toBeVisible();
+  await sinFallas(page, 'emergencia');
+  await marca(page, 'Caminar').tap();
+  await expect(boton(page, 'No usarlo')).toHaveCount(0); // ya se gastó
+  await marca(page, 'Leer 15 minutos').tap();
+  await expect(page.getByText('Día cumplido. 2 de 2.')).toBeVisible();
+  await pasaA(page, '2026-12-27T09:00:00-05:00');
+  await expect(page.getByText('El próximo día de emergencia es el 9 de enero')).toBeVisible();
+  await barra(page, 'Registro').tap();
+  await expect(page.getByText('Cumplido. 2 de 2. Fue tu día de emergencia.')).toBeVisible();
+  await expect(page.getByText('Versión corta')).toHaveCount(2);
+});
+
+test('de noche se deja listo mañana, y un día fallado se le cuenta al testigo', async ({ page, context }) => {
+  await reloj(context);
+  await page.addInitScript(() => { navigator.share = (d) => { document.title = d?.text ?? ''; return Promise.resolve(); }; });
+  await lleno(page);
+  await abre(page);
+  await boton(page, 'Continuar').tap();
+  await boton(page, 'Continuar').tap();
+  await marca(page, 'Con testigo').tap();
+  await page.getByLabel('Tu mensaje').fill('Ayer no caminé. Pregúntame hoy.');
+  await sinFallas(page, 'testigo');
+  await boton(page, 'Continuar').tap();
+  await sostener(page, 3200);
+  await expect(page.getByRole('heading', { name: /días, desde mañana/ })).toBeVisible();
+
+  await pasaA(page, '2026-12-26T21:20:00-05:00');
+  await expect(page.getByText(/Pendiente: Caminar y Leer 15 minutos/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Deja listo mañana' })).toBeVisible();
+  await sinFallas(page, 'noche');
+  await marca(page, 'Caminar').tap();
+  await marca(page, 'Leer 15 minutos').tap();
+  await expect(page.getByRole('heading', { name: 'Programado para hoy' })).toBeVisible();
+  await expect(page.getByText('0 de 2', { exact: true })).toBeVisible(); // dejarlo listo no es hacerlo
+
+  await pasaA(page, '2026-12-27T09:00:00-05:00');
+  await expect(page.getByText('Ayer no caminé. Pregúntame hoy.')).toBeVisible();
+  await expect(marca(page, 'Caminar')).toBeVisible(); // el día de hoy sigue a la mano
+  await sinFallas(page, 'contárselo');
+  await boton(page, 'Enviar mensaje').tap();
+  await expect(boton(page, 'Enviar mensaje')).toHaveCount(0);
+  expect(await page.title()).toContain('Ayer no caminé');
+  await page.reload();
+  await expect(boton(page, 'Enviar mensaje')).toHaveCount(0);
+});
+
+test('salirse de Enfoque se responde con la propia regla, una sola vez por sesión', async ({ page, context }) => {
+  await reloj(context);
+  await lleno(page);
+  await firmar(page);
+  await pasaA(page, '2026-12-26T09:00:00-05:00');
+  await barra(page, 'Enfoque').tap();
+  await marca(page, 'Sin salir de la app').tap();
+  await boton(page, 'Empezar').tap();
+  await expect(page.getByRole('timer')).toBeVisible();
+  await saleYVuelve(page, 16);
+  const aviso = page.getByRole('dialog', { name: 'Saliste de la sesión' });
+  await expect(aviso).toBeVisible();
+  await sinFallas(page, 'saliste');
+  await boton(page, 'Volver al enfoque').tap();
+  await expect(aviso).toHaveCount(0);
+  await barra(page, 'Hoy').tap();
+  await barra(page, 'Enfoque').tap();
+  await expect(page.getByRole('timer')).toBeVisible();
+  await expect(aviso).toHaveCount(0);
+});

@@ -2,9 +2,9 @@
 const SIDE = 1100;
 
 /** Achica la foto elegida. Al dibujarla de nuevo pierde lo que el teléfono le anota, como el lugar donde se tomó. */
-export async function shrinkPhoto(file: Blob): Promise<string> {
+export async function shrinkPhoto(file: Blob, most = SIDE): Promise<string> {
   const picture = await createImageBitmap(file);
-  const scale = Math.min(1, SIDE / Math.max(picture.width, picture.height));
+  const scale = Math.min(1, most / Math.max(picture.width, picture.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(picture.width * scale));
   canvas.height = Math.max(1, Math.round(picture.height * scale));

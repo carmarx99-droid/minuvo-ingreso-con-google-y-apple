@@ -106,7 +106,7 @@ export function openDb(name = STORAGE_PREFIX): AppDb {
     tx.table<Partial<Profile>>('profiles').toCollection().modify((p) => { p.ambient ??= 'daylight'; p.scene ??= 'greenhouse'; }));
   // 10: las fotos del jardín.
   db.version(10).stores({ photos: 'id' });
-  // 11: los retos del Modo Estricto.
-  db.version(11).stores({ commitments: 'id' });
+  // 11: los retos del Modo Estricto. Se vuelve a traer todo una vez: uno firmado en otro teléfono pudo llegar antes que esta versión.
+  db.version(11).stores({ commitments: 'id' }).upgrade((tx) => tx.table('meta').delete('cursor'));
   return db;
 }

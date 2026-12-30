@@ -250,12 +250,16 @@ export interface WeeklyReview extends Synced {
   closed_at: Instant | null;
 }
 
+/** Lo que hay que mostrar para marcarlo: una foto del momento, o el código pegado donde se hace. */
+export type Proof = 'photo' | 'code';
 /** Un hábito como quedó en la firma. */
 export interface SignedHabit {
   id: UUID;
   title: string;
   /** 0 = domingo. Los demás días descansa. */
   weekdays: number[];
+  /** Sin esto, se marca con un toque. */
+  proof?: Proof;
 }
 /** Un reto del Modo Estricto. Cómo va no se guarda: sale de las marcas (`strict.ts`). Uno cancelado antes de empezar queda quitado. */
 export interface Commitment extends Synced {

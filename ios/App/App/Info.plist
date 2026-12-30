@@ -42,7 +42,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Para tomar la foto que quieras poner en tu jardín. No sale de tu teléfono.</string>
+	<string>Para tomar la foto de tu jardín o la prueba de un reto. No sale de tu teléfono.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Para saber si pusiste el teléfono boca abajo mientras te enfocas. Ese dato no se guarda ni sale de aquí.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

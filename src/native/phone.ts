@@ -97,7 +97,7 @@ export async function shareFile(file: File): Promise<boolean> {
   const { uri } = await Filesystem.writeFile({ path: file.name, data: await base64(file), directory: Directory.Cache });
   return Share.share({ files: [uri] }).then(() => true, (e: unknown) => { if (canceled(e)) return false; throw e; });
 }
-export const shareText = (text: string, url: string) => Share.share({ text, url }).then(() => true, (e: unknown) => { if (canceled(e)) return false; throw e; });
+export const shareText = (text: string, url?: string) => Share.share(url ? { text, url } : { text }).then(() => true, (e: unknown) => { if (canceled(e)) return false; throw e; });
 
 /** El navegador seguro del teléfono, encima de la app. Google no deja entrar desde una ventana de la propia app. */
 export async function browse(url: string, onClosed: () => void = () => undefined) {

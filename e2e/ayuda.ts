@@ -142,3 +142,15 @@ export async function energia(page: Page, cual: 'Baja' | 'Media' | 'Alta') {
   await bateria.fill({ Baja: '10', Media: '50', Alta: '90' }[cual]);
   await bateria.press('Enter');
 }
+
+/** Lo que ve la página cuando la persona sale de la app o bloquea el teléfono. */
+export const visible = (page: Page, si: boolean) => page.evaluate((v) => {
+  Object.defineProperty(document, 'hidden', { value: !v, configurable: true });
+  Object.defineProperty(document, 'visibilityState', { value: v ? 'visible' : 'hidden', configurable: true });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, si);
+export async function saleYVuelve(page: Page, segundos: number) {
+  await visible(page, false);
+  await page.clock.runFor(segundos * 1000);
+  await visible(page, true);
+}

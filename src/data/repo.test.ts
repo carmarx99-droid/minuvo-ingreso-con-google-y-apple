@@ -412,6 +412,26 @@ describe('Modo Estricto', () => {
     await expect(sign(7, false)).rejects.toThrow();
     await expect(sign(30, true)).resolves.toBeTruthy();
   });
+  it('lo que pide prueba no se marca sin ella, venga de donde venga; quitar la marca quita su foto', async () => {
+    const a = await repo.addHabit(leer);
+    await repo.signPact({ days: 30, habits: [{ id: a.id, weekdays: cada, proof: 'photo' }] }, true);
+    await expect(repo.mark(a.id, 'full')).resolves.toBeTruthy(); // hoy todavía no ha empezado
+    next();
+    await expect(repo.mark(a.id, 'full')).rejects.toThrow('proof');
+    await repo.mark(a.id, 'full', day, false, { image: 'data:image/jpeg;base64,AA' });
+    expect(await db.photos.count()).toBe(1);
+    await repo.unmark(a.id);
+    expect(await db.photos.count()).toBe(0);
+  });
+  it('la versión corta entra una vez cada 14 días', async () => {
+    const { a } = await start();
+    next();
+    await repo.mark(a.id, 'micro');
+    next();
+    await expect(repo.mark(a.id, 'micro')).rejects.toThrow('emergency');
+    for (let i = 0; i < 13; i++) next();
+    await expect(repo.mark(a.id, 'micro')).resolves.toBeTruthy();
+  });
   it('hace falta al menos un hábito con días', async () => {
     const a = await repo.addHabit(leer);
     await expect(repo.signPact({ days: 30, habits: [{ id: a.id, weekdays: [] }] }, true)).rejects.toThrow();
