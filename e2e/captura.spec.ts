@@ -136,3 +136,29 @@ test('se lee en oscuro y con la letra al 200 %', async ({ page }) => {
   }
   await irAEnfoque(page);
 });
+
+test('con el teclado abierto, «Guardar» queda a la vista', async ({ page }) => {
+  // Chromium no abre un teclado de verdad: se imita lo que el teléfono avisa cuando tapa la parte de abajo.
+  await page.addInitScript(() => {
+    const vista = Object.assign(new EventTarget(), { scale: 1, offsetTop: 0, height: innerHeight });
+    Object.defineProperty(window, 'visualViewport', { value: vista });
+    Object.assign(window, { teclado: (alto: number, corrido: number) => {
+      Object.assign(vista, { height: document.documentElement.clientHeight - alto, offsetTop: corrido });
+      vista.dispatchEvent(new Event('resize'));
+    } });
+  });
+  await completa(page);
+  await abrir(page, 'dentista viernes 3pm');
+  const alto = page.viewportSize()!.height;
+  const teclado = (alto: number, corrido = 0) => page.evaluate(([a, c]) => (window as unknown as { teclado: (a: number, c: number) => void }).teclado(a!, c!), [alto, corrido]);
+  const caja = async () => (await page.getByRole('dialog').boundingBox())!;
+  const guardar = async () => { const b = (await boton(page, 'Guardar').boundingBox())!; return b.y + b.height; };
+  await teclado(336);
+  await expect.poll(guardar).toBeLessThanOrEqual(alto - 336);
+  // El iPhone además corre la pantalla para mostrar el campo: la hoja sigue cabiendo en lo que se ve.
+  await teclado(336, 200);
+  await expect.poll(guardar).toBeLessThanOrEqual(alto - 136);
+  expect((await caja()).y).toBeGreaterThanOrEqual(200);
+  await teclado(0);
+  await expect.poll(async () => { const b = await caja(); return Math.round(b.y + b.height); }).toBe(alto);
+});

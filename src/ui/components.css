@@ -441,6 +441,10 @@ textarea.field-input {
 .sheet[open] {
   view-transition-name: sheet;
 }
+.sheet[data-keys] {
+  max-height: calc(var(--seen) - 12px);
+  margin-bottom: var(--under);
+}
 .sheet::backdrop {
   background: rgb(0 0 0 / .42);
 }

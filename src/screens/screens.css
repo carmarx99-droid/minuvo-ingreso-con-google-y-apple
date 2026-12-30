@@ -693,6 +693,9 @@ select.field-input {
   background: transparent;
   cursor: pointer;
 }
+.garden-touch:active {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
 /* Boca abajo no hay nada que ver: la pantalla descansa. */
 .dim {
   position: fixed;
@@ -1086,6 +1089,9 @@ select.field-input {
   overflow-wrap: anywhere;
   cursor: pointer;
   transition: background-color .25s ease;
+}
+.sample-card:active {
+  transform: scale(.98);
 }
 .sample-card .note {
   font-weight: 400;
@@ -2273,7 +2279,7 @@ pre.code {
   font-size: var(--text-note);
 }
 .recap-banner strong {
-  font-size: var(--text-head);
+  font-size: var(--text-body);
   line-height: 1.25;
 }
 .recap {
@@ -2591,6 +2597,9 @@ pre.code {
   background: var(--press);
   color: var(--ink);
   text-align: left;
+}
+.ahead-moved:active {
+  transform: scale(.98);
 }
 
 /* En Safari del iPhone queda menos alto: el paisaje y los espacios se aprietan para que la misión y el botón de comprar entren. */

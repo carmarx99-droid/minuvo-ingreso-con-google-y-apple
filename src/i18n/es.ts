@@ -1201,7 +1201,7 @@ export const es = {
     cries: ['¡Ya!', '¡Auch!', '¡Oye!', '¡Cosquillas no!', 'Ya, ya, ya…', '¡Me mareo!', '¿Y si mejor un abrazo?', '¡Auxilio!'],
     forgives: 'Ya pasó. Te quiero igual',
     news: 'Tengo algo nuevo',
-    newsMany: (n: number) => `${n} cosas para ponerme`,
+    newsMany: (n: number) => `${n} para ponerme`,
     owned: 'Lo que tiene',
     none: 'Todavía nada. La primera acción ya le trae algo.',
     on: 'Puesto',
