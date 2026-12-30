@@ -1,6 +1,7 @@
 package app.minuvo;
 
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.view.Window;
@@ -17,6 +18,25 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "Edges")
 public class Edges extends Plugin {
 
+    private int[] colors;
+    private Drawable painted;
+
+    /**
+     * SystemBars, de Capacitor, vuelve a poner el cielo claro cada vez que el teléfono cambia un ajuste (el modo oscuro, el tamaño
+     * de la letra) o la app cambia el color de la hora. Se revisa antes de dibujar: si el fondo ya no es el nuestro, se pone otra vez.
+     */
+    @Override
+    public void load() {
+        getActivity()
+            .getWindow()
+            .getDecorView()
+            .getViewTreeObserver()
+            .addOnPreDrawListener(() -> {
+                if (colors != null && getActivity().getWindow().getDecorView().getBackground() != painted) apply();
+                return true;
+            });
+    }
+
     @PluginMethod
     public void paint(PluginCall call) {
         int top;
@@ -30,13 +50,19 @@ public class Edges extends Plugin {
         }
         getActivity()
             .runOnUiThread(() -> {
-                Window window = getActivity().getWindow();
-                View decor = window.getDecorView();
                 // La mitad de arriba de un color y la de abajo del otro; el centro lo tapa la app.
-                window.setBackgroundDrawable(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] { top, top, bottom, bottom }));
-                // Cambiar el fondo le quita a la ventana sus márgenes: se piden otra vez.
-                ViewCompat.requestApplyInsets(decor);
+                colors = new int[] { top, top, bottom, bottom };
+                apply();
                 call.resolve();
             });
+    }
+
+    private void apply() {
+        Window window = getActivity().getWindow();
+        View decor = window.getDecorView();
+        window.setBackgroundDrawable(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors));
+        painted = decor.getBackground();
+        // Cambiar el fondo le quita a la ventana sus márgenes: se piden otra vez.
+        ViewCompat.requestApplyInsets(decor);
     }
 }

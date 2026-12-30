@@ -57,12 +57,32 @@ jobs:
           "$adb" install $apk/app.apk
           "$adb" shell am start -W -n app.minuvo/.MainActivity && sleep 25
           "$adb" exec-out screencap -p > fotos/entrada.png
+          # Detrás de la hora va el mismo color del cielo de la entrada, también después de cambiar un ajuste del teléfono.
+          franja() {
+            "$adb" exec-out screencap > pantalla.raw
+            python3 -c '
+          import struct, sys
+          d = open("pantalla.raw", "rb").read()
+          w, h = struct.unpack("<II", d[:8])
+          inicio = len(d) - w * h * 4
+          color = lambda x, y: tuple(d[inicio + (y * w + x) * 4:][:3])
+          hora, cielo = color(w // 2 + 150, 6), color(20, 260)
+          print(sys.argv[1], "hora", hora, "cielo", cielo)
+          sys.exit(max(abs(a - b) for a, b in zip(hora, cielo)) > 6)' "$1"
+          }
+          mal=0
+          franja 'al abrir' || mal=1
+          for modo in yes no yes; do "$adb" shell cmd uimode night $modo; sleep 5; franja "modo oscuro $modo" || mal=1; done
+          "$adb" exec-out screencap -p > fotos/ajuste.png
+          "$adb" shell settings put system font_scale 1.15; sleep 15; franja 'letra más grande' || mal=1
+          "$adb" shell settings put system font_scale 1.0; sleep 15; franja 'letra normal' || mal=1
           "$adb" shell am start -W -a android.intent.action.VIEW -d 'app.minuvo://abrir' && sleep 5
           "$adb" exec-out screencap -p > fotos/enlace.png
           "$adb" shell input tap 540 1790 && sleep 6 # «Probar sin cuenta»
           "$adb" exec-out screencap -p > fotos/dentro.png
           "$adb" logcat -d | grep -iE 'capacitor|chromium|AndroidRuntime' | tail -60 > fotos/registro.txt
           "$adb" shell pidof app.minuvo
+          [ $mal = 0 ]
       - name: Dejar las fotos en el registro
         if: always()
         run: |
