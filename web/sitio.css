@@ -129,10 +129,11 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .trae > .plus { background: var(--campo); color: var(--campo-tinta); }
 .plus > p { color: var(--campo-suave); }
 .gratis > p { color: var(--ink-2); }
-.deseo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr)); gap: 8px; }
+.deseo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.4rem), 1fr)); gap: 8px; }
+@media (min-width: 560px) { .deseo { grid-template-columns: repeat(3, 1fr); } }
 .deseo li { padding: 10px 12px 12px; border-radius: 18px; background: var(--hoja); color: var(--ink); font: 600 1.06rem/1.2 'Gabarito', system-ui, sans-serif; }
 .deseo div { display: flex; align-items: flex-end; gap: 3px; height: 38px; margin-bottom: 7px; color: var(--accent); }
-.deseo .brote { width: 33px; height: auto; }
+.deseo .brote { width: 30px; height: auto; }
 .deseo .plant { width: 23px; height: auto; }
 .deseo svg:not(.brote, .plant) { width: 26px; height: 26px; margin-right: 4px; }
 .deseo .dia { flex: 0 1 13px; height: 30px; border-radius: 4px; }
