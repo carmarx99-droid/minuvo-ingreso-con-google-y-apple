@@ -300,10 +300,10 @@ Preparada en la rama `claude/cloudflare`. El día de la mudanza, con un sí, en 
 2. Texto legal: en `src/legal/documents.tsx`, quien aloja pasa de Netlify a Cloudflare. Con un sí.
 3. Rama a `main` y Publicador encendido una vez. Crea los dos proyectos y publica en `*.pages.dev`; el dominio sigue en Netlify.
 4. Ensayo en `*.pages.dev`: abre sin internet, `/no-existe` responde 404, no viene `Access-Control-Allow-Origin` y `soporte.html` abre.
-5. Dominio: **antes de cambiar los nameservers, copiar en Cloudflare todos los registros DNS de hoy**, sobre todo los del correo (MX, SPF, DKIM, DMARC, Resend). Sin ellos no llegan los correos para entrar. El dominio sin subdominio exige que los nameservers sean de Cloudflare.
-6. En cada proyecto de Pages, agregar su dominio. En la zona, apagar «Email Address Obfuscation», «Rocket Loader» y «Web Analytics»: meten código que no es nuestro.
+5. Dominio: ya está registrado y administrado en Cloudflare (consultado el 30 de diciembre de 2026), así que no se cambian nameservers y el correo no se toca. Antes de seguir, anotar los dos registros que hoy apuntan a Netlify (el del dominio y el de `app`): son la vuelta atrás.
+6. En cada proyecto de Pages, agregar su dominio: Cloudflare cambia ese registro. En la zona, revisar que «Email Address Obfuscation», «Rocket Loader» y «Web Analytics» estén apagados: meten código que no es nuestro.
 7. Comprobar la app, la página de ventas, los textos legales, entrar con correo y con Google, y una sala. Apagar el Publicador.
-8. Para volver atrás: devolver los registros del dominio a Netlify.
+8. Para volver atrás: poner otra vez los dos registros anotados.
 
 ## Robots de GitHub
 - `vigia.yml` abre la página y la app cada hora; `inspectores.yml` corre `check` y todas las pruebas de pantallas con cada cambio y cada noche; `guardian.yml` revisa cada lunes las librerías y que no haya claves en los archivos. `tiendas.yml` arma la app de Android y la de iPhone, sin publicarlas.
