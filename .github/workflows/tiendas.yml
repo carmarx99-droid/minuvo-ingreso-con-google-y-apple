@@ -38,7 +38,11 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          (cd android && JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon assembleDebug)
+          # La misma que se envía, ya reducida: ahí se notaría si a la reducción le sobró quitar algo. Firma de mentira, de un solo uso.
+          (cd android && JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon assembleRelease)
+          apk=android/app/build/outputs/apk/release
+          "$JAVA_HOME_21_X64/bin/keytool" -genkeypair -keystore prueba.jks -alias prueba -keyalg RSA -validity 2 -dname CN=prueba -storepass prueba1
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" sign --ks prueba.jks --ks-pass pass:prueba1 --out $apk/app.apk $apk/app-release-unsigned.apk
           image='system-images;android-36;google_apis;x86_64'
           yes | "$sdk/sdkmanager" "$image" emulator platform-tools > /dev/null
           echo no | "$sdk/avdmanager" create avd -n telefono -k "$image" -d pixel_7
@@ -50,7 +54,7 @@ jobs:
             [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
             sleep 3
           done
-          "$adb" install android/app/build/outputs/apk/debug/app-debug.apk
+          "$adb" install $apk/app.apk
           "$adb" shell am start -W -n app.minuvo/.MainActivity && sleep 25
           "$adb" exec-out screencap -p > fotos/entrada.png
           "$adb" shell am start -W -a android.intent.action.VIEW -d 'app.minuvo://abrir' && sleep 5
