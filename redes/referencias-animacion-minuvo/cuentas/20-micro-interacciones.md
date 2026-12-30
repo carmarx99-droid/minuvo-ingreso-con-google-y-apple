@@ -1,14 +1,21 @@
-# UIUXGIFs
+# Micro-interacciones (patrones generales)
 
-> Comprobado es lo que tiene enlace. Lo demás es dirección propuesta para nosotros: no es una medición de su cuenta. Se toma la idea, nunca su personaje, sus textos ni sus imágenes.
+> Esta ficha no es de ninguna cuenta: reúne patrones comunes de diseño para movimientos pequeños. Los valores son dirección propuesta y se ajustan mirando el resultado.
 
-## 1. Qué es y qué problema resuelve
+## 1. Qué es y para qué sirve
 
-Recopila interacciones pequeñas de diseño.
+Un solo control que responde muy bien: un botón, una pila, un interruptor. Explica una función en segundos y se deja ver en bucle.
 
-**Comprobado:**
+**Los seis patrones que más usamos:**
 
-- No encontré información pública de una cuenta con ese nombre exacto. La más parecida es @gifux, que junta animaciones de diseño ([Creative Bloq](https://www.creativebloq.com/features/20-uxui-instagram-accounts-you-must-follow)). **Falta confirmar el nombre de la cuenta.**
+| Patrón | Qué hace | En Minuvo |
+|---|---|---|
+| Hundir y soltar | El control baja 3 a 9 px y vuelve | «Hecho» |
+| Arrastrar con respuesta | El color y el texto cambian mientras se mueve | La pila de energía |
+| Volar a su sitio | Una pieza viaja a su nuevo lugar y no desaparece | Tareas que pasan a otro día |
+| Dibujar la marca | El visto se traza en 240 ms | Lista «Hecho hoy» |
+| Florecer | El premio sale del mismo punto que se tocó | Materas y pétalos |
+| Deshacer | Todo vuelve por el mismo camino | «Deshacer» |
 
 ## 2. Por qué gusta
 

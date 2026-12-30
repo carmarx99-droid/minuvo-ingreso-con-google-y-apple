@@ -22,7 +22,7 @@ Todo lo que hace falta para que un video de Minuvo se vea como los mejores sin p
 | Partir de un guion | [Plantillas](plantillas-reels/) |
 | Programar | [Piezas de código](snippets-animacion/) |
 
-## Las 20 referencias
+## Las 19 marcas y los patrones generales
 
 | Referencia | Gancho | Qué se siente | Versión Minuvo | Dificultad |
 |---|---|---|---|---|
@@ -45,13 +45,13 @@ Todo lo que hace falta para que un video de Minuvo se vea como los mejores sin p
 | [17 Notion Calendar](cuentas/17-notion-calendar.md) | Hueco en la semana | Orden | Materas por día | Media |
 | [18 Todoist](cuentas/18-todoist.md) | Promesa útil | Guardar para después | Versión de dos minutos | Baja |
 | [19 Amie](cuentas/19-amie.md) | Música y manos | Alegría | Baile de Brotes | Alta |
-| [20 UIUXGIFs](cuentas/20-uiuxgifs.md) | Un control en bucle | Hipnosis | La pila como juguete | Media |
+| [20 Micro-interacciones](cuentas/20-micro-interacciones.md) | Un control en bucle | Hipnosis | La pila como juguete | Media |
 
 ## Qué tan seguros son estos datos
 
 - En cada ficha, «Comprobado» lleva enlace. Se consultó por búsqueda el 30 de diciembre de 2026.
 - No se vieron sus cuentas de Instagram o TikTok video por video: desde el estudio no se puede entrar. Las estructuras segundo a segundo son dirección propuesta, no una medición.
-- La cuenta 20 (uiuxgifs) no apareció con ese nombre. Falta confirmarla.
+- La ficha 20 no es de una cuenta: son patrones generales de micro-interacciones.
 - Si mandas un video en particular, se analiza cuadro a cuadro y su ficha se corrige.
 
 ## Con qué se hace
