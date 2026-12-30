@@ -16,37 +16,33 @@ import { cuentas } from './precios.ts';
 
 const $ = cuentas();
 /** Las mismas ideas y versiones cortas que trae la app. */
-const DEMO = ['Entrenar', 'Leer 10 páginas', 'Avanzar mi proyecto', 'Ordenar 10 minutos', 'Estudiar otro idioma', 'Dibujar']
+const DEMO = ['Entrenar', 'Leer 10 páginas', 'Ordenar 10 minutos', 'Dibujar']
   .map((title) => LIBRARY.flatMap((a) => a.ideas).find((i) => i.title === title)!);
 const ETAPAS = [0, 1, 2, 3, 4] as const;
 
 const DIAS: [pasa: string, hace: string][] = [
-  ['Ayer no hiciste nada', 'Nada vuelve a cero. Hoy retomas donde ibas.'],
-  ['Tienes cuarenta pendientes', 'Ves una sola acción a la vez. El resto espera guardado.'],
-  ['Hoy no tienes energía', 'Bajas la pila y lo que no cabe pasa a otro día. Si la subes, vuelve.'],
+  ['Ayer no hiciste nada', 'Nada vuelve a cero. Sigues donde ibas.'],
+  ['Hoy no tienes energía', 'Bajas la pila y el día se acomoda a ti. Pruébala.'],
 ];
 const MOMENTOS: [foto: string, alt: string, plan: 'Gratis' | 'Plus', titulo: string, texto: string][] = [
-  ['hoy', 'La pantalla Hoy con una acción, «Caminar», los botones Hecho, Solo 2 min, Otra y Hoy descanso, y la pila de energía cargada, en verde', 'Gratis', 'Una sola cosa a la vez', 'Abres y ya sabes por dónde empezar. Si no te sirve, tocas «Otra».'],
-  ['enfoque', 'La pantalla Enfoque: 25 minutos, la planta junto a la mascota, los botones «Modo caja / Boca abajo» y «En grupo», la duración, los sonidos y Empezar', 'Gratis', 'Concentrarte acompañado', 'Lluvia, olas o río, y una planta que crece mientras sigues. Boca abajo, el teléfono te avisa si lo levantas.'],
-  ['semana', 'Tu semana en un minuto: cuántas acciones hiciste y en qué días, con la cara de cómo estuviste cada uno', 'Plus', 'Ver que sí avanzaste', 'Lo que hiciste, cómo estuviste y lo bueno que anotaste, ya armado.'],
+  ['hoy', 'La pantalla Hoy con una acción, «Caminar», los botones Hecho, Solo 2 min, Otra y Hoy descanso, y la pila de energía cargada, en verde', 'Gratis', 'Una sola cosa a la vez', 'Abres y ya sabes por dónde empezar. Lo demás espera.'],
+  ['enfoque', 'La pantalla Enfoque: 25 minutos, la planta junto a la mascota, los botones «Modo caja / Boca abajo» y «En grupo», la duración, los sonidos y Empezar', 'Gratis', 'Concentrarte acompañado', 'Lluvia, olas o río, y una planta que crece mientras sigues.'],
   ['progreso', 'El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor', 'Plus', 'Tu año en colores', 'Cada día queda pintado, también los difíciles.'],
 ];
 /** La sala de muestra: las mismas plantas unidas que se ven en la app. */
 const SALA: [nombre: string, color: Tint, puesto: CompanionLook['wearing']][] = [['Menta', 'green', { face: 'glasses' }], ['Helecho', 'sky', { head: 'beanie' }], ['Tú', 'lilac', { neck: 'bowtie' }]];
-/** Los tres beneficios de Plus que van primero, aquí y en la app. */
+/** Los beneficios de Plus que van primero en la app. Las salas ya se mostraron arriba, con su muestra. */
 const MEJOR: [id: keyof typeof es.plan.best, dibujo: React.ReactNode][] = [
-  ['rooms', SALA.slice(0, 2).map(([n, tint, wearing]) => <Brote key={n} stage={2} mood="happy" bloom={false} look={{ tint, wearing }} size={64} />)],
   ['goals', ([[7, 'peach'], [30, 'sky'], [14, 'rose']] as const).map(([dias, color]) => <Plant key={color} size={plantFor(dias)} flower={flowerFor(dias)} bloom={bloomOf(color)} width={42} />)],
   ['week', [3, 1, 4, 0, 5, 2, 4].map((n, i) => <i key={i} style={{ background: `var(--year-${n})` }} />)],
 ];
 const PREGUNTAS: [string, string][] = [
   ['¿Está en la App Store o en Google Play?', `Todavía no. ${APP_NAME} se instala desde el navegador. En iPhone: Safari, Compartir, Agregar a inicio. En Android, Chrome te ofrece instalarla. Queda con su ícono y abre sin internet.`],
-  ['¿Cómo se activa Plus después de pagar?', 'Entras a la app con el correo de tu compra: con Google, si es de Google, o con un código que te llega ahí. Plus se abre solo. Si pagaste con otro correo, lo unes en Más, Plus.'],
-  ['¿Cómo cancelo?', 'Desde tus compras en Hotmart, cuando quieras. El plan anual y el mensual se renuevan solos hasta ese momento. Plus sigue abierto hasta el final del periodo que ya pagaste y no hay más cobros.'],
-  ['Si dejo de pagar, ¿pierdo lo mío?', 'No. Los módulos de Plus se esconden con lo que guardaste adentro y vuelven si regresas. Todo lo gratis sigue funcionando.'],
-  ['¿Puedo pagar en mi moneda?', 'Hotmart reconoce tu país y te muestra el total en tu moneda y los medios de pago disponibles antes de que confirmes.'],
-  ['¿Me manda recordatorios?', 'No envía notificaciones. Desde la app puedes poner un aviso diario en el calendario de tu teléfono, atado a algo que ya haces, como desayunar.'],
-  ['¿Y si cambio de teléfono?', 'Con una cuenta gratis, lo tuyo aparece en el nuevo; el ánimo, la energía y las notas, solo si autorizas guardarlos en la nube. Las fotos de tu jardín no se suben: pasan con la copia de seguridad, un archivo tuyo que también sirve si no tienes cuenta.'],
+  ['¿Y si pagué con otro correo?', 'Lo unes en la app, en Más, Plus, y se abre igual.'],
+  ['¿Cómo cancelo?', 'Desde tus compras en Hotmart, cuando quieras. No hay más cobros y Plus sigue abierto hasta el final de lo que ya pagaste.'],
+  ['Si dejo de pagar, ¿pierdo lo mío?', 'No. Lo de Plus se esconde con lo que guardaste y vuelve si regresas. Lo gratis sigue igual.'],
+  ['¿Me manda recordatorios?', 'No envía notificaciones. Si quieres, desde la app pones un aviso diario en el calendario de tu teléfono.'],
+  ['¿Y si cambio de teléfono?', 'Con una cuenta gratis, lo tuyo aparece en el nuevo; el ánimo, la energía y las notas, solo si lo autorizas. Las fotos de tu jardín pasan con la copia de seguridad.'],
 ];
 
 export function Venta() {
@@ -58,7 +54,7 @@ export function Venta() {
         <main className="portada ancho">
           <div className="portada-texto">
             <h1>Para los días sin ganas, {'2\u00a0minutos'} bastan</h1>
-            <p className="entrada">La app de hábitos sin rachas que se rompen. Haces la versión corta y, con las semanas, ves que sí avanzaste.</p>
+            <p className="entrada">La app de hábitos donde lo pequeño cuenta y un mal día no borra nada.</p>
             <div className="acciones">
               <Empezar />
               <a className="ir" data-tipo="linea" href="#precios">Ver precios</a>
@@ -92,7 +88,7 @@ export function Venta() {
 
       <section className="seccion banda" id="un-dia" aria-labelledby="dia-titulo">
         <div className="ancho">
-          <h2 id="dia-titulo">Lo que ves al usarla</h2>
+          <h2 id="dia-titulo">Abres, haces una cosa y ya</h2>
           <ol className="momentos" tabIndex={0} aria-labelledby="dia-titulo">
             {MOMENTOS.map(([foto, alt, plan, titulo, texto]) => (
               <li key={foto} data-entra>
@@ -114,8 +110,9 @@ export function Venta() {
         <div className="ancho grupo">
           <div className="grupo-texto" data-entra>
             <h2 id="grupo-titulo">Concéntrate con alguien, aunque esté lejos</h2>
-            <p className="entrada">Hasta seis personas cuidan una misma planta. Comparten un código, ponen el teléfono boca abajo y empiezan a la vez.</p>
-            <p className="menor">Unirse es gratis y sin cuenta. Crear la sala es de Plus.</p>
+            <p className="entrada">Pasas un código, ponen el teléfono boca abajo y empiezan a la vez. Hasta seis personas.</p>
+            <a className="ir" data-tipo="flor" href="#precios">Crear mi sala con Plus</a>
+            <p className="menor">Con {GARANTIA_DIAS} días de garantía. Tus amigos se unen gratis y sin cuenta.</p>
           </div>
           <div className="sala" data-sala data-entra>
             <ul className="linked" style={{ '--n': SALA.length, '--at': '0ms' } as React.CSSProperties}>
@@ -143,7 +140,7 @@ export function Venta() {
       </section>
 
       <section className="ancho seccion" aria-labelledby="trae">
-        <h2 id="trae">Lo de cada día es gratis. Plus abre el resto</h2>
+        <h2 id="trae">Lo de cada día es gratis. Con Plus también ganas</h2>
         <ul className="mejor">
           {MEJOR.map(([id, dibujo]) => (
             <li key={id} data-entra>
@@ -159,7 +156,7 @@ export function Venta() {
               <ul>
                 <li><strong>Hábitos y tareas</strong> Todos los que quieras, cada uno con su versión de dos minutos</li>
                 {BUILT.filter((m) => FREE.has(m.id)).map((m) => <Modulo key={m.id} id={m.id} />)}
-                <li><strong>Unirte a un enfoque en grupo</strong> Con el código que te pasen y un apodo</li>
+                <li><strong>Unirte a un enfoque en grupo</strong> Con el código que te pasen y un nombre de planta</li>
                 <li><strong>Tu jardín</strong> Una flor por cada meta cumplida, con tu foto, la fecha y una nota</li>
                 <li><strong>Brote</strong> Con tu nombre, color y accesorios, y una frase para cada momento del día. Si prefieres solo texto, se apaga</li>
                 <li><strong>Tu ambiente</strong> La luz cambia con la hora, o eliges entre cinco ambientes y cuatro paisajes</li>
@@ -200,50 +197,60 @@ export function Venta() {
             <div className="plan" data-anual>
               <h3>Plan anual <span className="ahorro">Ahorras {$.porcentaje}{'\u00a0'}%</span></h3>
               <p className="valor"><b>{$.anio}</b> al año</p>
-              <p>En vez de {$.doceMeses} pagando mes a mes. Se paga completo una vez al año.</p>
+              <p>En vez de {$.doceMeses} mes a mes. Se paga completo una vez al año.</p>
               <Ir a={DATOS.year || null} tipo="flor" falta="falta el enlace de Hotmart">Elegir el plan anual</Ir>
               <Garantia />
             </div>
             <div className="plan">
               <h3>Plan mensual</h3>
               <p className="valor"><b>{$.mes}</b> al mes</p>
-              <p>Lo mismo que el anual, pagando mes a mes.</p>
+              <p>Lo mismo que el anual, sin comprometerte un año.</p>
               <Ir a={DATOS.month || null} tipo="linea" falta="falta el enlace de Hotmart">Elegir el plan mensual</Ir>
               <Garantia />
             </div>
             <p className="menor">La suscripción, anual o mensual, se renueva sola hasta que la canceles. Lee los <a href="terminos.html">términos</a>.</p>
           </div>
-          <ul className="letra">
-            <li><strong>Pruébalo antes.</strong> Al tercer día con algo hecho abres una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas y los conectores llegan al comprar.</li>
-            <li><strong>Si no es para ti.</strong> Pide la devolución de tu primer pago dentro de los {GARANTIA_DIAS} días siguientes a la compra.</li>
-            <li><strong>Pagas en Hotmart.</strong> Ves el total en tu moneda, con los impuestos de tu país si aplican: en Colombia, unos $25.000 al mes o $140.000 al año. Plus se abre al entrar con el correo de tu compra.</li>
-          </ul>
+          <div className="letra">
+            <h3 id="pasos">Qué pasa cuando eliges</h3>
+            <ol className="pasos" aria-labelledby="pasos">
+              <li><strong>Pagas en Hotmart.</strong> Ves el total en tu moneda, con los impuestos de tu país si aplican: en Colombia, unos $25.000 al mes o $140.000 al año.</li>
+              <li><strong>Entras con el correo de tu compra.</strong> Con Google o con un código, y Plus se abre solo.</li>
+              <li><strong>Lo usas con calma.</strong> Si no es para ti, pides la devolución de tu primer pago dentro de los {GARANTIA_DIAS} días siguientes a la compra.</li>
+            </ol>
+            <div className="regalo">
+              <p><strong>¿Prefieres probar antes?</strong> Al tercer día con algo hecho abres una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas y los conectores llegan al comprar.</p>
+              <Empezar tipo="linea" />
+            </div>
+          </div>
         </div>
       </section>
 
-      <Jardin />
+      <section className="ancho seccion preguntas" id="preguntas" aria-labelledby="dudas">
+        <h2 id="dudas">Por si te queda alguna duda</h2>
+        <div>{PREGUNTAS.map(([p, r]) => <details key={p}><summary>{p}</summary><p>{r}</p></details>)}</div>
+      </section>
 
       <section className="ancho seccion tuyo" aria-labelledby="tuyo">
         <h2 id="tuyo">Lo que escribes es tuyo</h2>
         <ul>
-          <li><strong>Sin cuenta, no sale de tu teléfono.</strong> Solo tu apodo, si te enfocas en grupo.</li>
+          <li><strong>Sin cuenta, no sale de tu teléfono.</strong> Solo el nombre de tu planta, si te enfocas en grupo.</li>
           <li><strong>Sin anuncios ni rastreadores.</strong> {APP_NAME} vive de sus suscripciones.</li>
-          <li><strong>La borras tú.</strong> Tu cuenta y todo lo que hay en la nube, desde la misma app. <a href="privacidad.html">Cómo cuidamos tus datos</a></li>
+          <li><strong>Lo borras cuando quieras.</strong> Tu cuenta y todo lo de la nube, desde la app. <a href="privacidad.html">Cómo cuidamos tus datos</a></li>
         </ul>
         <p>Un proyecto pequeño, hecho en Colombia.</p>
         <p>La ofrece <Dato de="name" />, desde <Dato de="city" />. Si algo falla, escribe a <Correo />.</p>
       </section>
 
-      <section className="ancho seccion preguntas" id="preguntas" aria-labelledby="dudas">
-        <h2 id="dudas">Preguntas</h2>
-        <div>{PREGUNTAS.map(([p, r]) => <details key={p}><summary>{p}</summary><p>{r}</p></details>)}</div>
-      </section>
+      <Jardin />
 
       <section className="campo cierre" aria-labelledby="cierre">
         <div className="ancho">
           <h2 id="cierre">{APP_TAGLINE}</h2>
           <p className="entrada">Ábrela, elige una cosa y dale dos minutos.</p>
-          <Empezar />
+          <div className="acciones">
+            <Empezar />
+            <a className="ir" data-tipo="linea" href="#precios">Ver los planes</a>
+          </div>
           <div className="cierre-brote" aria-hidden="true"><Brote stage={4} mood="happy" bloom size={170} /></div>
         </div>
       </section>

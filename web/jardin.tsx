@@ -39,7 +39,7 @@ export const Jardin = () => (
   <section className="ancho seccion jardin" id="tu-jardin" aria-labelledby="jardin-titulo">
     <div className="jardin-texto">
       <h2 id="jardin-titulo">Cada meta cumplida deja una flor</h2>
-      <p className="menor">Le pones una foto y una nota, y meses después la tocas y vuelves a ese día. La foto se queda en tu teléfono. Tu jardín es gratis.</p>
+      <p className="menor">Le pones una foto y una nota, y meses después vuelves a ese día. Es gratis.</p>
     </div>
     <div className="jardin-muestra" data-jardin data-entra>
       <div className="recuerdos" aria-live="polite">

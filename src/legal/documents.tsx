@@ -118,7 +118,7 @@ export const PRIVACY: Doc = {
         <li>Alguien abre la app por primera vez, marca su primera acción o vuelve otro día.</li>
         <li>Alguien ve Plus o toca el botón de comprar.</li>
       </ul>
-      <p>Con cada una viaja solo por qué enlace llegaste, si fue desde Instagram, TikTok, Facebook, WhatsApp o uno de nuestros anuncios. No viaja tu nombre, tu correo, nada de lo que escribes ni un identificador tuyo o de tu dispositivo, y guardamos únicamente la suma de cada día. Como en cualquier visita por internet, el servidor recibe la dirección IP para responder; no la guardamos junto al conteo.</p>
+      <p>Con cada una sabemos solo si alguien llegó desde Instagram, TikTok, Facebook, WhatsApp o uno de nuestros anuncios, sin identificar a nadie. No viaja tu nombre, tu correo, nada de lo que escribes ni un identificador tuyo o de tu dispositivo, y guardamos únicamente la suma de cada día. Como en cualquier visita por internet, el servidor recibe la dirección IP para responder; no la guardamos junto al conteo.</p>
       <p>Para no contarte dos veces el mismo día, tu navegador anota en tu dispositivo la fecha en que ya se contó. Esa nota no sale de ahí. No son cookies.</p>
     </>
     )],

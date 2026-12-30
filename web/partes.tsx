@@ -10,7 +10,7 @@ export function Ir({ a, tipo, children, falta }: { a: string | null; tipo: 'flor
     ? <a className="ir" data-tipo={tipo} href={a}>{children}</a>
     : <span className="ir-falta"><a className="ir" data-tipo={tipo} role="link" aria-disabled="true">{children}</a><mark className="falta">{falta}</mark></span>;
 }
-export const Empezar = ({ tipo = 'flor' }: { tipo?: 'flor' | 'campo' }) => <Ir a={APP_URL} tipo={tipo} falta="falta tu dominio">Empezar gratis</Ir>;
+export const Empezar = ({ tipo = 'flor' }: { tipo?: 'flor' | 'campo' | 'linea' }) => <Ir a={APP_URL} tipo={tipo} falta="falta tu dominio">Empezar gratis</Ir>;
 
 export const Cabecera = ({ legal }: { legal?: boolean }) => (
   <header className="cabecera campo" data-legal={legal || undefined}>

@@ -27,7 +27,7 @@ it('el precio lleva al lado cómo se cobra, que se renueva y la garantía', () =
   const venta = texto(html['index.html']!);
   for (const t of ['Se paga completo una vez al año', 'se renueva sola hasta que la canceles', '15 días siguientes a la compra', 'con los impuestos de tu país si aplican']) expect(venta).toContain(t);
   // La garantía va pegada a cada botón de compra, también al del Pase Fundador.
-  expect(venta.split('15 días de garantía').length - 1).toBe(3);
+  expect(venta.split('15 días de garantía').length - 1).toBe(4);
 });
 it('la política nombra a cada proveedor y el mínimo que pide la ley', () => {
   const politica = texto(html['privacidad.html']!);
