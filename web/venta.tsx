@@ -5,7 +5,7 @@ import { BUILT, FREE, flowerFor, TABS, usd, type CompanionLook, type Tint } from
 import { es } from '../src/i18n/es.ts';
 import { bloomOf, plantFor } from '../src/screens/grow/Trail.tsx';
 import { Brote } from '../src/ui/Brote.tsx';
-import { ShieldIcon } from '../src/ui/icons.tsx';
+import { BoltIcon, CalendarIcon, CardsIcon, CheckIcon, PlugIcon, ShieldIcon } from '../src/ui/icons.tsx';
 import { Plant } from '../src/ui/Plant.tsx';
 import { DATOS, GARANTIA_DIAS } from './datos.ts';
 import { Jardin } from './jardin.tsx';
@@ -26,12 +26,19 @@ const MOMENTOS: [foto: string, alt: string, plan: 'Gratis' | 'Plus', titulo: str
 ];
 /** La sala de muestra: las mismas plantas unidas que se ven en la app. */
 const SALA: [nombre: string, color: Tint, puesto: CompanionLook['wearing']][] = [['Menta', 'green', { face: 'glasses' }], ['Helecho', 'sky', { head: 'beanie' }], ['Tú', 'lilac', { neck: 'bowtie' }]];
-/** Los beneficios de Plus que van primero en la app. Las salas ya se mostraron arriba, con su muestra. */
-const MEJOR: [id: keyof typeof es.plan.best, dibujo: React.ReactNode][] = [
-  ['goals', ([[7, 'peach'], [30, 'sky'], [14, 'rose']] as const).map(([dias, color]) => <Plant key={color} size={plantFor(dias)} flower={flowerFor(dias)} bloom={bloomOf(color)} width={42} />)],
-  ['week', [3, 1, 4, 0, 5, 2, 4].map((n, i) => <i key={i} style={{ background: `var(--year-${n})` }} />)],
+const color = (n: number) => ({ background: `var(--year-${n})` });
+/** Lo más deseable de Plus, con su dibujo y sin contar funciones: un «14 y 16» se lee como si Plus sumara dos. */
+const DESEO: [titulo: string, dibujo: React.ReactNode][] = [
+  ['Salas con tus amigos', SALA.map(([n, tint, wearing]) => <Brote key={n} stage={2} mood="happy" bloom={false} look={{ tint, wearing }} size={40} />)],
+  ['Varias metas a la vez', ([[7, 'peach'], [30, 'sky'], [14, 'rose']] as const).map(([dias, c]) => <Plant key={c} size={plantFor(dias)} flower={flowerFor(dias)} bloom={bloomOf(c)} width={26} />)],
+  ['Tu semana en un minuto', [3, 1, 4, 0, 5, 2, 4].map((n, i) => <i key={i} className="dia" style={color(n)} />)],
+  ['Tu año en colores', <span key="a" className="anio">{Array.from({ length: 36 }, (_, i) => <i key={i} style={color([2, 4, 1, 3, 5, 0, 4, 3, 2, 5, 1][(i * 7) % 11]!)} />)}</span>],
+  ['Rutinas guiadas', <span key="r" className="rutina">{[5, 4, 1].map((n) => <i key={n} style={color(n)} />)}</span>],
+  ['Calendario, Siri, Notion y Anki', [CalendarIcon, BoltIcon, PlugIcon, CardsIcon].map((I, i) => <I key={i} />)],
 ];
-const PREGUNTAS: [string, string][] = [
+const PARA_EMPEZAR = ['Hábitos y tareas, sin límite', 'Con su versión de dos minutos', 'Temporizador con lluvia, olas o río', 'Una meta a la vez, y tu jardín'];
+const PREGUNTAS: [string, React.ReactNode][] = [
+  ['¿Quién ve lo que escribo?', <>Lo que escribes es tuyo. Sin cuenta, no sale de tu teléfono. No hay anuncios ni rastreadores, y lo borras cuando quieras. <a href="privacidad.html">Cómo cuidamos tus datos</a></>],
   ['¿Está en las tiendas de apps?', `En la App Store y en Google Play, todavía no. ${APP_NAME} se instala desde el navegador. En iPhone: Safari, Compartir, Agregar a inicio. En Android, Chrome te ofrece instalarla. Queda con su ícono y abre sin internet.`],
   ['¿Cómo se abre Plus al pagar?', 'Solo: entras a la app con el correo de tu compra, con Google o con un código. Si pagaste con otro correo, lo unes en Más, Plus.'],
   ['¿Cómo cancelo? ¿Pierdo lo mío?', 'Desde tus compras en Hotmart, cuando quieras. No hay más cobros y Plus sigue abierto hasta el final de lo que ya pagaste. Después se esconde con lo que guardaste y vuelve si regresas. Lo gratis sigue igual.'],
@@ -134,32 +141,15 @@ export function Venta() {
       </section>
 
       <section className="ancho seccion" aria-labelledby="trae">
-        <h2 id="trae">Lo de cada día es gratis. Con Plus también ganas</h2>
-        <ul className="mejor">
-          {MEJOR.map(([id, dibujo]) => (
-            <li key={id} data-entra>
-              <div aria-hidden="true">{dibujo}</div>
-              <h3>{es.plan.best[id][0]}</h3>
-              <p>{es.plan.best[id][1]}</p>
-            </li>
-          ))}
-        </ul>
+        <h2 id="trae">Empieza gratis. Crece con Plus</h2>
         <div className="trae">
-          <div className="gratis" data-entra>
-            <Desplegable titulo="Gratis" nota="Sin límite de tiempo" cuantas={BUILT.filter((m) => FREE.has(m.id)).length + 6}>
-              <ul>
-                <li><strong>Hábitos y tareas</strong> Todos los que quieras, cada uno con su versión de dos minutos</li>
-                {BUILT.filter((m) => FREE.has(m.id)).map((m) => <Modulo key={m.id} id={m.id} />)}
-                <li><strong>Unirte a un enfoque en grupo</strong> Con el código que te pasen y un nombre de planta</li>
-                <li><strong>Tu jardín</strong> Una flor por cada meta cumplida, con tu foto, la fecha y una nota</li>
-                <li><strong>Brote</strong> Con tu nombre, color y accesorios, y una frase para cada momento del día. Si prefieres solo texto, se apaga</li>
-                <li><strong>Tu ambiente</strong> La luz cambia con la hora, o eliges entre cinco ambientes y cuatro paisajes</li>
-                <li><strong>Cuenta y copia</strong> Lo mismo en tu teléfono y tu tablet, o en un archivo tuyo</li>
-              </ul>
-            </Desplegable>
-          </div>
           <div className="plus" data-entra>
-            <Desplegable titulo="Plus" nota="Todo lo gratis y más" cuantas={BUILT.filter((m) => !FREE.has(m.id)).length + 1}>
+            <h3>Plus</h3>
+            <p>Todo lo gratis, y además:</p>
+            <ul className="deseo">
+              {DESEO.map(([titulo, dibujo]) => <li key={titulo}><div aria-hidden="true">{dibujo}</div>{titulo}</li>)}
+            </ul>
+            <Desplegable titulo="Ver todo lo que abre Plus">
               {TABS.map((tab) => [tab, BUILT.filter((m) => m.tab === tab && !FREE.has(m.id))] as const).filter(([, l]) => l.length > 0).map(([tab, lista]) => (
                 <section key={tab}>
                   <h3>{GRUPOS[tab]}</h3>
@@ -169,6 +159,22 @@ export function Venta() {
                   </ul>
                 </section>
               ))}
+            </Desplegable>
+          </div>
+          <div className="gratis" data-entra>
+            <h3>Gratis</h3>
+            <p>Para empezar hoy, sin límite de tiempo:</p>
+            <ul className="tiene">{PARA_EMPEZAR.map((t) => <li key={t}><CheckIcon />{t}</li>)}</ul>
+            <Desplegable titulo="Ver todo lo gratis">
+              <ul>
+                <li><strong>Hábitos y tareas</strong> Todos los que quieras, cada uno con su versión de dos minutos</li>
+                {BUILT.filter((m) => FREE.has(m.id)).map((m) => <Modulo key={m.id} id={m.id} />)}
+                <li><strong>Unirte a un enfoque en grupo</strong> Con el código que te pasen y un nombre de planta</li>
+                <li><strong>Tu jardín</strong> Una flor por cada meta cumplida, con tu foto, la fecha y una nota</li>
+                <li><strong>Brote</strong> Con tu nombre, color y accesorios, y una frase para cada momento del día. Si prefieres solo texto, se apaga</li>
+                <li><strong>Tu ambiente</strong> La luz cambia con la hora, o eliges entre cinco ambientes y cuatro paisajes</li>
+                <li><strong>Cuenta y copia</strong> Lo mismo en tu teléfono y tu tablet, o en un archivo tuyo</li>
+              </ul>
             </Desplegable>
           </div>
         </div>
@@ -201,27 +207,17 @@ export function Venta() {
           </div>
           <div className="letra">
             <p className="menor">Los planes abren lo mismo. Pagas en Hotmart y en tu moneda, con los impuestos de tu país si aplican: en Colombia, unos $25.000 al mes o $140.000 al año. La suscripción se renueva sola hasta que la canceles. Lee los <a href="terminos.html">términos</a>.</p>
-            <p className="regalo"><strong>¿Prefieres probar antes?</strong> Empieza gratis: al tercer día con algo hecho abres una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas y los conectores llegan al comprar.</p>
+            <p className="regalo"><strong>¿Prefieres probar antes?</strong> Al tercer día con algo hecho abres una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas y los conectores llegan al comprar.</p>
           </div>
         </div>
       </section>
+
+      <Jardin />
 
       <section className="ancho seccion preguntas" id="preguntas" aria-labelledby="dudas">
         <h2 id="dudas">Por si te queda alguna duda</h2>
         <div>{PREGUNTAS.map(([p, r]) => <details key={p}><summary>{p}</summary><p>{r}</p></details>)}</div>
       </section>
-
-      <section className="ancho seccion tuyo" aria-labelledby="tuyo">
-        <h2 id="tuyo">Lo que escribes es tuyo</h2>
-        <ul>
-          <li>Sin cuenta, no sale de tu teléfono.</li>
-          <li>Sin anuncios ni rastreadores.</li>
-          <li>Lo borras cuando quieras. <a href="privacidad.html">Ver cómo</a></li>
-        </ul>
-        <p>Un proyecto pequeño, hecho en Colombia.</p>
-      </section>
-
-      <Jardin />
 
       <section className="campo cierre" aria-labelledby="cierre">
         <div className="ancho">
@@ -229,6 +225,7 @@ export function Venta() {
           <div className="acciones">
             <Empezar />
           </div>
+          <p className="menor">Un proyecto pequeño, hecho en Colombia.</p>
           <div className="cierre-brote" aria-hidden="true"><Brote stage={4} mood="happy" bloom size={170} /></div>
         </div>
       </section>
@@ -240,14 +237,9 @@ export function Venta() {
 /** Lo que hace cada pestaña, para agrupar lo de Plus. */
 const GRUPOS = { today: 'Hoy', focus: 'Para concentrarte', grow: 'Para crecer', progress: 'Para entenderte', more: 'Para organizarte' } as const;
 
-function Desplegable({ titulo, nota, cuantas, children }: { titulo: string; nota: string; cuantas: number; children: React.ReactNode }) {
-  return (
-    <details className="caja">
-      <summary><span><b>{titulo}</b><span className="caja-nota">{nota}</span></span><span className="caja-n">{cuantas} funciones</span></summary>
-      <div className="caja-dentro">{children}</div>
-    </details>
-  );
-}
+const Desplegable = ({ titulo, children }: { titulo: string; children: React.ReactNode }) => (
+  <details className="caja"><summary>{titulo}</summary><div className="caja-dentro">{children}</div></details>
+);
 
 /** El invernadero de Hoy, en líneas: se dibuja solo al abrir y el sol sube detrás de Brote. */
 const Invernadero = () => (

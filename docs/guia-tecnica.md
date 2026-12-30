@@ -280,7 +280,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 ## Sitio y textos legales
 - Los datos del negocio van en `config/launch.ts` o en Administración; los precios, en `PRICES` (`config/plans.ts`). Las cuentas del ahorro se calculan, no se escriben.
 - La garantía (`GUARANTEE_DAYS`) y los precios deben coincidir con Hotmart.
-- Sin testimonios, cifras de usuarios ni urgencias que no sean reales. El ahorro se explica una sola vez, en la tarjeta del plan anual, junto a lo que se cobra y cuándo. La garantía se dice una sola vez, bajo los botones de compra y para todos los planes. En el celular, la página cabe en unas siete pantallas: lo que se agregue reemplaza algo.
+- Sin testimonios, cifras de usuarios ni urgencias que no sean reales. El ahorro se explica una sola vez, en la tarjeta del plan anual, junto a lo que se cobra y cuándo. Plus va antes que Gratis, con sus seis funciones más deseables a la vista y sin contar funciones: un «14 y 16» se lee como si Plus sumara dos. La garantía se dice una sola vez, bajo los botones de compra y para todos los planes. En el celular, la página cabe en unas siete pantallas: lo que se agregue reemplaza algo.
 - Si la app empieza a guardar un dato nuevo, a usar otro proveedor o a cambiar un plazo, se actualiza `src/legal/documents.tsx` en el mismo cambio.
 - Lo que promete la política tiene que existir en la app. Las páginas `privacidad.html` y `terminos.html` van dentro del paquete de la app; `legal/fill.js` les pone los datos de Administración al abrirse.
 - `web/img/compartir.jpg` (1200 × 630) es lo que se ve al compartir el enlace. Si cambia la portada, se vuelve a hacer.

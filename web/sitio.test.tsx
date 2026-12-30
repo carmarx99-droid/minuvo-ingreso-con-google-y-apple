@@ -16,12 +16,14 @@ it('las cuentas del precio salen de los dos precios y no exageran', () => {
   expect(cuentas({ month: 5, year: 40 })).toEqual({ mes: 'US$5', anio: 'US$40', doceMeses: 'US$60', porcentaje: 33 });
   expect(usd(40.5)).toBe('US$40.50');
 });
-it('cada módulo aparece una vez, del lado que le toca', () => {
-  const [gratis, plus] = html['index.html']!.split('<div class="plus"') as [string, string];
+it('cada módulo aparece una vez, del lado que le toca, y sin contadores que comparen', () => {
+  const [plus, gratis] = html['index.html']!.split('<div class="gratis"') as [string, string];
   for (const m of BUILT) {
     const fila = `<strong>${es.modules[m.id][0]}</strong>`;
     expect([gratis.split(fila).length - 1, plus.split(fila).length - 1], m.id).toEqual(FREE.has(m.id) ? [1, 0] : [0, 1]);
   }
+  // «14 y 16 funciones» se leía como si Plus sumara dos.
+  expect(texto(html['index.html']!)).not.toMatch(/\d+ funciones/);
 });
 it('el precio lleva al lado cómo se cobra, que se renueva y la garantía', () => {
   const venta = texto(html['index.html']!);

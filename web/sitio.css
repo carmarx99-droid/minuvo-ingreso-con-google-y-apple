@@ -122,35 +122,48 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .sello[data-plan='Plus'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 @media (min-width: 900px) { .momentos { justify-content: center; gap: 56px; } .momentos li { flex: 0 1 290px; } }
 
-.mejor { display: grid; gap: 10px; margin-bottom: 10px; }
-.mejor li { display: grid; grid-template-columns: 96px 1fr; align-content: center; gap: 2px 14px; padding: 14px 16px; border-radius: 26px; background: var(--banda); }
-.mejor div { display: flex; grid-row: 1 / 3; align-items: flex-end; align-self: center; justify-content: center; gap: 3px; }
-.mejor .plant { width: 30px; height: auto; }
-.mejor i { flex: 1; height: 34px; border-radius: 5px; }
-.mejor h3 { align-self: end; }
-.mejor p { color: var(--ink-2); }
-@media (min-width: 860px) {
-  .mejor { grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
-  .mejor li { grid-template-columns: 1fr; padding: 28px; }
-  .mejor div { grid-row: auto; justify-content: flex-start; height: 84px; margin-bottom: 10px; }
-  .mejor i { flex: 0 0 26px; }
-  .mejor .plant { width: 36px; }
-}
-.trae { display: grid; gap: 10px; align-items: start; }
-.caja { border: 0; border-radius: 26px; background: var(--banda); }
-.caja:last-child { border: 0; }
-.plus .caja { background: var(--campo); color: var(--campo-tinta); --ink: var(--campo-tinta); --ink-2: var(--campo-suave); --line: rgb(205 230 212 / .25); --accent: var(--flor); }
-.caja > summary { flex-wrap: wrap; min-height: 72px; padding: 11px clamp(20px, 3vw, 32px); border-radius: 26px; font-weight: 400; }
-.caja > summary > span:first-child { flex: 1 1 9rem; }
-.caja > summary b { display: block; font: 650 1.5rem/1.1 'Gabarito', system-ui, sans-serif; }
-.caja-nota { display: block; margin-top: 4px; color: var(--ink-2); font-size: 1.0625rem; }
-.caja-n { color: var(--ink-2); font-size: 1rem; }
-.caja-dentro { padding: 0 clamp(20px, 3vw, 32px) 22px; }
+.trae { display: grid; gap: 12px; align-items: start; }
+.trae > div { padding: 18px 16px 6px; border-radius: 26px; background: var(--banda); }
+.trae > div > h3 { font-size: 1.7rem; }
+.trae > div > p { margin: 2px 0 12px; }
+.trae > .plus { background: var(--campo); color: var(--campo-tinta); }
+.plus > p { color: var(--campo-suave); }
+.gratis > p { color: var(--ink-2); }
+.deseo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr)); gap: 8px; }
+.deseo li { padding: 12px 12px 13px; border-radius: 18px; background: var(--hoja); color: var(--ink); font: 600 1.06rem/1.2 'Gabarito', system-ui, sans-serif; }
+.deseo div { display: flex; align-items: flex-end; gap: 3px; height: 40px; margin-bottom: 9px; color: var(--accent); }
+.deseo .brote { width: 33px; height: auto; }
+.deseo .plant { width: 23px; height: auto; }
+.deseo svg:not(.brote, .plant) { width: 26px; height: 26px; margin-right: 4px; }
+.deseo .dia { flex: 0 1 13px; height: 30px; border-radius: 4px; }
+.anio { display: grid; grid-template: repeat(3, 10px) / repeat(12, minmax(0, 10px)); gap: 2px; }
+.anio i { border-radius: 3px; }
+.rutina { display: grid; gap: 5px; width: 84px; }
+.rutina i { height: 8px; border-radius: 4px; }
+.rutina i:nth-child(2) { width: 76%; }
+.rutina i:nth-child(3) { width: 52%; }
+.tiene { display: grid; gap: 7px; }
+.tiene li { display: flex; gap: 10px; }
+.tiene svg { flex: none; width: 1.3rem; height: 1.3rem; margin-top: .12em; color: var(--accent); }
+.caja, .caja:last-child { border: 0; }
+.caja > summary { justify-content: flex-start; gap: 12px; font-size: 1.0625rem; }
+.plus .caja { --ink: var(--campo-tinta); --ink-2: var(--campo-suave); --line: rgb(205 230 212 / .25); --accent: var(--flor); }
+.caja-dentro { padding-bottom: 16px; }
 .caja section + section { margin-top: 26px; }
 .caja h3 { margin-bottom: 8px; color: var(--accent); }
 .caja li { padding-block: 11px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 1rem; }
 .caja strong { display: block; color: var(--ink); font-size: 1.0625rem; font-weight: 600; }
-@media (min-width: 860px) { .trae { grid-template-columns: 1fr 1fr; gap: 24px; } }
+@media (min-width: 860px) {
+  .trae { grid-template-columns: 1.5fr 1fr; align-items: stretch; gap: 24px; }
+  .trae > div { padding: 30px 28px 12px; }
+  .trae > div > p { margin-bottom: 20px; }
+  .deseo { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .deseo li { padding: 18px 16px; }
+  .deseo div { height: 52px; margin-bottom: 14px; }
+  .deseo .brote { width: 42px; }
+  .deseo .plant { width: 30px; }
+  .tiene { gap: 14px; }
+}
 
 /* ---------- En grupo ---------- */
 .grupo { display: grid; gap: 20px 64px; align-items: center; --line: rgb(205 230 212 / .35); --ink-2: var(--campo-suave); }
@@ -208,13 +221,7 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .regalo { padding: 16px 18px; border-radius: 22px; background: var(--campo-hondo); }
 @media (min-width: 900px) { .precios { grid-template: auto 1fr / 1fr 1fr; } .planes { grid-area: 1 / 2 / 3; } .letra { gap: 24px; } }
 
-/* ---------- Tuyo, preguntas, cierre ---------- */
-.tuyo h2 { margin-bottom: 14px; }
-.tuyo ul { display: grid; gap: 8px 44px; margin-bottom: 14px; font-size: 1.12rem; }
-.tuyo li { padding-left: 22px; background: radial-gradient(circle at 5px .8em, var(--accent) 4px, transparent 4.5px); }
-.tuyo > p { color: var(--ink-2); }
-@media (min-width: 860px) { .tuyo ul { grid-template-columns: repeat(3, 1fr); } }
-.tuyo { padding-top: 0; }
+/* ---------- Preguntas, cierre ---------- */
 .preguntas > div { max-width: 780px; }
 details { border-top: 1px solid var(--line); }
 details:last-child { border-bottom: 1px solid var(--line); }
@@ -280,7 +287,7 @@ th { border-top: 0; color: var(--ink-2); font-weight: 600; }
 }
 @media (hover: hover) {
   .ir:not([aria-disabled]):hover { transform: translateY(-2px); }
-  .caja > summary:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+  .caja > summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
 }
 @keyframes sube { from { opacity: 0; transform: translateY(22px); } }
 @keyframes dibuja { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
