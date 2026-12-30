@@ -754,6 +754,10 @@ input[type='range']:focus-visible::-moz-range-thumb {
   flex: none;
   overflow: visible;
 }
+/* En su propia capa: al respirar, WebKit repintaba el fondo de atrás y a veces lo dejaba en negro. */
+.brote:not([data-still]) {
+  will-change: transform;
+}
 .brote-hop,
 .brote-body,
 .brote-plant {
