@@ -297,7 +297,7 @@ Subieron la versión para tiendas, la página de ventas y los cambios del servid
 ## Mudanza de Netlify a Cloudflare Pages
 Preparada en la rama `claude/cloudflare`. El día de la mudanza, con un sí, en este orden. Netlify no se toca y queda de respaldo.
 1. Cuenta gratis de Cloudflare. En GitHub → Settings → Secrets → Actions, los dos secretos de abajo. Nunca por chat.
-2. Texto legal: en `src/legal/documents.tsx`, quien aloja pasa de Netlify a Cloudflare. Con un sí.
+2. Texto legal: en la rama ya dice que quien aloja es Cloudflare (aprobado el 30 de diciembre de 2026). Sale con la mudanza.
 3. Rama a `main` y Publicador encendido una vez. Crea los dos proyectos y publica en `*.pages.dev`; el dominio sigue en Netlify.
 4. Ensayo en `*.pages.dev`: abre sin internet, `/no-existe` responde 404, no viene `Access-Control-Allow-Origin` y `soporte.html` abre.
 5. Dominio: ya está registrado y administrado en Cloudflare (consultado el 30 de diciembre de 2026), así que no se cambian nameservers y el correo no se toca. Antes de seguir, anotar los dos registros que hoy apuntan a Netlify (el del dominio y el de `app`): son la vuelta atrás.

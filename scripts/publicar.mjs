@@ -68,7 +68,7 @@ const run = async () => {
   const [command = '', ...first] = (process.env['WRANGLER'] ?? WRANGLER).split(' ');
   execFileSync(command, [...first, 'pages', 'deploy', resolve(folder), `--project-name=${site.project}`, '--branch=main', `--commit-hash=${commit}`, '--commit-dirty=true'], { stdio: 'inherit' });
 
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 60; i++) { // la primera vez, la dirección nueva tarda unos minutos en responder
     const page = await fetch(`${live}/?t=${Date.now()}`).then((r) => (r.ok ? r.text() : ''), () => '');
     if (page.includes('Minuvo') && (await current()) === commit) return say(`${name}: publicada y comprobada, ${commit.slice(0, 7)}`);
     await wait();
