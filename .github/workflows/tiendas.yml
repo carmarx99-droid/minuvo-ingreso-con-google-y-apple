@@ -15,6 +15,10 @@ jobs:
     name: iPhone
     runs-on: macos-26-intel # los otros Mac gratis de GitHub pasan horas ocupados; las herramientas son las mismas
     timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        copia: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,12 +62,15 @@ jobs:
           foto entrada || { registro; exit 1; }
           registro
           xcrun simctl spawn "$id" launchctl list | grep app.minuvo
-          serie() { for n in 1 2 3 4 5 6 7 8; do sleep 3; xcrun simctl io "$id" screenshot "fotos/$1$n.png" 2>/dev/null; done; }
+          serie() { for n in $(seq 10 39); do sleep 2; xcrun simctl io "$id" screenshot "fotos/$1$n.png" 2>/dev/null || true; done; }
           serie app
-          xcrun simctl terminate "$id" app.minuvo
+          xcrun simctl terminate "$id" app.minuvo || true
           python3 -m http.server 8099 --directory dist > /dev/null 2>&1 &
           sleep 2; curl -sf -o /dev/null http://localhost:8099/ && echo servida
-          xcrun simctl openurl "$id" http://localhost:8099/; sleep 60
+          xcrun simctl launch "$id" com.apple.mobilesafari || true
+          sleep 45
+          for i in 1 2 3 4; do xcrun simctl openurl "$id" http://localhost:8099/ && echo "abierta $i" && break; sleep 20; done
+          sleep 60
           serie safari
       - name: Dejar las fotos en el registro
         if: always()
@@ -71,12 +78,12 @@ jobs:
           cat fotos/registro.txt || true
           # Más chicas: con muchas líneas, el registro llega cortado.
           for f in fotos/*.png; do
-            sips -Z 700 -s format jpeg -s formatOptions 70 "$f" --out "${f%.png}.jpg" > /dev/null
+            sips -Z 420 -s format jpeg -s formatOptions 70 "$f" --out "${f%.png}.jpg" > /dev/null
             echo "FOTO ${f%.png}.jpg"; openssl base64 -A -in "${f%.png}.jpg" | fold -w 4000; echo; echo FIN
           done
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: fotos-iphone
+          name: fotos-iphone-${{ matrix.copia }}
           path: fotos
           retention-days: 7
