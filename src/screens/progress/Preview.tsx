@@ -15,7 +15,7 @@ export function Preview({ today, data, onPlus }: { today: LocalDate; data: AppDa
   const { gift } = seen.use();
   useEffect(() => { count('saw_plus'); }, []);
   const dates = activeDates(data.logs);
-  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const week = lastDays(today);
   const done = week.filter((day) => dates.has(day)).length;
   const ready = gift === null && dates.size >= GIFT_AFTER;
   return (
@@ -28,15 +28,7 @@ export function Preview({ today, data, onPlus }: { today: LocalDate; data: AppDa
             {data.style === 'companion' && <Pet {...companion({ activeDays: dates.size, doneToday: dates.has(today) ? 1 : 0, rested: false })} size={96} />}
           </div>
         )}
-        <ul className="preview-week">
-          {week.map((day) => (
-            <li key={day} data-on={dates.has(day) || undefined}>
-              <i aria-hidden="true" />
-              <span aria-hidden="true">{longDate(day).slice(0, 2)}</span>
-              <span className="sr-only">{t.day(longDate(day), dates.has(day))}</span>
-            </li>
-          ))}
-        </ul>
+        <LastDays week={week} dates={dates} />
         <p className="note">{t.daysNote(done)}</p>
       </section>
       <section>
@@ -57,3 +49,17 @@ export function Preview({ today, data, onPlus }: { today: LocalDate; data: AppDa
     </main>
   );
 }
+
+/** Los siete días que terminan hoy. */
+export const lastDays = (today: LocalDate): LocalDate[] => Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+export const LastDays = ({ week, dates }: { week: LocalDate[]; dates: ReadonlySet<LocalDate> }) => (
+  <ul className="preview-week">
+    {week.map((day) => (
+      <li key={day} data-on={dates.has(day) || undefined}>
+        <i aria-hidden="true" />
+        <span aria-hidden="true">{longDate(day).slice(0, 2)}</span>
+        <span className="sr-only">{t.day(longDate(day), dates.has(day))}</span>
+      </li>
+    ))}
+  </ul>
+);

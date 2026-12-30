@@ -36,6 +36,11 @@ export async function pasaA(page: Page, hora: string) {
   await expect(page.getByRole('main')).toBeVisible();
 }
 
+/** De noche el cierre espera debajo de la acción. */
+export const abreCierre = async (page: Page) => {
+  await boton(page, /^Cierre del día/).tap();
+  await expect(page.locator('.focus[data-phase=form]')).toBeVisible();
+};
 export async function primeraAccion(page: Page) {
   await page.goto('./');
   await boton(page, 'Bajar el ruido').tap();

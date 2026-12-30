@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { ambiente, animo, agregar, boton, energia, brote, escribeLaMia, irA, irAHoy, irAProgreso, pasaA, primeraAccion, reloj, sinRed, letraGrande, sinCortes, sinFallas } from './ayuda.ts';
+import { abreCierre, ambiente, animo, agregar, boton, energia, brote, escribeLaMia, irA, irAHoy, irAProgreso, pasaA, primeraAccion, reloj, sinRed, letraGrande, sinCortes, sinFallas } from './ayuda.ts';
 
 test.beforeEach(({ context }) => reloj(context));
 
@@ -97,8 +97,8 @@ test.describe('sin conexión', () => {
 
     const otra = await context.newPage();
     await otra.goto('./');
-    await expect(otra.getByRole('heading', { name: 'Listo por hoy' })).toBeVisible();
-    await boton(otra, 'Seguir un poco').tap();
+    await expect(otra.getByRole('heading', { name: 'Te queda: Llamar a mamá' })).toBeVisible();
+    await boton(otra, 'Hacerlo ahora').tap();
     await expect(otra.getByRole('heading', { name: 'Abre la conversación y escribe el saludo' })).toBeVisible();
   });
 
@@ -250,8 +250,7 @@ test.describe('el día', () => {
     expect(await visibles()).toBe(1);
     await energia(page, 'Media');
     await expect.poll(visibles).toBe(3);
-    await expect(page.getByRole('heading', { name: '¿Cómo andas de energía?' })).toHaveCount(0); // se pliega al responder
-    await boton(page, 'Energía: media').tap();
+    await expect(page.getByRole('heading', { name: '¿Cómo andas de energía?' })).toBeVisible(); // sigue a la vista
     await energia(page, 'Alta');
     await expect.poll(visibles).toBe(5);
     await expect(boton(page, 'Ver 1 pendiente más')).toBeVisible();
@@ -260,7 +259,7 @@ test.describe('el día', () => {
   test('marcar y deshacer', async ({ page }) => {
     await primeraAccion(page);
     await agregar(page, 'Leer un cuento');
-    await boton(page, 'Seguir un poco').tap();
+    await boton(page, 'Hacerlo ahora').tap();
     await boton(page, 'Hecho').tap();
     await expect(page.getByRole('checkbox', { name: 'Leer un cuento' })).toBeChecked();
     await boton(page, 'Deshacer').tap();
@@ -280,8 +279,7 @@ test.describe('el día', () => {
     await page.clock.setSystemTime(new Date('2026-12-25T23:58:00-05:00'));
     await primeraAccion(page);
     await page.clock.runFor(4 * 60_000); // cruza la medianoche con la app abierta
-    await expect(page.getByText('Para el viernes, 25 de diciembre.')).toBeVisible(); // primero ofrece cerrar ese día
-    await boton(page, 'Ahora no').tap();
+    await expect(page.getByText('Para el viernes, 25 de diciembre.')).toBeVisible(); // ofrece cerrar ese día, sin tapar la acción
     await expect(page.getByRole('heading', { name: 'Cierra los ojos y respira lento diez veces' })).toBeVisible();
     await pasaA(page, '2027-01-02T09:00:00-05:00');
     await expect(page.getByText(/^Qué bueno verte\./)).toBeVisible();
@@ -321,7 +319,7 @@ test.describe('accesibilidad', () => {
     await revisa('guardarropa');
     await boton(page, 'Cerrar').tap();
     for (const x of ['Leer un cuento largo antes de dormir', 'Tres', 'Cuatro', 'Cinco', 'Seis']) await agregar(page, x);
-    await boton(page, 'Seguir un poco').tap();
+    await boton(page, 'Hacerlo ahora').tap();
     await energia(page, 'Media');
     await expect(page.getByRole('heading', { name: 'También puedes' })).toBeVisible();
     await revisa('hoy');
@@ -353,7 +351,8 @@ test.describe('accesibilidad', () => {
     await revisa('sistema');
     await boton(page, 'Cerrar').tap();
     await pasaA(page, '2026-12-26T20:00:00-05:00');
-    await expect(page.getByRole('heading', { name: 'Cierre del día' })).toBeVisible();
+    await revisa('noche');
+    await abreCierre(page);
     await animo(page, 4);
     await revisa('cierre');
     await boton(page, 'Cerrar el día').tap();

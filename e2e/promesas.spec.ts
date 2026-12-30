@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { BUILT, FREE, type BuiltId } from '../src/domain/index.ts';
 import { es } from '../src/i18n/es.ts';
-import { agregar, animo, boton, irA, irAEnfoque, irAHoy, pasaA, primeraAccion, quieta, reloj, sinCortes, sinFallas } from './ayuda.ts';
+import { abreCierre, agregar, animo, boton, irA, irAEnfoque, irAHoy, pasaA, primeraAccion, quieta, reloj, sinCortes, sinFallas } from './ayuda.ts';
 
 /** Lo que dicen el paywall, Más > Plus y la página de venta, contra lo que se puede usar. */
 const DE_PLUS = BUILT.filter((m) => !FREE.has(m.id)).map((m) => m.id);
@@ -65,6 +65,7 @@ test.describe('en la versión gratis', () => {
     await expect(titulo(page)).toHaveText('Copia de seguridad');
     // De noche, el cierre.
     await pasaA(page, '2026-12-26T20:30:00-05:00');
+    await abreCierre(page);
     await animo(page, 4);
     await boton(page, 'Cerrar el día').tap();
     await expect(page.getByRole('heading', { name: 'Día cerrado' })).toBeVisible();

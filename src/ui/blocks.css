@@ -88,7 +88,8 @@
 .focus[data-block] .actions > .btn[data-kind='text']:first-child {
   margin-left: -12px;
 }
-.focus[data-block]:not(:has(> .btn)) {
+.focus[data-block]:not(:has(> .btn)),
+.focus[data-block]:has(> .btn:last-child) {
   padding-bottom: 20px;
 }
 [data-block='honey'] > h2 {
@@ -165,7 +166,7 @@
     transform: scale(.7, .4);
   }
 }
-/* Con las barras de Safari puestas queda poco alto: los bloques se aprietan para que la misión y el botón de comprar entren. */
+/* Con las barras de Safari puestas queda poco alto: los bloques se aprietan para que la batería y el botón de comprar entren. */
 @media (max-height: 700px) {
   .tabs {
     padding-top: 6px;
@@ -180,5 +181,11 @@
   .focus[data-block] > .btn[data-wide] + .btn[data-wide] {
     min-height: 48px;
     margin-top: 2px;
+  }
+  [data-block='honey'] {
+    padding: 12px 18px;
+  }
+  [data-block].my-week {
+    padding: 10px 18px;
   }
 }

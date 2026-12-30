@@ -121,6 +121,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   const [panel, showPanel] = useState<Panel | null>(null);
   const setPanel = useCallback((next: Panel | null) => morph('sheet', () => showPanel(next)), []);
   const [evening, setEvening] = useState<Evening | null>(null);
+  const [enough, setEnough] = useState<LocalDate | null>(null);
   const [link, setLink] = useState(opened);
   /** Un enlace pidió la versión corta. Vale hasta salir de Hoy. */
   const [quick, setQuick] = useState(false);
@@ -141,7 +142,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   const shell = useMemo<Shell>(() => {
     const notify: Shell['notify'] = (text, undo, label) => setNotice((old) => ({ id: (old?.id ?? 0) + 1, text, ...(undo ? { undo } : {}), ...(label ? { label } : {}) }));
-    return { notify, run: (work) => { work().catch(() => notify(es.error.write)); } };
+    return { notify, hush: () => setNotice(null), run: (work) => { work().catch(() => notify(es.error.write)); } };
   }, []);
   const clearNotice = useCallback(() => setNotice(null), []);
   /** Al abrir Plus se quita el aviso que haya: quedaría justo encima del botón de pagar. */
@@ -480,7 +481,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
                   onHabit={(name, minutes) => setPanel({ kind: 'item', item: null, start: { kind: 'habit', title: name, full: `${name} ${minutes} min`, weekdays: [0, 1, 2, 3, 4, 5, 6], minutes } })} />
               : tab === 'more' ? <More today={today} timeZone={clock.timeZone} data={data} look={look} onPage={(p) => (p === 'plan' ? seePlus() : push(p))} onInbox={inbox} onDress={dress} onRate={() => setPanel({ kind: 'rate', stars: null })} />
                 : <Today key={today} today={today} time={time} data={data} style={look.style} wilted={wilted} scene={look.scene} onAdd={add} onDress={dress} onEdit={edit}
-                    onMission={() => setPanel({ kind: 'mission' })} onInbox={inbox} evening={evening} onEvening={setEvening}
+                    onMission={() => setPanel({ kind: 'mission' })} onInbox={inbox} evening={evening} onEvening={setEvening} enough={enough === today} onEnough={(yes) => setEnough(yes ? today : null)}
                     quick={quick} onExport={data.active.has('connectors') ? (day) => setPanel({ kind: 'export', day }) : null}
                     timer={!data.active.has('timer') ? null : isActive(run) ? 'running' : 'ready'}
                     onTimer={twoMinutes} onRate={(stars) => setPanel({ kind: 'rate', stars })}

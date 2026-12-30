@@ -7,13 +7,14 @@ import { count } from '../../data/count.ts';
 import type { AppData } from '../../data/hooks.ts';
 import { launch } from '../../data/launch.ts';
 import { clock, repo } from '../../data/store.ts';
-import { BUILT, FREE, levelOf, localDateOf, TABS, type Plan as PlanData } from '../../domain/index.ts';
+import { activeDates, BUILT, FREE, levelOf, localDateOf, TABS, type LocalDate, type Plan as PlanData } from '../../domain/index.ts';
 import { es, plainDate } from '../../i18n/es.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Field } from '../../ui/Field.tsx';
 import { Row } from '../../ui/Row.tsx';
 import { CalendarIcon, GroupIcon, SproutIcon } from '../../ui/icons.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
+import { LastDays, lastDays } from '../progress/Preview.tsx';
 import { useShell } from '../shared.ts';
 import { Buy, Guarantee, PlanCards, Renewal, useBilling } from './Offers.tsx';
 import { Shop, Subscription } from './Shop.tsx';
@@ -42,17 +43,32 @@ function YearSample() {
   );
 }
 
-/** Los tres beneficios que se leen primero. */
-const BEST = [[t.best.rooms, GroupIcon], [t.best.goals, SproutIcon], [t.best.week, CalendarIcon]] as const;
+/** Los beneficios que se leen primero. El de la semana sobra cuando ya se ve la propia. */
+const BEST = [[t.best.week, CalendarIcon], [t.best.goals, SproutIcon], [t.best.rooms, GroupIcon]] as const;
+
+/** Lo primero: su propia semana, con lo que de verdad hizo. */
+function MyWeek({ dates }: { dates: ReadonlySet<LocalDate> }) {
+  const week = lastDays(clock.today());
+  const done = week.filter((d) => dates.has(d)).length;
+  return (
+    <section data-block="deep" className="my-week">
+      <h2>{t.week}</h2>
+      <LastDays week={week} dates={dates} />
+      <p className="note">{t.weekNote(done)}</p>
+    </section>
+  );
+}
 
 /** Por qué se abrió: cambia solo el encabezado. */
 export type Why = keyof typeof t.why;
 
-export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount }: { data: AppData; why?: Why | null; onAccount: () => void }) {
+export function Plan({ data: { plan, plus, giftUntil, modules, logs }, why, onAccount }: { data: AppData; why?: Why | null; onAccount: () => void }) {
   const { notify, run } = useShell();
   const { user, busy } = useAccount();
   const [other, setOther] = useState(false);
   const [all, setAll] = useState(false);
+  /** Quien tocó un camino o una sala lee primero sobre eso; los demás, sobre su semana. */
+  const mine = why !== 'path' && why !== 'room';
   /** Ya salió a pagar: lo que sigue queda a la vista, sin buscarlo al final. */
   const [went, setWent] = useState(false);
   const [billing, setBilling] = useBilling();
@@ -83,12 +99,13 @@ export function Plan({ data: { plan, plus, giftUntil, modules }, why, onAccount 
       )}
       {!plus && (
         <>
-          {/* Primero tres beneficios, el precio y el botón; la lista completa, a un toque. */}
+          {mine && <MyWeek dates={activeDates(logs)} />}
+          {/* Después los beneficios, el precio y el botón; la lista completa, a un toque. */}
           <section aria-label={t.opens}>
             {giftUntil && <p className="note">{giftUntil === clock.today() ? t.giftLast : t.giftUntil(plainDate(giftUntil, clock.today()))}</p>}
-            {why ? <><h2>{t.why[why][0]}</h2><p>{t.why[why][1]}</p></> : <h2>{t.intro}</h2>}
-            <ul className="plus-best">
-              {BEST.map(([[title, note], Icon]) => <li key={title}><Icon /><span><strong>{title}</strong><span className="note">{note}</span></span></li>)}
+            {why ? <><h2>{t.why[why][0]}</h2><p>{t.why[why][1]}</p></> : null}
+            <ul className="plus-best" data-short={mine || undefined}>
+              {BEST.slice(mine ? 1 : 0).map(([[title, note], Icon]) => <li key={title}><Icon /><span><strong>{title}</strong>{!mine && <span className="note">{note}</span>}</span></li>)}
             </ul>
           </section>
           {STORE ? <Shop onAccount={onAccount} /> : <section>

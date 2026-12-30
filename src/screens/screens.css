@@ -2530,6 +2530,25 @@ pre.code {
   color: var(--ink-2);
   font-size: var(--text-note);
 }
+/* Junto a la semana propia, los otros dos van en una línea. */
+.plus-best[data-short] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr));
+}
+.plus-best[data-short] li {
+  align-items: center;
+  gap: 8px;
+}
+/* En Plus la semana propia va baja, para que el precio siga a la vista. */
+.my-week {
+  padding: 16px 20px;
+}
+.my-week .preview-week i {
+  width: 1.75rem;
+  margin: 0 auto 2px;
+}
+.my-week > * + * {
+  margin-top: var(--gap-2);
+}
 /* En Plus las tarjetas van apretadas: con las tres, el botón sigue a la vista. */
 .page[data-grid] .plans {
   gap: var(--gap-2);
@@ -2609,7 +2628,7 @@ pre.code {
   transform: scale(.98);
 }
 
-/* En Safari del iPhone queda menos alto: el paisaje y los espacios se aprietan para que la misión y el botón de comprar entren. */
+/* En Safari del iPhone queda menos alto: el paisaje y los espacios se aprietan para que la batería y el botón de comprar entren. */
 @media (max-height: 700px) {
   .scene {
     height: max(132px, 8.2rem);

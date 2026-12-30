@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { boton, guardado, irA, letraGrande, pasaA, primeraAccion, quieta, reloj, sinCortes, sinFallas } from './ayuda.ts';
+import { agregar, boton, guardado, irA, letraGrande, pasaA, primeraAccion, quieta, reloj, sinCortes, sinFallas } from './ayuda.ts';
 
 /** Quien usa lo gratis: la semana de regalo, Progreso sin Plus y el conteo. La app corre sin nube. */
 const NUBE = 'http://localhost:54321/**';
@@ -85,7 +85,7 @@ for (const ancho of [320, 390]) test(`Progreso sin Plus y el regalo no se cortan
   await sinCortes(page, 'Progreso sin Plus');
 });
 
-test('en el Safari de un iPhone, la misión y el botón de comprar se ven sin deslizar', async ({ page }) => {
+test('en el Safari de un iPhone, la pila y el botón de comprar se ven sin deslizar', async ({ page }) => {
   // El ancho de letra cambia dónde queda todo. La de este equipo puede ser mucho más ancha que la de un iPhone; esta es parecida.
   await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.body.style.fontFamily = "'Liberation Sans', Arial, sans-serif"; }));
   await page.setViewportSize({ width: 390, height: 664 });
@@ -94,7 +94,7 @@ test('en el Safari de un iPhone, la misión y el botón de comprar se ven sin de
   const borde = (await page.getByRole('navigation').boundingBox())!.y;
   const abajo = async (que: ReturnType<Page['locator']>) => { const c = (await que.boundingBox())!; return c.y + c.height; };
   expect(await abajo(boton(page, 'Iniciar 2 min'))).toBeLessThanOrEqual(borde);
-  expect(await abajo(boton(page, /^Elegir la misión/))).toBeLessThanOrEqual(borde);
+  expect(await abajo(page.getByRole('slider', { name: '¿Cómo andas de energía?' }))).toBeLessThanOrEqual(borde);
   await irA(page, /^Plus/);
   expect(await abajo(boton(page, 'Continuar con el plan anual'))).toBeLessThanOrEqual(borde);
 });
@@ -149,4 +149,43 @@ test('la primera acción se celebra a la vista: «Llevas 1 de 3 días»', async 
   await expect(page.getByText('Llevas 1 de 3 días para abrir tu semana de Plus')).toBeInViewport({ ratio: 1 });
   await page.getByRole('checkbox', { name: 'Meditar 5 minutos' }).tap(); // al desmarcar, se va
   await expect(page.getByText(/para abrir tu semana de Plus/)).toHaveCount(0);
+});
+
+test('lo recién anotado se ve: «Te queda: Pagar la luz», y «Por hoy basta» no insiste', async ({ page }) => {
+  await primeraAccion(page);
+  await agregar(page, 'Pagar la luz');
+  await expect(page.getByRole('heading', { name: 'Te queda: Pagar la luz' })).toBeVisible();
+  await expect(page.getByText('Llevas 1 de 3 días para abrir tu semana de Plus')).toBeVisible(); // el día ya cuenta
+  await boton(page, 'Por hoy basta').tap();
+  await expect(page.getByRole('heading', { name: 'Listo por hoy' })).toBeFocused();
+  await aProgreso(page);
+  await barra(page).filter({ hasText: 'Hoy' }).tap();
+  await expect(page.getByRole('heading', { name: 'Listo por hoy' })).toBeVisible();
+  await boton(page, 'Seguir un poco').tap();
+  await expect(boton(page, 'Hecho')).toBeVisible();
+});
+
+test('nada tapa «Abrir mi semana» al ganarla, ni con otra tarea pendiente', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 740 });
+  await primeraAccion(page);
+  for (const d of [26, 27]) {
+    await pasaA(page, dia(d));
+    if (d === 27) await agregar(page, 'Pagar la luz');
+    await boton(page, 'Hecho').tap();
+    await expect(page.getByRole('heading', { name: d === 27 ? /^Te queda: / : 'Listo por hoy' })).toBeVisible();
+  }
+  await expect(page.locator('.toast', { hasText: 'Deshacer' })).toHaveCount(0);
+  const abrir = boton(page, 'Abrir mi semana'), caja = (await abrir.boundingBox())!;
+  expect(caja.y + caja.height).toBeLessThanOrEqual((await page.getByRole('navigation').boundingBox())!.y);
+  await abrir.tap();
+  await expect(boton(page, /^Tu semana en un minuto/)).toBeVisible();
+});
+
+test('Plus empieza por la semana propia', async ({ page }) => {
+  await primeraAccion(page);
+  await irA(page, /^Plus/);
+  const primero = page.getByRole('main').getByRole('heading').first();
+  await expect(primero).toHaveText('Así va tu semana');
+  await expect(page.getByText('1 día con algo hecho. Con Plus ves', { exact: false })).toBeVisible();
+  await sinFallas(page, 'Plus');
 });

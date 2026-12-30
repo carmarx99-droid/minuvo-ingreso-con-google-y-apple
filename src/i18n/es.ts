@@ -248,6 +248,11 @@ export const es = {
     clear: 'Listo por hoy',
     clearNote: 'No queda nada pendiente.',
     more: 'Seguir un poco',
+    /** El día ya cuenta y queda algo anotado. */
+    left: (title: string) => `Te queda: ${title}`,
+    leftNote: 'Lo de hoy ya cuenta. Esto, solo si quieres.',
+    leftGo: 'Hacerlo ahora',
+    enough: 'Por hoy basta',
     resting: 'Hoy descansas',
     restingNote: 'Descansar no resta. Mañana seguimos.',
     unrest: 'Volver a mi día',
@@ -256,7 +261,6 @@ export const es = {
     energy: '¿Cómo andas de energía?',
     /** La batería: qué cabe hoy con cada carga. */
     charge: { none: 'Sin elegir', hint: 'Desliza la batería o tócala.', low: 'Una sola cosa, en su versión corta.', medium: 'Hasta 3 cosas a la vista.', high: 'Hasta 5 cosas a la vista.' },
-    energyIs: (level: string) => `Energía: ${level.toLowerCase()}`,
     /** Lo que no cabe con la energía de hoy. */
     moved: {
       title: 'Pasa a otro día',
@@ -285,7 +289,7 @@ export const es = {
     going: ['El día ya cuenta. Lo que sigue es extra', 'Ya empezaste, y eso era lo difícil', 'Vas bien. Sigue solo si tienes ganas'],
     mission: ['Tu misión sigue ahí. ¿La empezamos en pequeño?', 'Un rato para la misión y el día queda hecho', '¿Le das diez minutos a la misión?'],
     afterRest: ['Ayer descansaste. Hoy basta con empezar', 'Después de descansar, empieza por lo fácil', 'Vuelves con aire. Una cosa a la vez'],
-    late: ['Todavía queda día. Con dos minutos alcanza', 'No hace falta hacerlo todo. Haz una', 'Algo pequeño antes de que acabe la tarde'],
+    late: ['Todavía queda día. Con dos minutos alcanza', 'No hace falta hacerlo todo. Haz una', 'Algo pequeño antes de que acabe el día'],
     morning: ['Empieza por aquí. Lo demás puede esperar', 'Una cosa temprano y el día pesa menos', 'Buen día. Empecemos por algo pequeño'],
     start: ['Empieza por aquí', 'Una cosa a la vez. Esta primero', 'No tiene que salir perfecto, solo empezar'],
   } satisfies Record<CoachCue, string[]>,
@@ -1492,7 +1496,8 @@ export const es = {
     see: 'Ver qué abre',
     on: 'Activo',
 
-    intro: 'Lo mejor de Plus',
+    week: 'Así va tu semana',
+    weekNote: (n: number) => `${n === 0 ? 'Cuando marques algo, se pinta aquí.' : `${plural(n, 'día', 'días')} con algo hecho.`} Con Plus ves cada semana armada y tu año en colores.`,
     /** Lo primero que se lee, en la app y en la página de ventas. La lista completa queda a un toque. */
     best: {
       rooms: ['Salas con tus amigos', 'Abre la tuya, hasta para seis. Unirse es gratis.'],

@@ -2,7 +2,7 @@
    Se mueve menos de un minuto y descansa: una pantalla abierta no gasta batería por adorno. */
 .scene {
   position: relative;
-  /* Bajo, para que la acción y la misión se vean sin deslizar en un teléfono con la barra del navegador. */
+  /* Bajo, para que la acción y la batería se vean sin deslizar en un teléfono con la barra del navegador. */
   /* Con letra grande crece, para que el globo no quede encima de Brote. */
   height: max(160px, 9rem);
   background: linear-gradient(var(--sky-top), var(--sky-end) 78%);

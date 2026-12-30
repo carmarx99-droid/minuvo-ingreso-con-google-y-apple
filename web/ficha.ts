@@ -44,7 +44,6 @@ async function fotos(sistema: Sistema, ancho: number, alto: number, escala: numb
   await energia(page, 'Alta');
   await page.waitForTimeout(6000); // el aviso de abajo se va
   await foto('1-hoy');
-  await boton(page, 'Energía: alta').tap();
   await energia(page, 'Baja');
   await page.waitForTimeout(6000);
   await foto('2-energia');

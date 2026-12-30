@@ -27,7 +27,6 @@ for (const tema of ['light', 'dark'] as const) {
   await page.waitForTimeout(6000);
   // La pila, con carga y a la vista.
   await energia(page, 'Alta');
-  await boton(page, 'Energía: alta').tap();
   await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); scrollTo(0, 0); });
   await foto('hoy');
   await irAProgreso(page);

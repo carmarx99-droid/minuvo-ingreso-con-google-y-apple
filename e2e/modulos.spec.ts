@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { animo, agregar, boton, energia, brote, guardado, irA, irAHoy, pasaA, primeraAccion, reloj, sinRed } from './ayuda.ts';
+import { abreCierre, animo, agregar, boton, energia, brote, guardado, irA, irAHoy, pasaA, primeraAccion, reloj, sinRed } from './ayuda.ts';
 
 test.beforeEach(({ context }) => reloj(context));
 
@@ -104,13 +104,13 @@ test.describe('niveles', () => {
 });
 
 test.describe('Hoy limpia', () => {
-  test('con todo encendido, la acción y «Solo 2 min» se ven sin deslizar y hay un solo botón principal', async ({ page }) => {
+  test('con todo encendido, la acción, «Solo 2 min» y la batería se ven sin deslizar y hay un solo botón principal', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await diaCompleto(page);
     await irA(page, 'Completa');
     await irAHoy(page);
     const barra = (await page.getByRole('navigation').boundingBox())!.y;
-    for (const x of [page.locator('.focus h2'), boton(page, 'Hecho'), boton(page, 'Solo 2 min'), page.getByRole('checkbox', { name: 'Terminar el borrador' })]) {
+    for (const x of [page.locator('.focus h2'), boton(page, 'Hecho'), boton(page, 'Solo 2 min'), page.getByRole('slider', { name: '¿Cómo andas de energía?' })]) {
       const caja = (await x.boundingBox())!;
       expect(caja.y + caja.height).toBeLessThan(barra);
     }
@@ -215,12 +215,13 @@ test.describe('pendientes e ideas', () => {
 });
 
 test.describe('cierre del día', () => {
-  test('aparece de noche en lugar de la acción, pide solo el ánimo y no se pierde a la mitad', async ({ page }) => {
+  test('aparece de noche debajo de la acción, pide solo el ánimo y no se pierde a la mitad', async ({ page }) => {
     await diaCompleto(page);
     await expect(page.getByText('Cierre del día')).toHaveCount(0);
     await page.clock.setSystemTime(new Date('2026-12-26T18:59:50-05:00'));
     await page.clock.runFor(30_000); // llega la hora con la app abierta
-    await expect(page.getByRole('heading', { name: 'Cierre del día' })).toBeVisible();
+    await expect(boton(page, 'Hecho')).toBeVisible(); // primero el hábito
+    await abreCierre(page);
     await expect(boton(page, 'Hecho')).toHaveCount(0);
     await boton(page, 'Cerrar el día').tap();
     await expect(page.getByRole('alert')).toHaveText('Desliza para decir cómo estuvo tu ánimo.');
@@ -230,6 +231,7 @@ test.describe('cierre del día', () => {
     await page.getByLabel('Cosa buena 1').fill('Salió el sol');
     await expect.poll(async () => (await dia(page, '2026-12-26'))?.good_things).toEqual(['Salió el sol']);
     await page.reload();
+    await abreCierre(page);
     await expect(page.getByLabel('Tu ánimo hoy')).toHaveValue('4');
     await expect(page.getByLabel('Tu ánimo hoy')).toHaveAttribute('aria-valuetext', 'Bien');
     await expect(page.getByLabel('Cosa buena 1')).toHaveValue('Salió el sol');
@@ -248,6 +250,7 @@ test.describe('cierre del día', () => {
   test('«Ahora no» devuelve el día y no insiste al cambiar de pestaña', async ({ page }) => {
     await diaCompleto(page);
     await pasaA(page, '2026-12-26T20:00:00-05:00');
+    await abreCierre(page);
     await boton(page, 'Ahora no').tap();
     await expect(boton(page, 'Hecho')).toBeVisible();
     await boton(page, 'Más').tap();
@@ -263,6 +266,7 @@ test.describe('cierre del día', () => {
     await expect(boton(page, /^Cierre del día/)).toBeVisible(); // solo una fila
     await pasaA(page, '2026-12-26T00:40:00-05:00');
     await expect(page.getByText('Para el viernes, 25 de diciembre.')).toBeVisible();
+    await abreCierre(page);
     await animo(page, 3);
     await boton(page, 'Cerrar el día').tap();
     await expect(page.getByRole('heading', { name: 'Día cerrado' })).toBeVisible();
@@ -279,8 +283,9 @@ test.describe('cierre del día', () => {
     await irAHoy(page);
     await pasaA(page, '2026-12-26T20:30:00-05:00');
     await expect(boton(page, 'Hecho')).toBeVisible();
+    await expect(boton(page, /^Cierre del día/)).toHaveCount(0);
     await pasaA(page, '2026-12-26T21:00:00-05:00');
-    await expect(page.getByRole('heading', { name: 'Cierre del día' })).toBeVisible();
+    await expect(boton(page, /^Cierre del día/)).toBeVisible();
   });
 });
 

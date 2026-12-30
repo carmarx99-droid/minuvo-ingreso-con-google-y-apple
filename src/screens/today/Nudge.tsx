@@ -41,8 +41,8 @@ export function NudgeCard({ kind, today, dates, state, onGift, onPlus }: NudgePr
       <section className="card nudge" data-block="sky" aria-label={t.gift}>
         <h2>{t.gift}</h2>
         <p>{t.giftNote(dates.size)}</p>
-        <p className="note">{t.giftLimit}</p>
         <Button kind="primary" wide onPress={() => { seen.set({ gift: today }); onGift(); }}>{t.giftGo}</Button>
+        <p className="note">{t.giftLimit}</p>
         <Button kind="text" onPress={later}>{t.no}</Button>
       </section>
     );

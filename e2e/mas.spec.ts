@@ -188,7 +188,7 @@ test.describe('calendario', () => {
     await boton(page, 'Guardar').tap();
     await expect(casilla(page, /^miércoles 30$/)).toBeVisible();
     await irAHoy(page);
-    await boton(page, 'Seguir un poco').tap();
+    await boton(page, 'Hacerlo ahora').tap();
     await expect(main(page).getByText(/Enviar la carta/).first()).toBeVisible();
   });
   test('un día pasado se puede completar, y cuenta en Progreso', async ({ page }) => {

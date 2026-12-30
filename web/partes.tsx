@@ -39,12 +39,11 @@ export const Pie = () => (
         <a href="https://www.sic.gov.co">Superintendencia de Industria y Comercio</a>
       </nav>
       <address>
-        <p>{APP_NAME} es de <Dato de="name" />.</p>
-        <p>NIT o cédula: <Dato de="nit" />.</p>
-        <p>Dirección: <Dato de="address" />.</p>
-        <p><Dato de="city" />, Colombia.</p>
+        {/* Aquí, solo la marca. Los datos de quien vende van completos en Términos, donde la ley pide que estén a mano. */}
+        <p>{APP_NAME}, hecho en Colombia.</p>
         <p>Escríbenos a <Correo />.</p>
         <p>Teléfono: <Dato de="phone" />.</p>
+        <p><a href="terminos.html#quien">Datos legales del vendedor</a></p>
       </address>
     </div>
   </footer>

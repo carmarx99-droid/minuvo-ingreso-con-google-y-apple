@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { APP_NAME } from '../src/config/brand.ts';
-import { animo, boton, guardado, irA, letraGrande, pasaA, primeraAccion, sinCortes, sinFallas } from './ayuda.ts';
+import { abreCierre, animo, boton, guardado, irA, letraGrande, pasaA, primeraAccion, sinCortes, sinFallas } from './ayuda.ts';
 import { alDia, autoriza, CLAVE, conCorreo, correoGratis, correoNuevo, entra, NUBE, pideCodigo } from './nube.ts';
 
 const hoja = (page: Page) => page.getByRole('dialog');
@@ -95,6 +95,9 @@ test.describe('lo sensible', () => {
     await entra(page, correoGratis());
     await alDia(page);
     await pasaA(page, '2026-12-26T21:00:00-05:00');
+    await expect(boton(page, 'Hecho')).toBeVisible(); // primero el hábito; el permiso sale al abrir el cierre
+    await expect(page.getByRole('heading', { name: 'Esto es solo tuyo' })).toHaveCount(0);
+    await abreCierre(page);
     await expect(page.getByRole('heading', { name: 'Esto es solo tuyo' })).toBeVisible();
     await expect(page.getByLabel(/^Autorizo guardarlos en mi cuenta/)).not.toBeChecked();
     await sinFallas(page, 'permiso del cierre');

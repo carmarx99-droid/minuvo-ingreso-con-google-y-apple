@@ -85,22 +85,24 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - El guardarropa (`domain/wardrobe.ts`) se gana con lo acumulado. Nada se compra, se sortea ni se pierde, y ninguna meta pide días seguidos.
 - Un accesorio nuevo lleva regla, dibujo en `ui/accessories.tsx` y nombre en `es.ts`; su `id` no se renombra. Las animaciones van en CSS y respetan `prefers-reduced-motion`.
 - Una acción visible primero; lo demás, plegado.
-- La energía de Hoy es una batería (`ui/Battery.tsx`), gratis: guarda baja, media o alta como siempre. Al arrastrar, Brote y la lista de abajo ya muestran lo que cabe; se guarda al soltar. Con teclado o lector de pantalla guarda en cada paso y Enter la pliega. En las pruebas, `energia(page, 'Media')`.
+- Con energía baja y el día ya contado, si queda algo anotado Hoy dice «Te queda: …», nunca «Listo por hoy»: una tarea recién escrita no puede parecer perdida. «Por hoy basta» lo calla hasta mañana y vuelve a «Listo por hoy».
+- De noche se ve primero la acción y debajo la fila «Cierre del día». La pregunta sobre datos sensibles sale solo al abrirla.
+- La energía de Hoy es una batería (`ui/Battery.tsx`), gratis: guarda baja, media o alta como siempre. Al arrastrar, Brote y la lista de abajo ya muestran lo que cabe; se guarda al soltar. Está siempre a la vista, justo debajo de la acción (de noche, debajo del cierre), también con el día resuelto. Con teclado o lector de pantalla guarda en cada paso. En las pruebas, `energia(page, 'Media')`.
 - La pila mueve tareas (`domain/shift.ts`, gratis): lo que no cabe pasa al día más libre de los 4 que siguen, con la marca «viene de hoy», y al subirla ese mismo día vuelve con la fecha que tenía. Se quedan primero las que tienen fecha y luego las más livianas. No se mueven los hábitos, la misión ni las fechas importantes. La energía se guarda con `repo.setEnergy`, nunca con `setDay`.
 - Qué movió vive en `meta.shift` de este teléfono y vale solo ese día; lo que viaja a la cuenta es la fecha nueva de cada tarea. Si la persona cambia la fecha, la hace o la borra, la pila no la toca más. Lo que trae de vuelta queda en `kept` y no se mueve otra vez hoy. El viaje de cada fila es `ui/fly.ts` y respeta `prefers-reduced-motion`.
 - Toda función nueva es un módulo de `domain/modules.ts`, con pestaña y nivel. Se muestra solo con `built: true`, nombre y descripción en `es.ts`.
 - Una pestaña aparece solo si tiene un módulo encendido. Apagar esconde; no borra.
-- Con todo encendido, Hoy muestra sin deslizar la acción, «Hecho», «Solo 2 min» y la misión, con un solo botón principal. Lo mide `modulos.spec.ts`.
+- Con todo encendido, Hoy muestra sin deslizar la acción, «Hecho», «Solo 2 min» y la batería, con un solo botón principal. Lo mide `modulos.spec.ts`.
 - El coach son reglas locales (`domain/coach.ts`): una frase de 60 caracteres o menos, sin red.
 - Sin rachas que vuelvan a cero, listas vencidas ni mensajes de culpa. La única consecuencia de la app es la de «Boca abajo», que la persona enciende.
 - La pantalla Plus agrupa lo que abre en `es.plan.groups`, en palabras sencillas; una prueba exige que estén todos los módulos de Plus y ninguno gratis. `npm run e2e -- promesas` abre todo lo prometido, gratis y con Plus.
 - Textos en español neutro de Latinoamérica, de tú.
 
 ## Volver y conocer Plus
-- Hoy muestra como mucho una tarjeta extra y solo después de hacer algo (`domain/nudge.ts`): al tercer día, la semana de Plus de regalo; antes, «¿Y mañana?»; con la semana terminada, el año en colores; y la primera semana en macetas. Los dos primeros días, sin Plus, «Listo por hoy» celebra con tres macetas «Llevas 1 de 3 días para abrir tu semana de Plus» (`towardGift`). «Después» calla lo de Plus 30 días.
+- Hoy muestra como mucho una tarjeta extra y solo después de hacer algo (`domain/nudge.ts`): al tercer día, la semana de Plus de regalo; antes, «¿Y mañana?»; con la semana terminada, el año en colores; y la primera semana en macetas. Los dos primeros días, sin Plus, «Listo por hoy» celebra con tres macetas «Llevas 1 de 3 días para abrir tu semana de Plus» (`towardGift`). «Después» calla lo de Plus 30 días. Al marcar lo que abre el regalo no sale aviso: taparía «Abrir mi semana».
 - Semana de regalo: 7 días en ese teléfono, sin cuenta ni cobro. `data.locked` pasa a falso, pero `data.plus` no: crear salas y los conectores los sigue pidiendo el servidor (`domain/access.ts`, `NOT_IN_GIFT`). Lo que el servidor cobra se decide siempre con `plus`.
 - Sin Plus, Progreso se asoma con los últimos 7 días propios (`screens/progress/Preview.tsx`), salvo en el nivel mínimo. Al activarse una compra se abre todo, con «Deshacer».
-- Plus empieza por tres beneficios (`es.plan.best`), los mismos en la app y en la página: salas con amigos, varias metas y la semana armada. La lista completa se abre con un toque. Abrir Plus quita el aviso que haya (`seePlus`, en `App.tsx`): taparía el botón de pagar.
+- Plus empieza por «Así va tu semana», con los días de verdad de la persona, y luego los beneficios (`es.plan.best`). Quien llega desde un camino o una sala lee primero sobre eso. La lista completa se abre con un toque. Abrir Plus quita el aviso que haya (`seePlus`, en `App.tsx`): taparía el botón de pagar.
 - Pase Fundador: va primero y ya marcado mientras queden cupos; en la portada de la página, `legal/fill.js` pone su precio en vez del anual.
 - Pase Fundador: 20 cupos que cuenta `founder_left()` por el código `off=` del enlace. Sin código, sin número o sin cupos, no se ofrece. Hotmart no corta solo: con 20, apagar la oferta allá.
 - La semana de regalo dice hasta cuándo va en Progreso, en Más y en Plus, y avisa el último día. Al salir a pagar, «¿Ya pagaste?» queda bajo el botón (`Plan.tsx`); al volver con `?compra=1`, quien no tiene cuenta va directo a entrar con su correo, sin volver a ver precios.
@@ -284,6 +286,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Si la app empieza a guardar un dato nuevo, a usar otro proveedor o a cambiar un plazo, se actualiza `src/legal/documents.tsx` en el mismo cambio.
 - Lo que promete la política tiene que existir en la app. Las páginas `privacidad.html` y `terminos.html` van dentro del paquete de la app; `legal/fill.js` les pone los datos de Administración al abrirse.
 - `web/img/compartir.jpg` (1200 × 630) es lo que se ve al compartir el enlace. Si cambia la portada, se vuelve a hacer.
+- El pie de la página dice solo la marca. Los datos de quien vende (nombre, NIT, dirección) van completos en Términos, a un toque del pie: no se cambian por la marca.
 - Colores de la página: los mismos bloques de la app. `data-bloque="menta|miel|cielo"` pone fondo, tinta y botones; el plan destacado va en miel y los demás en verde hondo. Si cambia una pantalla de la app, se rehacen sus fotos en `web/img` (624 × 1248, datos de ejemplo).
 - Capturas: `npm run preview` y `node web/capturas.ts <carpeta>`, después de cualquier prueba de navegador.
 

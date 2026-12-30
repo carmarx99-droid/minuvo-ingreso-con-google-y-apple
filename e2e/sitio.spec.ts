@@ -133,7 +133,8 @@ test('si la red parpadea al abrir, los datos y el Pase Fundador salen en el sigu
   })));
   await page.goto('./');
   await expect(page.locator('[data-fundador]')).toBeVisible();
-  await expect(page.locator('.pie')).toContainText('Persona de Ejemplo');
+  // El pie dice solo la marca; quién vende se lee completo en Términos.
+  await expect(page.locator('.pie')).not.toContainText('Persona de Ejemplo');
   expect(veces).toBe(3);
 });
 

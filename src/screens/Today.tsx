@@ -6,7 +6,7 @@ import { seen } from '../data/nudge.ts';
 import { rating } from '../data/rating.ts';
 import { repo } from '../data/store.ts';
 import {
-  activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, shiftFor, sizeFor, splitMission, standing, unmoved,
+  activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, planToday, shiftFor, sizeFor, splitMission, standing, unmoved,
   type DoneLevel, type Energy, type Item, type LocalDate, type LocalTime, type Scene as SceneId, type Style,
   momentOf, nudgeFor, towardGift,
 } from '../domain/index.ts';
@@ -48,6 +48,9 @@ export interface TodayProps {
   /** Vive en App: ir a otra pestaña no debe reabrir un cierre que se dejó para después. */
   evening: Evening | null;
   onEvening: (evening: Evening) => void;
+  /** Dijo «Por hoy basta»: lo que queda no se le vuelve a ofrecer hoy. También vive en App. */
+  enough: boolean;
+  onEnough: (enough: boolean) => void;
   /** Un enlace pidió algo de dos minutos: la acción sale en su versión corta, también de noche o con el día ya resuelto. */
   quick: boolean;
   /** null si Conectores está apagado. */
@@ -63,8 +66,8 @@ export interface Evening {
 }
 
 /** App la monta con `key={today}`: al cambiar el día empieza de cero. */
-export function Today({ today, time, data, style, wilted, scene, onAdd, onDress, onEdit, onMission, onInbox, timer, onTimer, evening: chosen, onEvening, quick, onExport, onRate, onGift, onPlus }: TodayProps) {
-  const { notify, run } = useShell();
+export function Today({ today, time, data, style, wilted, scene, onAdd, onDress, onEdit, onMission, onInbox, timer, onTimer, evening: chosen, onEvening, enough, onEnough, quick, onExport, onRate, onGift, onPlus }: TodayProps) {
+  const { notify, hush, run } = useShell();
   const { active } = data;
   const [goal, setGoal] = useState(() => (quick ? data.logs.filter((l) => l.local_date === today).length + 1 : 1));
   const [skipped, setSkipped] = useState<string[]>([]);
@@ -75,7 +78,6 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
   const [crying, setCrying] = useState(false);
   /** Lo último que marcó: su visto llega con rebote. */
   const [fresh, setFresh] = useState<string | null>(null);
-  const [askEnergy, setAskEnergy] = useState(false);
   /** Lo que se está eligiendo en el cierre o en la batería: Brote lo refleja mientras se desliza. */
   const [feel, setFeel] = useState<{ face?: number; droop?: number; energy?: Energy }>({});
 
@@ -108,14 +110,18 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
     (missionDone || row !== null || (mission === null && (view.phase === 'open' || view.phase === 'empty')));
   const doneItems = data.items.filter((i) => isDone(i) && !(missionShown && i.id === mission?.id));
 
-  // Cierre: ocupa la pantalla de noche, salvo el primer día, cuando solo se ofrece en una fila.
+  /** El día ya cuenta y todavía hay algo anotado: se dice cuál, para que nada parezca perdido. */
+  const left = view.phase === 'won' && !enough ? planToday(offered, energy, skipped).now : null;
+  const others = left ? offered.filter((i) => i.id !== left.id) : folded;
+
+  // Cierre: de noche se ofrece debajo de la acción. Ocupa la pantalla solo si la persona lo abre.
   const night = active.has('closing') ? closingDay(time, today, data.closingFrom) : null;
   const evening = chosen?.night === night ? chosen.view : quick ? 'away' : 'auto';
   const setEvening = (next: Evening['view']) => { if (night) onEvening({ night, view: next }); };
   const nightDay = data.days.find((d) => d.local_date === night);
   const closed = nightDay?.closed_at != null;
   const closing = night === null || evening === 'away' ? null
-    : evening === 'form' ? 'form' : closed ? 'closed' : data.since < today ? 'form' : null;
+    : evening === 'form' ? 'form' : closed ? 'closed' : null;
 
   const figure = companion({ activeDays: dates.size, doneToday: logsToday.length, rested: rested || closing === 'closed', wilted });
   const settled = view.phase === 'won' || view.phase === 'clear' || closing === 'closed';
@@ -125,6 +131,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
   // Una sola tarjeta extra. La de la primera semana es la que cede el lugar a la de calificar.
   const rate = useMayRate(data.since, dates.size, today) && settled && logsToday.length > 0 && (due === null || due === 'week');
   const nudge = rate && !STORE ? null : due;
+  const card = nudge && <NudgeCard kind={nudge} today={today} dates={dates} state={state} onGift={onGift} onPlus={onPlus} />;
   const steps = settled && logsToday.length > 0 ? towardGift(dates.size, data.locked, state) : null;
   const toward = steps !== null && <TowardGift days={steps} />;
   // En la app de las tiendas pregunta la propia tienda, con su ventana, y ella decide si la muestra.
@@ -147,7 +154,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
 
   // Cuando desaparece el botón que se acaba de tocar, el foco pasa al mensaje nuevo.
   const heading = useRef<HTMLHeadingElement>(null);
-  const shown = `${closing}${view.phase}${now && small.includes(now.id) ? now.id : ''}`;
+  const shown = `${closing}${view.phase}${left ? 'left' : ''}${now && small.includes(now.id) ? now.id : ''}`;
   const lastShown = useRef(shown);
   useEffect(() => {
     if (lastShown.current !== shown) heading.current?.focus();
@@ -165,7 +172,10 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
       // Se celebra una sola cosa: que el día ya cuenta, o que la semana va mejor que ayer.
       const up = first ? weekUp(new Set([...dates, today]), today) : null;
       if (last || up !== null) setParty((n) => n + 1);
-      notify(up !== null ? t.weekUp(up) : last ? t.dayDone : t.marked, () => run(() => repo.unmark(item.id, today)));
+      // El regalo sale en ese momento y el aviso taparía su botón. Para deshacer queda «Hecho hoy».
+      const gift = nudgeFor({ today, activeDays: new Set([...dates, today]).size, doneToday: logsToday.length + 1, settled: last, closed: false, locked: data.locked }, state) === 'gift';
+      if (gift) hush();
+      else notify(up !== null ? t.weekUp(up) : last ? t.dayDone : t.marked, () => run(() => repo.unmark(item.id, today)));
     });
   const charge = (value: Energy) =>
     run(async () => {
@@ -239,13 +249,23 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
         </>
       );
     if (view.phase === 'open') return null;
+    if (left)
+      return (
+        <>
+          <h2 ref={heading} tabIndex={-1}>{t.left(left.title)}</h2>
+          <p className="note">{t.leftNote}</p>
+          <Button kind="primary" wide onPress={() => setGoal(logsToday.length + 1)}>{t.leftGo}</Button>
+          <Button wide onPress={() => onEnough(true)}>{t.enough}</Button>
+          {toward}
+        </>
+      );
     return (
       <>
         <h2 ref={heading} tabIndex={-1}>{quiet[view.phase][0]}</h2>
         <p className="note">{quiet[view.phase][1]}</p>
         {toward}
         <div className="actions">
-          {view.phase === 'won' && <Button onPress={() => setGoal(logsToday.length + 1)}>{t.more}</Button>}
+          {view.phase === 'won' && <Button onPress={() => { onEnough(false); setGoal(logsToday.length + 1); }}>{t.more}</Button>}
           {view.phase === 'rest' && <Button onPress={() => setRest(false)}>{t.unrest}</Button>}
           {(view.phase === 'clear' || view.phase === 'empty') && <Button onPress={onAdd}>{es.add}</Button>}
         </div>
@@ -280,30 +300,33 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
         </section>
       )}
 
-      {/* Justo debajo de lo hecho, para que se vea sin deslizar. */}
-      {nudge && <NudgeCard kind={nudge} today={today} dates={dates} state={state} onGift={onGift} onPlus={onPlus} />}
+      {/* El regalo va justo debajo de lo hecho, para que se vea sin deslizar. Lo demás espera debajo de la batería. */}
+      {nudge === 'gift' && card}
+      {/* De noche, primero el hábito y aquí el cierre. Lo de los datos sensibles se pregunta al abrirlo. */}
+      {!closing && night !== null && (
+        <section>
+          <ul className="group">
+            <Row title={es.closing.title} note={night === today ? es.closing.rowNote : es.closing.noteFor(longDate(night))} {...(closed ? { value: es.closing.rowDone } : {})} onOpen={() => { setEvening('form'); scrollTo(0, 0); }} />
+          </ul>
+        </section>
+      )}
+      {/* La batería siempre a la vista: es lo que acomoda el día, y lo que devuelve lo que pasó a otro. */}
+      {!closing && !rested && (
+        <section data-block="honey">
+          <h2>{t.energy}</h2>
+          <Battery label={t.energy} value={day?.energy ?? null}
+            onFeel={(level) => setFeel(level === null ? {} : { face: Math.min(5, 2 + Math.floor(level / 25)), droop: Math.max(0, 1 - level / 50), energy: energyOf(level) })}
+            onPick={(value) => { if (value !== day?.energy) charge(value); }} />
+        </section>
+      )}
+      {nudge !== 'gift' && card}
 
       {!closing && (
         <>
-          {night !== null && (
-            <section>
-              <ul className="group">
-                <Row title={es.closing.title} note={es.closing.rowNote} {...(closed ? { value: es.closing.rowDone } : {})} onOpen={() => { setEvening('form'); scrollTo(0, 0); }} />
-              </ul>
-            </section>
-          )}
           {missionShown && (
             <MissionRow mission={mission} done={missionDone} onPick={onMission}
               onOpen={() => { if (mission) onEdit(mission); }}
               onCheck={() => { if (mission) { if (missionDone) run(() => repo.unmark(mission.id, today)); else mark(mission, 'full'); } }} />
-          )}
-          {view.phase === 'open' && (day?.energy == null || askEnergy) && (
-            <section data-block="honey">
-              <h2>{t.energy}</h2>
-              <Battery label={t.energy} value={day?.energy ?? null}
-                onFeel={(level) => setFeel(level === null ? {} : { face: Math.min(5, 2 + Math.floor(level / 25)), droop: Math.max(0, 1 - level / 50), energy: energyOf(level) })}
-                onPick={(value, done) => { setAskEnergy(!done); if (value !== day?.energy) charge(value); }} />
-            </section>
           )}
           {next.length > 0 && (
             <section>
@@ -311,10 +334,10 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
               <ul className="group">{next.map(offer)}</ul>
             </section>
           )}
-          {view.phase === 'open' && folded.length > 0 && (
+          {(view.phase === 'open' || left) && others.length > 0 && (
             <section>
-              {open && <ul className="group">{folded.map(offer)}</ul>}
-              <Button kind="text" onPress={() => setOpen(!open)}>{open ? t.fold : t.folded(folded.length)}</Button>
+              {open && <ul className="group">{others.map(offer)}</ul>}
+              <Button kind="text" onPress={() => setOpen(!open)}>{open ? t.fold : t.folded(others.length)}</Button>
             </section>
           )}
           {moves.length > 0 && !rested && <Moved today={today} items={data.items} logs={data.logs} moves={moves} onKeep={(item) => run(() => repo.keepToday(item.id, today))} />}
@@ -339,9 +362,6 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
         </section>
       )}
       {!STORE && rate && <RateCard today={today} onRate={onRate} />}
-      {!closing && view.phase === 'open' && day?.energy != null && !askEnergy && (
-        <Button kind="text" onPress={() => setAskEnergy(true)}>{t.energyIs(es.energy[day.energy])}</Button>
-      )}
       </div>
     </main>
   );

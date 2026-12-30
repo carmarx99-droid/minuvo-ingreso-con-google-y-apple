@@ -14,6 +14,12 @@ export interface BatteryProps {
 /** La energía de hoy como una batería que se arrastra o se toca. Empezar a deslizar la página encima no elige nada. */
 export function Battery({ label, value, onFeel, onPick }: BatteryProps) {
   const [level, setLevel] = useState<number | null>(value === null ? null : LEVEL[value]);
+  // Si la energía cambió por fuera (deshacer, otro equipo), la carga la sigue.
+  const [last, setLast] = useState(value);
+  if (last !== value) {
+    setLast(value);
+    if (value === null || level === null || energyOf(level) !== value) setLevel(value === null ? null : LEVEL[value]);
+  }
   const input = useRef<HTMLInputElement>(null);
   /** Lo que había al poner el dedo; null si no hay un dedo encima. */
   const held = useRef<{ from: number | null } | null>(null);

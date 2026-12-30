@@ -13,7 +13,7 @@ test.beforeEach(async ({ context, page }) => {
   for (const x of ['dos', 'tres', 'cuatro', 'cinco', 'seis']) await agregar(page, `Enviar ${x}`);
 });
 
-test('al arrastrarla, la lista y Brote responden antes de soltar; al soltar se guarda y se pliega', async ({ page }) => {
+test('al arrastrarla, la lista y Brote responden antes de soltar; al soltar se guarda y sigue a la vista', async ({ page }) => {
   await quieta(page);
   await bateria(page).scrollIntoViewIfNeeded();
   const caja = (await bateria(page).boundingBox())!, y = caja.y + caja.height / 2;
@@ -32,24 +32,21 @@ test('al arrastrarla, la lista y Brote responden antes de soltar; al soltar se g
   expect(await guardada(page)).toBeNull();
   await page.mouse.move(caja.x + caja.width / 2, y, { steps: 6 });
   await page.mouse.up();
-  await expect(bateria(page)).toHaveCount(0);
   await expect(lista(page)).toHaveCount(2);
   await expect.poll(() => guardada(page)).toBe('medium');
-  await boton(page, 'Energía: media').tap();
   await expect(bateria(page)).toHaveValue('50');
 });
 
 test('un toque basta, y con el teclado se puede dudar', async ({ page }) => {
   await bateria(page).tap();
   await expect.poll(() => guardada(page)).toBe('medium');
-  await boton(page, 'Energía: media').tap();
   await bateria(page).focus();
   await page.keyboard.press('End');
   await expect.poll(() => guardada(page)).toBe('high');
   await page.keyboard.press('Home');
   await expect.poll(() => guardada(page)).toBe('low');
   await page.keyboard.press('Enter');
-  await expect(boton(page, 'Energía: baja')).toBeVisible();
+  await expect(bateria(page)).toHaveAttribute('aria-valuetext', 'Baja');
 });
 
 for (const luz of ['light', 'dark'] as const) {
@@ -58,7 +55,6 @@ for (const luz of ['light', 'dark'] as const) {
     await sinFallas(page, 'sin elegir');
     for (const cual of ['Baja', 'Alta'] as const) {
       await energia(page, cual);
-      await boton(page, `Energía: ${cual.toLowerCase()}`).tap();
       await sinFallas(page, cual);
     }
   });
@@ -92,7 +88,6 @@ test('al bajarla se ve a qué día iría cada tarea antes de soltar; al subirla 
   await page.mouse.up();
   await expect(page.getByText('5 tareas cambiaron de día')).toBeVisible();
   expect(await fechas(page)).toEqual(REPARTIDAS);
-  await boton(page, 'Energía: baja').tap();
   await energia(page, 'Alta');
   await expect(page.getByText('5 tareas volvieron a hoy')).toBeVisible();
   await expect(dejar(page)).toHaveCount(0);
@@ -104,9 +99,8 @@ test('una se deja en hoy con un toque, y «Deshacer» las trae todas', async ({ 
   await boton(page, /^Enviar tres/).tap();
   await expect(dejar(page)).toHaveCount(4);
   await expect.poll(async () => (await fechas(page))['Enviar tres']).toBeNull();
-  await boton(page, 'Energía: baja').tap();
   await energia(page, 'Alta');
-  await boton(page, 'Energía: alta').tap();
+  await expect(dejar(page)).toHaveCount(0);
   await energia(page, 'Baja');
   await expect(dejar(page)).toHaveCount(4); // la que trajo de vuelta no se mueve otra vez hoy
   await boton(page, 'Deshacer').tap();

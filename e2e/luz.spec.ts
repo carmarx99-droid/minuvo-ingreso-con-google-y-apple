@@ -133,7 +133,7 @@ test.describe('movimiento', () => {
     await primeraAccion(page);
     await irAHoy(page);
     await agregar(page, 'Dibujar algo');
-    await boton(page, 'Seguir un poco').tap();
+    await boton(page, 'Hacerlo ahora').tap();
     await boton(page, 'Hecho').tap();
     expect(transiciones).toBe(0);
     const quietos = await page.evaluate(() => [...document.querySelectorAll('.scene *, .btn, .segment, .thumb, .brote *')]

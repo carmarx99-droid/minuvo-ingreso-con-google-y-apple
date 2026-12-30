@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { APP_NAME } from '../src/config/brand.ts';
-import { animo, agregar, boton, guardado, irA, irACrecer, irAHoy, letraGrande, pasaA, primeraAccion, reloj, sinCortes, sinFallas, sinRed } from './ayuda.ts';
+import { abreCierre, animo, agregar, boton, guardado, irA, irACrecer, irAHoy, letraGrande, pasaA, primeraAccion, reloj, sinCortes, sinFallas, sinRed } from './ayuda.ts';
 import { alDia, correoNuevo, creaCuenta, entra, entraDeNuevo, NUBE, telefono } from './nube.ts';
 import { historial, llenar } from './progreso-datos.ts';
 
@@ -242,13 +242,13 @@ test.describe('enlaces', () => {
   test('solo 2 minutos abre la versión corta, también con el día resuelto y de noche', async ({ page, context }) => {
     await primeraAccion(page);
     await agregar(page, 'Leer 15 minutos');
-    await expect(page.getByRole('heading', { name: 'Listo por hoy' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Te queda: Leer 15 minutos' })).toBeVisible();
     await page.goto('./?action=quick2');
     await expect(boton(page, 'Iniciar 2 min')).toBeVisible();
     await expect(page.getByText(/Leer 15 minutos/).first()).toBeVisible();
     await expect(boton(page, 'Solo 2 min')).toHaveCount(0);
     await pasaA(page, '2026-12-26T21:30:00-05:00');
-    await expect(page.locator('.focus[data-phase=form]')).toBeVisible(); // de noche Hoy propone el cierre…
+    await expect(boton(page, /^Cierre del día/)).toBeVisible(); // de noche también está el cierre…
     await page.goto('./?action=quick2');
     await expect(boton(page, 'Hecho')).toBeVisible(); // …pero el enlace pidió una acción
     await boton(page, 'Hecho').tap();
@@ -505,7 +505,7 @@ test.describe('con cuenta', () => {
 
     // Marca y deshace: no sale nada. Marca y espera: sale una vez.
     await irAHoy(page);
-    await boton(page, 'Seguir un poco').tap();
+    await boton(page, 'Hacerlo ahora').tap();
     await boton(page, 'Hecho').tap();
     await boton(page, 'Deshacer').tap();
     await page.clock.runFor(10_000);
@@ -519,7 +519,7 @@ test.describe('con cuenta', () => {
     // Sin internet la app sigue igual y no se queja; al volver, sale.
     await sinRed(page);
     await agregar(page, 'Ordenar el escritorio');
-    await boton(page, 'Seguir un poco').tap();
+    await boton(page, 'Hacerlo ahora').tap();
     await boton(page, 'Hecho').tap();
     await pasan(page);
     await page.clock.runFor(60_000);
@@ -572,6 +572,7 @@ test.describe('con cuenta', () => {
     await boton(page, 'Guardar y encender').tap();
     await expect(page.getByText('Webhook encendido')).toBeVisible();
     await pasaA(page, '2026-12-26T21:00:00-05:00');
+    await abreCierre(page);
     await page.getByLabel('Cosa buena 1').fill('algo muy privado');
     await animo(page, 2);
     await boton(page, 'Cerrar el día').tap();
