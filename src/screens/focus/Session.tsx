@@ -78,7 +78,7 @@ function Running({ run, data, first, onNote, onClose }: SessionProps) {
 
   return (
     <main className="page" data-grid>
-      <section className="session" data-kind={run.kind}>
+      <section className="session" data-block="sky" data-kind={run.kind}>
         {run.kind === 'breathe' ? <Breath ms={elapsed(run, at)} paused={paused} />
           : (
             // El anillo es el paso; la planta, toda la sesión. La mascota acompaña.
@@ -158,7 +158,7 @@ function Finished({ run, data, first, onClose, onWeek }: SessionProps) {
   const title = run.kind === 'routine' && run.title && run.index === run.steps.length - 1 ? r.finished(run.title) : t.ended(short ? `${seconds} s` : t.time(Math.floor(seconds / 60)));
   return (
     <main className="page">
-      <section className="session">
+      <section className="session" data-block="mint" data-win={!short || undefined}>
         {run.kind !== 'breathe' && <Plant size={plantSize(seconds)} grown={short ? 0 : 1} bloom={bloomOf(run.room ?? run.id)} dry={run.dried || withered} width={96} />}
         <h2 ref={heading} tabIndex={-1}>{title}</h2>
         <p className="note">

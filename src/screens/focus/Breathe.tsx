@@ -12,7 +12,7 @@ export function Breathe({ onStart }: { onStart: () => void }) {
   const { breath } = focusPrefs.use();
   return (
     <main className="page">
-      <section className="session">
+      <section className="session" data-block="sky">
         <div className="breath" data-phase="rest"><i /></div>
       </section>
       <section className="session-setup">

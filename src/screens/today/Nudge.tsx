@@ -28,7 +28,7 @@ export function NudgeCard({ kind, today, dates, state, onGift, onPlus }: NudgePr
   if (kind === 'tomorrow') return <Tomorrow today={today} anchor={state.anchor} />;
   if (kind === 'week')
     return (
-      <section className="card nudge" aria-label={t.week}>
+      <section className="card nudge" data-block="sky" aria-label={t.week}>
         <h2>{t.week}</h2>
         <ul className="pots" aria-hidden="true">
           {Array.from({ length: 7 }, (_, i) => <li key={i} data-on={i < dates.size || undefined}>{i < dates.size && <SproutIcon />}</li>)}
@@ -38,7 +38,7 @@ export function NudgeCard({ kind, today, dates, state, onGift, onPlus }: NudgePr
     );
   if (kind === 'gift')
     return (
-      <section className="card nudge" aria-label={t.gift}>
+      <section className="card nudge" data-block="sky" aria-label={t.gift}>
         <h2>{t.gift}</h2>
         <p>{t.giftNote(dates.size)}</p>
         <p className="note">{t.giftLimit}</p>
@@ -48,7 +48,7 @@ export function NudgeCard({ kind, today, dates, state, onGift, onPlus }: NudgePr
     );
   const ended = state.gift !== null && !giftOpen(state.gift, today);
   return (
-    <section className="card nudge" aria-label={ended ? t.ended : t.year}>
+    <section className="card nudge" data-block="sky" aria-label={ended ? t.ended : t.year}>
       <h2>{ended ? t.ended : t.year}</h2>
       <YearPeek today={today} dates={dates} />
       <p>{ended ? t.endedNote : t.yearNote}</p>
@@ -87,7 +87,7 @@ function Tomorrow({ today, anchor }: { today: LocalDate; anchor: AnchorId | null
   const close = () => seen.set({ tomorrow: true });
   if (anchor === null)
     return (
-      <section className="card nudge" aria-label={t.ask}>
+      <section className="card nudge" data-block="sky" aria-label={t.ask}>
         <h2>{t.ask}</h2>
         <p>{t.askNote}</p>
         <div className="chips" role="group" aria-label={t.askNote}>
@@ -101,7 +101,7 @@ function Tomorrow({ today, anchor }: { today: LocalDate; anchor: AnchorId | null
   const to = ios ? `https://${APP_DOMAIN}/${icsFile(anchor)}`
     : googleReminder(anchor, today, t.event(APP_NAME), `${t.eventNote} ${location.origin}${location.pathname}`);
   return (
-    <section className="card nudge" aria-label={t.set(t.anchors[anchor])}>
+    <section className="card nudge" data-block="sky" aria-label={t.set(t.anchors[anchor])}>
       <h2>{t.set(t.anchors[anchor])}</h2>
       <p>{t.setNote}</p>
       <a className="btn" data-kind="primary" data-wide href={to} target="_blank" rel="noopener noreferrer">{t.remind(ANCHORS[anchor])}</a>
@@ -119,7 +119,7 @@ function Remind({ anchor, onClose }: { anchor: AnchorId; onClose: () => void }) 
   const { daily } = alerts.use();
   const w = tienda.alerts;
   return (
-    <section className="card nudge" aria-label={t.set(t.anchors[anchor])}>
+    <section className="card nudge" data-block="sky" aria-label={t.set(t.anchors[anchor])}>
       <h2>{t.set(t.anchors[anchor])}</h2>
       <p>{daily ? w.active(ANCHORS[daily]) : w.card}</p>
       {!daily && <Button kind="primary" wide onPress={() => run(async () => { notify((await alerts.daily(anchor)) ? w.on : w.denied); })}>{w.set(ANCHORS[anchor])}</Button>}

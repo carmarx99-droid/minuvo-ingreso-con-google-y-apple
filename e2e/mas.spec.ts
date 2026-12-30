@@ -442,6 +442,7 @@ test.describe('se puede usar', () => {
     await page.getByLabel('Hora (opcional)').fill('15:00');
     await boton(page, 'Guardar').tap();
     await expect(page.getByRole('dialog')).toBeHidden();
+    await page.evaluate(() => scrollTo(0, 0)); // al guardar queda corrida, y el título tapa medio día
     await revisa('calendario');
     await irAHoy(page);
     await revisa('hoy con una fecha');

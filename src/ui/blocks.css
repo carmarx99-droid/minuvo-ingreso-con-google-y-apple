@@ -18,11 +18,11 @@
   background: var(--block);
   color: var(--ink);
 }
-[data-block='leaf'] {
-  --block: var(--leaf);
-  --ink: var(--leaf-ink);
-  --ink-2: var(--leaf-soft);
-  --press: var(--leaf-press);
+[data-block='mint'] {
+  --block: var(--mint);
+  --ink: var(--mint-ink);
+  --ink-2: var(--mint-soft);
+  --press: var(--mint-press);
 }
 [data-block='honey'] {
   --block: var(--honey);
@@ -148,4 +148,16 @@
 }
 [data-block] .idea:active {
   background: var(--press);
+}
+/* Terminar es lo que se recuerda: la planta aparece con un rebote. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-win] > .plant {
+    transform-origin: 50% 100%;
+    animation: win .7s .12s var(--ease-spring-snappy) backwards;
+  }
+}
+@keyframes win {
+  from {
+    transform: scale(.7, .4);
+  }
 }

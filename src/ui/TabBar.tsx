@@ -18,23 +18,25 @@ export interface TabBarProps<Id extends string> {
 }
 
 export function TabBar<Id extends string>({ tabs, current, onChange }: TabBarProps<Id>) {
-  const bar = useThumb<HTMLElement>(`${current} ${tabs.length}`, '[aria-current]');
+  const bar = useThumb<HTMLDivElement>(`${current} ${tabs.length}`, '[aria-current]');
   return (
-    <nav ref={bar} className="tabs bar" aria-label={es.sections}>
-      <i className="thumb" aria-hidden="true" />
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          className="tab"
-          aria-current={tab.id === current ? 'page' : undefined}
-          onClick={() => onChange(tab.id)}
-        >
-          {tab.icon}
-          {tab.live ?? tab.label}
-          {tab.badge && <span className="tab-badge"><span className="sr-only">, {tab.badge}</span></span>}
-        </button>
-      ))}
+    <nav className="tabs" aria-label={es.sections}>
+      <div ref={bar} className="tabs-pill bar">
+        <i className="thumb" aria-hidden="true" />
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            className="tab"
+            aria-current={tab.id === current ? 'page' : undefined}
+            onClick={() => onChange(tab.id)}
+          >
+            {tab.icon}
+            {tab.live ?? tab.label}
+            {tab.badge && <span className="tab-badge"><span className="sr-only">, {tab.badge}</span></span>}
+          </button>
+        ))}
+      </div>
     </nav>
   );
 }

@@ -254,6 +254,7 @@
   align-items: center;
   gap: 2px 12px;
   min-width: 0;
+  min-height: 56px;
   padding: 10px 16px 10px 0;
   border: 0;
   background: transparent;
@@ -277,8 +278,8 @@
   height: 2.4rem;
   padding: .52rem;
   border-radius: .85rem;
-  background: var(--chip, var(--leaf));
-  color: var(--chip-ink, var(--leaf-ink));
+  background: var(--chip, var(--mint));
+  color: var(--chip-ink, var(--mint-ink));
 }
 .row-action {
   display: grid;
@@ -356,8 +357,14 @@ textarea.field-input {
 /* ---------- TabBar ---------- */
 .tabs {
   position: fixed;
-  inset: auto calc(12px + var(--safe-r)) var(--tabs-gap) calc(12px + var(--safe-l));
+  inset: auto 0 0;
   z-index: 10;
+  padding: 14px calc(12px + var(--safe-r)) var(--tabs-gap) calc(12px + var(--safe-l));
+  background: linear-gradient(transparent, var(--bg) 60%);
+}
+/* La barra flota, pero ocupa todo el ancho: lo de abajo se desvanece y no asoma medio botón. */
+.tabs-pill {
+  position: relative;
   display: flex;
   justify-content: center;
   gap: var(--gap-1);
@@ -405,7 +412,7 @@ textarea.field-input {
 .tab[aria-current='page'] {
   color: var(--accent);
 }
-.tabs > .thumb {
+.tabs-pill > .thumb {
   height: 29px;
   border-radius: 15px;
   background: var(--accent);

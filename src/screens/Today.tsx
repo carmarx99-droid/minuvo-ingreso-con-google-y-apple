@@ -269,7 +269,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
         </Scene>
       )}
       <div className="page" data-grid ref={board}>
-      <section className="focus" data-block="leaf" data-phase={closing ?? view.phase}>
+      <section className="focus" data-block="mint" data-phase={closing ?? view.phase}>
         {line && <p className="coach">{line}</p>}
         {closingHead || words()}
       </section>

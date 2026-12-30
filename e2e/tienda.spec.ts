@@ -57,9 +57,9 @@ for (const sistema of SISTEMAS) {
       await page.evaluate(() => { localStorage.setItem('app.entry', '{"done":true}'); localStorage.setItem('app.appearance', '{"ambient":"plum"}'); });
       await page.reload();
       await expect(page.getByRole('navigation')).toBeVisible();
-      // La barra de secciones es lo de abajo; la hora va sobre el encabezado.
+      // La barra de secciones flota sobre el fondo; la hora va sobre el encabezado.
       const color = (parte: string) => page.locator(parte).first().evaluate((el) => `#${[...getComputedStyle(el).backgroundColor.matchAll(/\d+/g)].slice(0, 3).map(([n]) => Number(n).toString(16).padStart(2, '0')).join('')}`);
-      await expect.poll(franjas).toEqual({ top: await color('.top'), bottom: await color('.tabs') });
+      await expect.poll(franjas).toEqual({ top: await color('.top'), bottom: await color('body') });
     });
 
     test('compra el plan anual sin cuenta, con el precio de la tienda, y Plus se abre', async ({ browser }) => {
