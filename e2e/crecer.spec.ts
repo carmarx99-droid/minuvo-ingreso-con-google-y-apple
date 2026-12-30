@@ -492,6 +492,7 @@ test('todo Crecer funciona sin conexión y viaja en la copia', async ({ page, br
   await nuevo.goto('./');
   await irA(nuevo, /^Copia de seguridad/);
   await nuevo.locator('input[type=file]').setInputFiles(archivo);
+  await expect(nuevo.getByText(/^Listo: /)).toBeVisible(); // al terminar, la app vuelve sola a Hoy
   await irACrecer(nuevo);
   // Otro teléfono tiene otra identidad: el camino y su paso hecho deben seguir juntos.
   await expect(boton(nuevo, /^Mudanza 1 de 7 pasos/)).toBeVisible();

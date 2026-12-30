@@ -98,8 +98,7 @@ test.describe('en la versión gratis', () => {
     await expect(titulo(page)).toHaveText('Plus');
     await page.goBack();
     await quieta(page);
-    await boton(page, 'Continuar').tap();
-    await boton(page, 'Continuar').tap();
+    for (let i = 0; i < 3; i++) await boton(page, 'Continuar').tap();
     const firma = boton(page, /Mantén presionado/);
     await firma.evaluate((e) => e.scrollIntoView({ block: 'center' }));
     await firma.focus();
