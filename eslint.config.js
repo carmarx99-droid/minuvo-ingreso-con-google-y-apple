@@ -4,7 +4,7 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 
 export default ts.config(
-  { ignores: ['redes', 'dist', 'dist-tienda', 'web/dist', 'android', 'ios', 'node_modules', 'test-results', 'playwright-report'] },
+  { ignores: ['.claude', 'redes', 'dist', 'dist-tienda', 'web/dist', 'android', 'ios', 'node_modules', 'test-results', 'playwright-report'] },
   js.configs.recommended,
   ...ts.configs.recommendedTypeChecked,
   {

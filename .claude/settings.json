@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "effortLevel": "medium",
+  "env": {
+    "MAX_THINKING_TOKENS": "8000"
+  },
+  "deniedMcpServers": [
+    {
+      "serverName": "promptthrift"
+    },
+    {
+      "serverName": "headroom"
+    },
+    {
+      "serverName": "code-review-graph"
+    }
+  ],
+  "skillOverrides": {
+    "figma": "name-only",
+    "hyperframes": "name-only",
+    "hyperframes-cli": "name-only",
+    "hyperframes-registry": "name-only",
+    "media-use": "name-only",
+    "motion-design": "name-only",
+    "remotion-best-practices": "name-only",
+    "remotion-captions": "name-only",
+    "remotion-create": "name-only",
+    "remotion-docs": "name-only",
+    "remotion-elements": "name-only",
+    "remotion-interactivity": "name-only",
+    "remotion-license": "name-only",
+    "remotion-maps": "name-only",
+    "remotion-markup": "name-only",
+    "remotion-multimedia": "name-only",
+    "remotion-render": "name-only",
+    "remotion-saas": "name-only",
+    "remotion-studio": "name-only",
+    "remotion-to-hyperframes": "name-only",
+    "remotion-upgrade": "name-only",
+    "reverse-any-video": "name-only",
+    "slideshow": "name-only",
+    "style-sampling": "name-only",
+    "threejs-animation": "name-only",
+    "threejs-asset-pipeline": "name-only",
+    "threejs-audio": "name-only",
+    "threejs-exporters": "name-only",
+    "threejs-fundamentals": "name-only",
+    "threejs-geometry": "name-only",
+    "threejs-interaction": "name-only",
+    "threejs-labels": "name-only",
+    "threejs-lighting": "name-only",
+    "threejs-loaders": "name-only",
+    "threejs-materials": "name-only",
+    "threejs-performance": "name-only",
+    "threejs-physics": "name-only",
+    "threejs-postprocessing": "name-only",
+    "threejs-react-three-fiber": "name-only",
+    "threejs-shaders": "name-only",
+    "threejs-textures": "name-only",
+    "threejs-webxr": "name-only"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/no-leer-pesado.mjs\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
