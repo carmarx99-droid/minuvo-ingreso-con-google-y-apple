@@ -10,7 +10,7 @@ const SITES = {
   venta: { id: '980c77c4-68dd-49d1-8b8a-bf973e8e2bdc', url: 'https://minuvo.app', paths: ['web', 'src', 'public/icons', 'scripts/web.ts', 'package-lock.json'] },
 };
 /** Netlify gratis da 300 créditos al mes y cada publicación gasta 15. Se deja un margen: si se acaban, las páginas se pausan. */
-const MAX_30_DAYS = 15;
+const MAX_30_DAYS = 17;
 
 const { NETLIFY_AUTH_TOKEN: token, COMMIT: commit = '', API = 'https://api.netlify.com/api/v1', PAUSE = '5000' } = process.env;
 const [name = '', folder = ''] = process.argv.slice(2);
@@ -60,6 +60,7 @@ const run = async () => {
     const deploys = /** @type {Deploy[]} */ (await api(`/sites/${id}/deploys?per_page=100`));
     used += deploys.filter((d) => d.published_at && Date.parse(d.published_at) > since).length;
   }
+  say(`${name}: van ${used} publicaciones en 30 días antes de esta (tope ${MAX_30_DAYS})`);
   if (used >= MAX_30_DAYS) return say(`::warning::${name}: ya van ${used} publicaciones en 30 días. Se espera para no agotar el cupo gratis`);
 
   const previous = /** @type {{ published_deploy?: Deploy }} */ (await api(`/sites/${site.id}`)).published_deploy?.id;
