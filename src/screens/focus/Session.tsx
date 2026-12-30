@@ -14,6 +14,7 @@ import { session } from '../../session/engine.ts';
 import { focusPrefs } from '../../session/prefs.ts';
 import { prepare, retry, useSound } from '../../session/sound.ts';
 import { Button } from '../../ui/Button.tsx';
+import { feel } from '../../ui/feel.ts';
 import { InboxIcon } from '../../ui/icons.tsx';
 import { Pet } from '../../ui/Pet.tsx';
 import { Plant } from '../../ui/Plant.tsx';
@@ -54,6 +55,7 @@ function useMark(run: Run, data: AppData, first: UUID | null) {
   const done = (id: UUID) => data.logs.some((l) => l.item_id === id && l.local_date === run.local_date);
   const mark = (id: UUID) => work(async () => {
     if (done(id)) return; // ya estaba: no cambia cómo se hizo
+    if (data.strict) feel('on');
     await repo.mark(id, run.level, run.local_date, true); // la sesión cuenta para el día en que empezó
     if (id === first) notify(es.first.keepAsk, () => work(async () => { await repo.repeatDaily(id); notify(es.first.kept); }), es.first.keepYes);
     else notify(es.today.marked, () => work(() => repo.unmark(id, run.local_date, true)));

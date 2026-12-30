@@ -4,12 +4,13 @@ import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
-import { Haptics, ImpactStyle } from '@capacitor/haptics';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { APP_ID } from '../config/brand.ts';
 import { isIos } from '../pwa.ts';
+import type { Feel } from '../ui/feel.ts';
 
 // Todo lo que la app de las tiendas le pide al teléfono. Solo se carga ahí: ver `index.ts`.
 
@@ -43,6 +44,18 @@ export async function edges(top: string, bottom: string) {
 
 /** Un golpecito en el dedo al marcar algo. */
 export const tap = () => Haptics.impact({ style: ImpactStyle.Light });
+/** El Modo Estricto: más firme, y con un golpe distinto para cada cosa. */
+const FEELS: Record<Feel, () => Promise<void>> = {
+  pick: tap,
+  off: tap,
+  on: () => Haptics.impact({ style: ImpactStyle.Medium }),
+  complete: () => Haptics.notification({ type: NotificationType.Success }),
+  hold: () => Haptics.impact({ style: ImpactStyle.Medium }),
+  seal: () => Haptics.impact({ style: ImpactStyle.Heavy }),
+  warn: () => Haptics.notification({ type: NotificationType.Warning }),
+  wrong: () => Haptics.notification({ type: NotificationType.Error }),
+};
+export const feel = (what: Feel) => FEELS[what]();
 /** Se siente con el teléfono en la mesa. */
 export const buzz = () => Haptics.vibrate({ duration: 260 });
 export const awake = (on: boolean) => (on ? KeepAwake.keepAwake() : KeepAwake.allowSleep());

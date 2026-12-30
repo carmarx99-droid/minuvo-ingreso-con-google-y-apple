@@ -90,6 +90,7 @@ test('un día se cumple entero o se falla, y al cerrar no se toca más', async (
   await expect(page.getByText('2 de 3', { exact: true })).toBeVisible();
   await boton(page, 'Pagar la luz').tap();
   await expect(page.getByText('Su día ya llegó. No se mueve ni se cambia.')).toBeVisible();
+  await quieta(page); // la hoja sube con peso
   await sinFallas(page, 'tarea de hoy');
   await boton(page, 'Cerrar').tap();
   await boton(page, 'Caminar').tap();

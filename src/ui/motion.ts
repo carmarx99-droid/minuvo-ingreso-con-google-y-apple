@@ -4,18 +4,22 @@ import { flushSync } from 'react-dom';
 export const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** De qué cambio se trata: el CSS le da a cada uno su dirección. */
-export type Move = 'tab' | 'push' | 'back' | 'sheet' | 'look';
+export type Move = 'tab' | 'push' | 'back' | 'sheet' | 'look' | 'swap';
 let now: ViewTransition | null = null;
+/** Hay un cambio guardándose con la pantalla quieta: lo que cambie mientras tanto entra en la misma transición. */
+let saving = false;
 
 /** Cambia lo que se ve con una transición del navegador. Donde no existe, o con movimiento reducido, cambia y ya. */
 export function morph(move: Move, change: () => void, after: () => void = () => undefined): void {
-  if (!document.startViewTransition || document.hidden || calm()) {
+  if (saving || !document.startViewTransition || document.hidden || calm()) {
     change();
     return after();
   }
+  follow(move, document.startViewTransition(() => { flushSync(change); after(); }));
+}
+function follow(move: Move, view: ViewTransition) {
   const root = document.documentElement;
   root.dataset.move = move;
-  const view = document.startViewTransition(() => { flushSync(change); after(); });
   now = view;
   view.ready.catch(() => undefined); // otra la reemplazó, o la pantalla se ocultó: el cambio igual se hizo
   void view.finished.catch(() => undefined).then(() => {
@@ -23,6 +27,34 @@ export function morph(move: Move, change: () => void, after: () => void = () => 
     now = null;
     delete root.dataset.move;
   });
+}
+
+/** La pantalla ya mostró lo que se guardó: cambió y lleva un momento quieta. */
+function settled(): () => Promise<void> {
+  let last = 0;
+  const watch = new MutationObserver(() => { last = performance.now(); });
+  watch.observe(document.body, { subtree: true, childList: true, characterData: true });
+  return async () => {
+    for (let i = 0; i < 25 && (last === 0 || performance.now() - last < 30); i++) await new Promise((r) => { setTimeout(r, 16); });
+    watch.disconnect();
+  };
+}
+/** Como `morph`, cuando lo que cambia la pantalla es algo que se guarda. Si no se pudo guardar, lo dice quien llamó. */
+export async function morphSave(move: Move, save: () => Promise<unknown>): Promise<void> {
+  if (saving || !document.startViewTransition || document.hidden || calm()) return void (await save());
+  const problem: unknown[] = [];
+  const view = document.startViewTransition(async () => {
+    saving = true;
+    const shown = settled();
+    try {
+      await save();
+      await shown();
+    } catch (e) { problem.push(e); }
+    saving = false;
+  });
+  follow(move, view);
+  await view.updateCallbackDone;
+  if (problem.length) throw problem[0];
 }
 
 const TOUCHABLE = 'button, a[href], input, select, textarea, label, summary';

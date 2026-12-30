@@ -83,6 +83,7 @@ import { nameSounds, play } from './session/sound.ts';
 import { useWilted } from './session/wilt.ts';
 import { applyAppearance, loadAppearance, paintBar, saveAppearance, type Appearance } from './ui/appearance.ts';
 import { Button } from './ui/Button.tsx';
+import { feel } from './ui/feel.ts';
 import { BackIcon, ChartIcon, DotsIcon, PlusIcon, SettingsIcon, SproutIcon, SunIcon, TimerIcon } from './ui/icons.tsx';
 import { morph } from './ui/motion.ts';
 import { Sheet } from './ui/Sheet.tsx';
@@ -122,6 +123,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   /** El reto que corre, espera o acaba de terminar. */
   const pact = loaded ? currentOf(loaded.pacts, at, today) : null;
   const strict = pact?.stage === 'active' ? pact.pact : null;
+  const running = strict !== null;
   const ended = pact?.stage === 'done' || pact?.stage === 'quit' ? pact : null;
   /** Blanco y negro. Antes de leer los datos, lo que este teléfono recuerda: así no parpadea. */
   const mono = loaded ? strict !== null || ended !== null : held.get() !== null;
@@ -163,7 +165,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   const shell = useMemo<Shell>(() => {
     const notify: Shell['notify'] = (text, undo, label) => setNotice((old) => ({ id: (old?.id ?? 0) + 1, text, ...(undo ? { undo } : {}), ...(label ? { label } : {}) }));
-    return { notify, hush: () => setNotice(null), run: (work) => { work().catch((e: unknown) => notify(e instanceof StrictError ? estricto.rules[e.rule] : es.error.write)); } };
+    return { notify, hush: () => setNotice(null), run: (work) => { work().catch((e: unknown) => { if (e instanceof StrictError) feel('wrong'); notify(e instanceof StrictError ? estricto.rules[e.rule] : es.error.write); }); } };
   }, []);
   const clearNotice = useCallback(() => setNotice(null), []);
   /** Al abrir Plus se quita el aviso que haya: quedaría justo encima del botón de pagar. */
@@ -279,8 +281,9 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   const lastOver = useRef(over);
   useEffect(() => {
     if (over && !lastOver.current && run && chosenTab !== 'focus') shell.notify(es.focus.away(es.focus.time(Math.floor(elapsed(run, run.over_at ?? 0) / 60_000))));
+    if (over && !lastOver.current && running && !run?.gave_up) feel('complete'); // un bloque terminado
     lastOver.current = over;
-  }, [over, run, chosenTab, shell]);
+  }, [over, run, chosenTab, shell, running]);
 
   // El estilo y el modo legible son del perfil: pueden llegar de una copia o de otro dispositivo.
   const [seen, setSeen] = useState<Appearance>(look);
@@ -308,7 +311,6 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   // Durante el reto, el reloj de la app sigue el día abierto: un día cerrado no se vuelve a abrir.
   const ready = loaded !== undefined;
-  const running = strict !== null;
   useEffect(() => {
     if (running) held.keep(today, clock.timeZone);
     else if (ready && !mono) held.drop();

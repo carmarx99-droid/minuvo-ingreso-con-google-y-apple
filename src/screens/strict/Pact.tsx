@@ -5,8 +5,11 @@ import { addDays, endOf, localDateOf, quitsAt, sameWords, type Commitment, type 
 import { plainDate } from '../../i18n/es.ts';
 import { estricto, leftText } from '../../i18n/estricto.ts';
 import { Button } from '../../ui/Button.tsx';
+import { feel } from '../../ui/feel.ts';
 import { Field } from '../../ui/Field.tsx';
+import { morph, morphSave } from '../../ui/motion.ts';
 import { Row } from '../../ui/Row.tsx';
+import { Ticked } from '../../ui/Tick.tsx';
 import { useShell } from '../shared.ts';
 import { daysText } from './shared.tsx';
 import { Past } from './Sign.tsx';
@@ -19,7 +22,25 @@ export function Pact({ pact, data, today, now }: { pact: Commitment; data: AppDa
   const [asking, setAsking] = useState(false);
   const [text, setText] = useState('');
   const [wrong, setWrong] = useState(false);
+  const [misses, setMisses] = useState(0);
   const quit = quitsAt(pact);
+  const open = (on: boolean) => {
+    feel(on ? 'warn' : 'on');
+    morph('swap', () => setAsking(on));
+  };
+  const ask = () => {
+    if (sameWords(text, t.phrase)) {
+      feel('seal');
+      return run(() => morphSave('swap', () => repo.askQuit(pact.id)));
+    }
+    feel('wrong');
+    setWrong(true);
+    setMisses(misses + 1);
+  };
+  const keep = () => {
+    feel('on');
+    run(async () => { await morphSave('swap', async () => { await repo.keepPact(pact.id); setAsking(false); setText(''); }); notify(t.kept); });
+  };
   return (
     <main className="page">
       <section>
@@ -41,24 +62,25 @@ export function Pact({ pact, data, today, now }: { pact: Commitment; data: AppDa
           <>
             <p role="status"><strong>{t.asked(leftText(Date.parse(quit) - Date.parse(now)))}</strong></p>
             <p className="note">{t.askedNote}</p>
-            <Button kind="primary" wide onPress={() => run(async () => { await repo.keepPact(pact.id); setAsking(false); setText(''); notify(t.kept); })}>{t.keep}</Button>
+            <Ticked onTap={keep}><Button kind="primary" wide onPress={keep}>{t.keep}</Button></Ticked>
           </>
         ) : asking ? (
           <form className="form" noValidate onSubmit={(e) => {
             e.preventDefault();
-            if (sameWords(text, t.phrase)) run(() => repo.askQuit(pact.id));
-            else setWrong(true);
+            ask();
           }}>
             <p className="note">{t.quitNote}</p>
             <p className="quit-phrase">{t.phrase}</p>
+            <div key={misses} className={misses ? 'strict-no' : undefined}>
             <Field label={t.field} value={text} onChange={(v) => { setText(v); setWrong(false); }} maxLength={60} enterKeyHint="done" {...(wrong ? { error: t.wrong } : {})} />
-            <Button wide submit>{t.ask}</Button>
-            <Button kind="text" onPress={() => setAsking(false)}>{t.keep}</Button>
+            </div>
+            <Ticked onTap={ask}><Button wide submit>{t.ask}</Button></Ticked>
+            <Button kind="text" onPress={() => open(false)}>{t.keep}</Button>
           </form>
         ) : (
           <>
             <p className="note">{t.quitNote}</p>
-            <Button wide onPress={() => setAsking(true)}>{t.quit}</Button>
+            <Ticked onTap={() => open(true)}><Button wide onPress={() => open(true)}>{t.quit}</Button></Ticked>
           </>
         )}
       </section>

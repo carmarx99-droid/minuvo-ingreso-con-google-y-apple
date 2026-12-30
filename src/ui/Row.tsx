@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
-import { STORE } from '../config/store.ts';
-import { hint } from '../native/index.ts';
+import { feel } from './feel.ts';
 import { CheckIcon } from './icons.tsx';
+import { Tick } from './Tick.tsx';
 
 export interface RowProps {
   title: string;
   note?: string;
-  /** Marcar y abrir son dos controles separados, cada uno con su área táctil. `fresh`: se acaba de marcar, y se celebra. */
-  check?: { checked: boolean; onChange: (checked: boolean) => void; fresh?: boolean };
+  /** Marcar y abrir son dos controles separados, cada uno con su área táctil. `fresh`: se acaba de marcar, y se celebra. `firm`: del Modo Estricto; `last`: con esta queda todo hecho. */
+  check?: { checked: boolean; onChange: (checked: boolean) => void; fresh?: boolean; firm?: boolean; last?: boolean };
   onOpen?: () => void;
   /** Dibujo decorativo al inicio. */
   figure?: ReactNode;
@@ -25,6 +25,11 @@ export interface RowProps {
 
 /** Va dentro de `<ul className="group">`. */
 export function Row({ title, note, check, onOpen, figure, icon, value, action, fly, expanded, children }: RowProps) {
+  const toggle = () => {
+    if (!check) return;
+    feel(check.checked ? 'off' : check.last ? 'complete' : 'on');
+    check.onChange(!check.checked);
+  };
   const text = (
     <>
       {icon}
@@ -45,16 +50,14 @@ export function Row({ title, note, check, onOpen, figure, icon, value, action, f
           className="row-check"
           aria-checked={check.checked}
           aria-label={title}
-          onClick={() => {
-            if (STORE && !check.checked) hint((phone) => phone.tap());
-            check.onChange(!check.checked);
-          }}
+          onClick={toggle}
         >
           <i data-fresh={check.fresh || undefined}>
             <CheckIcon />
           </i>
         </button>
       )}
+      {check?.firm && <Tick onTap={toggle} />}
       {onOpen ? (
         <button type="button" className="row-main" aria-expanded={expanded} onClick={onOpen}>
           {text}

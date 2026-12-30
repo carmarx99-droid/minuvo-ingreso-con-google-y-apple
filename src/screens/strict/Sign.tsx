@@ -6,6 +6,7 @@ import { addDays, dayNumber, endOf, openDayOf, recordOf, stageOf, TERMS, TRIAL_D
 import { es, plainDate } from '../../i18n/es.ts';
 import { estricto } from '../../i18n/estricto.ts';
 import { Button } from '../../ui/Button.tsx';
+import { morph, morphSave } from '../../ui/motion.ts';
 import { Row } from '../../ui/Row.tsx';
 import { useShell } from '../shared.ts';
 import { DayPicker, daysText, HoldButton } from './shared.tsx';
@@ -40,7 +41,7 @@ function Waiting({ pact, today }: { pact: Commitment; today: LocalDate }) {
       <p>{estricto.pact.range(plainDate(pact.starts_on, today), plainDate(addDays(endOf(pact), -1), today))}</p>
       <ul className="group">{pact.habits.map((h) => <Row key={h.id} title={h.title} value={daysText(h.weekdays)} />)}</ul>
       <p className="note">{w.note}</p>
-      <Button wide onPress={() => run(async () => { await repo.cancelPact(pact.id); notify(w.cancelled); })}>{w.cancel}</Button>
+      <Button wide onPress={() => run(async () => { await morphSave('swap', () => repo.cancelPact(pact.id)); notify(w.cancelled); })}>{w.cancel}</Button>
     </section>
   );
 }
@@ -64,7 +65,7 @@ function Form({ data, today, onPlus }: SignProps) {
   const signed = habits.filter((h) => chosen.has(h.id));
   const ready = signed.length > 0 && signed.every((h) => chosen.get(h.id)!.length > 0);
   const from = addDays(today, 1);
-  const move = (to: number) => { setStep(to); scrollTo(0, 0); };
+  const move = (to: number) => morph(to > step ? 'push' : 'back', () => setStep(to), () => scrollTo(0, 0));
 
   if (!plus && !trial) return (
     <section>
@@ -123,8 +124,10 @@ function Form({ data, today, onPlus }: SignProps) {
           <p className="strict-warn">{t.warn}</p>
           {!user && <p className="strict-warn">{t.noAccount}</p>}
           <HoldButton label={t.hold} busy={t.holding} onDone={() => run(async () => {
-            await repo.signPact({ days: term, habits: signed.map((h) => ({ id: h.id, weekdays: chosen.get(h.id)! })) }, plus);
-            scrollTo(0, 0);
+            await morphSave('push', async () => {
+              await repo.signPact({ days: term, habits: signed.map((h) => ({ id: h.id, weekdays: chosen.get(h.id)! })) }, plus);
+              scrollTo(0, 0);
+            });
             notify(t.signed);
           })} />
           <Button kind="text" onPress={() => move(1)}>{t.back}</Button>

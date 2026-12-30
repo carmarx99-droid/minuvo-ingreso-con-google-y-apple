@@ -1,5 +1,6 @@
 /*
- * Modo Estricto: blanco y negro, letra del teléfono, líneas rectas. Sin sombras, resortes ni rebotes.
+ * Modo Estricto: blanco y negro, letra del teléfono, líneas rectas y sin sombras.
+ * Se mueve como el resto de la app, con resortes más secos: llegan antes y se pasan entre 2 y 5 %, no 16.
  * `appearance.ts` pone `data-strict` en la raíz solo mientras hay un reto.
  */
 :root[data-strict] {
@@ -8,9 +9,16 @@
   --round-group: 0px;
   --round-block: 0px;
   --round-sheet: 0px;
-  --ease-spring-snappy: ease-out;
-  --ease-spring-soft: ease-out;
-  --ease-bounce-gentle: ease-out;
+  --ease-spring-snappy: cubic-bezier(.25, 1.12, .4, 1);
+  --ease-spring-soft: cubic-bezier(.22, 1, .36, 1);
+  --ease-bounce-gentle: cubic-bezier(.25, 1.25, .45, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root[data-strict] {
+    --ease-spring-snappy: linear(0, .011 1.363%, .056 3.241%, .136 5.38%, .243 7.708%, .366 10.188%, .492 12.796%, .613 15.515%, .721 18.333%, .813 21.241%, .886 24.231%, .941 27.297%, .979 30.433%, 1.004 33.636%, 1.018 36.901%, 1.024 40.224%, 1.025 43.604%, 1.023 47.036%, 1.019 50.52%, 1.014 54.052%, 1.01 57.632%, 1.007 61.256%, 1.004 64.923%, 1.002 68.633%, 1.001 72.383%, 1 76.173%, 1 80%, 1);
+    --ease-spring-soft: linear(0, .007 1.618%, .036 3.849%, .088 6.389%, .159 9.153%, .242 12.098%, .332 15.195%, .423 18.424%, .511 21.771%, .593 25.224%, .666 28.774%, .731 32.415%, .786 36.14%, .832 39.943%, .87 43.819%, .901 47.766%, .926 51.779%, .945 55.856%, .96 59.993%, .971 64.187%, .98 68.438%, .986 72.741%, .99 77.097%, .993 81.502%, .996 85.955%, .997 90.455%, 1 95%, 1);
+    --ease-bounce-gentle: linear(0, .014 1.363%, .07 3.241%, .169 5.38%, .299 7.708%, .445 10.188%, .592 12.796%, .726 15.515%, .839 18.333%, .927 21.241%, .989 24.231%, 1.029 27.297%, 1.049 30.433%, 1.054 33.636%, 1.051 36.901%, 1.042 40.224%, 1.031 43.604%, 1.021 47.036%, 1.012 50.52%, 1.005 54.052%, 1.001 57.632%, .998 61.256%, .997 64.923%, .997 68.633%, .997 72.383%, .998 76.173%, 1 80%, 1);
+  }
 }
 [data-strict] body {
   font-variant-numeric: tabular-nums;
@@ -46,11 +54,24 @@
   color: var(--ink-2);
   box-shadow: none;
 }
+/* Todo cede bajo el dedo: menos que en la app normal, y vuelve más rápido. */
+[data-strict] .btn,
+[data-strict] .day,
+[data-strict] .tab svg {
+  transition-duration: .36s, .12s, .12s;
+}
 [data-strict] .btn:active:not(:disabled),
+.ticked:has(> .tick:active) > .btn {
+  transform: scale(.97);
+  transition-duration: .08s;
+}
+[data-strict] .btn:not([data-kind='primary'], [data-kind='text'], [data-kind='danger'], [data-icon]):active:not(:disabled) {
+  background: var(--press);
+}
 [data-strict] .day:active,
-[data-strict] .row-check:active i,
 [data-strict] .tab:active svg {
-  transform: none;
+  transform: scale(.88);
+  transition-duration: .08s;
 }
 [data-strict] :is(.group, .segments, .card, [data-block]) {
   border: 1px solid var(--ink);
@@ -71,11 +92,23 @@
 [data-strict] .row-check i {
   border-color: var(--ink);
   border-radius: 0;
-  transition: none;
+  transition-duration: .36s, .12s, .12s;
 }
-[data-strict] .row-check i[data-fresh],
+[data-strict] .row-check:active i,
+.row:has(> .tick:active) > .row-check i {
+  transform: scale(.84);
+  background-color: var(--press);
+  transition-duration: .08s;
+}
+/* Recién marcado cae como un sello. Sin destello. */
+[data-strict] .row-check i[data-fresh] {
+  animation: strict-stamp .4s var(--ease-bounce-gentle);
+}
 [data-strict] .row-check i[data-fresh]::after {
-  animation: none;
+  content: none;
+}
+[data-strict] .row-title {
+  transition: color .24s ease;
 }
 [data-strict] [data-settings] > .row > .row-check i {
   border-radius: 0;
@@ -109,7 +142,6 @@
   height: 3px;
   border-radius: 0;
   transform: translate(calc(var(--x) + var(--w) / 2 - 28px), 0);
-  transition: none;
 }
 [data-strict] .tab[aria-current='page'] svg {
   color: var(--ink);
@@ -120,10 +152,75 @@
 [data-strict] .sheet {
   border-top: 1px solid var(--ink);
 }
-[data-strict]::view-transition-new(*),
-[data-strict]::view-transition-old(*),
-[data-strict]::view-transition-group(*) {
-  animation-duration: .01ms !important;
+/* Entre pantallas: las mismas direcciones de la app, con menos recorrido y más peso. */
+[data-strict][data-move='tab']::view-transition-new(page) {
+  --from: 0, 8px;
+  animation-duration: .3s;
+}
+[data-strict][data-move='push']::view-transition-new(page) {
+  --from: 28px, 0;
+  animation-duration: .36s;
+}
+[data-strict][data-move='back']::view-transition-new(page) {
+  --from: -28px, 0;
+  animation-duration: .36s;
+}
+[data-strict] .session {
+  animation: view-in .32s var(--ease-spring-soft);
+  --from: 0, 8px;
+}
+@keyframes strict-stamp {
+  from {
+    transform: scale(1.28);
+  }
+}
+@keyframes strict-roll {
+  from {
+    opacity: 0;
+    transform: translateY(var(--roll));
+  }
+}
+/* «Esa no es la frase»: dos sacudidas cortas. */
+@keyframes strict-no {
+  20% {
+    transform: translateX(-7px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+.strict-no {
+  animation: strict-no .3s ease-out;
+}
+
+/* El interruptor invisible que hace sentir el toque en iPhone (`Tick.tsx`). */
+.ticked {
+  position: relative;
+}
+.tick {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tick input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.row:has(> .tick) {
+  position: relative;
+}
+.row > .tick {
+  inset: 0 auto 0 0;
+  width: max(52px, 3.2rem);
 }
 
 /* ---------- Hoy ---------- */
@@ -133,14 +230,32 @@
   line-height: 1.05;
   letter-spacing: -.03em;
 }
+/* La cuenta rueda hacia donde cambió. Con todo hecho, se asienta con peso. */
+.strict-count span {
+  display: inline-block;
+  transform-origin: left center;
+}
+.strict-count [data-way] {
+  --roll: 14px;
+  animation: strict-roll .36s var(--ease-spring-snappy);
+}
+.strict-count [data-way='down'] {
+  --roll: -14px;
+}
+.strict-count [data-way='up'][data-full] {
+  animation: strict-stamp .5s var(--ease-bounce-gentle);
+}
 .strict-bar {
   height: 14px;
+  overflow: hidden;
   border: 1px solid var(--ink);
 }
 .strict-bar i {
   display: block;
   height: 100%;
   background: var(--ink);
+  transform-origin: left;
+  transition: transform .55s var(--ease-spring-soft);
 }
 .strict-yesterday {
   padding-top: 14px;
@@ -177,6 +292,7 @@
   border-top: 1px solid var(--line);
 }
 .strict-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0;
@@ -193,9 +309,25 @@
 .strict-grid button:disabled {
   cursor: default;
 }
-.strict-grid button[aria-pressed='true'] {
-  outline: 2px solid var(--ink);
-  outline-offset: -1px;
+.strict-grid button:active:not(:disabled) .strict-square {
+  transform: scale(.88);
+  transition-duration: .08s;
+}
+.strict-grid button .strict-square {
+  transition: transform .36s var(--ease-spring-snappy);
+}
+.strict-grid > .thumb {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+}
+.strict-detail {
+  display: grid;
+  gap: inherit;
+}
+.strict-detail[data-picked] {
+  --from: 0, 6px;
+  animation: view-in .3s var(--ease-spring-soft);
 }
 .strict-square {
   display: block;
@@ -252,6 +384,11 @@
   background: var(--surface);
   text-align: start;
   cursor: pointer;
+  transition: transform .5s var(--ease-spring-snappy), border-color .16s ease, box-shadow .16s ease;
+}
+.strict-term:active {
+  transform: scale(.97);
+  transition-duration: .11s;
 }
 .strict-term strong {
   font-size: var(--text-head);
@@ -281,17 +418,18 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
-.strict-hold:active:not(:disabled) {
-  transform: none;
+/* Se hunde mientras se sostiene. La barra dura lo mismo: 3 segundos. Al soltar, vuelve enseguida. */
+.strict-hold[data-held]:not(:disabled) {
+  transform: scale(.97);
+  transition-duration: .11s;
 }
-/* La barra dura lo mismo que hay que sostener: 3 segundos. Al soltar, vuelve enseguida. */
 .strict-hold i {
   position: absolute;
   inset: 0;
-  background: var(--ink-2);
+  background: var(--ink);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform .2s ease-out;
+  transition: transform .3s var(--ease-spring-soft);
 }
 .strict-hold[data-held] i {
   transform: scaleX(1);
@@ -307,4 +445,17 @@
 .strict-sign .row .days {
   gap: 2px;
   margin-left: -40px;
+}
+
+/* ---------- El final ---------- */
+/* Se ve una vez por reto: los bloques llegan uno tras otro. */
+.strict-over > section {
+  --from: 0, 12px;
+  animation: view-in .44s var(--ease-spring-soft) backwards;
+}
+.strict-over > section:nth-child(2) {
+  animation-delay: .06s;
+}
+.strict-over > section:nth-child(3) {
+  animation-delay: .12s;
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { SIGN_HOLD, type Tally, type Verdict } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { estricto } from '../../i18n/estricto.ts';
+import { feel } from '../../ui/feel.ts';
 
 const t = estricto.record;
 export const WEEK = [1, 2, 3, 4, 5, 6, 0]; // empieza en lunes
@@ -46,17 +47,26 @@ export const Square = ({ state }: { state: Cell }) => (
 export function HoldButton({ label, busy, disabled, onDone }: { label: string; busy: string; disabled?: boolean; onDone: () => void }) {
   const [held, setHeld] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Un golpe al empezar y uno por segundo: se sabe cuánto falta sin mirar. */
+  const beats = useRef<ReturnType<typeof setInterval> | null>(null);
   const touched = useRef(false);
   const stop = () => {
     if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
+    if (beats.current) clearInterval(beats.current);
+    timer.current = beats.current = null;
     setHeld(false);
   };
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+    if (beats.current) clearInterval(beats.current);
+  }, []);
+  const sign = () => { feel('seal'); onDone(); };
   const start = () => {
     if (disabled || timer.current) return;
     setHeld(true);
-    timer.current = setTimeout(() => { stop(); onDone(); }, SIGN_HOLD);
+    feel('hold');
+    beats.current = setInterval(() => feel('hold'), 1000);
+    timer.current = setTimeout(() => { stop(); sign(); }, SIGN_HOLD);
   };
   return (
     <button type="button" className="btn strict-hold" data-kind="primary" data-wide data-held={held || undefined} disabled={disabled}
@@ -64,7 +74,7 @@ export function HoldButton({ label, busy, disabled, onDone }: { label: string; b
       onPointerUp={stop} onPointerCancel={stop} onContextMenu={(e) => e.preventDefault()}
       onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { touched.current = true; e.preventDefault(); if (!e.repeat) start(); } }}
       onKeyUp={stop} onBlur={stop}
-      onClick={() => { if (!touched.current) onDone(); touched.current = false; }}>
+      onClick={() => { if (!touched.current) sign(); touched.current = false; }}>
       <i aria-hidden="true" />
       <span aria-live="polite">{held ? busy : label}</span>
     </button>

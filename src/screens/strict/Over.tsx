@@ -5,6 +5,7 @@ import { repo } from '../../data/store.ts';
 import { dayNumber, openDayOf, recordOf, TRIAL_DAYS, type Commitment, type LocalDate, type Stage } from '../../domain/index.ts';
 import { estricto } from '../../i18n/estricto.ts';
 import { Button } from '../../ui/Button.tsx';
+import { morphSave } from '../../ui/motion.ts';
 import { shareFile } from '../../ui/saveFile.ts';
 import { useShell } from '../shared.ts';
 import { drawPlate } from './plate.ts';
@@ -32,10 +33,10 @@ export function Over({ pact, stage, data, today, onAgain, onPlus }: { pact: Comm
     pen.canvas.toBlob((blob) => { if (live && blob) setFile(new File([blob], `${APP_NAME.toLowerCase()}-${pact.starts_on}.png`, { type: 'image/png' })); }, 'image/png');
     return () => { live = false; };
   }, [key, pact.days, pact.starts_on]);
-  const close = (then?: () => void) => run(async () => { await repo.closePact(pact.id); then?.(); });
+  const close = (then?: () => void) => run(async () => { await morphSave('look', () => repo.closePact(pact.id)); then?.(); });
   const trial = pact.days === TRIAL_DAYS && !data.plus;
   return (
-    <main className="page">
+    <main className="page strict-over">
       <section>
         <Numbers record={record} />
         <Button kind="primary" wide onPress={() => close()}>{t.back}</Button>
