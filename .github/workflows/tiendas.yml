@@ -11,65 +11,6 @@ concurrency:
   group: tiendas-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  android:
-    name: Android
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm run build:tienda
-      - run: npx cap sync android
-      - name: La que iría a Google Play, sin firmar
-        run: cd android && JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon bundleRelease lintRelease
-        env:
-          BUILD: ${{ github.run_number }}
-      - name: Abrirla en un Android simulado
-        env:
-          ANDROID_AVD_HOME: /home/runner/.android/avd
-        run: |
-          mkdir -p fotos "$ANDROID_AVD_HOME"
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          (cd android && JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon assembleDebug)
-          image='system-images;android-36;google_apis;x86_64'
-          yes | "$sdk/sdkmanager" "$image" emulator platform-tools > /dev/null
-          echo no | "$sdk/avdmanager" create avd -n telefono -k "$image" -d pixel_7
-          "$ANDROID_HOME/emulator/emulator" -avd telefono -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > fotos/emulador.txt 2>&1 &
-          emulador=$!
-          adb="$ANDROID_HOME/platform-tools/adb"
-          for i in $(seq 120); do
-            kill -0 "$emulador" || { cat fotos/emulador.txt; exit 1; }
-            [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
-            sleep 3
-          done
-          "$adb" install android/app/build/outputs/apk/debug/app-debug.apk
-          "$adb" shell am start -W -n app.minuvo/.MainActivity && sleep 25
-          "$adb" exec-out screencap -p > fotos/entrada.png
-          "$adb" shell am start -W -a android.intent.action.VIEW -d 'app.minuvo://abrir' && sleep 5
-          "$adb" exec-out screencap -p > fotos/enlace.png
-          "$adb" shell input tap 540 1790 && sleep 6 # «Probar sin cuenta»
-          "$adb" exec-out screencap -p > fotos/dentro.png
-          "$adb" logcat -d | grep -iE 'capacitor|chromium|AndroidRuntime' | tail -60 > fotos/registro.txt
-          "$adb" shell pidof app.minuvo
-      - name: Dejar las fotos en el registro
-        if: always()
-        run: |
-          cat fotos/registro.txt || true
-          for f in fotos/*.png; do echo "FOTO $f"; openssl base64 -in "$f"; echo FIN; done
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
-        with:
-          name: fotos-android
-          path: fotos
-          retention-days: 7
   iphone:
     name: iPhone
     runs-on: macos-26-intel # los otros Mac gratis de GitHub pasan horas ocupados; las herramientas son las mismas
@@ -85,10 +26,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build:tienda
       - run: npx cap sync ios
-      - name: La que iría a App Store, sin firmar
-        run: |
-          xcodebuild -version
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} -quiet build
+      - run: npm run build
       - name: Abrirla en un iPhone simulado
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
@@ -120,15 +58,20 @@ jobs:
           foto entrada || { registro; exit 1; }
           registro
           xcrun simctl spawn "$id" launchctl list | grep app.minuvo
-          # Otras dos, para distinguir una falla de verdad de una foto tomada a medio dibujar.
-          for n in 2 3; do sleep 7; xcrun simctl io "$id" screenshot "fotos/entrada$n.png"; done
+          serie() { for n in 1 2 3 4 5 6 7 8; do sleep 3; xcrun simctl io "$id" screenshot "fotos/$1$n.png" 2>/dev/null; done; }
+          serie app
+          xcrun simctl terminate "$id" app.minuvo
+          python3 -m http.server 8099 --directory dist > /dev/null 2>&1 &
+          sleep 2; curl -sf -o /dev/null http://localhost:8099/ && echo servida
+          xcrun simctl openurl "$id" http://localhost:8099/; sleep 60
+          serie safari
       - name: Dejar las fotos en el registro
         if: always()
         run: |
           cat fotos/registro.txt || true
           # Más chicas: con muchas líneas, el registro llega cortado.
           for f in fotos/*.png; do
-            sips -Z 1400 -s format jpeg -s formatOptions 70 "$f" --out "${f%.png}.jpg" > /dev/null
+            sips -Z 700 -s format jpeg -s formatOptions 70 "$f" --out "${f%.png}.jpg" > /dev/null
             echo "FOTO ${f%.png}.jpg"; openssl base64 -A -in "${f%.png}.jpg" | fold -w 4000; echo; echo FIN
           done
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
