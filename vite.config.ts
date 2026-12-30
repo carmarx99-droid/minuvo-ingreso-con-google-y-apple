@@ -9,7 +9,7 @@ import { LAUNCH } from './src/config/launch.ts';
 import { payUrl, type Launch } from './src/domain/launch.ts';
 import { linkTo } from './src/domain/links.ts';
 import { es } from './src/i18n/es.ts';
-import { legalPage, PAGES } from './src/legal/page.tsx';
+import { legalPage, notFoundPage, PAGES } from './src/legal/page.tsx';
 
 /** Lleva la marca al HTML, donde no se puede importar una constante. */
 const brand = (): Plugin => ({
@@ -42,6 +42,7 @@ const legal = (): Plugin => ({
     const read = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
     const page = (fileName: string, source: string) => { this.emitFile({ type: 'asset', fileName, source }); };
     for (const [fileName, doc] of Object.entries(PAGES)) page(fileName, legalPage(doc, launch.owner));
+    page('404.html', notFoundPage('/legal.css'));
     page('legal.css', read('./src/ui/tokens.css') + read('./src/legal/legal.css') + read('./src/legal/page.css'));
     page('legal.js', read('./src/legal/fill.js').replace("'%CLOUD%'", JSON.stringify(cloud)));
   },
@@ -92,7 +93,7 @@ export default defineConfig({
           { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,png,webmanifest,m4a}'], navigateFallback: 'index.html' },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,webmanifest,m4a}'], navigateFallback: 'index.html', globIgnores: ['404.html'] }, // la de «no existe» responde 404: guardarla rompería la instalación
     })]),
   ],
   test: { include: ['src/**/*.test.{ts,tsx}', 'supabase/**/*.test.ts', 'web/*.test.tsx'] },

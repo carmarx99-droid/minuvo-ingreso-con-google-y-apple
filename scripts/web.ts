@@ -8,6 +8,7 @@ import type * as Aviso from '../src/domain/reminder.ts';
 import type * as Textos from '../src/i18n/es.ts';
 import type * as Datos from '../web/datos.ts';
 import type * as Sitio from '../web/sitio.tsx';
+import type * as Pagina from '../src/legal/page.tsx';
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
 const salida = `${raiz}web/dist/`;
@@ -21,6 +22,8 @@ try {
   rmSync(salida, { recursive: true, force: true });
   mkdirSync(salida, { recursive: true });
   for (const pagina of PAGINAS) writeFileSync(salida + pagina.archivo, documento(pagina));
+  const { notFoundPage } = (await servidor.ssrLoadModule('/src/legal/page.tsx')) as typeof Pagina;
+  writeFileSync(`${salida}404.html`, notFoundPage('/sitio.css'));
   const lee = (f: string) => readFileSync(raiz + f, 'utf8');
   // Brote y el control deslizante son los de la app: se toma su parte de los estilos.
   const parte = (nombre: string) => new RegExp(`/\\* -+ ${nombre} -+ \\*/[\\s\\S]*?(?=\\n/\\* -+ |$)`).exec(lee('src/ui/components.css'))![0];

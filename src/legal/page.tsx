@@ -26,3 +26,23 @@ export const legalPage = (doc: Doc, owner: Owner): string => `<!DOCTYPE html>\n$
     </body>
   </html>,
 )}\n`.replace('<main class="legal">', `<main class="legal"${ownerGaps(owner).length ? ' data-gaps' : ''}>`);
+
+/** La página de «no existe». Sin ella, Cloudflare Pages contesta la portada a cualquier dirección inventada, como si existiera. Las rutas van desde la raíz porque se abre en cualquier carpeta. */
+export const notFoundPage = (css: string): string => `<!DOCTYPE html>\n${renderToStaticMarkup(
+  <html lang="es">
+    <head>
+      <meta charSet="utf-8" />
+      <title>{`Aquí no hay nada. ${APP_NAME}`}</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+      <meta name="robots" content="noindex" />
+      <link rel="stylesheet" href={css} />
+    </head>
+    <body>
+      <main className="legal">
+        <h1>Aquí no hay nada</h1>
+        <p>Esa dirección no existe.</p>
+        <p><a href="/">Volver al inicio</a></p>
+      </main>
+    </body>
+  </html>,
+)}\n`;

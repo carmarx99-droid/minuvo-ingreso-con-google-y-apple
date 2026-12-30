@@ -294,9 +294,20 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 ### Despliegue del 30 de diciembre de 2026
 Subieron la versión para tiendas, la página de ventas y los cambios del servidor (`20261230140942_store`, `20261230140946_room_plants`, `20261230140947_ad_channels` y `health`). Queda pendiente, sin publicar nada: el enlace del Pase Fundador en Administración, y la función `store` cuando existan las cuentas de las tiendas y sus claves.
 
+## Mudanza de Netlify a Cloudflare Pages
+Preparada en la rama `claude/cloudflare`. El día de la mudanza, con un sí, en este orden. Netlify no se toca y queda de respaldo.
+1. Cuenta gratis de Cloudflare. En GitHub → Settings → Secrets → Actions, los dos secretos de abajo. Nunca por chat.
+2. Texto legal: en `src/legal/documents.tsx`, quien aloja pasa de Netlify a Cloudflare. Con un sí.
+3. Rama a `main` y Publicador encendido una vez. Crea los dos proyectos y publica en `*.pages.dev`; el dominio sigue en Netlify.
+4. Ensayo en `*.pages.dev`: abre sin internet, `/no-existe` responde 404, no viene `Access-Control-Allow-Origin` y `soporte.html` abre.
+5. Dominio: **antes de cambiar los nameservers, copiar en Cloudflare todos los registros DNS de hoy**, sobre todo los del correo (MX, SPF, DKIM, DMARC, Resend). Sin ellos no llegan los correos para entrar. El dominio sin subdominio exige que los nameservers sean de Cloudflare.
+6. En cada proyecto de Pages, agregar su dominio. En la zona, apagar «Email Address Obfuscation», «Rocket Loader» y «Web Analytics»: meten código que no es nuestro.
+7. Comprobar la app, la página de ventas, los textos legales, entrar con correo y con Google, y una sala. Apagar el Publicador.
+8. Para volver atrás: devolver los registros del dominio a Netlify.
+
 ## Robots de GitHub
 - `vigia.yml` abre la página y la app cada hora; `inspectores.yml` corre `check` y todas las pruebas de pantallas con cada cambio y cada noche; `guardian.yml` revisa cada lunes las librerías y que no haya claves en los archivos. `tiendas.yml` arma la app de Android y la de iPhone, sin publicarlas.
-- `publicador.yml` es el único que publica: cuando un cambio de `main` pasa Inspectores, sube la app y la página de ventas con `scripts/publicar.mjs`. Deja `version.json` con el commit, comprueba que abra y, si no, vuelve a la versión anterior. Si nada cambió para la gente no publica, y se detiene a las 17 publicaciones en 30 días para no agotar los créditos gratis de Netlify. Necesita el secreto `NETLIFY_AUTH_TOKEN`; sin él no hace nada.
+- `publicador.yml` es el único que publica: cuando un cambio de `main` pasa Inspectores, sube la app y la página de ventas a Cloudflare Pages con `scripts/publicar.mjs`. Deja `version.json` con el commit, comprueba que abra y, si no, vuelve a la versión anterior. Si nada cambió para la gente no publica. Las visitas a archivos fijos no tienen tope en el plan gratis. Necesita los secretos `CLOUDFLARE_API_TOKEN` (permiso «Cloudflare Pages: Edit») y `CLOUDFLARE_ACCOUNT_ID`; sin ellos no hace nada.
 - Los demás solo leen: sin secretos, sin publicar. Ninguno fusiona. Las acciones van fijadas por su código, no por su versión. Si uno falla, GitHub avisa por correo.
 - GitHub apaga los de horario tras 60 días sin cambios en el proyecto; se vuelven a encender en la pestaña Actions.
 

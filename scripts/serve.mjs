@@ -14,6 +14,7 @@ const rules = [];
 // La app de las tiendas no los trae: ahí los límites van en la página.
 for (const line of (await readFile(join(ROOT, '_headers'), 'utf8').catch(() => '')).split('\n')) {
   if (!line.trim() || line.trim().startsWith('#')) continue;
+  if (/^\s+! /.test(line)) continue; // quita uno que pone Cloudflare; aquí no lo pone nadie
   if (/^\s/.test(line)) {
     const [, name, value] = /^\s+([^:]+):\s*(.+)$/.exec(line) ?? [];
     if (!name || !value || !rules.length) throw new Error(`_headers: no se entiende «${line}»`);

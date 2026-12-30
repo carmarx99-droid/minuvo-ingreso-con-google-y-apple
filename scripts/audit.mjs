@@ -21,7 +21,7 @@ const found = files.filter((f) => /\.(js|css|html|webmanifest|txt|json)$|_header
   const text = readFileSync(f, 'utf8');
   return BANNED.filter(([, rule]) => rule.test(text)).map(([name, rule]) => `${relative(DIST, f)}: ${name} (${rule.exec(text)?.[0]})`);
 });
-for (const must of ['index.html', 'sw.js', '_headers', 'privacidad.html', 'terminos.html', 'manifest.webmanifest']) if (!files.includes(join(DIST, must))) found.push(`falta ${must}`);
+for (const must of ['index.html', 'sw.js', '_headers', 'privacidad.html', 'terminos.html', '404.html', 'manifest.webmanifest']) if (!files.includes(join(DIST, must))) found.push(`falta ${must}`);
 if (found.length) {
   process.stderr.write(`No se puede subir:\n${found.join('\n')}\n`);
   process.exit(1);
