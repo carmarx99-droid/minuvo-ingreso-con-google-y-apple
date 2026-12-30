@@ -161,3 +161,20 @@
     transform: scale(.7, .4);
   }
 }
+/* Con las barras de Safari puestas queda poco alto: los bloques se aprietan para que la misión y el botón de comprar entren. */
+@media (max-height: 700px) {
+  .tabs {
+    padding-top: 6px;
+  }
+  .focus[data-block] {
+    padding: 14px 18px 2px;
+  }
+  .focus[data-block] h2 {
+    font-size: var(--text-title);
+  }
+  .focus[data-block] > .btn[data-wide]:has(+ .btn[data-wide]),
+  .focus[data-block] > .btn[data-wide] + .btn[data-wide] {
+    min-height: 48px;
+    margin-top: 2px;
+  }
+}

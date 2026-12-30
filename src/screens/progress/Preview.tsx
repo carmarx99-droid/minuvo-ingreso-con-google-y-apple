@@ -23,8 +23,8 @@ export function Preview({ today, data, onPlus }: { today: LocalDate; data: AppDa
       <section className="card nudge" data-block="deep" aria-label={t.days}>
         <h2>{t.days}</h2>
         {done > 0 && (
-          <div className="done-top" aria-hidden="true">
-            <p className="figure">{done}</p>
+          <div className="done-top">
+            <p className="figure" aria-hidden="true">{done}</p>
             {data.style === 'companion' && <Pet {...companion({ activeDays: dates.size, doneToday: dates.has(today) ? 1 : 0, rested: false })} size={96} />}
           </div>
         )}
