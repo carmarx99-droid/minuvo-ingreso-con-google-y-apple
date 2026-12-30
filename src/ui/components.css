@@ -6,12 +6,13 @@
   gap: var(--gap-2);
   min-width: var(--tap);
   min-height: var(--tap);
-  padding: 10px 18px;
+  padding: 10px 20px;
   border: 0;
-  border-radius: var(--round-control);
+  border-radius: 26px; /* píldora con una línea; con dos, sigue siendo suave */
   background: var(--press);
   color: var(--ink);
-  font-weight: 600;
+  font-family: var(--font-head);
+  font-weight: 700;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
@@ -105,22 +106,18 @@
   list-style: none;
   overflow: clip;
   border-radius: var(--round-group);
-  background: var(--surface);
 }
+/* Sin líneas: una fila se separa de la otra por el fondo que asoma. */
 .row {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  min-height: 56px;
+  min-height: 60px;
+  border-radius: 6px;
+  background: var(--surface);
 }
-.row + .row .row-main {
-  border-top: var(--hairline) solid var(--line);
-}
-[data-settings] > .row + .row {
-  border-top: var(--hairline) solid var(--line);
-}
-[data-settings] > .row + .row > .row-main {
-  border-top: 0;
+.row + .row {
+  margin-top: 3px;
 }
 .row-check {
   display: grid;
@@ -273,20 +270,21 @@
   gap: 1px;
   min-width: 0;
 }
+/* Cada ícono en su ficha de color; el color lo pone la sección (`blocks.css`). */
 .row-main > svg:not(.brote) {
   flex: none;
-  width: 1.4rem;
-  height: 1.4rem;
-  color: var(--accent);
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: .52rem;
+  border-radius: .85rem;
+  background: var(--chip, var(--leaf));
+  color: var(--chip-ink, var(--leaf-ink));
 }
 .row-action {
   display: grid;
   flex: none;
   place-items: center;
   padding-inline-end: 4px;
-}
-.row + .row > .row-action {
-  border-top: var(--hairline) solid var(--line);
 }
 .row-value {
   color: var(--ink-2);
@@ -358,13 +356,16 @@ textarea.field-input {
 /* ---------- TabBar ---------- */
 .tabs {
   position: fixed;
-  inset: auto 0 0;
+  inset: auto calc(12px + var(--safe-r)) var(--tabs-gap) calc(12px + var(--safe-l));
   z-index: 10;
   display: flex;
   justify-content: center;
   gap: var(--gap-1);
-  padding: 4px calc(var(--gap-2) + var(--safe-r)) calc(4px + var(--safe-b)) calc(var(--gap-2) + var(--safe-l));
-  border-top: var(--hairline) solid var(--line);
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 5px;
+  border-radius: 32px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent), 0 10px 30px rgb(0 0 0 / .16);
 }
 .tab {
   display: flex;
@@ -379,10 +380,10 @@ textarea.field-input {
   min-height: 52px;
   padding: 4px 0;
   border: 0;
-  border-radius: var(--round-control);
+  border-radius: 27px;
   background: transparent;
   color: var(--ink-2);
-  font-size: min(var(--text-note), 3.9vw); /* cinco pestañas en 320 px; el nombre entero vale más que uno partido */
+  font-size: min(.8rem, 3.6vw); /* cinco pestañas en 320 px; el nombre entero vale más que uno partido */
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -407,7 +408,7 @@ textarea.field-input {
 .tabs > .thumb {
   height: 29px;
   border-radius: 15px;
-  background: var(--press);
+  background: var(--accent);
   box-shadow: none;
   transform: translate(calc(var(--x) + var(--w) / 2 - 28px), calc(var(--y) + 3px));
   width: 56px;
@@ -415,6 +416,9 @@ textarea.field-input {
 .tab svg {
   position: relative;
   transition: transform .5s var(--ease-spring-snappy);
+}
+.tab[aria-current='page'] svg {
+  color: var(--on-accent);
 }
 .tab:active svg {
   transform: scale(.82);
@@ -488,8 +492,8 @@ textarea.field-input {
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
-  padding: 3px;
-  border-radius: calc(var(--round-control) + 2px);
+  padding: 4px;
+  border-radius: 26px;
   background: var(--press);
 }
 .segment {
@@ -498,7 +502,7 @@ textarea.field-input {
   min-height: var(--tap);
   padding: 8px 12px;
   border: 0;
-  border-radius: var(--round-control);
+  border-radius: 22px;
   background: transparent;
   color: var(--ink);
   line-height: 1.25;
@@ -512,9 +516,8 @@ textarea.field-input {
   top: 0;
   width: var(--w);
   height: var(--h);
-  border-radius: var(--round-control);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  border-radius: 22px;
+  background: var(--accent);
   transform: translate(var(--x), var(--y));
   transition: transform .46s var(--ease-spring-snappy), width .3s var(--ease-spring-soft), height .3s var(--ease-spring-soft);
   pointer-events: none;
@@ -526,7 +529,7 @@ textarea.field-input {
   position: relative;
 }
 .segment[aria-pressed='true'] {
-  color: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
 }
 .segment:active {
@@ -536,7 +539,7 @@ textarea.field-input {
 /* ---------- Toast ---------- */
 .toast {
   position: fixed;
-  inset: auto 0 calc(var(--safe-b) + 76px);
+  inset: auto 0 calc(var(--tabs-gap) + 74px);
   z-index: 20;
   display: flex;
   flex-wrap: wrap;

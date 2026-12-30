@@ -43,6 +43,19 @@
   --sky-low: #D8DCEB;
   --sky-mid: #FFE2C4;
   --sky-high: #C4E6F6;
+  /* Bloques de color: cada uno con su tinta, su texto suave y su botón. Uno por idea (`blocks.css`). */
+  --leaf: #C4E9CB;
+  --leaf-ink: #0C3B28;
+  --leaf-soft: #2B5641;
+  --leaf-press: #A9DAB4;
+  --honey: #FFD9A6;
+  --honey-ink: #3B1F06;
+  --honey-soft: #653E18;
+  --honey-press: #F7C688;
+  --sky: #CBE6F4;
+  --sky-ink: #0E3346;
+  --sky-soft: #315566;
+  --sky-press: #ACD5E9;
   /* Los colores que piden Google y Apple para sus botones. */
   --google: #FFFFFF;
   --google-line: #747775;
@@ -65,6 +78,18 @@
   --google-ink: #E3E3E3;
   --apple: #FFFFFF;
   --apple-ink: #000000;
+  --leaf: #1D4534;
+  --leaf-ink: #DFF6E6;
+  --leaf-soft: #B4D6C1;
+  --leaf-press: #2B5C47;
+  --honey: #573A1D;
+  --honey-ink: #FFE9CB;
+  --honey-soft: #EBCBA1;
+  --honey-press: #6D4A27;
+  --sky: #1D3F54;
+  --sky-ink: #DCF1FC;
+  --sky-soft: #B4D3E2;
+  --sky-press: #2A5369;
 }
 /* Noche profunda */
 [data-palette='night'],
@@ -145,6 +170,18 @@
     --water: #26406A;
     --mist: #5C6694;
     --frame: #4A5480;
+    --leaf: #1D4534;
+    --leaf-ink: #DFF6E6;
+    --leaf-soft: #B4D6C1;
+    --leaf-press: #2B5C47;
+    --honey: #573A1D;
+    --honey-ink: #FFE9CB;
+    --honey-soft: #EBCBA1;
+    --honey-press: #6D4A27;
+    --sky: #1D3F54;
+    --sky-ink: #DCF1FC;
+    --sky-soft: #B4D3E2;
+    --sky-press: #2A5369;
   }
 }
 /* Mañana fresca, también para mostrarla dentro de otro ambiente */
@@ -162,6 +199,18 @@
   --google-ink: #1F1F1F;
   --apple: #000000;
   --apple-ink: #FFFFFF;
+  --leaf: #C4E9CB;
+  --leaf-ink: #0C3B28;
+  --leaf-soft: #2B5641;
+  --leaf-press: #A9DAB4;
+  --honey: #FFD9A6;
+  --honey-ink: #3B1F06;
+  --honey-soft: #653E18;
+  --honey-press: #F7C688;
+  --sky: #CBE6F4;
+  --sky-ink: #0E3346;
+  --sky-soft: #315566;
+  --sky-press: #ACD5E9;
 }
 [data-palette='morning'] {
   color-scheme: light;
@@ -501,6 +550,12 @@
   --bloom-rose: #E48BA6;
   --bloom-dry: #A8927A;
   /* Láminas del resumen para compartir: siempre iguales, en cualquier ambiente. Cada una con su tinta. */
+  /* El bloque hondo: lo ya logrado. Igual de día y de noche. */
+  --deep: #0E4634;
+  --deep-ink: #FFF6E3;
+  --deep-soft: #CDE6D4;
+  --deep-press: #1F5E48;
+  --deep-bloom: #F3B777;
   --recap-1: #0E4634;
   --recap-1-ink: #FFF6E3;
   --recap-2: #F8CF66;
@@ -516,8 +571,9 @@
 }
 
 :root {
-  --text-title: 1.65rem;
-  --text-head: 1.2rem;
+  --text-hero: 2.1rem;
+  --text-title: 1.75rem;
+  --text-head: 1.25rem;
   --text-body: 1rem;
   --text-note: .88rem;
   --tap: 44px;
@@ -528,13 +584,18 @@
   --gap-4: 24px;
   --gap-5: 40px;
   --edge: 20px;
-  --round-control: 12px;
-  --round-group: 14px;
-  --round-sheet: 22px;
+  --round-control: 16px;
+  --round-group: 22px;
+  --round-block: 28px;
+  --round-sheet: 28px;
+  /* La letra de la marca, la misma de la página. Los ambientes editoriales la cambian por serifa. */
+  --font-head: 'Gabarito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
+  /* Lo que la barra flotante deja debajo. */
+  --tabs-gap: max(10px, calc(var(--safe-b) - 8px));
   --ease: cubic-bezier(.32, .72, 0, 1);
   /* Resortes. Sin `linear()`, la curva más parecida. */
   --ease-spring-snappy: cubic-bezier(.3, 1.25, .5, 1);

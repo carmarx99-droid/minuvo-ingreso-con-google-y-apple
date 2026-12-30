@@ -38,7 +38,9 @@ h4 {
   font-size: var(--text-body);
 }
 h1,
-h2 {
+h2,
+h3,
+strong {
   font-family: var(--font-head, inherit);
 }
 h2 {

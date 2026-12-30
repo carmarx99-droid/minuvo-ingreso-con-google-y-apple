@@ -5,6 +5,7 @@ import { Gallery } from './Gallery.tsx';
 import '../ui/tokens.css';
 import '../ui/base.css';
 import '../ui/components.css';
+import '../ui/blocks.css';
 import './gallery.css';
 
 applyAppearance(loadAppearance());

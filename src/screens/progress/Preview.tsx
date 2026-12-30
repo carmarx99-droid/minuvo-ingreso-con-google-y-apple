@@ -2,9 +2,10 @@ import { useEffect } from 'react';
 import { count } from '../../data/count.ts';
 import type { AppData } from '../../data/hooks.ts';
 import { seen } from '../../data/nudge.ts';
-import { activeDates, addDays, GIFT_AFTER, type LocalDate } from '../../domain/index.ts';
+import { activeDates, addDays, companion, GIFT_AFTER, type LocalDate } from '../../domain/index.ts';
 import { es, longDate } from '../../i18n/es.ts';
 import { Button } from '../../ui/Button.tsx';
+import { Pet } from '../../ui/Pet.tsx';
 import { YearPeek } from '../today/Nudge.tsx';
 
 const t = es.preview;
@@ -19,8 +20,14 @@ export function Preview({ today, data, onPlus }: { today: LocalDate; data: AppDa
   const ready = gift === null && dates.size >= GIFT_AFTER;
   return (
     <main className="page">
-      <section className="card nudge" aria-label={t.days}>
+      <section className="card nudge" data-block="deep" aria-label={t.days}>
         <h2>{t.days}</h2>
+        {done > 0 && (
+          <div className="done-top" aria-hidden="true">
+            <p className="figure">{done}</p>
+            {data.style === 'companion' && <Pet {...companion({ activeDays: dates.size, doneToday: dates.has(today) ? 1 : 0, rested: false })} size={96} />}
+          </div>
+        )}
         <ul className="preview-week">
           {week.map((day) => (
             <li key={day} data-on={dates.has(day) || undefined}>

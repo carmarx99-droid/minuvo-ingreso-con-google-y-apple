@@ -10,8 +10,8 @@
   padding: calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) 8px calc(var(--edge) + var(--safe-l));
 }
 .top h1 {
-  font-size: var(--text-head);
-  letter-spacing: 0;
+  font-size: var(--text-title);
+  font-weight: 800;
 }
 .top h1:focus-visible {
   outline: none;
@@ -36,7 +36,7 @@
   padding-inline: calc(var(--edge) - 4px);
 }
 .top[data-page] h1 {
-  font-size: var(--text-body);
+  font-size: var(--text-head);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -50,6 +50,9 @@
   }
 }
 /* Sobre el paisaje, el encabezado es la parte alta del cielo. */
+.top {
+  background: var(--bg);
+}
 .top[data-sky] {
   background: var(--sky-top);
 }
@@ -226,8 +229,8 @@ button.bubble:active {
 .card {
   display: grid;
   gap: 10px;
-  padding: 16px;
-  border-radius: var(--round-group);
+  padding: 20px;
+  border-radius: var(--round-block);
   background: var(--surface);
 }
 .card > .head-line:not(:first-child) {
@@ -266,9 +269,10 @@ button.bubble:active {
 }
 .focus h1,
 .focus h2 {
-  font-size: var(--text-title);
-  line-height: 1.2;
-  letter-spacing: -.015em;
+  font-size: var(--text-hero);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -.02em;
   text-wrap: balance;
 }
 .focus-title {
@@ -302,8 +306,9 @@ button.bubble:active {
   margin-left: -12px;
 }
 .figure {
-  font-size: 2.6rem;
-  font-weight: 700;
+  font-family: var(--font-head);
+  font-size: 2.8rem;
+  font-weight: 800;
   line-height: 1.1;
   letter-spacing: -.03em;
 }
@@ -712,9 +717,10 @@ select.field-input {
 }
 /* Las cifras no cambian de ancho: el número grande no baila cada segundo. */
 .clock {
-  font-size: min(4.2rem, 25vw);
-  font-weight: 700;
-  line-height: 1.1;
+  font-family: var(--font-head);
+  font-size: min(6rem, 29vw);
+  font-weight: 800;
+  line-height: 1;
   letter-spacing: -.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -1050,8 +1056,9 @@ select.field-input {
   scroll-margin-block: 80px;
 }
 .seed-ask > .field > label {
+  font-family: var(--font-head);
   font-size: var(--text-head);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.25;
   text-wrap: balance;
 }

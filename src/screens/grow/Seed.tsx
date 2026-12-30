@@ -47,7 +47,7 @@ export function Seed({ data, today, more, onSown }: { data: AppData; today: Loca
   const small = [suggestMicro(named), ...t.small];
 
   return (
-    <form ref={card} className="card seed" noValidate onSubmit={(e) => { e.preventDefault(); if (ready) plant(); else forward(); }}>
+    <form ref={card} className="card seed" data-block="leaf" noValidate onSubmit={(e) => { e.preventDefault(); if (ready) plant(); else forward(); }}>
       <div className="seed-top" aria-hidden="true">
         {data.style === 'companion' && (
           <div className="own-pet"><Brote {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false })} size={84} cheer={cheer}

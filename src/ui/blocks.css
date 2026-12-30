@@ -1,0 +1,151 @@
+/*
+ * Bloques de color: una idea por bloque y un color por idea. El bloque cambia los colores de lo que lleva adentro,
+ * así un botón o una nota se leen igual en cualquiera. Los pares se miden en `tokens.test.ts`.
+ */
+@font-face {
+  font-family: 'Gabarito';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../../web/gabarito.woff2') format('woff2');
+}
+[data-block] {
+  --accent: var(--ink);
+  --on-accent: var(--block);
+  --control: var(--ink-2);
+  --line: color-mix(in srgb, var(--ink) 22%, var(--block));
+  padding: 20px;
+  border-radius: var(--round-block);
+  background: var(--block);
+  color: var(--ink);
+}
+[data-block='leaf'] {
+  --block: var(--leaf);
+  --ink: var(--leaf-ink);
+  --ink-2: var(--leaf-soft);
+  --press: var(--leaf-press);
+}
+[data-block='honey'] {
+  --block: var(--honey);
+  --ink: var(--honey-ink);
+  --ink-2: var(--honey-soft);
+  --press: var(--honey-press);
+}
+[data-block='sky'] {
+  --block: var(--sky);
+  --ink: var(--sky-ink);
+  --ink-2: var(--sky-soft);
+  --press: var(--sky-press);
+}
+[data-block='deep'] {
+  --block: var(--deep);
+  --ink: var(--deep-ink);
+  --ink-2: var(--deep-soft);
+  --press: var(--deep-press);
+}
+:root[data-readable] [data-block] {
+  --ink-2: var(--ink);
+}
+[data-block]:empty {
+  display: none;
+}
+/* Los íconos de cada sección comparten ficha; la siguiente cambia de color. */
+.page > section:nth-of-type(3n + 1) {
+  --chip: var(--honey);
+  --chip-ink: var(--honey-ink);
+}
+.page > section:nth-of-type(3n) {
+  --chip: var(--sky);
+  --chip-ink: var(--sky-ink);
+}
+
+/* Hoy: la acción es lo más grande de la pantalla y sale del paisaje. */
+.scene + .page {
+  position: relative;
+  margin-top: -22px;
+  padding-top: 0;
+}
+.focus[data-block] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  padding-bottom: 8px;
+}
+.focus[data-block] > * {
+  grid-column: 1 / -1;
+}
+/* «Hecho» y «Iniciar 2 min» van lado a lado; con letra grande bajan uno debajo del otro. */
+.focus[data-block] > .btn[data-wide]:has(+ .btn[data-wide]),
+.focus[data-block] > .btn[data-wide] + .btn[data-wide] {
+  grid-column: auto;
+  min-height: 56px;
+  margin-top: 8px;
+}
+.focus[data-block] .coach {
+  font-weight: 600;
+}
+.focus[data-block] .actions > .btn[data-kind='text']:first-child {
+  margin-left: -12px;
+}
+.focus[data-block]:not(:has(> .btn)) {
+  padding-bottom: 20px;
+}
+[data-block='honey'] > h2 {
+  font-size: var(--text-head);
+}
+/* Enfoque: el reloj manda. */
+.session[data-block] {
+  padding-top: 24px;
+}
+.focus-ways > .btn {
+  padding-inline: 12px;
+}
+.session-setup > .btn[data-kind='primary'] {
+  min-height: 56px;
+  font-size: 1.1rem;
+}
+/* Crecer: la burbuja y las ideas, en blanco sobre el color. */
+[data-block] .seed-says,
+[data-block] .chip {
+  border-color: transparent;
+  background: var(--surface);
+}
+/* Progreso: lo hecho, en grande. Lo que no, solo espera. */
+[data-block='deep'] .figure {
+  color: var(--deep-bloom);
+  font-size: 7rem;
+  line-height: .8;
+}
+.done-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+[data-block='deep'] .preview-week i {
+  border-radius: 50%;
+  background: var(--press);
+}
+[data-block='deep'] .preview-week li[data-on] i {
+  background: var(--deep-bloom);
+}
+
+/* Al entrar, los bloques llegan uno tras otro. Corto: esto se ve muchas veces al día. */
+@media (prefers-reduced-motion: no-preference) {
+  .page > section {
+    animation: settle .3s var(--ease-spring-soft) backwards;
+  }
+  .page > section:nth-of-type(2) { animation-delay: .035s; }
+  .page > section:nth-of-type(3) { animation-delay: .07s; }
+  .page > section:nth-of-type(n + 4) { animation-delay: .1s; }
+}
+@keyframes settle {
+  from {
+    transform: translateY(12px) scale(.985);
+  }
+}
+/* Dentro de un bloque, las ideas son fichas blancas: se ve que se tocan. */
+[data-block] .idea {
+  border-color: transparent;
+  background: var(--surface);
+}
+[data-block] .idea:active {
+  background: var(--press);
+}

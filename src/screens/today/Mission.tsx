@@ -5,6 +5,7 @@ import type { DayState, Item, LocalDate, Note, UUID } from '../../domain/index.t
 import { es } from '../../i18n/es.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Field } from '../../ui/Field.tsx';
+import { GoalIcon } from '../../ui/icons.tsx';
 import { Row } from '../../ui/Row.tsx';
 import { useShell } from '../shared.ts';
 
@@ -30,7 +31,7 @@ export function MissionRow({ mission, done, onCheck, onOpen, onPick }: MissionRo
       <ul className="group">
         {mission
           ? <Row title={mission.title} check={{ checked: done, onChange: onCheck }} onOpen={onOpen} />
-          : <Row title={t.pick} note={t.pickNote} onOpen={onPick} />}
+          : <Row icon={<GoalIcon />} title={t.pick} note={t.pickNote} onOpen={onPick} />}
       </ul>
     </section>
   );

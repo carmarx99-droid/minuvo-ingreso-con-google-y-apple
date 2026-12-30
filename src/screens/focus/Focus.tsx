@@ -47,7 +47,7 @@ export function Focus({ data, target, wilted, onTarget, onPage }: FocusProps) {
     <main className="page" data-grid>
       {active.has('timer') && (
         <>
-          <section className="session">
+          <section className="session" data-block="sky">
             <div className="focus-pair">
               <Plant size={plantSize(minutes * 60)} width={76} />
               {data.style === 'companion' && <Pet {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted })} size={84} />}

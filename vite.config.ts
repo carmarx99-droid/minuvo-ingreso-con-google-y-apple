@@ -93,7 +93,7 @@ export default defineConfig({
           { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,png,webmanifest,m4a}'], navigateFallback: 'index.html', globIgnores: ['404.html'] }, // la de «no existe» responde 404: guardarla rompería la instalación
+      workbox: { globPatterns: ['**/*.{js,css,html,png,webmanifest,m4a,woff2}'], navigateFallback: 'index.html', globIgnores: ['404.html'] }, // la de «no existe» responde 404: guardarla rompería la instalación
     })]),
   ],
   test: { include: ['src/**/*.test.{ts,tsx}', 'supabase/**/*.test.ts', 'web/*.test.tsx'] },

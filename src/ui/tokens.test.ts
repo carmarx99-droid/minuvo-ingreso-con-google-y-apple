@@ -31,6 +31,8 @@ describe.each(modes)('contraste en %s', (_, t) => {
     ...pairs(['ink', 'ink-2', 'accent'], ['sky-top', 'sky-end']), // el encabezado de Hoy va sobre el cielo
     ...pairs(['ink', 'ink-2'], ['sky-low', 'sky-mid', 'sky-high']), // la entrada
     ...pairs(['night-ink', 'night-ink-2'], ['night-top', 'night-end']),
+    ...['leaf', 'honey', 'sky', 'deep'].flatMap((b) => pairs([`${b}-ink`, `${b}-soft`], [b, `${b}-press`])), // los bloques de color
+    ...['leaf', 'honey', 'sky'].flatMap((b) => pairs([`${b}-ink`, `${b}-soft`], ['surface'])), // y lo blanco que llevan adentro
     ['on-accent', 'accent'] as const, ['bg', 'ink'] as const, // botones y avisos
   ])('%s sobre %s llega a 4,5:1', (text, ground) => {
     expect(contrast(c(text), c(ground))).toBeGreaterThanOrEqual(4.5);

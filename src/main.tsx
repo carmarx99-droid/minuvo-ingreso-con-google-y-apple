@@ -23,6 +23,7 @@ import './ui/scenes.css';
 import './ui/simulator.css';
 import './screens/screens.css';
 import './screens/entry/entry.css';
+import './ui/blocks.css';
 
 applyAppearance(loadAppearance());
 startPwa();

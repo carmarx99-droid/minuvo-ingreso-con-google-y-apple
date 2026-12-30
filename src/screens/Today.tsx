@@ -269,7 +269,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
         </Scene>
       )}
       <div className="page" data-grid ref={board}>
-      <section className="focus" data-phase={closing ?? view.phase}>
+      <section className="focus" data-block="leaf" data-phase={closing ?? view.phase}>
         {line && <p className="coach">{line}</p>}
         {closingHead || words()}
       </section>
@@ -298,8 +298,8 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
               onCheck={() => { if (mission) { if (missionDone) run(() => repo.unmark(mission.id, today)); else mark(mission, 'full'); } }} />
           )}
           {view.phase === 'open' && (day?.energy == null || askEnergy) && (
-            <section>
-              <h2 className="quiet-head">{t.energy}</h2>
+            <section data-block="honey">
+              <h2>{t.energy}</h2>
               <Battery label={t.energy} value={day?.energy ?? null}
                 onFeel={(level) => setFeel(level === null ? {} : { face: Math.min(5, 2 + Math.floor(level / 25)), droop: Math.max(0, 1 - level / 50), energy: energyOf(level) })}
                 onPick={(value, done) => { setAskEnergy(!done); if (value !== day?.energy) charge(value); }} />
