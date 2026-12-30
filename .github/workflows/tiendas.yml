@@ -14,6 +14,10 @@ jobs:
   android:
     name: Android
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [1, 2, 3, 4, 5, 6]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,6 +36,7 @@ jobs:
           BUILD: ${{ github.run_number }}
       - name: Abrirla en un Android simulado
         env:
+          MAQUINA: ${{ matrix.maquina }}
           ANDROID_AVD_HOME: /home/runner/.android/avd
         run: |
           mkdir -p fotos "$ANDROID_AVD_HOME"
@@ -68,21 +73,17 @@ jobs:
           print(sys.argv[1], "negro", y, "sigue", c(700, y))' "$1"
           }
           marco() { "$adb" shell dumpsys window windows | grep -A40 "Window{.*app.minuvo" | grep -E "Window #|frame=|mGlobalScale|Surface:|shown=" | head -6; }
-          "$adb" shell cmd uimode night no
-          vuelta() {
-            for n in 1 2 3 4 5 6 7; do
-              for app in app.minuvo/.MainActivity com.android.settings/.Settings; do
-                "$adb" shell am force-stop ${app%%/*}; "$adb" shell input keyevent HOME; sleep 2
-                "$adb" shell am start -W -n $app > /dev/null; sleep 9
-                medir "$1 $n ${app%%/*}"
-                [ "${app%%/*}" = app.minuvo ] && marco
-              done
-            done
-          }
-          vuelta con-animacion
-          for x in window_animation_scale transition_animation_scale animator_duration_scale; do "$adb" shell settings put global $x 0; done
-          vuelta sin-animacion
-          "$adb" exec-out screencap -p > fotos/fin.png
+          orden="app.minuvo/.MainActivity com.android.settings/.Settings"
+          [ $((MAQUINA % 2)) = 0 ] && orden="com.android.settings/.Settings app.minuvo/.MainActivity"
+          n=0
+          for app in $orden; do
+            n=$((n + 1))
+            "$adb" shell am start -W -n $app > /dev/null; sleep 25
+            medir "maquina $MAQUINA abierta-$n ${app%%/*}"
+            "$adb" exec-out screencap -p > fotos/m$MAQUINA-$n.png
+            "$adb" shell dumpsys SurfaceFlinger | grep -iE "leash|starting" | head -8 | sed "s/^/CAPA $MAQUINA-$n /" || true
+          done
+          for modo in yes no yes; do "$adb" shell cmd uimode night $modo; sleep 5; medir "maquina $MAQUINA oscuro-$modo"; done
       - name: Dejar las fotos en el registro
         if: always()
         run: |
