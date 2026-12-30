@@ -34,7 +34,7 @@ type Arrived = [SyncTable, AnyRow];
 const BATCH = 300;
 const BATCH_SIZE = 400_000;
 /** Columnas con fecha y hora. El servidor las escribe de otra forma y aquí se comparan como texto. */
-const MOMENTS = ['created_at', 'updated_at', 'deleted_at', 'paused_at', 'closed_at', 'started_at', 'ended_at'];
+const MOMENTS = ['created_at', 'updated_at', 'deleted_at', 'paused_at', 'closed_at', 'started_at', 'ended_at', 'quit_asked_at'];
 
 /** Lo que esta versión no conoce o no puede mostrar se deja pasar: no rompe las pantallas ni se borra de la nube. */
 function arrive([table, raw]: Change): Arrived[] {

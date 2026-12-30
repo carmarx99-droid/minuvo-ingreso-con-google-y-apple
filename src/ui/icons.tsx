@@ -8,6 +8,8 @@ const icon = (paths: ReactNode) => (
 );
 
 export const CheckIcon = () => icon(<path d="m5 12.5 4.5 4.5L19 7.5" strokeWidth="3" />);
+/** Un cuadro marcado: el Modo Estricto. */
+export const StrictIcon = () => icon(<><rect x="4" y="4" width="16" height="16" /><path d="m8 12.3 3 3 5-6.3" /></>);
 export const CloseIcon = () => icon(<path d="M6 6l12 12M18 6 6 18" />);
 export const PlusIcon = () => icon(<path d="M12 5v14M5 12h14" />);
 export const SunIcon = () => icon(<><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></>);

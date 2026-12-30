@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AppData } from '../../data/hooks.ts';
 import { activeDates, CALM, companion, isArmed, sameWords, waitLeft, type Run } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
+import { estricto } from '../../i18n/estricto.ts';
 import { useAwake } from '../../session/awake.ts';
 import { session } from '../../session/engine.ts';
 import { Button } from '../../ui/Button.tsx';
@@ -21,7 +22,7 @@ export const petOf = (data: AppData): string | null => (data.style === 'companio
 /** «Boca abajo»: antes de voltearlo, cuando lo levanta sin haber terminado, y cuando quiere terminar. */
 export function Boxed({ run, data, onClose }: { run: Run; data: AppData; onClose: () => void }) {
   if (isArmed(run)) return <Armed onClose={onClose} />;
-  return run.quit_at === null ? <Lifted run={run} pet={petOf(data)} /> : <Quit run={run} data={data} />;
+  return run.quit_at === null ? <Lifted run={run} warn={data.strict ? estricto.focus.warn : q.warn(petOf(data))} /> : <Quit run={run} data={data} />;
 }
 
 /** El foco llega al título de cada paso: es lo primero que se oye con un lector de pantalla. */
@@ -50,7 +51,7 @@ function Armed({ onClose }: { onClose: () => void }) {
 }
 
 /** Suena la alarma. Volver es un toque, y la calla; terminar pide más. */
-function Lifted({ run, pet }: { run: Run; pet: string | null }) {
+function Lifted({ run, warn }: { run: Run; warn: string }) {
   return (
     <main className="page">
       <section className="session">
@@ -62,7 +63,7 @@ function Lifted({ run, pet }: { run: Run; pet: string | null }) {
       </section>
       <section className="session-setup">
         <Button kind="primary" wide onPress={session.carryOn}>{t.boxBack}</Button>
-        <p className="note session-warn">{q.warn(pet)}.</p>
+        <p className="note session-warn">{warn}.</p>
         <Button wide onPress={session.stop}>{t.boxStop}</Button>
       </section>
     </main>
@@ -88,8 +89,8 @@ function Quit({ run, data }: { run: Run; data: AppData }) {
           {pet ? <span className="ring-pet"><Pet {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted: !ready })} size={128} /></span>
             : <span className="ring-icon"><FaceDownIcon /></span>}
         </Ring>
-        <h2 ref={heading} tabIndex={-1}>{ready ? q.ready : q.warn(pet)}</h2>
-        <p className="note">{ready ? q.readyNote : q.note(pet)}</p>
+        <h2 ref={heading} tabIndex={-1}>{ready ? q.ready : data.strict ? estricto.focus.warn : q.warn(pet)}</h2>
+        <p className="note">{ready ? q.readyNote : data.strict ? estricto.focus.note : q.note(pet)}</p>
       </section>
       <section className="session-setup">
         <Button kind="primary" wide onPress={session.carryOn}>{t.boxBack}</Button>
@@ -101,7 +102,7 @@ function Quit({ run, data }: { run: Run; data: AppData }) {
             </div>
             <Button wide onPress={() => setCalm(at)}>{q.unlock}</Button>
             <p className="note session-warn">{q.unlockNote}</p>
-            <Button kind="text" onPress={session.giveUp}>{q.now(pet)}</Button>
+            <Button kind="text" onPress={session.giveUp}>{data.strict ? estricto.focus.now : q.now(pet)}</Button>
           </>
         )}
       </section>

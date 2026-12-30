@@ -11,6 +11,7 @@ import { keepFresh, startPwa } from './pwa.ts';
 import { Returned } from './screens/entry/Returned.tsx';
 import { FailureBoundary } from './screens/Failure.tsx';
 import { shop } from './data/shop.ts';
+import { held } from './data/strict.ts';
 import { seat } from './data/room.ts';
 import { currentRun, isActive, startSessions } from './session/engine.ts';
 import { startRooms } from './session/room.ts';
@@ -24,8 +25,9 @@ import './ui/simulator.css';
 import './screens/screens.css';
 import './screens/entry/entry.css';
 import './ui/blocks.css';
+import './ui/strict.css';
 
-applyAppearance(loadAppearance());
+applyAppearance({ ...loadAppearance(), strict: held.get() !== null });
 startPwa();
 keepTouch();
 /** El botón de volver de Android: cierra la hoja, después la pantalla, y al final deja la app abierta por detrás. */

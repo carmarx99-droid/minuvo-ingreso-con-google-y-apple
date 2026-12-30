@@ -376,3 +376,102 @@ describe('la pila', () => {
     expect((await pending()).sort()).toEqual(['A', 'B']);
   });
 });
+
+describe('Modo Estricto', () => {
+  const cada = [0, 1, 2, 3, 4, 5, 6];
+  /** Firma y salta al primer día. */
+  const start = async (days = 30, plus = true) => {
+    const a = await repo.addHabit(leer), b = await repo.addHabit({ title: 'Correr', micro_action: 'x' });
+    const pact = await repo.signPact({ days, habits: [{ id: a.id, weekdays: cada }] }, plus);
+    return { a, b, pact };
+  };
+  const list = async () => (await pending()).sort();
+  const next = () => { ms += 86_400_000; day = addDays(day, 1); };
+
+  it('empieza mañana, y lo que no entra descansa hasta el final y vuelve solo', async () => {
+    const { a, b, pact } = await start();
+    expect(pact).toMatchObject({ starts_on: addDays(HOY, 1), days: 30, time_zone: 'America/Bogota', habits: [{ id: a.id, title: 'Leer', weekdays: cada }] });
+    expect(await list()).toEqual(['Correr', 'Leer']); // hoy sigue igual
+    next();
+    expect(await pending()).toEqual(['Leer']);
+    const run = (await db.items.get(b.id))!;
+    expect(run.kind === 'habit' && roleOn(run, addDays(HOY, 31))).toBe('planned');
+  });
+  it('sin Plus solo la prueba, y una vez; con Plus no hay dos retos a la vez', async () => {
+    const a = await repo.addHabit(leer);
+    const sign = (days: number, plus: boolean) => repo.signPact({ days, habits: [{ id: a.id, weekdays: cada }] }, plus);
+    await expect(sign(30, false)).rejects.toThrow();
+    await expect(sign(7, true)).rejects.toThrow();
+    const trial = await sign(7, false);
+    await expect(sign(30, true)).rejects.toThrow();
+    await repo.cancelPact(trial.id); // antes de empezar no la gasta
+    const again = await sign(7, false);
+    expect(again.id).toBe(trial.id); // una sola por persona
+    for (let i = 0; i < 8; i++) next();
+    await repo.closePact(again.id);
+    await expect(sign(7, false)).rejects.toThrow();
+    await expect(sign(30, true)).resolves.toBeTruthy();
+  });
+  it('hace falta al menos un hábito con días', async () => {
+    const a = await repo.addHabit(leer);
+    await expect(repo.signPact({ days: 30, habits: [{ id: a.id, weekdays: [] }] }, true)).rejects.toThrow();
+    expect(await db.commitments.count()).toBe(0);
+  });
+  it('cancelar antes de empezar deja los hábitos como estaban', async () => {
+    const { a, b, pact } = await start();
+    await expect(repo.editItem(a.id, { weekdays: [1] })).rejects.toThrow('signed');
+    await expect(repo.removeItem(a.id)).rejects.toThrow('signed');
+    await repo.cancelPact(pact.id);
+    expect((await db.items.get(b.id))).toMatchObject({ history: [{ from: HOY, weekdays: cada, paused: false }] });
+    next();
+    await expect(repo.cancelPact(pact.id)).rejects.toThrow('signed');
+    expect(await list()).toEqual(['Correr', 'Leer']);
+  });
+  it('durante el reto no deja quitar, pausar, aflojar, descansar ni marcar otro día', async () => {
+    const { a } = await start();
+    const t = await repo.addTask({ ...leer, title: 'Pagar', due_on: addDays(HOY, 1) });
+    next();
+    for (const change of [{ paused: true }, { weekdays: [1] }, { title: 'Otra' }]) await expect(repo.editItem(a.id, change)).rejects.toThrow('habit');
+    await expect(repo.removeItem(a.id)).rejects.toThrow('habit');
+    await expect(repo.repeatDaily(t.id)).rejects.toThrow('habit');
+    await expect(repo.editItem(t.id, { due_on: addDays(day, 1) })).rejects.toThrow('arrived');
+    await expect(repo.mark(a.id, 'full', HOY)).rejects.toThrow('past');
+    await expect(repo.unmark(a.id, HOY)).rejects.toThrow('past');
+    await expect(repo.setDay({ rested: true })).rejects.toThrow('rest');
+    await expect(repo.setEnergy('low')).rejects.toThrow('rest');
+    await repo.mark(a.id, 'full');
+    await repo.unmark(a.id);
+    await repo.mark(a.id, 'full', HOY, true); // una sesión que empezó antes de medianoche
+  });
+  it('se pueden agregar hábitos, y cuentan desde mañana', async () => {
+    await start();
+    next();
+    const c = await repo.addHabit({ title: 'Agua', micro_action: 'x' });
+    expect(await pending()).toEqual(['Leer']);
+    const d = await repo.addHabit({ title: 'Error', micro_action: 'x' });
+    await repo.removeItem(d.id); // todavía no cuenta
+    next();
+    expect(await list()).toEqual(['Agua', 'Leer']);
+    await expect(repo.removeItem(c.id)).rejects.toThrow('habit');
+  });
+  it('salir tarda 24 horas, se puede desistir, y queda escrito', async () => {
+    const { a, b, pact } = await start();
+    next();
+    await repo.askQuit(pact.id);
+    await repo.keepPact(pact.id);
+    next();
+    await repo.closePact(pact.id); // en curso: no hace nada
+    expect(await db.commitments.get(pact.id)).toMatchObject({ quit_asked_at: null, closed_at: null });
+    await repo.askQuit(pact.id);
+    next();
+    await repo.keepPact(pact.id); // ya es tarde
+    await repo.closePact(pact.id);
+    const row = (await db.commitments.get(pact.id))!;
+    expect(row.quit_asked_at).not.toBeNull();
+    expect(row.closed_at).not.toBeNull();
+    expect(row.deleted_at).toBeNull();
+    expect(await list()).toEqual(['Correr', 'Leer']); // vuelve lo que descansaba
+    await repo.editItem(b.id, { paused: true });
+    await repo.removeItem(a.id);
+  });
+});

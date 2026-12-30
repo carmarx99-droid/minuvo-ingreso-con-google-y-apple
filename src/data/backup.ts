@@ -66,10 +66,14 @@ const SHAPE: Record<SyncTable, Record<string, (v: unknown) => boolean>> = {
     week: isDay, closed_at: orNull(isMoment),
     answers: (v) => Array.isArray(v) && v.every((x) => isObject(x) && ['id', 'question', 'text'].every((k) => isText(x[k]))),
   },
+  commitments: {
+    starts_on: isDay, days: isPositive, time_zone: isText, quit_asked_at: orNull(isMoment), closed_at: orNull(isMoment),
+    habits: (v) => Array.isArray(v) && v.every((x) => isObject(x) && isText(x['id']) && isText(x['title']) && Array.isArray(x['weekdays'])),
+  },
   postcards: { postcard: oneOf(...POSTCARDS), dates: (v) => Array.isArray(v) && v.length > 0 && v.every(isDay), seen: oneOf(true, false) },
 };
 /** Llegaron después de la primera versión de la copia: un archivo anterior no las trae. */
-const LATER: readonly SyncTable[] = ['routines', 'focus_sessions', 'paths', 'path_steps', 'cards', 'card_reviews', 'postcards', 'dates', 'goals', 'weekly_reviews'];
+const LATER: readonly SyncTable[] = ['routines', 'focus_sessions', 'paths', 'path_steps', 'cards', 'card_reviews', 'postcards', 'dates', 'goals', 'weekly_reviews', 'commitments'];
 
 /** Si una fila sirve para las pantallas. */
 export const isRow = (table: SyncTable, row: unknown): row is Rows[SyncTable] => isObject(row)

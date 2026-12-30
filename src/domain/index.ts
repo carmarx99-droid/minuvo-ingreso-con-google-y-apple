@@ -36,3 +36,4 @@ export * from './rating.ts';
 export * from './reminder.ts';
 export * from './nudge.ts';
 export * from './origin.ts';
+export * from './strict.ts';

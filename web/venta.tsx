@@ -34,6 +34,7 @@ const DESEO: [titulo: string, dibujo: React.ReactNode][] = [
   ['Tu semana en un minuto', [3, 1, 4, 0, 5, 2, 4].map((n, i) => <i key={i} className="dia" style={color(n)} />)],
   ['Tu año en colores', <span key="a" className="anio">{Array.from({ length: 36 }, (_, i) => <i key={i} style={color([2, 4, 1, 3, 5, 0, 4, 3, 2, 5, 1][(i * 7) % 11]!)} />)}</span>],
   ['Rutinas guiadas', <span key="r" className="rutina">{[5, 4, 1].map((n) => <i key={n} style={color(n)} />)}</span>],
+  ['Modo Estricto: retos de 30, 60 y 90 días', <span key="e" className="reto">{Array.from({ length: 14 }, (_, i) => <i key={i} data-lleno={i < 9 && i !== 4 || undefined} data-no={i === 4 || undefined} />)}</span>],
   ['Calendario, Siri, Notion y Anki', [CalendarIcon, BoltIcon, PlugIcon, CardsIcon].map((I, i) => <I key={i} />)],
 ];
 const PARA_EMPEZAR = ['Hábitos y tareas, sin límite', 'Con su versión de dos minutos', 'Temporizador con lluvia, olas o río', 'Una meta a la vez, y tu jardín'];
@@ -146,7 +147,7 @@ export function Venta() {
             <h3>Plus</h3>
             <p>Todo lo gratis, y además:</p>
             <ul className="deseo">
-              {DESEO.map(([titulo, dibujo], i) => <li key={titulo} data-bloque={(['cielo', 'miel', 'menta', 'miel', 'menta', 'cielo'] as const)[i]}><div aria-hidden="true">{dibujo}</div>{titulo}</li>)}
+              {DESEO.map(([titulo, dibujo], i) => <li key={titulo} data-bloque={(['cielo', 'miel', 'menta', 'miel', 'menta', 'cielo', 'menta'] as const)[i]}><div aria-hidden="true">{dibujo}</div>{titulo}</li>)}
             </ul>
             <Desplegable titulo="Ver todo lo que abre Plus">
               {TABS.map((tab) => [tab, BUILT.filter((m) => m.tab === tab && !FREE.has(m.id))] as const).filter(([, l]) => l.length > 0).map(([tab, lista]) => (
@@ -154,6 +155,7 @@ export function Venta() {
                   <h3>{GRUPOS[tab]}</h3>
                   <ul>
                     {tab === 'focus' && <li><strong>Crear salas de enfoque en grupo</strong> Para dos a seis personas, de 15, 25 o 45 minutos</li>}
+                    {tab === 'more' && <li><strong>Modo Estricto</strong> Firmas un reto de 30, 60 o 90 días y cada día se cumple o se falla. Sin Plus lo pruebas 7 días, una sola vez</li>}
                     {lista.map((m) => <Modulo key={m.id} id={m.id} />)}
                   </ul>
                 </section>
@@ -206,7 +208,7 @@ export function Venta() {
           </div>
           <div className="letra">
             <p className="menor">Los planes abren lo mismo. Pagas en Hotmart y en tu moneda, con los impuestos de tu país si aplican: en Colombia, unos $25.000 al mes o $140.000 al año. La suscripción se renueva sola hasta que la canceles. Lee los <a href="terminos.html">términos</a>.</p>
-            <p className="regalo"><strong>¿Prefieres probar antes?</strong> Al tercer día con algo hecho abres una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas y los conectores, al comprar.</p>
+            <p className="regalo"><strong>¿Prefieres probar antes?</strong> Al tercer día con algo hecho abres una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas, los conectores y los retos del Modo Estricto, al comprar.</p>
           </div>
         </div>
       </section>

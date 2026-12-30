@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AMBIENTS, HOURS, paletteOf, toneOf, type Palette } from '../domain/index.ts';
+import { AMBIENTS, HOURS, monoOf, paletteOf, toneOf, type Palette } from '../domain/index.ts';
 import { contrast, parseHex } from './contrast.ts';
 
 const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -18,7 +18,8 @@ const of = (p: Palette): Tokens => ({ ...base, ...read(`[data-tone='${toneOf(p)}
 const readable = read(':root[data-readable]');
 const withReadable = (t: Tokens) => ({ ...t, ...Object.fromEntries(Object.entries(readable).map(([k, v]) => [k, t[/^var\(--([\w-]+)\)$/.exec(v)?.[1] ?? ''] ?? v])) });
 
-const modes = palettes.flatMap((p) => [[p, of(p)], [`${p}, legible`, withReadable(of(p))]] as const);
+/** Las del Modo Estricto no se eligen, pero se leen igual de bien. */
+const modes = [...palettes, monoOf(false), monoOf(true)].flatMap((p) => [[p, of(p)], [`${p}, legible`, withReadable(of(p))]] as const);
 const pairs = (texts: string[], grounds: string[]) => texts.flatMap((text) => grounds.map((ground) => [text, ground] as const));
 
 it('hay cinco horas y cinco ambientes fijos', () => {
@@ -58,6 +59,16 @@ it('ningún ambiente oscuro es negro plano', () => {
 it('cada ambiente define los mismos colores', () => {
   const names = (p: string) => Object.keys(read(`[data-palette='${p}']`)).filter((n) => n !== 'font-head').sort();
   for (const p of palettes) expect(names(p), p).toEqual(names('morning'));
+});
+it('el Modo Estricto define los mismos colores y es solo negro, blanco y grises', () => {
+  for (const p of ['mono', 'mono-dark']) {
+    const own = read(`[data-palette='${p}']`);
+    expect(Object.keys(own)).toEqual(expect.arrayContaining(Object.keys(read("[data-palette='morning']")).filter((n) => n !== 'font-head')));
+    for (const color of Object.values(own).filter((v) => v.startsWith('#'))) {
+      const [r, g, b] = parseHex(color);
+      expect(r === g && g === b, color).toBe(true);
+    }
+  }
 });
 it('la base es la mañana, y las páginas sueltas en oscuro son la noche', () => {
   expect(base).toMatchObject({ ...read("[data-palette='morning']"), ...read("[data-tone='light']") });

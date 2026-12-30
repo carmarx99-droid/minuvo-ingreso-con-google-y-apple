@@ -1,6 +1,6 @@
 import { STORAGE_PREFIX } from '../config/brand.ts';
 import { STORE } from '../config/store.ts';
-import { paletteOf, readAmbient, readScene, toneOf, type Ambient, type LocalTime, type Scene, type Style } from '../domain/index.ts';
+import { monoOf, paletteOf, readAmbient, readScene, toneOf, type Ambient, type LocalTime, type Scene, type Style } from '../domain/index.ts';
 import { hint } from '../native/index.ts';
 
 export interface Appearance {
@@ -21,9 +21,14 @@ const hhmm = (): LocalTime => {
   return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 };
 
-/** Elige el bloque de `tokens.css`. `time` importa solo en «Luz del Día». */
-export function applyAppearance({ ambient, readable }: Pick<Appearance, 'ambient' | 'readable'>, time: LocalTime = hhmm(), root: HTMLElement = document.documentElement): void {
-  const palette = paletteOf(ambient, time);
+/** El claro u oscuro que lleva el teléfono. Solo lo sigue el Modo Estricto. */
+export const DARK = '(prefers-color-scheme: dark)';
+export const phoneDark = () => globalThis.matchMedia?.(DARK).matches ?? false;
+
+/** Elige el bloque de `tokens.css`. `time` importa solo en «Luz del Día»; `strict` manda sobre el ambiente. */
+export function applyAppearance({ ambient, readable, strict = false }: Pick<Appearance, 'ambient' | 'readable'> & { strict?: boolean }, time: LocalTime = hhmm(), root: HTMLElement = document.documentElement): void {
+  const palette = strict ? monoOf(phoneDark()) : paletteOf(ambient, time);
+  root.toggleAttribute('data-strict', strict);
   root.dataset.palette = palette;
   const tone = toneOf(palette);
   if (STORE && root.dataset.tone !== tone) hint((phone) => phone.bars(tone));

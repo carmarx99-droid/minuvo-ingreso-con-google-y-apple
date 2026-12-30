@@ -217,22 +217,22 @@ test.describe('temporizador', () => {
 });
 
 const seca = (page: Page) => page.getByText('Esta planta se secó. El tiempo sigue y tus minutos cuentan igual.');
-test.describe('modo estricto', () => {
+test.describe('sin salir de la app', () => {
   async function estricta(page: Page) {
     await enEnfoque(page, 'Completa');
-    await page.getByRole('checkbox', { name: 'Modo estricto' }).tap();
+    await page.getByRole('checkbox', { name: 'Sin salir de la app' }).tap();
     await boton(page, 'Empezar').tap();
-    await expect(page.getByText('Modo estricto: si sales más de 15 segundos, esta planta se seca.')).toBeVisible();
+    await expect(page.getByText('Sin salir de la app: si pasas más de 15 segundos fuera, esta planta se seca.')).toBeVisible();
     await page.clock.runFor(60_000);
   }
 
   test('viene apagado; 14 segundos fuera no la secan y 16 sí', async ({ page }) => {
     await enEnfoque(page);
-    await expect(page.getByRole('checkbox', { name: 'Modo estricto' })).not.toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'Sin salir de la app' })).not.toBeChecked();
     await irAHoy(page);
     await irA(page, 'Completa');
     await irAEnfoque(page);
-    await page.getByRole('checkbox', { name: 'Modo estricto' }).tap();
+    await page.getByRole('checkbox', { name: 'Sin salir de la app' }).tap();
     await page.clock.pauseAt(new Date('2026-12-25T11:00:00-05:00'));
     await boton(page, 'Empezar').tap();
     await expect(boton(page, 'Pausar')).toHaveCount(0);
@@ -832,7 +832,7 @@ test.describe('accesibilidad', () => {
     await boton(page, 'Elegir para qué es').tap();
     await revisa('para qué');
     await boton(page, 'Estudiar francés').tap();
-    await page.getByRole('checkbox', { name: 'Modo estricto' }).tap();
+    await page.getByRole('checkbox', { name: 'Sin salir de la app' }).tap();
     await boton(page, 'Empezar').tap();
     await revisa('sesión');
     await saleYVuelve(page, 70);

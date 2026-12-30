@@ -508,6 +508,110 @@
   --mist: #FBFAF6;
   --frame: #FFFFFF;
 }
+/* Modo Estricto, claro: negro, blanco y un solo gris */
+[data-palette='mono'] {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --press: #E6E6E6;
+  --ink: #000000;
+  --ink-2: #595959;
+  --ink-off: #595959;
+  --accent: #000000;
+  --on-accent: #FFFFFF;
+  --danger: #000000;
+  --line: #000000;
+  --control: #000000;
+  --energy-low: #000000;
+  --energy-mid: #000000;
+  --energy-high: #000000;
+  --year-0: #E6E6E6;
+  --year-1: #595959;
+  --year-2: #595959;
+  --year-3: #595959;
+  --year-4: #000000;
+  --year-5: #000000;
+  --sky-top: #FFFFFF;
+  --sky-end: #FFFFFF;
+  --sun: #000000;
+  --glow: transparent;
+  --hill: #595959;
+  --hill-far: #E6E6E6;
+  --water: #E6E6E6;
+  --mist: #FFFFFF;
+  --frame: #FFFFFF;
+  --mint: #FFFFFF;
+  --mint-ink: #000000;
+  --mint-soft: #595959;
+  --mint-press: #E6E6E6;
+  --honey: #FFFFFF;
+  --honey-ink: #000000;
+  --honey-soft: #595959;
+  --honey-press: #E6E6E6;
+  --sky: #FFFFFF;
+  --sky-ink: #000000;
+  --sky-soft: #595959;
+  --sky-press: #E6E6E6;
+  --deep: #FFFFFF;
+  --deep-ink: #000000;
+  --deep-soft: #595959;
+  --deep-press: #E6E6E6;
+  --sky-low: #FFFFFF;
+  --sky-mid: #FFFFFF;
+  --sky-high: #FFFFFF;
+}
+/* Modo Estricto, oscuro */
+[data-palette='mono-dark'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #000000;
+  --press: #262626;
+  --ink: #FFFFFF;
+  --ink-2: #A6A6A6;
+  --ink-off: #A6A6A6;
+  --accent: #FFFFFF;
+  --on-accent: #000000;
+  --danger: #FFFFFF;
+  --line: #FFFFFF;
+  --control: #FFFFFF;
+  --energy-low: #FFFFFF;
+  --energy-mid: #FFFFFF;
+  --energy-high: #FFFFFF;
+  --year-0: #262626;
+  --year-1: #A6A6A6;
+  --year-2: #A6A6A6;
+  --year-3: #A6A6A6;
+  --year-4: #FFFFFF;
+  --year-5: #FFFFFF;
+  --sky-top: #000000;
+  --sky-end: #000000;
+  --sun: #FFFFFF;
+  --glow: transparent;
+  --hill: #A6A6A6;
+  --hill-far: #262626;
+  --water: #262626;
+  --mist: #000000;
+  --frame: #000000;
+  --mint: #000000;
+  --mint-ink: #FFFFFF;
+  --mint-soft: #A6A6A6;
+  --mint-press: #262626;
+  --honey: #000000;
+  --honey-ink: #FFFFFF;
+  --honey-soft: #A6A6A6;
+  --honey-press: #262626;
+  --sky: #000000;
+  --sky-ink: #FFFFFF;
+  --sky-soft: #A6A6A6;
+  --sky-press: #262626;
+  --deep: #000000;
+  --deep-ink: #FFFFFF;
+  --deep-soft: #A6A6A6;
+  --deep-press: #262626;
+  --sky-low: #000000;
+  --sky-mid: #000000;
+  --sky-high: #000000;
+}
 
 /* La escena «Cielo Nocturno» es de noche en todos los ambientes: lleva su propia tinta. */
 :root {

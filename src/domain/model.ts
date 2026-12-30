@@ -249,3 +249,23 @@ export interface WeeklyReview extends Synced {
   answers: { id: string; question: string; text: string }[];
   closed_at: Instant | null;
 }
+
+/** Un hábito como quedó en la firma. */
+export interface SignedHabit {
+  id: UUID;
+  title: string;
+  /** 0 = domingo. Los demás días descansa. */
+  weekdays: number[];
+}
+/** Un reto del Modo Estricto. Cómo va no se guarda: sale de las marcas (`strict.ts`). Uno cancelado antes de empezar queda quitado. */
+export interface Commitment extends Synced {
+  starts_on: LocalDate;
+  days: number;
+  /** La zona donde se firmó. */
+  time_zone: string;
+  habits: SignedHabit[];
+  /** Escribió la frase para salir. null: sigue. */
+  quit_asked_at: Instant | null;
+  /** Ya vio el resultado y volvió a la app de siempre. */
+  closed_at: Instant | null;
+}

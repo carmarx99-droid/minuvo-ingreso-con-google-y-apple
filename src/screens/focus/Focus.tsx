@@ -3,6 +3,7 @@ import type { AppData } from '../../data/hooks.ts';
 import { CLOUD } from '../../data/session.ts';
 import { activeDates, BREATHS, companion, MINUTES, WAITS, plants, plantSize, bloomOf, type Item } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
+import { estricto } from '../../i18n/estricto.ts';
 import { session } from '../../session/engine.ts';
 import { askFacing } from '../../session/facedown.ts';
 import { focusPrefs, setPrefs } from '../../session/prefs.ts';
@@ -48,10 +49,10 @@ export function Focus({ data, target, wilted, onTarget, onPage }: FocusProps) {
       {active.has('timer') && (
         <>
           <section className="session" data-block="sky">
-            <div className="focus-pair">
+            {!data.strict && <div className="focus-pair">
               <Plant size={plantSize(minutes * 60)} width={76} />
               {data.style === 'companion' && <Pet {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted })} size={84} />}
-            </div>
+            </div>}
             <p className="clock">{minutes}:00</p>
             <Button kind="text" onPress={onTarget}>{target ? t.for(target.title) : t.choose}</Button>
             <div className="actions focus-ways">
@@ -59,7 +60,7 @@ export function Focus({ data, target, wilted, onTarget, onPage }: FocusProps) {
               setPrefs({ box: !box });
               if (!box) void askFacing().then((yes) => setPlain(!yes)); // iPhone pregunta aquí, en respuesta al toque
             }}>{t.box}</Button>
-            {CLOUD && <Button icon={<GroupIcon />} onPress={() => onPage('group')}>{seat ? es.group.back : es.group.open}</Button>}
+            {CLOUD && !data.strict && <Button icon={<GroupIcon />} onPress={() => onPage('group')}>{seat ? es.group.back : es.group.open}</Button>}
             </div>
           </section>
           <section className="session-setup">
@@ -80,13 +81,13 @@ export function Focus({ data, target, wilted, onTarget, onPage }: FocusProps) {
               </>
             ) : (
               <ul className="group" data-settings>
-                <Row title={t.strict} note={t.strictNote} check={{ checked: strict, onChange: (on) => setPrefs({ strict: on }) }} />
+                <Row title={t.strict} note={data.strict ? estricto.focus.outNote : t.strictNote} check={{ checked: strict, onChange: (on) => setPrefs({ strict: on }) }} />
               </ul>
             )}
           </section>
         </>
       )}
-      {(active.has('breathe') || active.has('routines') || active.has('greenhouse')) && (
+      {!data.strict && (active.has('breathe') || active.has('routines') || active.has('greenhouse')) && (
         <section>
           <ul className="group">
             {active.has('breathe') && <Row title={es.breathe.title} value={`${BREATHS.slice(0, -1).join(', ')} o ${BREATHS.at(-1)} min`} onOpen={() => onPage('breathe')} />}

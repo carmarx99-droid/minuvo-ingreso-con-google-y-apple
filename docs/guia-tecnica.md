@@ -94,7 +94,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Una pestaña aparece solo si tiene un módulo encendido. Apagar esconde; no borra.
 - Con todo encendido, Hoy muestra sin deslizar la acción, «Hecho», «Solo 2 min» y la batería, con un solo botón principal. Lo mide `modulos.spec.ts`.
 - El coach son reglas locales (`domain/coach.ts`): una frase de 60 caracteres o menos, sin red.
-- Sin rachas que vuelvan a cero, listas vencidas ni mensajes de culpa. La única consecuencia de la app es la de «Boca abajo», que la persona enciende.
+- Sin rachas que vuelvan a cero, listas vencidas ni mensajes de culpa. Hay dos consecuencias, y las enciende la persona: la de «Boca abajo» y el Modo Estricto.
 - La pantalla Plus agrupa lo que abre en `es.plan.groups`, en palabras sencillas; una prueba exige que estén todos los módulos de Plus y ninguno gratis. `npm run e2e -- promesas` abre todo lo prometido, gratis y con Plus.
 - Textos en español neutro de Latinoamérica, de tú.
 
@@ -112,8 +112,17 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 
 ## Pantallas principales
 - Hoy, Enfoque, Crecer y Plus usan `.page[data-grid]`: 24 px entre secciones y 8 dentro. Con menos de 700 px de alto (Safari del iPhone) el paisaje y los espacios se aprietan.
-- La versión de 2 minutos es un botón suave bajo «Hecho», y la Misión va antes que la pila de energía. La pila cambia de color con `--energy-low|mid|high` (sin rojo).
+- La versión de 2 minutos es un botón suave junto a «Hecho». La pila de energía va justo después de la acción, desde el primer día, y luego la Misión. La pila cambia de color con `--energy-low|mid|high` (sin rojo).
 - En sesión, la planta y la mascota van grandes dentro del anillo. El jardín sube al inicio de Crecer cuando ya tiene flores.
+
+## Modo Estricto
+- Un reto firmado de 30, 60 o 90 días. Pide una compra (`data.plus`; la semana de regalo no alcanza). Sin Plus hay una prueba de 7 días, una sola vez por persona: su `id` sale de la cuenta. Lo decide `maySign`. Si Plus se acaba a mitad del reto, el reto sigue hasta el final.
+- Es la única excepción a «sin culpa»: aquí se dice «Fallaste». Se juzga el día, nunca a la persona. Sus textos viven aparte (`i18n/estricto.ts`) para que la prueba de `es.ts` siga prohibiendo esas palabras en el resto.
+- Las reglas están en `domain/strict.ts`. Solo se guarda lo firmado (`commitments`); días cumplidos, fallados y ejecución se calculan siempre con las marcas. Firmar escribe el horario en el `history` de cada hábito, desde mañana y hasta el final, así que lo demás de la app lo respeta sin saber del reto.
+- La guardia está en `data/repo.ts` y no en las pantallas: cualquier camino que cambie lo firmado, mueva algo de hoy o marque otro día lanza `StrictError`, y App lo dice con `estricto.rules`.
+- El día cierra a las 12:00 a. m., y al viajar, en la última de las dos medianoches. `data/strict.ts` guarda en el teléfono el día abierto y `clock.today()` lo sigue: atrasar el reloj no reabre un día.
+- Salir: escribir la frase y esperar 24 horas; «Sigo» lo deshace. Cuenta, copia, borrar datos, cancelar Plus, soporte y legales no se cierran nunca (`STRICT_PAGES`).
+- Se ve en blanco y negro (`mono`, `mono-dark`) según el claro u oscuro del teléfono: `applyAppearance({ strict })` y `ui/strict.css`. Ningún significado depende del color: el cuadro lleno, tachado o vacío lleva siempre su palabra.
 
 ## Entrada
 - Una sola pantalla en `screens/entry/`, la bienvenida, y de ahí a Hoy en un toque: no hay láminas ni planes. `firstStage` decide una sola vez al abrir: quien ya tiene algo, una sesión o ya la vio va directo a Hoy. Una cuenta nueva también llega directo. Entrar a una cuenta con datos también salta el resto. Quien vuelve de pagar (`?compra=1`) entra directo.
@@ -133,8 +142,8 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 
 ## Enfoque
 - Las reglas están en `domain/focus.ts` y guardan horas, no contadores: cerrar la app no desajusta el tiempo.
-- Modo estricto: más de 15 segundos fuera seca la planta de esa sesión. El tiempo sigue, los minutos cuentan y la mascota no cambia. No tiene pausa.
-- Modo «Boca abajo» (`run.box`): siempre es estricto. `armed` no cuenta; `down` cuenta y oscurece; `up` es que lo levantó o salió: el tiempo se detiene, suena la alarma y pregunta; `held` sigue sin voltear. Volver nunca cuesta. Las reglas están en `focus.ts` y el sensor en `session/facedown.ts`: sin sensor o sin permiso empieza como estricto, sin errores.
+- «Sin salir de la app» (`strict` en el código): más de 15 segundos fuera seca la planta de esa sesión. El tiempo sigue, los minutos cuentan y la mascota no cambia. No tiene pausa.
+- Modo «Boca abajo» (`run.box`): siempre lleva «Sin salir de la app». `armed` no cuenta; `down` cuenta y oscurece; `up` es que lo levantó o salió: el tiempo se detiene, suena la alarma y pregunta; `held` sigue sin voltear. Volver nunca cuesta. Las reglas están en `focus.ts` y el sensor en `session/facedown.ts`: sin sensor o sin permiso empieza solo con eso, sin errores.
 - Terminar antes en «Boca abajo» (`finish`) no termina: abre la salida (`quit_at`). Sin consecuencias, tras la espera de 5 o 10 minutos con la app a la vista (`wait`, `waited`) o con el desbloqueo consciente (un minuto de aire y una frase). «Salir ya» (`giveUp`) siempre está: seca la planta y deja a la mascota sin fuerza por hoy (`session/wilt.ts`). Volver tiene que ser siempre lo más fácil.
 - Sin fuerza dura ese día, o hasta completar una sesión; seguir la que dejó lo deshace. No baja la etapa ni quita nada. En «Solo texto» la consecuencia es solo la planta.
 - La alarma (`session/alarm.ts`, `chime.ts`) es lo único con Web Audio: se calcula en el teléfono, se desbloquea en el toque de «Empezar» y suena aunque el iPhone esté en silencio. Con la pantalla bloqueada o en otra app, iPhone la calla y sigue al volver.

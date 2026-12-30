@@ -4,17 +4,17 @@ import { STORE } from '../config/store.ts';
 import { PATHS } from '../content/paths.ts';
 import { QUESTIONS } from '../content/questions.ts';
 import { ROUTINES } from '../content/routines.ts';
-import { activeModules, addDays, giftOpen, GIFT_DAYS, isOpen, bestPlan, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, readShift, wardrobe, type DayFacts, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
+import { activeModules, addDays, giftOpen, GIFT_DAYS, isOpen, bestPlan, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, readShift, wardrobe, type DayFacts, type Instant, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
 import { readConnectors, readHookLast } from './connectors.ts';
 import { seen } from './nudge.ts';
 import { clock, db } from './store.ts';
 
 /** El día y la hora, al minuto. También se revisa al volver a la app. */
-export function useNow(): { today: LocalDate; time: LocalTime } {
-  const [now, setNow] = useState(() => ({ today: clock.today(), time: clock.time() }));
+export function useNow(): { today: LocalDate; time: LocalTime; at: Instant } {
+  const [now, setNow] = useState(() => ({ today: clock.today(), time: clock.time(), at: clock.now() }));
   useEffect(() => {
     const check = () => setNow((old) => {
-      const next = { today: clock.today(), time: clock.time() };
+      const next = { today: clock.today(), time: clock.time(), at: clock.now() };
       return next.today === old.today && next.time === old.time ? old : next;
     });
     const timer = setInterval(check, 15_000);
@@ -44,11 +44,11 @@ function withExamples<R extends Example>(examples: readonly Omit<R, 'id'>[], sav
 }
 
 async function read(gift: LocalDate | null, today: LocalDate) {
-  const [items, logs, days, systems, areas, notes, routines, sessions, paths, pathSteps, cards, reviews, postcards, dates, goals, weekly, profile, meta] = await Promise.all([
+  const [items, logs, days, systems, areas, notes, routines, sessions, paths, pathSteps, cards, reviews, postcards, dates, goals, weekly, pacts, profile, meta] = await Promise.all([
     db.items.toArray(), db.item_logs.toArray(), db.day_states.toArray(), db.systems.toArray(),
     db.areas.toArray(), db.notes.toArray(), db.routines.toArray(), db.focus_sessions.toArray(),
     db.paths.toArray(), db.path_steps.toArray(), db.cards.toArray(), db.card_reviews.toArray(), db.postcards.toArray(),
-    db.dates.toArray(), db.goals.toArray(), db.weekly_reviews.toArray(), db.profiles.toCollection().first(), db.meta.toArray(),
+    db.dates.toArray(), db.goals.toArray(), db.weekly_reviews.toArray(), db.commitments.toArray(), db.profiles.toCollection().first(), db.meta.toArray(),
   ]);
   const look = readLook(profile?.companion);
   const modules = readModules(profile?.modules);
@@ -89,6 +89,8 @@ async function read(gift: LocalDate | null, today: LocalDate) {
     goals: byPosition(live(goals)),
     /** Revisiones semanales, desde la última. */
     weekly: live(weekly).sort((a, b) => (a.week < b.week ? 1 : -1)),
+    /** Los retos del Modo Estricto, desde el último. */
+    pacts: live(pacts).sort((a, b) => (a.starts_on < b.starts_on ? 1 : -1)),
     reviewDay: readReviewDay(profile?.review_day),
     questions: readQuestions(profile?.review_questions) ?? QUESTIONS,
     /** Primer día con la app en este teléfono. */
@@ -116,7 +118,10 @@ async function read(gift: LocalDate | null, today: LocalDate) {
     chooseLevel: local['choose_level'] === true,
   };
 }
-export type AppData = Awaited<ReturnType<typeof read>>;
+export type AppData = Awaited<ReturnType<typeof read>> & {
+  /** Se mira durante un reto: sin mascota ni plantas, y sin marcar días que ya cerraron. */
+  strict?: true;
+};
 
 /** Lo que hizo hoy, para medir sus misiones. */
 export function factsOf(data: AppData, today: LocalDate): DayFacts {

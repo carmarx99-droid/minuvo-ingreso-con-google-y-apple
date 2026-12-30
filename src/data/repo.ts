@@ -1,9 +1,9 @@
 import { v4, v5 } from 'uuid';
 import {
-  answer, changeSchedule, CLOSING_FROM, DEFAULT_LOOK, DEFAULT_MODULES, HOOK_WAIT, postcardFor, readLook, readShift, REVIEW_DAY, sameIdentity, shiftFor, standing, tidyIdentity,
+  addDays, answer, changeSchedule, currentOf, endOf, habitStarted, holdSchedule, maySign, openDayOf, releaseSchedule, stageOf, taskRule, TRIAL_DAYS, CLOSING_FROM, DEFAULT_LOOK, DEFAULT_MODULES, HOOK_WAIT, postcardFor, readLook, readShift, REVIEW_DAY, sameIdentity, shiftFor, standing, tidyIdentity,
   type Area, type CompanionLook, type DayState, type DoneLevel, type Energy, type Habit, type Instant,
-  type Card, type CardAnswer, type CardReview, type DateMark, type FocusSession, type Goal, type HookEvent, type Item, type ItemLog, type LocalDate, type LocalTime, type Note, type Path, type PathStep, type PathStepDone, type Postcard, type PostcardId, type Profile, type Routine, type RoutineStep,
-  type Move, type ScheduleStep, type Shift, type System, type Task, type UUID, type WeeklyReview,
+  type Card, type CardAnswer, type CardReview, type Commitment, type DateMark, type FocusSession, type Goal, type HookEvent, type Item, type ItemLog, type LocalDate, type LocalTime, type Note, type Path, type PathStep, type PathStepDone, type Postcard, type PostcardId, type Profile, type Routine, type RoutineStep,
+  type Move, type ScheduleStep, type Shift, type StrictRule, type System, type Task, type UUID, type WeeklyReview,
 } from '../domain/index.ts';
 import { suggestMicro } from '../content/library.ts';
 import { EMPTY_DAY, type AllRows, type AppDb, type Photo, type Rows, type SyncTable } from './db.ts';
@@ -18,6 +18,7 @@ const ownId = (user: UUID) => ({
   path: (template: string) => derivedId('path', user, template),
   postcard: (postcard: PostcardId) => derivedId('postcard', user, postcard),
   weekly: (week: LocalDate) => derivedId('weekly', user, week),
+  trial: () => derivedId('strict-trial', user), // una sola por persona, en todos sus teléfonos
 });
 const stepId = (path_id: UUID, step_id: string) => derivedId('step', path_id, step_id);
 
@@ -51,6 +52,7 @@ export function ownedBy(user_id: UUID, rows: AllRows): AllRows {
     dates: to(rows.dates),
     goals: to(rows.goals),
     weekly_reviews: to(rows.weekly_reviews, (r) => own.weekly(r.week)),
+    commitments: to(rows.commitments, (c) => (c.days === TRIAL_DAYS ? own.trial() : c.id)),
   };
 }
 
@@ -118,9 +120,18 @@ const HOOKS_WAITING = 200;
 export const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 /** En el orden en que se pueden guardar sin romper relaciones. */
 export const TABLES: SyncTable[] = ['profiles', 'areas', 'systems', 'items', 'item_logs', 'day_states', 'notes', 'routines', 'focus_sessions',
-  'paths', 'path_steps', 'cards', 'card_reviews', 'postcards', 'dates', 'goals', 'weekly_reviews'];
+  'paths', 'path_steps', 'cards', 'card_reviews', 'postcards', 'dates', 'goals', 'weekly_reviews', 'commitments'];
 /** Donde vive lo que la ley llama sensible: ánimo, energía, notas y lo que se escribe al revisar la semana. Sube solo con una autorización aparte. */
 export const SENSITIVE: SyncTable[] = ['day_states', 'notes', 'weekly_reviews'];
+
+/** Un cambio que el Modo Estricto no deja pasar. No es una falla: la pantalla dice la regla. */
+export class StrictError extends Error {
+  readonly rule: StrictRule | 'signed';
+  constructor(rule: StrictRule | 'signed') {
+    super(rule);
+    this.rule = rule;
+  }
+}
 
 /** La única puerta de escritura. Cada cambio y su entrada en la cola van en la misma transacción. */
 export function createRepo(db: AppDb, clock: Clock) {
@@ -185,17 +196,38 @@ export function createRepo(db: AppDb, clock: Clock) {
     deleted_at: null,
   });
 
+  /** El reto en curso o firmado para mañana. Las reglas se cumplen aquí, no solo en las pantallas. */
+  const pactNow = async () => {
+    const now = currentOf(await db.commitments.toArray(), clock.now(), clock.today());
+    return { active: now?.stage === 'active' ? now.pact : null, waiting: now?.stage === 'waiting' ? now.pact : null };
+  };
+  /** Durante el reto solo se marca el día que corre. `late`: lo que se empezó antes de medianoche en Enfoque. */
+  const onlyToday = async (day: LocalDate, late: boolean) => {
+    if (!late && day !== clock.today() && (await pactNow()).active) throw new StrictError('past');
+  };
+
   const addHabit = async (input: HabitInput) => {
     const draft: Draft<Habit> = {
       ...(await itemDraft(input)), kind: 'habit', due_on: null, weekdays: null,
       history: [], // la completa changeSchedule
     };
     const weekdays = input.weekdays === undefined ? EVERY_DAY : input.weekdays;
-    return save('items', changeSchedule(draft as Habit, { weekdays }, clock.today(), clock.now()));
+    // Durante el reto, cuenta desde mañana.
+    const from = (await pactNow()).active ? addDays(clock.today(), 1) : clock.today();
+    return save('items', changeSchedule(draft as Habit, { weekdays }, from, clock.now()));
   };
   const addTask = async (input: TaskInput) => {
     const draft: Draft<Task> = { ...(await itemDraft(input)), kind: 'task', weekdays: null, due_on: input.due_on ?? null };
     return save('items', draft);
+  };
+
+  /** Los hábitos vuelven a su horario de siempre desde ese día. */
+  const release = async (pact: Commitment, at: LocalDate) => {
+    for (const item of await db.items.toArray()) {
+      if (item.kind !== 'habit') continue;
+      const next = releaseSchedule(item, endOf(pact), at);
+      if (next !== item) await save('items', next);
+    }
   };
 
   const dayId = async (day: LocalDate) => ownId(await userId()).day(day);
@@ -255,6 +287,7 @@ export function createRepo(db: AppDb, clock: Clock) {
     repeatDaily: (id: UUID) => tx(async () => {
       const old = await db.items.get(id);
       if (old?.kind !== 'task') return;
+      if ((await pactNow()).active) throw new StrictError('habit');
       const history: ScheduleStep[] = [{ from: clock.today(), weekdays: EVERY_DAY, paused: false }];
       await save('items', { ...old, kind: 'habit', due_on: null, weekdays: EVERY_DAY, history });
     }),
@@ -262,6 +295,14 @@ export function createRepo(db: AppDb, clock: Clock) {
     editItem: (id: UUID, { weekdays, due_on, paused, ...change }: ItemPatch) => tx(async () => {
       const old = await db.items.get(id);
       if (!old) throw new Error(`No existe items/${id}`);
+      const { active, waiting } = await pactNow();
+      if (old.kind === 'habit') {
+        if (active && (weekdays !== undefined || paused !== undefined || (change.title !== undefined && change.title.trim() !== old.title))) throw new StrictError('habit');
+        if (waiting && (weekdays !== undefined || paused !== undefined)) throw new StrictError('signed');
+      } else if (active) {
+        const rule = taskRule(old, { title: change.title, due_on, paused }, active, clock.today());
+        if (rule) throw new StrictError(rule);
+      }
       let next: Item = { ...old, ...change };
       if (next.kind === 'habit' && (weekdays !== undefined || paused !== undefined)) {
         next = changeSchedule(next, {
@@ -273,7 +314,15 @@ export function createRepo(db: AppDb, clock: Clock) {
       return save('items', next);
     }),
 
-    removeItem: (id: UUID) => tx(() => patch('items', id, { deleted_at: clock.now() })),
+    removeItem: (id: UUID) => tx(async () => {
+      const { active, waiting } = await pactNow();
+      const old = active || waiting ? await db.items.get(id) : undefined;
+      if (old?.kind === 'habit') {
+        if (active && habitStarted(old, clock.today())) throw new StrictError('habit');
+        if (waiting?.habits.some((h) => h.id === id)) throw new StrictError('signed');
+      }
+      return patch('items', id, { deleted_at: clock.now() });
+    }),
     restoreItem: (id: UUID) => tx(() => patch('items', id, { deleted_at: null })),
 
     /**
@@ -294,7 +343,8 @@ export function createRepo(db: AppDb, clock: Clock) {
       return () => tx(async () => { for (const [id, identity] of before) await patch('items', id, { identity }); });
     }),
 
-    mark: (item_id: UUID, level: DoneLevel, day: LocalDate = clock.today()) => tx(async () => {
+    mark: (item_id: UUID, level: DoneLevel, day: LocalDate = clock.today(), late = false) => tx(async () => {
+      await onlyToday(day, late);
       const id = derivedId('log', item_id, day);
       const old = await db.item_logs.get(id);
       const draft: Draft<ItemLog> = { id, item_id, local_date: day, level, value: null, deleted_at: null };
@@ -303,13 +353,15 @@ export function createRepo(db: AppDb, clock: Clock) {
       if (item) await tell(id, { event: 'action_done', name: item.title, date: day });
       return row;
     }),
-    unmark: (item_id: UUID, day: LocalDate = clock.today()) => tx(async () => {
+    unmark: (item_id: UUID, day: LocalDate = clock.today(), late = false) => tx(async () => {
+      await onlyToday(day, late);
       const id = derivedId('log', item_id, day);
       await db.hooks.delete(id);
       return patch('item_logs', id, { deleted_at: clock.now() });
     }),
 
     setDay: (change: DayPatch, day: LocalDate = clock.today()) => tx(async () => {
+      if (change.rested && (await pactNow()).active) throw new StrictError('rest');
       const first = change.closed_at != null && (await dayRow(day))?.closed_at == null;
       const row = await putDay(change, day);
       if (first) await tell(row.id, { event: 'closing_saved', date: day });
@@ -321,6 +373,7 @@ export function createRepo(db: AppDb, clock: Clock) {
      * Dice cuántas pasaron y cuántas volvieron, y cómo dejarlas todas en hoy.
      */
     setEnergy: (energy: Energy, { skipped = [], ...change }: DayPatch & { skipped?: readonly UUID[] } = {}, day: LocalDate = clock.today()) => tx(async () => {
+      if ((await pactNow()).active) throw new StrictError('rest'); // la pila mueve tareas a otro día
       const [items, logs, shift] = [await db.items.toArray(), await db.item_logs.toArray(), await shiftOn(day)];
       const row = await putDay({ ...change, energy }, day);
       const old = standing(shift, items, logs);
@@ -574,6 +627,57 @@ export function createRepo(db: AppDb, clock: Clock) {
       if (!old?.answers.some((a) => a.text.trim())) return false;
       await putReview(week, { closed_at: old.closed_at ?? clock.now() });
       return true;
+    }),
+
+    // ---------- Modo Estricto ----------
+
+    /** Firma un reto que empieza mañana. Los hábitos que no entran descansan hasta el final. */
+    signPact: ({ days, habits }: { days: number; habits: { id: UUID; weekdays: number[] }[] }, plus: boolean) => tx(async () => {
+      const all = await db.commitments.toArray();
+      const today = clock.today();
+      const now = currentOf(all, clock.now(), today);
+      if (!maySign(days, plus, all) || now?.stage === 'active' || now?.stage === 'waiting') throw new Error('No se puede firmar');
+      const chosen = new Map(habits.filter((h) => h.weekdays.length > 0).map((h) => [h.id, h.weekdays]));
+      const own = (await db.items.toArray()).filter((i): i is Habit => i.kind === 'habit' && i.deleted_at === null).sort((a, b) => a.position - b.position);
+      const signed = own.filter((h) => chosen.has(h.id));
+      if (signed.length === 0) throw new Error('Falta un hábito');
+      const starts_on = addDays(today, 1);
+      const draft: Draft<Commitment> = {
+        id: days === TRIAL_DAYS ? ownId(await userId()).trial() : v4(), starts_on, days, time_zone: clock.timeZone,
+        habits: signed.map((h) => ({ id: h.id, title: h.title, weekdays: [...chosen.get(h.id)!].sort((a, b) => a - b) })),
+        quit_asked_at: null, closed_at: null, deleted_at: null,
+      };
+      for (const habit of own) {
+        const next = holdSchedule(habit, chosen.get(habit.id) ?? null, starts_on, endOf(draft));
+        if (next !== habit) await save('items', next);
+      }
+      return save('commitments', draft);
+    }),
+    /** Antes de empezar se cancela sin dejar registro, y la prueba no se gasta. */
+    cancelPact: (id: UUID) => tx(async () => {
+      const pact = await db.commitments.get(id);
+      if (!pact || stageOf(pact, clock.now(), clock.today()) !== 'waiting') throw new StrictError('signed');
+      await release(pact, pact.starts_on);
+      await patch('commitments', id, { deleted_at: clock.now() });
+    }),
+    /** Empieza la espera de 24 horas para salir. */
+    askQuit: (id: UUID) => tx(async () => {
+      const pact = await db.commitments.get(id);
+      if (!pact || pact.quit_asked_at !== null || stageOf(pact, clock.now(), clock.today()) !== 'active') return;
+      await patch('commitments', id, { quit_asked_at: clock.now() });
+    }),
+    /** Se arrepintió de salir. Si la espera ya se cumplió, el reto ya terminó. */
+    keepPact: (id: UUID) => tx(async () => {
+      const pact = await db.commitments.get(id);
+      if (pact && stageOf(pact, clock.now(), clock.today()) === 'active') await patch('commitments', id, { quit_asked_at: null });
+    }),
+    /** Ya vio el resultado: la app vuelve a ser la de siempre, con sus hábitos como estaban. */
+    closePact: (id: UUID) => tx(async () => {
+      const pact = await db.commitments.get(id);
+      const stage = pact ? stageOf(pact, clock.now(), clock.today()) : null;
+      if (!pact || (stage !== 'done' && stage !== 'quit')) return;
+      if (stage === 'quit') await release(pact, openDayOf(pact, stage, clock.today()));
+      await patch('commitments', id, { closed_at: clock.now() });
     }),
 
     /** Datos de este teléfono: no viajan ni entran en la copia. */

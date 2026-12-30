@@ -1,0 +1,310 @@
+/*
+ * Modo Estricto: blanco y negro, letra del teléfono, líneas rectas. Sin sombras, resortes ni rebotes.
+ * `appearance.ts` pone `data-strict` en la raíz solo mientras hay un reto.
+ */
+:root[data-strict] {
+  --font-head: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --round-control: 0px;
+  --round-group: 0px;
+  --round-block: 0px;
+  --round-sheet: 0px;
+  --ease-spring-snappy: ease-out;
+  --ease-spring-soft: ease-out;
+  --ease-bounce-gentle: ease-out;
+}
+[data-strict] body {
+  font-variant-numeric: tabular-nums;
+}
+[data-strict] :is(.btn, .segments, .segment, .thumb, .tabs-pill, .tab, .toast, .day, .row, .cal-day, .card, .check i, .field-input, .idea) {
+  border-radius: 0;
+}
+[data-strict] .btn {
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  font-weight: 600;
+}
+[data-strict] .btn[data-kind='primary'],
+[data-strict] .btn[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+[data-strict] .btn:is([data-kind='text'], [data-kind='danger'], [data-icon]) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink);
+}
+[data-strict] .toast .btn[data-kind='text'] {
+  color: inherit; /* el aviso va al revés: blanco sobre negro */
+}
+[data-strict] .btn:is([data-kind='text'], [data-kind='danger']):not([data-icon], .top .btn) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+[data-strict] .btn:disabled {
+  border-color: var(--ink-2);
+  background: var(--bg);
+  color: var(--ink-2);
+  box-shadow: none;
+}
+[data-strict] .btn:active:not(:disabled),
+[data-strict] .day:active,
+[data-strict] .row-check:active i,
+[data-strict] .tab:active svg {
+  transform: none;
+}
+[data-strict] :is(.group, .segments, .card, [data-block]) {
+  border: 1px solid var(--ink);
+}
+[data-strict] .row {
+  background: var(--bg);
+}
+[data-strict] .row + .row {
+  margin-top: 0;
+  border-top: 1px solid var(--ink);
+}
+[data-strict] .row-main > svg {
+  padding: .45rem;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+[data-strict] .row-check i {
+  border-color: var(--ink);
+  border-radius: 0;
+  transition: none;
+}
+[data-strict] .row-check i[data-fresh],
+[data-strict] .row-check i[data-fresh]::after {
+  animation: none;
+}
+[data-strict] [data-settings] > .row > .row-check i {
+  border-radius: 0;
+}
+[data-strict] [data-settings] > .row > .row-check i::before {
+  border-radius: 0;
+}
+[data-strict] .day {
+  border: 1px solid var(--ink);
+  background: var(--bg);
+}
+[data-strict] .day[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+[data-strict] .segments {
+  background: var(--bg);
+}
+[data-strict] .top {
+  border-bottom: 1px solid var(--ink);
+}
+[data-strict] .tabs {
+  padding: 0 0 var(--safe-b);
+  border-top: 1px solid var(--ink);
+  background: var(--bg);
+}
+[data-strict] .tabs-pill {
+  box-shadow: none;
+}
+[data-strict] .tabs-pill > .thumb {
+  height: 3px;
+  border-radius: 0;
+  transform: translate(calc(var(--x) + var(--w) / 2 - 28px), 0);
+  transition: none;
+}
+[data-strict] .tab[aria-current='page'] svg {
+  color: var(--ink);
+}
+[data-strict] .tab-badge {
+  border-radius: 0;
+}
+[data-strict] .sheet {
+  border-top: 1px solid var(--ink);
+}
+[data-strict]::view-transition-new(*),
+[data-strict]::view-transition-old(*),
+[data-strict]::view-transition-group(*) {
+  animation-duration: .01ms !important;
+}
+
+/* ---------- Hoy ---------- */
+.strict-count {
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -.03em;
+}
+.strict-bar {
+  height: 14px;
+  border: 1px solid var(--ink);
+}
+.strict-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+.strict-yesterday {
+  padding-top: 14px;
+  border-top: 1px solid var(--ink);
+}
+
+/* ---------- Registro ---------- */
+.strict-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.strict-numbers > div,
+.strict-share > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.strict-numbers dt,
+.strict-share dt {
+  color: var(--ink-2);
+  font-size: var(--text-note);
+}
+.strict-numbers dd,
+.strict-share dd {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.strict-share {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.strict-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0;
+  max-width: 26rem;
+}
+.strict-grid button {
+  display: block;
+  min-height: var(--tap);
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.strict-grid button:disabled {
+  cursor: default;
+}
+.strict-grid button[aria-pressed='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+.strict-square {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.strict-square[data-state='kept'] rect {
+  fill: var(--ink);
+}
+.strict-square[data-state='now'] rect {
+  stroke-width: 3;
+}
+.strict-square[data-state='ahead'] rect {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 1 3;
+}
+.strict-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.strict-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.strict-legend .strict-square {
+  width: 16px;
+}
+.strict-day::first-letter {
+  text-transform: uppercase;
+}
+
+/* ---------- Firma ---------- */
+.strict-terms {
+  display: grid;
+  gap: 8px;
+}
+.strict-term {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 16px;
+  border: 1px solid var(--control);
+  border-radius: var(--round-control);
+  background: var(--surface);
+  text-align: start;
+  cursor: pointer;
+}
+.strict-term strong {
+  font-size: var(--text-head);
+}
+.strict-term[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.strict-rules {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-inline-start: 1.4em;
+}
+.strict-warn {
+  padding: 12px 14px;
+  border: 1px solid var(--ink);
+}
+.strict-hold {
+  position: relative;
+  overflow: hidden;
+  min-height: 60px;
+  background: var(--ink);
+  color: var(--bg);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.strict-hold:active:not(:disabled) {
+  transform: none;
+}
+/* La barra dura lo mismo que hay que sostener: 3 segundos. Al soltar, vuelve enseguida. */
+.strict-hold i {
+  position: absolute;
+  inset: 0;
+  background: var(--ink-2);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .2s ease-out;
+}
+.strict-hold[data-held] i {
+  transform: scaleX(1);
+  transition: transform 3s linear;
+}
+.strict-hold > span {
+  position: relative;
+}
+.top .strict-soon {
+  margin: 0 0 2px -12px;
+}
+/* Los siete días en una sola fila, debajo del nombre. */
+.strict-sign .row .days {
+  gap: 2px;
+  margin-left: -40px;
+}

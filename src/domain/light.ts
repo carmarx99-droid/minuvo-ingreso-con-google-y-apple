@@ -10,7 +10,9 @@ export type Scene = (typeof SCENES)[number];
 export const HOURS = ['dawn', 'morning', 'afternoon', 'dusk', 'night'] as const;
 export type Hour = (typeof HOURS)[number];
 /** Un bloque de colores de `tokens.css`. */
-export type Palette = Hour | Exclude<Ambient, 'daylight'>;
+export type Palette = Hour | Exclude<Ambient, 'daylight'> | 'mono' | 'mono-dark';
+/** Las del Modo Estricto: siguen el claro u oscuro del teléfono y no se eligen. */
+export const monoOf = (dark: boolean): Palette => (dark ? 'mono-dark' : 'mono');
 
 export const readAmbient = (raw: unknown): Ambient => AMBIENTS.find((a) => a === raw) ?? 'daylight';
 export const readScene = (raw: unknown): Scene => SCENES.find((s) => s === raw) ?? 'greenhouse';
@@ -18,7 +20,7 @@ export const readScene = (raw: unknown): Scene => SCENES.find((s) => s === raw) 
 const FROM: readonly (readonly [LocalTime, Hour])[] = [['05:00', 'dawn'], ['08:00', 'morning'], ['12:00', 'afternoon'], ['17:00', 'dusk'], ['19:00', 'night']];
 export const hourOf = (time: LocalTime): Hour => FROM.findLast(([from]) => time >= from)?.[1] ?? 'night';
 export const paletteOf = (ambient: Ambient, time: LocalTime): Palette => (ambient === 'daylight' ? hourOf(time) : ambient);
-const DARK: readonly Palette[] = ['night', 'forest', 'plum'];
+const DARK: readonly Palette[] = ['night', 'forest', 'plum', 'mono-dark'];
 export const toneOf = (palette: Palette): 'light' | 'dark' => (DARK.includes(palette) ? 'dark' : 'light');
 
 const minutes = (time: LocalTime) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));

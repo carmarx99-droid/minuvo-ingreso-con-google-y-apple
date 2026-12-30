@@ -6,6 +6,7 @@ import {
   addMonths, agendaOf, datesOn, indexPast, monthGrid, monthOf, pixelOf, scoreOf, upcoming,
   type DateMark, type Item, type LocalDate,
 } from '../../domain/index.ts';
+import { estricto } from '../../i18n/estricto.ts';
 import { es, longDate, longMonth, plainDate, shortDay } from '../../i18n/es.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Field } from '../../ui/Field.tsx';
@@ -109,7 +110,7 @@ function Day({ day, today, data, onDate, onItem }: CalendarProps & { day: LocalD
   const past = day <= today;
   const row = ({ item, done }: { item: Item; done: boolean }, note?: string) => (
     <Row key={item.id} title={item.title} {...(note ? { note } : {})} onOpen={() => onItem(item)}
-      {...(past ? {
+      {...(past && data.strict && day < today ? { value: done ? estricto.record.done : estricto.record.missed } : past ? {
         check: {
           checked: done,
           onChange: () => run(async () => {
@@ -135,7 +136,7 @@ function Day({ day, today, data, onDate, onItem }: CalendarProps & { day: LocalD
       )}
       {!past && habits.length > 0 && <p className="note">{t.willDo(habits.map((h) => h.item.title))}</p>}
       {rows.length === 0 && (past || habits.length === 0) && <p className="note">{t.empty}</p>}
-      {day < today && habits.some((h) => !h.done) && <p className="note">{t.forgot}</p>}
+      {!data.strict && day < today && habits.some((h) => !h.done) && <p className="note">{t.forgot}</p>}
       <div className="actions"><Button onPress={() => onDate(null, day)}>{t.add}</Button></div>
     </section>
   );

@@ -3,14 +3,17 @@ import { STORE } from './config/store.ts';
 import { account, useAccount } from './data/account.ts';
 import { factsOf, useAppData, useNow, type AnyPath, type AnyRoutine } from './data/hooks.ts';
 import { useLogin } from './data/providers.ts';
+import { StrictError } from './data/repo.ts';
 import { clock, repo } from './data/store.ts';
+import { held } from './data/strict.ts';
 import { count, countOpen } from './data/count.ts';
 import {
-  activeDates, companion, datesOn, elapsed, isReviewDay, levelOf, openAll, paletteOf, pendingOn, questsDone, questsOf, reviewWeek, sortPaths, TABS, visibleTabs,
+  activeDates, companion, currentOf, datesOn, dayNumber, elapsed, isReviewDay, levelOf, monoOf, openAll, paletteOf, pendingOn, questsDone, questsOf, reviewWeek, sortPaths, TABS, visibleTabs,
   type Card, type DateMark, type Goal, type Identity, type LocalDate, type Item, type Postcard, type QuestId, type System, type TabId,
   flowersOf, RECAP_DAYS,
 } from './domain/index.ts';
 import { es, longDate } from './i18n/es.ts';
+import { estricto } from './i18n/estricto.ts';
 import { APP_NAME } from './config/brand.ts';
 import { onLink, stayHere, type Opened } from './link.ts';
 import { Away } from './screens/Away.tsx';
@@ -62,6 +65,13 @@ import { Week } from './screens/progress/Week.tsx';
 import { RateForm } from './screens/rating/Rating.tsx';
 import { Recap } from './screens/recap/Recap.tsx';
 import { ShellContext, type Shell } from './screens/shared.ts';
+import { Over, overTitle } from './screens/strict/Over.tsx';
+import { Pact } from './screens/strict/Pact.tsx';
+import { Record as StrictRecord } from './screens/strict/Record.tsx';
+import { Sign } from './screens/strict/Sign.tsx';
+import { StrictEditor } from './screens/strict/StrictEditor.tsx';
+import { StrictMore } from './screens/strict/StrictMore.tsx';
+import { StrictToday } from './screens/strict/StrictToday.tsx';
 import { Today, type Evening } from './screens/Today.tsx';
 import { First } from './screens/today/First.tsx';
 import { Inbox } from './screens/today/Inbox.tsx';
@@ -77,6 +87,7 @@ import { BackIcon, ChartIcon, DotsIcon, PlusIcon, SettingsIcon, SproutIcon, SunI
 import { morph } from './ui/motion.ts';
 import { Sheet } from './ui/Sheet.tsx';
 import { SheetNotice } from './ui/sheetNotice.ts';
+import { useDark } from './ui/useDark.ts';
 import { TabBar } from './ui/TabBar.tsx';
 import { OwnLook, OwnWilt } from './ui/ownLook.ts';
 import { Toast, type Notice } from './ui/Toast.tsx';
@@ -87,6 +98,9 @@ const Admin = typeof __STORE__ !== 'undefined' && __STORE__ ? () => null : lazy(
 const ICONS: Record<TabId, React.ReactNode> = { today: <SunIcon />, focus: <TimerIcon />, grow: <SproutIcon />, progress: <ChartIcon />, more: <DotsIcon /> };
 
 type Page = FocusPage | GrowPage | ProgressPage | MorePage;
+/** Lo que se puede abrir durante un reto. Cuenta, copia, plan y soporte no se cierran nunca. */
+const STRICT_TABS: readonly TabId[] = ['today', 'focus', 'progress', 'more'];
+const STRICT_PAGES: ReadonlySet<Page> = new Set<Page>(['strict', 'calendar', 'goals', 'goal', 'account', 'backup', 'plan', 'status', 'alerts']);
 
 type Panel = { kind: 'item'; item: Item | null; start?: Planned } | { kind: 'path'; path: AnyPath | null } | { kind: 'card'; card: Card | null } | { kind: 'postcard'; postcard: Postcard } |
   { kind: 'identity'; identity: Identity | null } | { kind: 'date'; mark: DateMark | null; day: LocalDate; draft?: Pick<DateMark, 'title' | 'at_time' | 'yearly'> } | { kind: 'goal'; goal: Goal | null } |
@@ -103,8 +117,15 @@ nameSounds({ ...es.focus.sounds, bell: es.focus.start });
 
 /** `opened`: el enlace con el que se abrió, si pedía algo. */
 export function App({ opened = null }: { opened?: Opened | null }) {
-  const { today, time } = useNow();
-  const data = useAppData(today);
+  const { today, time, at } = useNow();
+  const loaded = useAppData(today);
+  /** El reto que corre, espera o acaba de terminar. */
+  const pact = loaded ? currentOf(loaded.pacts, at, today) : null;
+  const strict = pact?.stage === 'active' ? pact.pact : null;
+  const ended = pact?.stage === 'done' || pact?.stage === 'quit' ? pact : null;
+  /** Blanco y negro. Antes de leer los datos, lo que este teléfono recuerda: así no parpadea. */
+  const mono = loaded ? strict !== null || ended !== null : held.get() !== null;
+  const data = useMemo(() => (loaded && mono ? { ...loaded, style: 'text' as const, strict: true as const } : loaded), [loaded, mono]);
   const [failed, setFailed] = useState(false);
   const [chosenTab, showTab] = useState<TabId>('today');
   const { page, under, push, back, leave } = usePages<Page>();
@@ -142,7 +163,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   const shell = useMemo<Shell>(() => {
     const notify: Shell['notify'] = (text, undo, label) => setNotice((old) => ({ id: (old?.id ?? 0) + 1, text, ...(undo ? { undo } : {}), ...(label ? { label } : {}) }));
-    return { notify, hush: () => setNotice(null), run: (work) => { work().catch(() => notify(es.error.write)); } };
+    return { notify, hush: () => setNotice(null), run: (work) => { work().catch((e: unknown) => notify(e instanceof StrictError ? estricto.rules[e.rule] : es.error.write)); } };
   }, []);
   const clearNotice = useCallback(() => setNotice(null), []);
   /** Al abrir Plus se quita el aviso que haya: quedaría justo encima del botón de pagar. */
@@ -263,8 +284,8 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   // El estilo y el modo legible son del perfil: pueden llegar de una copia o de otro dispositivo.
   const [seen, setSeen] = useState<Appearance>(look);
-  if (data && (data.style !== seen.style || data.readable !== seen.readable || data.ambient !== seen.ambient || data.scene !== seen.scene)) {
-    const { style, readable, ambient, scene } = data;
+  if (loaded && (loaded.style !== seen.style || loaded.readable !== seen.readable || loaded.ambient !== seen.ambient || loaded.scene !== seen.scene)) {
+    const { style, readable, ambient, scene } = loaded;
     setSeen({ style, readable, ambient, scene });
     setLook({ style, readable, ambient, scene });
   }
@@ -272,17 +293,28 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   // El ambiente cambia suave: al elegir otro, o solo con la hora en «Luz del Día».
   const { ambient, readable } = look;
-  const palette = paletteOf(ambient, time);
+  const dark = useDark();
+  const palette = mono ? monoOf(dark) : paletteOf(ambient, time);
   const painted = useRef(palette);
   useEffect(() => {
     const paint = () => {
-      applyAppearance({ ambient, readable }, time);
+      applyAppearance({ ambient, readable, strict: mono }, time);
       paintBar();
     };
     if (painted.current === palette) return paint();
     painted.current = palette;
     morph('look', paint);
-  }, [ambient, readable, time, palette]);
+  }, [ambient, readable, time, palette, mono]);
+
+  // Durante el reto, el reloj de la app sigue el día abierto: un día cerrado no se vuelve a abrir.
+  const ready = loaded !== undefined;
+  const running = strict !== null;
+  useEffect(() => {
+    if (running) held.keep(today, clock.timeZone);
+    else if (ready && !mono) held.drop();
+  }, [running, ready, mono, today]);
+  const shut = running && page !== null && !STRICT_PAGES.has(page);
+  useEffect(() => { if (shut) leave(() => showTab('today')); }, [shut, leave]);
 
   // Las misiones se miden solas: la postal llega aunque no se abra Crecer ese día.
   const quests = data ? questsOf(today, data.active, factsOf(data, today)) : [];
@@ -318,26 +350,27 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   const follow = () => morph('sheet', () => { showPanel(null); setLink((old) => old && { ...old, away: false }); });
   const doneLevel = () => { close(); if (data.chooseLevel) shell.run(() => repo.setMeta('choose_level', null)); };
 
-  const wilted = lostStrength && look.style === 'companion';
+  const { style } = data;
+  const wilted = lostStrength && style === 'companion';
   const pet = data.look.name || es.companion.defaultName;
   /** Sin Plus, Progreso se asoma con lo suyo; quien pidió lo mínimo no la ve. */
   const preview = data.locked && data.modules.level !== 'minimal';
-  const byModules = visibleTabs(data.active, preview);
+  const byModules = strict ? STRICT_TABS.filter((id) => id !== 'focus' || data.active.has('timer') || run) : visibleTabs(data.active, preview);
   // Una sesión en curso siempre se puede ver, aunque se apaguen sus módulos.
-  const visible = run ? TABS.filter((id) => id === 'today' || id === 'focus' || id === 'more' || byModules.includes(id)) : byModules;
+  const visible = run && !strict ? TABS.filter((id) => id === 'today' || id === 'focus' || id === 'more' || byModules.includes(id)) : byModules;
   // Sus módulos se apagaron. Más siempre se puede abrir, también sin barra.
   const tab = chosenTab === 'more' || visible.includes(chosenTab) ? chosenTab : 'today';
   /** Un punto en Más el día elegido, hasta que la haga. */
-  const reviewToday = data.active.has('weekly') && isReviewDay(today, data.reviewDay) && !data.weekly.some((r) => r.week === reviewWeek(today, data.reviewDay) && r.closed_at !== null);
+  const reviewToday = !strict && data.active.has('weekly') && isReviewDay(today, data.reviewDay) && !data.weekly.some((r) => r.week === reviewWeek(today, data.reviewDay) && r.closed_at !== null);
   const tabs = visible.map((id) => ({
-    id, label: es.tabs[id], icon: ICONS[id], ...(id === 'focus' && tab !== 'focus' && isActive(run) ? { live: <TabClock run={run} /> } : {}),
+    id, label: strict && id === 'progress' ? estricto.tabs.record : es.tabs[id], icon: ICONS[id], ...(id === 'focus' && tab !== 'focus' && isActive(run) ? { live: <TabClock run={run} /> } : {}),
     ...(id === 'grow' && data.active.has('postcards') && data.postcards.some((p) => !p.seen) ? { badge: es.postcards.badge } : {}),
     ...(id === 'more' && reviewToday ? { badge: es.weekly.badge } : {}),
   }));
   const bar = tabs.length > 0;
   const first = tab === 'today' && page === null && !data.started;
   /** Hoy abre con el paisaje, y el encabezado es parte de su cielo. */
-  const sky = tab === 'today' && page === null && look.style === 'companion' ? look.scene : undefined;
+  const sky = tab === 'today' && page === null && style === 'companion' ? look.scene : undefined;
   /** Hay a dónde volver: una pantalla de Más, o Más cuando no hay barra. */
   const inner = page !== null || (tab === 'more' && !bar);
   const goTo = (id: TabId) => leave(() => { showTab(id); setQuick(false); });
@@ -401,6 +434,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     calendar: es.calendar.title, goals: es.goals.title, goal: goal?.name ?? '', weekly: es.weekly.title,
     modules: es.more.one, plan: es.plan.title, look: es.look.title, account: es.account.title, backup: es.backup.title, status: es.look.status,
     connectors: es.connectors.title, feed: es.connectors.feed.title, shortcuts: es.connectors.shortcuts.title, markdown: es.connectors.markdown.title,
+    strict: strict ? estricto.pact.row : estricto.name,
     anki: es.connectors.anki.title, webhook: es.connectors.webhook.title, admin: es.admin.title, alerts: STORE ? tienda.alerts.title : '',
   };
   const pages: Record<Page, () => React.ReactNode> = {
@@ -410,8 +444,8 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     cards: () => <Cards today={today} cards={data.cards} onEdit={(card) => setPanel({ kind: 'card', card })} onNew={newCards}
       onAnki={data.active.has('connectors') ? () => push('anki') : null} />,
     postcards: () => <Postcards postcards={data.postcards} onOpen={seePostcard} />,
-    recap: () => <Recap today={today} data={data} style={look.style} />,
-    week: () => <Week today={today} data={data} style={look.style} onAdjust={edit} onDone={back} onPlus={() => seePlus('week')} />,
+    recap: () => <Recap today={today} data={data} style={style} />,
+    week: () => <Week today={today} data={data} style={style} onAdjust={edit} onDone={back} onPlus={() => seePlus('week')} />,
     breathe: () => <Breathe onStart={() => goTo('focus')} />,
     routines: () => <Routines today={today} data={data} onEdit={(routine) => setPanel({ kind: 'routine', routine })} onStart={() => goTo('focus')} />,
     greenhouse: () => <Greenhouse today={today} sessions={data.sessions} />,
@@ -428,6 +462,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     backup: () => <Backup data={data} onImported={() => goTo('today')} />,
     status: () => <Status />,
     alerts: () => STORE && <Alerts />,
+    strict: () => (strict ? <Pact pact={strict} data={data} today={today} now={at} /> : <Sign data={data} today={today} now={at} onPlus={() => seePlus()} />),
     connectors: () => <Connectors data={data} onPage={push} />,
     feed: () => <Feed data={data} onAccount={() => push('account')} />,
     shortcuts: () => <Shortcuts />,
@@ -442,7 +477,18 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   return (
     <ShellContext value={shell}>
     <OwnLook value={data.look}>
-      {entry !== 'off' ? <Entry style={look.style} toast={!panel && toast} onDone={() => setEntry('off')} /> : (
+      {entry !== 'off' ? <Entry style={style} toast={!panel && toast} onDone={() => setEntry('off')} /> : ended ? (
+        <>
+          <header className="top bar">
+            <Strip />
+            <div>
+              <h1 ref={title} tabIndex={-1}>{overTitle(ended.pact, ended.stage, today)}</h1>
+              <p className="note">{estricto.name}</p>
+            </div>
+          </header>
+          <Over pact={ended.pact} stage={ended.stage} data={data} today={today} onAgain={() => leave(() => { showTab('more'); push('strict'); })} onPlus={() => leave(() => { showTab('more'); seePlus(); })} />
+        </>
+      ) : (
         <OwnWilt value={wilted}>
           <header className="top bar" data-page={inner || undefined} data-sky={sky}>
             <Strip key={sky} />
@@ -451,9 +497,10 @@ export function App({ opened = null }: { opened?: Opened | null }) {
               <Button kind="text" icon={<BackIcon />} onPress={page ? back : () => goTo('today')}>{page ? (under ? titles[under] : es.tabs[tab]) : es.back}</Button>
             )}
             <div>
-              <h1 ref={title} tabIndex={-1}>{page ? titles[page] : es.tabs[tab]}</h1>
+              <h1 ref={title} tabIndex={-1}>{page ? titles[page] : strict && tab === 'today' ? estricto.day(dayNumber(strict, today), strict.days) : strict && tab === 'progress' ? estricto.tabs.record : es.tabs[tab]}</h1>
               {tab === 'today' && <p className="note top-date">{longDate(today)}</p>}
               {tab === 'today' && marks.length > 0 && <p className="top-mark">{marks.map((m) => (m.at_time ? `${m.title}, ${m.at_time}` : m.title)).join('. ')}</p>}
+              {tab === 'today' && page === null && pact?.stage === 'waiting' && <div className="strict-soon"><Button kind="text" onPress={() => push('strict')}>{estricto.soon(pact.pact.days)}</Button></div>}
             </div>
             <div className="top-actions">
               {(tab === 'today' || page === 'browse') && <Button kind="text" icon={<PlusIcon />} label={es.add} onPress={add} />}
@@ -461,7 +508,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
             </div>
           </header>
 
-          {first ? <First style={look.style} scene={look.scene} time={time} onOwn={add} onStart={(idea) => {
+          {first ? <First style={style} scene={look.scene} time={time} onOwn={add} onStart={(idea) => {
             play(focusPrefs.get().sound); // el teléfono solo deja sonar en respuesta directa al toque
             shell.run(async () => {
               const item = await repo.addTask({ title: idea.title, micro_action: idea.micro, energy_level: idea.energy });
@@ -475,12 +522,15 @@ export function App({ opened = null }: { opened?: Opened | null }) {
                     onClose={() => { session.close(); setTarget(undefined); if (run.level === 'micro') goTo('today'); }}
                     {...(preview ? { onWeek: () => { session.close(); setTarget(undefined); goTo('progress'); } } : {})} />
                 : <Focus data={data} wilted={wilted} target={aim} onTarget={() => setPanel({ kind: 'target' })} onPage={push} />)
-              : tab === 'grow' ? <Grow today={today} data={data} style={look.style} quests={quests} onPath={seePath} onNewPath={() => setPanel({ kind: 'path', path: null })}
+              : strict && tab === 'today' ? <StrictToday pact={strict} data={data} today={today} now={at} onItem={edit} />
+              : strict && tab === 'progress' ? <StrictRecord pact={strict} data={data} today={today} />
+              : strict && tab === 'more' ? <StrictMore data={data} today={today} timeZone={clock.timeZone} look={look} onLook={changeLook} onPage={(p) => (p === 'plan' ? seePlus() : push(p))} onInbox={inbox} />
+              : tab === 'grow' ? <Grow today={today} data={data} style={style} quests={quests} onPath={seePath} onNewPath={() => setPanel({ kind: 'path', path: null })}
                   onNewCards={newCards} onPage={push} onPostcard={seePostcard} onQuest={goToQuest} onPlan={() => seePlus('path')} onFlower={seeFlower} />
               : tab === 'progress' ? <Progress today={today} data={data} onPage={push} onPlus={() => seePlus('year')} onIdentity={(identity) => setPanel({ kind: 'identity', identity })}
                   onHabit={(name, minutes) => setPanel({ kind: 'item', item: null, start: { kind: 'habit', title: name, full: `${name} ${minutes} min`, weekdays: [0, 1, 2, 3, 4, 5, 6], minutes } })} />
-              : tab === 'more' ? <More today={today} timeZone={clock.timeZone} data={data} look={look} onPage={(p) => (p === 'plan' ? seePlus() : push(p))} onInbox={inbox} onDress={dress} onRate={() => setPanel({ kind: 'rate', stars: null })} />
-                : <Today key={today} today={today} time={time} data={data} style={look.style} wilted={wilted} scene={look.scene} onAdd={add} onDress={dress} onEdit={edit}
+              : tab === 'more' ? <More today={today} timeZone={clock.timeZone} data={data} look={look} waiting={pact?.stage === 'waiting'} onPage={(p) => (p === 'plan' ? seePlus() : push(p))} onInbox={inbox} onDress={dress} onRate={() => setPanel({ kind: 'rate', stars: null })} />
+                : <Today key={today} today={today} time={time} data={data} style={style} wilted={wilted} scene={look.scene} onAdd={add} onDress={dress} onEdit={edit}
                     onMission={() => setPanel({ kind: 'mission' })} onInbox={inbox} evening={evening} onEvening={setEvening} enough={enough === today} onEnough={(yes) => setEnough(yes ? today : null)}
                     quick={quick} onExport={data.active.has('connectors') ? (day) => setPanel({ kind: 'export', day }) : null}
                     timer={!data.active.has('timer') ? null : isActive(run) ? 'running' : 'ready'}
@@ -493,8 +543,9 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
       <WeekToNotion data={data} today={today} />
       <SheetNotice value={panel && toast}>
-        <Sheet open={panel?.kind === 'item'} title={panel?.kind === 'item' && panel.item ? es.editor.editTitle : es.editor.newTitle} onClose={close}>
-          {panel?.kind === 'item' && (
+        <Sheet open={panel?.kind === 'item'} title={panel?.kind !== 'item' ? '' : strict ? (!panel.item ? estricto.item.add : panel.item.kind === 'habit' ? estricto.item.habit : estricto.item.edit) : panel.item ? es.editor.editTitle : es.editor.newTitle} onClose={close}>
+          {panel?.kind === 'item' && strict && <StrictEditor pact={strict} item={panel.item} today={today} onClose={close} />}
+          {panel?.kind === 'item' && !strict && (
             <ItemEditor item={panel.item} systems={data.active.has('systems') ? data.systems : []}
               notes={data.active.has('inbox')} dates={data.active.has('calendar')} connectors={data.active.has('connectors')}
               routes={routes} start={panel.start} onDate={draftDate} onClose={close} />

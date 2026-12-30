@@ -2,7 +2,7 @@ import { Dexie, type EntityTable, type Table } from 'dexie';
 import { STORAGE_PREFIX } from '../config/brand.ts';
 import {
   CLOSING_FROM, DEFAULT_LOOK, DEFAULT_MODULES, REVIEW_DAY,
-  type Area, type Card, type CardReview, type DateMark, type DayState, type FocusSession, type Goal, type HookEvent, type Instant, type Item, type ItemLog, type Note,
+  type Area, type Card, type CardReview, type Commitment, type DateMark, type DayState, type FocusSession, type Goal, type HookEvent, type Instant, type Item, type ItemLog, type Note,
   type Path, type PathStepDone, type Postcard, type Profile, type Routine, type System, type UUID, type WeeklyReview,
 } from '../domain/index.ts';
 
@@ -24,6 +24,7 @@ export interface Rows {
   dates: DateMark;
   goals: Goal;
   weekly_reviews: WeeklyReview;
+  commitments: Commitment;
 }
 export type SyncTable = keyof Rows;
 export type AllRows = { [T in SyncTable]: Rows[T][] };
@@ -105,5 +106,7 @@ export function openDb(name = STORAGE_PREFIX): AppDb {
     tx.table<Partial<Profile>>('profiles').toCollection().modify((p) => { p.ambient ??= 'daylight'; p.scene ??= 'greenhouse'; }));
   // 10: las fotos del jardín.
   db.version(10).stores({ photos: 'id' });
+  // 11: los retos del Modo Estricto.
+  db.version(11).stores({ commitments: 'id' });
   return db;
 }

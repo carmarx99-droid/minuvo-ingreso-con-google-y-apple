@@ -1,0 +1,177 @@
+import { APP_NAME } from '../config/brand.ts';
+import type { StrictRule, Verdict } from '../domain/index.ts';
+
+/**
+ * Los textos del Modo Estricto. Viven aparte porque es el único lugar de la app que dice «fallaste»:
+ * la persona lo pidió y lo firmó. Se juzga el día, nunca a la persona. Sin burla, sin exclamaciones.
+ */
+const days = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`;
+/** «3 h 40 min», «12 min», «menos de 1 min». El número no se separa de su unidad. */
+export const leftText = (ms: number): string => {
+  const min = Math.floor(ms / 60_000);
+  if (min < 1) return 'menos de 1\u00a0min';
+  const h = Math.floor(min / 60);
+  return [h > 0 && `${h}\u00a0h`, min % 60 > 0 && `${min % 60}\u00a0min`].filter(Boolean).join(' ');
+};
+const list = (titles: readonly string[], most = 2) =>
+  titles.length > most ? `${titles.slice(0, most).join(', ')} y ${titles.length - most} más` : titles.join(' y ');
+
+export const estricto = {
+  name: 'Modo Estricto',
+  /** En Más. */
+  row: { trial: '7 días gratis', plus: 'Plus', soon: 'Empieza mañana' },
+  soon: (n: number) => `Mañana empieza tu reto de ${days(n)}`,
+  tabs: { record: 'Registro' },
+
+  sign: {
+    intro: 'Un compromiso con fecha de cierre. Cada día se cumple o se falla. No hay descansos ni versión corta.',
+    steps: ['Duración', 'Qué entra', 'Firma'],
+    at: (n: number) => `Paso ${n} de 3`,
+    term: days,
+    trial: 'Prueba gratis. Una sola vez.',
+    trialUsed: 'Ya usaste tu prueba gratis. Los retos de 30, 60 y 90 días son de Plus.',
+    plus: 'Con Plus',
+    seePlus: 'Ver Plus',
+    next: 'Continuar',
+    back: 'Atrás',
+    which: 'Marca los hábitos que entran y sus días. En los días sin marcar descansas.',
+    out: 'Los que no entren quedan en pausa hasta el final y después vuelven solos.',
+    none: 'Todavía no tienes hábitos. Agrega uno en Hoy y vuelve.',
+    noDays: 'Elige al menos un día.',
+    needOne: 'Marca al menos un hábito para seguir.',
+    tasks: 'Las tareas con fecha también cuentan, el día que les toca.',
+    summary: (n: number, from: string, to: string) => `${days(n)}. Del ${from} al ${to}.`,
+    rules: [
+      'Empieza mañana a las 12:00 a. m.',
+      'Un día se cumple si haces todo lo programado antes de las 12:00 a. m. Si falta algo, el día queda fallado.',
+      'Lo programado para hoy no se mueve, no se borra y no se marca después.',
+      'No puedes quitar, pausar ni reducir hábitos. Agregar, sí.',
+      'Para salir antes escribes una frase y esperas 24 horas. Queda como abandonado.',
+    ],
+    warn: 'No lo uses para comida, peso, medicinas ni si tienes una enfermedad. Para eso, habla con un profesional de salud.',
+    noAccount: 'No tienes cuenta. Si borras la app o cambias de teléfono, el reto se pierde.',
+    hold: 'Mantén presionado 3 segundos para firmar',
+    holding: 'Sigue presionando',
+    signed: 'Firmado. Empieza mañana.',
+  },
+  waiting: {
+    title: (n: number) => `${days(n)}, desde mañana`,
+    note: 'Hasta las 12:00 a. m. puedes cancelarlo sin que quede registro.',
+    cancel: 'Cancelar el reto',
+    cancelled: 'Reto cancelado. No queda registro.',
+  },
+  past: {
+    title: 'Retos anteriores',
+    done: (n: number) => `Terminado. ${days(n)}`,
+    quit: (at: number, n: number) => `Abandonado. Día ${at} de ${n}`,
+    note: (kept: number, failed: number) => `${kept === 1 ? '1 cumplido' : `${kept} cumplidos`}, ${failed === 1 ? '1 fallado' : `${failed} fallados`}`,
+  },
+
+  day: (n: number, all: number) => `Día ${n} de ${all}`,
+  today: {
+    closes: (left: string) => `Cierra en ${left}`,
+    count: (done: number, all: number) => `${done} de ${all}`,
+    kept: (all: number) => `Día cumplido. ${all} de ${all}.`,
+    missing: (n: number) => (n === 1 ? 'Falta 1.' : `Faltan ${n}.`),
+    pending: (titles: readonly string[], left: string) => `Pendiente: ${list(titles)}. Cierra en ${left}.`,
+    free: 'Hoy no hay nada programado. No suma ni resta.',
+    list: 'Programado para hoy',
+    other: 'No cuentan para el día',
+    from: (day: string) => `Era del ${day}. Ese día quedó fallado.`,
+    before: (day: string) => `Era del ${day}, antes del reto.`,
+    noDate: 'Sin fecha',
+    any: 'Sin días fijos',
+    yesterday: (verdict: Verdict, done: number, all: number) =>
+      verdict === 'kept' ? `Ayer: cumplido. ${all} de ${all}.` : verdict === 'failed' ? `Ayer fallaste. ${done} de ${all}.` : 'Ayer: sin compromiso.',
+    away: (day: string, failed: number) => `Último registro: ${day}. ${failed === 1 ? '1 día fallado' : `${failed} días fallados`}.`,
+  },
+
+  record: {
+    verdicts: { kept: 'Cumplido', failed: 'Fallado', free: 'Sin compromiso' } satisfies Record<Verdict, string>,
+    kept: 'Cumplidos', failed: 'Fallados', free: 'Sin compromiso',
+    share: 'Ejecución',
+    shareNote: 'Lo hecho de lo programado, solo en días cerrados.',
+    percent: (n: number | null) => (n === null ? 'Sin datos' : `${n}\u00a0%`),
+    grid: 'Días del reto',
+    now: 'En curso',
+    ahead: 'Por venir',
+    result: (verdict: Verdict, done: number, all: number) =>
+      verdict === 'kept' ? `Cumplido. ${all} de ${all}.` : verdict === 'failed' ? `Fallaste. ${done} de ${all}.` : 'Sin compromiso. No había nada programado.',
+    done: 'Hecho', missed: 'No hecho',
+    late: (day: string) => `Hecha tarde, el ${day}`,
+    open: 'El día sigue abierto.',
+    start: 'El registro empieza cuando cierre el primer día.',
+  },
+
+  pact: {
+    row: 'Compromiso',
+    signed: (day: string) => `Firmado el ${day}`,
+    range: (from: string, to: string) => `Del ${from} al ${to}`,
+    habits: 'Lo que firmaste',
+    every: 'Todos los días',
+    rules: 'Reglas',
+    quit: 'Salir del reto',
+    quitNote: 'Escribe la frase y espera 24 horas. Mientras tanto los días siguen contando y puedes desistir.',
+    phrase: 'Rompo mi compromiso',
+    field: 'Escribe la frase',
+    wrong: 'Escríbela completa, tal como está arriba.',
+    ask: 'Pedir la salida',
+    asked: (left: string) => `El reto termina en ${left}`,
+    askedNote: 'Los días siguen contando hasta entonces. Queda como abandonado.',
+    keep: 'Sigo',
+    kept: 'El reto sigue',
+  },
+
+  over: {
+    done: (n: number) => `Terminado. ${days(n)}`,
+    quit: (at: number, n: number) => `Abandonado. Día ${at} de ${n}`,
+    share: 'Compartir el resultado',
+    saved: 'Imagen guardada',
+    again: 'Firmar otro reto',
+    back: `Volver a ${APP_NAME}`,
+    backNote: 'Tus hábitos vuelven a su horario de siempre.',
+    trial: 'Fue tu prueba gratis. Los retos de 30, 60 y 90 días son de Plus.',
+  },
+
+  item: {
+    add: 'Agregar', edit: 'Tarea', habit: 'Hábito',
+    task: 'Tarea',
+    kind: 'Qué es',
+    name: 'Qué vas a hacer', nameMissing: 'Escribe qué vas a hacer.',
+    due: 'Para cuándo',
+    days: 'Qué días',
+    daysMissing: 'Elige al menos un día.',
+    dueToday: 'Cuenta hoy. Después de guardarla ya no se mueve.',
+    dueLater: 'Cuenta ese día. Puedes moverla hasta el día anterior.',
+    dueNone: 'Sin fecha no cuenta para ningún día.',
+    fromTomorrow: 'Cuenta desde mañana. Después no se puede quitar hasta el final.',
+    locked: 'Su día ya llegó. No se mueve ni se cambia.',
+    remove: 'Quitar',
+    removeCounts: 'Si la quitas, sigue contando como no hecha.',
+    habitLocked: 'Está en tu compromiso. No se puede quitar, pausar ni cambiar hasta el final.',
+  },
+
+  more: {
+    pact: 'Tu compromiso', mine: 'Lo tuyo', app: 'La app',
+  },
+
+  focus: {
+    held: 'Si lo levantas antes de tiempo, suena una alarma.',
+    counted: 'Ese rato ya cuenta.',
+    warn: 'Si sales ahora, la sesión termina aquí',
+    note: 'Tus minutos cuentan igual.',
+    now: 'Salir ya',
+    out: 'Si sales más de 15 segundos, queda anotado.',
+    left: 'Saliste de la app. El tiempo sigue y tus minutos cuentan igual.',
+    outNote: 'Si sales o bloqueas el teléfono, queda anotado en la sesión',
+    sleepy: 'Este teléfono no deja mantener la pantalla encendida.',
+  },
+
+  rules: {
+    habit: 'Está en tu compromiso. No se cambia hasta el final.',
+    arrived: 'Su día ya llegó. No se mueve ni se cambia.',
+    past: 'Ese día no se puede cambiar.',
+    rest: 'En el Modo Estricto no hay descansos ni se mueven tareas de hoy.',
+    signed: 'Ya firmaste el reto. Para cambiar esto, cancélalo en Más, Modo Estricto.',
+  } satisfies Record<StrictRule | 'signed', string>,
+};

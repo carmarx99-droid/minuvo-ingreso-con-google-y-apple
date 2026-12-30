@@ -90,10 +90,46 @@ test.describe('en la versión gratis', () => {
       await quieta(page);
     }
   });
+
+  test('el Modo Estricto se prueba 7 días, una sola vez; los retos largos llevan a los planes', async ({ page }) => {
+    await primeraAccion(page);
+    await irA(page, /^Modo Estricto 7 días gratis/);
+    await boton(page, /^30 días/).tap();
+    await expect(titulo(page)).toHaveText('Plus');
+    await page.goBack();
+    await quieta(page);
+    await boton(page, 'Continuar').tap();
+    await boton(page, 'Continuar').tap();
+    const firma = boton(page, /Mantén presionado/);
+    await firma.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await firma.focus();
+    await page.keyboard.down('Enter');
+    await page.clock.runFor(3200);
+    await page.keyboard.up('Enter');
+    await expect(page.getByRole('heading', { name: '7 días, desde mañana' })).toBeVisible();
+    await pasaA(page, '2027-01-02T09:00:00-05:00');
+    await expect(page.getByRole('heading', { level: 1, name: 'Terminado. 7 días' })).toBeVisible();
+    await expect(page.getByText('Fue tu prueba gratis.')).toBeVisible();
+    await sinFallas(page, 'fin de la prueba');
+    await boton(page, 'Ver Plus').tap();
+    await expect(titulo(page)).toHaveText('Plus');
+    await irA(page, /^Modo Estricto Plus/);
+    await expect(page.getByText('Ya usaste tu prueba gratis.')).toBeVisible();
+    await expect(boton(page, 'Continuar')).toHaveCount(0);
+  });
 });
 
 test.describe('con Plus', () => {
   test.use({ storageState: 'node_modules/.cache/plus.json' });
+  test('el Modo Estricto abre los retos de 30, 60 y 90 días', async ({ page }) => {
+    await primeraAccion(page);
+    await irA(page, /^Modo Estricto/);
+    for (const dias of ['30 días', '60 días', '90 días']) {
+      await boton(page, dias).tap();
+      await expect(boton(page, dias)).toHaveAttribute('aria-pressed', 'true');
+    }
+    await expect(page.getByText('Prueba gratis. Una sola vez.')).toHaveCount(0);
+  });
   test('cada módulo prometido se abre', async ({ page }) => {
     await primeraAccion(page);
     await irA(page, 'Completa');

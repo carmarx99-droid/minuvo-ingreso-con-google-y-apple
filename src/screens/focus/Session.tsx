@@ -6,6 +6,7 @@ import {
   activeDates, bloomOf, canPause, companion, canReopen, elapsed, growth, inLobby, isArmed, isPaused, plantSize, remaining, type Run, type UUID,
 } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
+import { estricto } from '../../i18n/estricto.ts';
 import { isIos } from '../../pwa.ts';
 import { useAwake } from '../../session/awake.ts';
 import { useSensor } from '../../session/facedown.ts';
@@ -53,9 +54,9 @@ function useMark(run: Run, data: AppData, first: UUID | null) {
   const done = (id: UUID) => data.logs.some((l) => l.item_id === id && l.local_date === run.local_date);
   const mark = (id: UUID) => work(async () => {
     if (done(id)) return; // ya estaba: no cambia cómo se hizo
-    await repo.mark(id, run.level, run.local_date);
+    await repo.mark(id, run.level, run.local_date, true); // la sesión cuenta para el día en que empezó
     if (id === first) notify(es.first.keepAsk, () => work(async () => { await repo.repeatDaily(id); notify(es.first.kept); }), es.first.keepYes);
-    else notify(es.today.marked, () => work(() => repo.unmark(id, run.local_date)));
+    else notify(es.today.marked, () => work(() => repo.unmark(id, run.local_date, true)));
   });
   return { find, done, mark };
 }
@@ -84,7 +85,7 @@ function Running({ run, data, first, onNote, onClose }: SessionProps) {
             // El anillo es el paso; la planta, toda la sesión. La mascota acompaña.
             <Ring value={1 - remaining(run, at) / run.length} big>
               <div className="ring-pair">
-                <Plant size={fullSize(run)} grown={growth(run, at)} bloom={bloomOf(run.room ?? run.id)} dry={run.dried || withered} width={84} />
+                {!data.strict && <Plant size={fullSize(run)} grown={growth(run, at)} bloom={bloomOf(run.room ?? run.id)} dry={run.dried || withered} width={84} />}
                 {data.style === 'companion' && <Pet {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted: false })} size={104} />}
               </div>
             </Ring>
@@ -93,10 +94,10 @@ function Running({ run, data, first, onNote, onClose }: SessionProps) {
         {step.title && run.kind !== 'breathe' && <h2 ref={heading} tabIndex={-1}>{step.title}</h2>}
         <p className="clock" role="timer" data-small={run.kind === 'breathe' || undefined} aria-label={t.left(left.minutes, left.seconds)}>{left.text}</p>
         <p className="note">
-          {paused ? t.paused : waiting ? r.waiting : run.kind === 'routine' ? (next ? r.next(next.title) : r.last) : run.dried ? t.dried : run.box === 'down' ? t.boxDown : run.box ? (sensor === 'on' ? t.boxHeld : t.boxOpen) : run.strict ? t.strictOn : ''}
+          {paused ? t.paused : waiting ? r.waiting : run.kind === 'routine' ? (next ? r.next(next.title) : r.last) : run.dried ? (data.strict ? estricto.focus.left : t.dried) : run.box === 'down' ? t.boxDown : run.box ? (sensor === 'on' ? t.boxHeld : t.boxOpen) : run.strict ? (data.strict ? estricto.focus.out : t.strictOn) : ''}
         </p>
         {run.room && <Circle run={run} data={data} />}
-        {run.strict && !run.box && !run.dried && awake === 'denied' && <p className="note">{t.sleepy}</p>}
+        {run.strict && !run.box && !run.dried && awake === 'denied' && <p className="note">{data.strict ? estricto.focus.sleepy : t.sleepy}</p>}
       </section>
 
       <section className="session-setup">
@@ -159,10 +160,10 @@ function Finished({ run, data, first, onClose, onWeek }: SessionProps) {
   return (
     <main className="page">
       <section className="session" data-block="mint" data-win={!short || undefined}>
-        {run.kind !== 'breathe' && <Plant size={plantSize(seconds)} grown={short ? 0 : 1} bloom={bloomOf(run.room ?? run.id)} dry={run.dried || withered} width={96} />}
+        {run.kind !== 'breathe' && !data.strict && <Plant size={plantSize(seconds)} grown={short ? 0 : 1} bloom={bloomOf(run.room ?? run.id)} dry={run.dried || withered} width={96} />}
         <h2 ref={heading} tabIndex={-1}>{title}</h2>
         <p className="note">
-          {run.gave_up && pet ? t.quit.done(pet) : short ? t.short : run.kind === 'breathe' ? t.breathed : run.dried ? t.driedEnd : data.active.has('greenhouse') ? t.planted : t.counted}
+          {run.gave_up && pet ? t.quit.done(pet) : short ? t.short : run.kind === 'breathe' ? t.breathed : run.dried ? (data.strict ? estricto.focus.left : t.driedEnd) : data.strict ? t.counted : data.active.has('greenhouse') ? t.planted : t.counted}
         </p>
         {run.room && <Circle run={run} data={data} />}
       </section>
