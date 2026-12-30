@@ -127,8 +127,9 @@ test('entrar no muestra planes, y Más > Plus dice todo lo que abre', async ({ b
   await expect(page.locator('.entry')).toHaveCount(0);
   await expect(page.getByRole('radio')).toHaveCount(0);
   await irA(page, /^Plus/);
-  // Primero tres beneficios; la lista completa, a un toque.
-  for (const [beneficio] of Object.values(es.plan.best)) await expect(page.getByText(beneficio, { exact: true })).toBeVisible();
+  // Primero su semana y dos beneficios; la lista completa, a un toque.
+  await expect(page.getByRole('heading', { name: es.plan.week })).toBeVisible();
+  for (const [beneficio] of [es.plan.best.goals, es.plan.best.rooms]) await expect(page.getByText(beneficio, { exact: true })).toBeVisible();
   await expect(page.getByRole('list', { name: es.plan.groups[0]![0] })).toHaveCount(0);
   await boton(page, es.plan.fullList).tap();
   for (const [grupo, filas] of es.plan.groups) {

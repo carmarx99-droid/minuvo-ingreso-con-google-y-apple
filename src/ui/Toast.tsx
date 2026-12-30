@@ -19,7 +19,7 @@ export function Toast({ notice, onDone }: { notice: Notice | null; onDone: () =>
   useEffect(() => {
     if (!notice) return;
     ref.current?.showPopover?.(); // sube a la capa superior para no quedar tapado
-    const t = setTimeout(onDone, notice.undo ? 7000 : 4000); // sin nada que tocar, estorba menos
+    const t = setTimeout(onDone, 7000);
     return () => clearTimeout(t);
   }, [notice, onDone]);
   return (

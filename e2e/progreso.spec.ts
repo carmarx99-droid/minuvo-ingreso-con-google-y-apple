@@ -96,6 +96,7 @@ test.describe('la pestaña', () => {
   test('Hoy sigue igual con todo encendido', async ({ page }) => {
     await primeraAccion(page);
     await agregar(page, 'Leer 15 minutos');
+    await expect(page.getByRole('heading', { name: 'Te queda: Leer 15 minutos' })).toBeVisible();
     const antes = await page.getByRole('main').innerText();
     await irA(page, /^Elegir uno por uno/);
     for (const m of MODULOS.slice(1)) await page.getByRole('checkbox', { name: m }).tap();

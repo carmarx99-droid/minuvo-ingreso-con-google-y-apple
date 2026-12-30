@@ -183,7 +183,13 @@
     margin-top: 2px;
   }
   [data-block='honey'] {
-    padding: 12px 18px;
+    padding: 10px 18px;
+  }
+  .battery {
+    gap: 4px;
+  }
+  .battery-body {
+    height: 50px;
   }
   [data-block].my-week {
     padding: 10px 18px;
