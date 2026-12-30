@@ -47,6 +47,13 @@ test('en la sala de muestra, una planta saluda y todas responden; levantar un te
   await expect(page.locator('[data-sala] .linked-light[data-on]')).toHaveCount(0);
   await boton(page, 'Ponerlo boca abajo otra vez').tap();
   await expect(page.locator('[data-sala] .linked-light[data-on]')).toHaveCount(2);
+  await expect(boton(page, 'Levantar el teléfono de Helecho')).toBeVisible();
+});
+test('en el celular cabe en unas siete pantallas', async ({ page }) => {
+  await page.route('**/rest/v1/rpc/launch_settings', (r) => r.abort()); // sin los datos legales del pie
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThan(7.3);
 });
 test('al subir la pila de muestra, las tareas vuelven a hoy; al bajarla, pasan a otro día', async ({ page }) => {
   await page.goto('./');
@@ -145,7 +152,7 @@ test('el Pase Fundador aparece solo con enlace y cupos, con el número real', as
   await expect(tarjeta).toContainText('Quedan 7 de 20.');
   // Va primero entre los planes, y la portada dice su precio.
   await expect(page.locator('.planes .plan:visible h3').first()).toHaveText('Pase Fundador');
-  await expect(tarjeta).toContainText('15 días de garantía');
+  await expect(page.locator('.planes')).toContainText('15 días de garantía');
   await expect(page.locator('.portada')).toContainText('Pase Fundador: US$19.99 una sola vez, quedan 7 de 20.');
   await expect(page.locator('.portada')).not.toContainText('Plus cuesta');
   await expect(tarjeta.locator('[data-ir]')).toHaveAttribute('href', 'https://pay.hotmart.com/F1?off=fundador&sck=ig');

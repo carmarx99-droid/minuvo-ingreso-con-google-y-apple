@@ -26,8 +26,9 @@ it('cada módulo aparece una vez, del lado que le toca', () => {
 it('el precio lleva al lado cómo se cobra, que se renueva y la garantía', () => {
   const venta = texto(html['index.html']!);
   for (const t of ['Se paga completo una vez al año', 'se renueva sola hasta que la canceles', '15 días siguientes a la compra', 'con los impuestos de tu país si aplican']) expect(venta).toContain(t);
-  // La garantía va pegada a cada botón de compra, también al del Pase Fundador.
-  expect(venta.split('15 días de garantía').length - 1).toBe(4);
+  // La garantía se dice una sola vez, bajo los botones de compra y para todos los planes.
+  expect(venta.split('garantía').length - 1).toBe(1);
+  expect(html['index.html']!.split('class="planes"')[1]!.split('class="letra"')[0]).toContain('15 días de garantía');
 });
 it('la política nombra a cada proveedor y el mínimo que pide la ley', () => {
   const politica = texto(html['privacidad.html']!);

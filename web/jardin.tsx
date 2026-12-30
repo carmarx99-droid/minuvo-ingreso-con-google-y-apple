@@ -39,25 +39,25 @@ export const Jardin = () => (
   <section className="ancho seccion jardin" id="tu-jardin" aria-labelledby="jardin-titulo">
     <div className="jardin-texto">
       <h2 id="jardin-titulo">Cada meta cumplida deja una flor</h2>
-      <p className="menor">Le pones una foto y una nota, y meses después vuelves a ese día. Es gratis.</p>
+      <p className="menor">Guarda tu foto y tu nota de ese día. Es gratis.</p>
     </div>
     <div className="jardin-muestra" data-jardin data-entra>
       <div className="recuerdos" aria-live="polite">
         {FLORES.map(([meta, dias, , dia, nota, foto], i) => (
           <figure key={meta} hidden={i !== 2}>
             {foto}
-            <figcaption><strong>{meta}</strong><span>Lo lograste el {dia}, en {dias} pasos</span><q>{nota}</q></figcaption>
+            <figcaption><strong>{meta}</strong><span>{dia}, {`${dias}\u00a0pasos`}</span><q>{nota}</q></figcaption>
           </figure>
         ))}
       </div>
       <div className="flores" role="group" aria-label="Flores de muestra">
         {FLORES.map(([meta, dias, color], i) => (
           <button key={meta} type="button" aria-pressed={i === 2}>
-            <Plant size={plantFor(dias)} flower={flowerFor(dias)} bloom={bloomOf(color)} width={58} /><span>{meta}</span>
+            <Plant size={plantFor(dias)} flower={flowerFor(dias)} bloom={bloomOf(color)} width={50} /><span>{meta}</span>
           </button>
         ))}
       </div>
-      <p className="menor centro">Toca una flor. Es un jardín de ejemplo.</p>
+      <p className="menor centro">Toca una flor de este jardín de ejemplo.</p>
     </div>
   </section>
 );

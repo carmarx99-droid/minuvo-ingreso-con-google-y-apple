@@ -33,7 +33,7 @@
   const sala = document.querySelector('[data-sala]');
   const plantas = [...sala.querySelectorAll('.brote')];
   const luces = sala.querySelectorAll('.linked-light');
-  const leo = sala.querySelectorAll('.linked-seat')[1];
+  const helecho = sala.querySelectorAll('.linked-seat')[1];
   const dice = sala.querySelector('.sala-dice');
   const levantar = sala.querySelector('[data-levantar]');
   const GESTOS = ['0', '1', '3', '4'];
@@ -55,11 +55,11 @@
   }, { threshold: 0.6 }).observe(sala);
 
   levantar.addEventListener('click', () => {
-    const arriba = leo.dataset.state !== 'up';
-    if (arriba) leo.dataset.state = 'up'; else delete leo.dataset.state;
-    leo.querySelector('span').textContent = arriba ? 'Lo levantó' : 'En el enfoque';
+    const arriba = helecho.dataset.state !== 'up';
+    if (arriba) helecho.dataset.state = 'up'; else delete helecho.dataset.state;
+    helecho.querySelector('span').textContent = arriba ? 'Lo levantó' : 'En el enfoque';
     for (const l of luces) l.toggleAttribute('data-on', !arriba);
-    dice.textContent = arriba ? 'A Leo le suena la alarma y su planta se inclina. A los demás les suena un aviso bajito.' : 'Volvió. Están unidos otra vez.';
-    levantar.textContent = arriba ? 'Ponerlo boca abajo otra vez' : 'Levantar el teléfono de Leo';
+    dice.textContent = arriba ? 'Le suena una alarma y su planta se inclina. Ustedes oyen un aviso bajito.' : 'Volvió. Están unidos otra vez.';
+    levantar.textContent = arriba ? 'Ponerlo boca abajo otra vez' : 'Levantar el teléfono de Helecho';
   });
 }
