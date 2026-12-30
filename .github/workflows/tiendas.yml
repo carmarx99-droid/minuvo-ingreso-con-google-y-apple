@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        maquina: [1, 2, 3, 4, 5, 6]
+        maquina: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -74,7 +74,6 @@ jobs:
           }
           marco() { "$adb" shell dumpsys window windows | grep -A40 "Window{.*app.minuvo" | grep -E "Window #|frame=|mGlobalScale|Surface:|shown=" | head -6; }
           orden="app.minuvo/.MainActivity com.android.settings/.Settings"
-          [ $((MAQUINA % 2)) = 0 ] && orden="com.android.settings/.Settings app.minuvo/.MainActivity"
           n=0
           for app in $orden; do
             n=$((n + 1))
