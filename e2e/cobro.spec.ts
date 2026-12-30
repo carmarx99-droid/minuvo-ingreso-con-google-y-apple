@@ -26,7 +26,9 @@ test.describe('el plan', () => {
     for (const pestana of ['Hoy', 'Enfoque', 'Crecer']) {
       await page.getByRole('navigation').getByRole('button', { name: pestana }).tap();
       await expect(page.getByRole('main')).toBeVisible();
-      await expect(page.getByText(/Plus|precio|comprar/i)).toHaveCount(0);
+      // Hoy solo celebra lo hecho y nombra la semana de regalo: ni precio ni botón de compra.
+      await expect(page.getByText(/Plus|precio|comprar/i)).toHaveText(pestana === 'Hoy' ? ['Llevas 1 de 3 días para abrir tu semana de Plus'] : []);
+      await expect(page.getByRole('main').getByRole('button', { name: /Plus/ })).toHaveCount(0);
     }
     // En Más todo sigue a la vista: Conectores lleva su candado y dice cómo abrirlo.
     await irA(page, /^Conectores Plus/);
