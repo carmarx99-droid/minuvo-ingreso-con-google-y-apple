@@ -64,6 +64,10 @@
   margin-top: -22px;
   padding-top: 0;
 }
+/* Con nombre propio, el bloque baja un poco para no taparlo. */
+.scene:has(.pet-name) + .page {
+  margin-top: 6px;
+}
 .focus[data-block] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
   padding-bottom: 8px;

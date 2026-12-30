@@ -41,7 +41,7 @@ export const Jardin = () => (
       <h2 id="jardin-titulo">Cada meta cumplida deja una flor</h2>
       <p className="menor">Guarda tu foto y tu nota de ese día. Es gratis.</p>
     </div>
-    <div className="jardin-muestra" data-jardin data-entra>
+    <div className="jardin-muestra" data-bloque="cielo" data-jardin data-entra>
       <div className="recuerdos" aria-live="polite">
         {FLORES.map(([meta, dias, , dia, nota, foto], i) => (
           <figure key={meta} hidden={i !== 2}>

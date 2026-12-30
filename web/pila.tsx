@@ -8,7 +8,7 @@ const NIVELES = ['low', 'medium', 'high'] as const;
 
 /** La pila de la app, para probarla aquí. Sin JavaScript se ve en baja, con lo que cambió de día. */
 export const Pila = () => (
-  <div className="pila" data-pila>
+  <div className="pila" data-bloque="miel" data-pila>
     <div className="battery" data-level="low" style={{ '--v': LEVEL.low / 100 } as React.CSSProperties}>
       <div className="battery-body">
         <i aria-hidden="true" />

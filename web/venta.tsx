@@ -87,19 +87,18 @@ export function Venta() {
         <Pila />
       </section>
 
-      <section className="seccion banda" id="un-dia" aria-labelledby="dia-titulo">
+      <section className="seccion" id="un-dia" aria-labelledby="dia-titulo">
         <div className="ancho">
           <h2 id="dia-titulo">Abres, haces una cosa y ya</h2>
           <ol className="momentos" tabIndex={0} aria-labelledby="dia-titulo">
-            {MOMENTOS.map(([foto, alt, plan, titulo, texto]) => (
-              <li key={foto} data-entra>
+            {MOMENTOS.map(([foto, alt, plan, titulo, texto], i) => (
+              <li key={foto} data-entra data-bloque={(['menta', 'cielo', 'miel'] as const)[i]}>
+                <span className="sello" data-plan={plan}>{plan}</span>
+                <div><h3>{titulo}</h3><p>{texto}</p></div>
                 <picture>
                   <source srcSet={`img/${foto}-dark.webp`} media="(prefers-color-scheme: dark)" />
                   <img src={`img/${foto}-light.webp`} alt={alt} width="624" height="1248" loading="lazy" />
                 </picture>
-                <span className="sello" data-plan={plan}>{plan}</span>
-                <h3>{titulo}</h3>
-                <p>{texto}</p>
               </li>
             ))}
           </ol>
@@ -147,7 +146,7 @@ export function Venta() {
             <h3>Plus</h3>
             <p>Todo lo gratis, y además:</p>
             <ul className="deseo">
-              {DESEO.map(([titulo, dibujo]) => <li key={titulo}><div aria-hidden="true">{dibujo}</div>{titulo}</li>)}
+              {DESEO.map(([titulo, dibujo], i) => <li key={titulo} data-bloque={(['cielo', 'miel', 'menta', 'miel', 'menta', 'cielo'] as const)[i]}><div aria-hidden="true">{dibujo}</div>{titulo}</li>)}
             </ul>
             <Desplegable titulo="Ver todo lo que abre Plus">
               {TABS.map((tab) => [tab, BUILT.filter((m) => m.tab === tab && !FREE.has(m.id))] as const).filter(([, l]) => l.length > 0).map(([tab, lista]) => (
@@ -161,7 +160,7 @@ export function Venta() {
               ))}
             </Desplegable>
           </div>
-          <div className="gratis" data-entra>
+          <div className="gratis" data-bloque="menta" data-entra>
             <h3>Gratis</h3>
             <p>Para empezar hoy, sin límite de tiempo:</p>
             <ul className="tiene">{PARA_EMPEZAR.map((t) => <li key={t}><CheckIcon />{t}</li>)}</ul>

@@ -284,6 +284,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Si la app empieza a guardar un dato nuevo, a usar otro proveedor o a cambiar un plazo, se actualiza `src/legal/documents.tsx` en el mismo cambio.
 - Lo que promete la política tiene que existir en la app. Las páginas `privacidad.html` y `terminos.html` van dentro del paquete de la app; `legal/fill.js` les pone los datos de Administración al abrirse.
 - `web/img/compartir.jpg` (1200 × 630) es lo que se ve al compartir el enlace. Si cambia la portada, se vuelve a hacer.
+- Colores de la página: los mismos bloques de la app. `data-bloque="menta|miel|cielo"` pone fondo, tinta y botones; el plan destacado va en miel y los demás en verde hondo. Si cambia una pantalla de la app, se rehacen sus fotos en `web/img` (624 × 1248, datos de ejemplo).
 - Capturas: `npm run preview` y `node web/capturas.ts <carpeta>`, después de cualquier prueba de navegador.
 
 ## Publicación
