@@ -44,7 +44,7 @@ export const estricto = {
     rules: [
       'Empieza mañana a las 12:00 a. m.',
       'Un día se cumple si haces todo lo programado antes de las 12:00 a. m. Si falta algo, el día queda fallado.',
-      'Lo programado para hoy no se mueve, no se borra y no se marca después.',
+      'Lo programado para hoy no se mueve, no se borra y no cuenta si lo haces después.',
       'No puedes quitar, pausar ni reducir hábitos. Agregar, sí.',
       'Para salir antes escribes una frase y esperas 24 horas. Queda como abandonado.',
     ],

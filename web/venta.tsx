@@ -31,10 +31,9 @@ const color = (n: number) => ({ background: `var(--year-${n})` });
 const DESEO: [titulo: string, dibujo: React.ReactNode][] = [
   ['Salas con tus amigos', SALA.map(([n, tint, wearing]) => <Brote key={n} stage={2} mood="happy" bloom={false} look={{ tint, wearing }} size={40} />)],
   ['Varias metas a la vez', ([[7, 'peach'], [30, 'sky'], [14, 'rose']] as const).map(([dias, c]) => <Plant key={c} size={plantFor(dias)} flower={flowerFor(dias)} bloom={bloomOf(c)} width={26} />)],
-  ['Tu semana en un minuto', [3, 1, 4, 0, 5, 2, 4].map((n, i) => <i key={i} className="dia" style={color(n)} />)],
   ['Tu año en colores', <span key="a" className="anio">{Array.from({ length: 36 }, (_, i) => <i key={i} style={color([2, 4, 1, 3, 5, 0, 4, 3, 2, 5, 1][(i * 7) % 11]!)} />)}</span>],
   ['Rutinas guiadas', <span key="r" className="rutina">{[5, 4, 1].map((n) => <i key={n} style={color(n)} />)}</span>],
-  ['Modo Estricto: retos de 30, 60 y 90 días', <span key="e" className="reto">{Array.from({ length: 14 }, (_, i) => <i key={i} data-lleno={i < 9 && i !== 4 || undefined} data-no={i === 4 || undefined} />)}</span>],
+  ['Modo Estricto: 30, 60 o 90 días', <span key="e" className="reto">{Array.from({ length: 14 }, (_, i) => <i key={i} data-lleno={i < 9 && i !== 4 || undefined} data-no={i === 4 || undefined} />)}</span>],
   ['Calendario, Siri, Notion y Anki', [CalendarIcon, BoltIcon, PlugIcon, CardsIcon].map((I, i) => <I key={i} />)],
 ];
 const PARA_EMPEZAR = ['Hábitos y tareas, sin límite', 'Con su versión de dos minutos', 'Temporizador con lluvia, olas o río', 'Una meta a la vez, y tu jardín'];
@@ -147,7 +146,7 @@ export function Venta() {
             <h3>Plus</h3>
             <p>Todo lo gratis, y además:</p>
             <ul className="deseo">
-              {DESEO.map(([titulo, dibujo], i) => <li key={titulo} data-bloque={(['cielo', 'miel', 'menta', 'miel', 'menta', 'cielo', 'menta'] as const)[i]}><div aria-hidden="true">{dibujo}</div>{titulo}</li>)}
+              {DESEO.map(([titulo, dibujo], i) => <li key={titulo} data-bloque={(['cielo', 'miel', 'menta', 'miel', 'menta', 'cielo'] as const)[i]}><div aria-hidden="true">{dibujo}</div>{titulo}</li>)}
             </ul>
             <Desplegable titulo="Ver todo lo que abre Plus">
               {TABS.map((tab) => [tab, BUILT.filter((m) => m.tab === tab && !FREE.has(m.id))] as const).filter(([, l]) => l.length > 0).map(([tab, lista]) => (
