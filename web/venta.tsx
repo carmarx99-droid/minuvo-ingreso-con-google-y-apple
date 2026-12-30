@@ -182,7 +182,7 @@ export function Venta() {
 
       <section className="campo seccion" id="precios" aria-labelledby="precio">
         <div className="ancho precios">
-          <h2 id="precio">Un año de Plus cuesta menos que seis meses sueltos</h2>
+          <h2 id="precio">Un año cuesta menos que seis meses</h2>
           <div className="planes">
             {/* Sale solo si hay enlace y quedan cupos: lo dice el servidor al abrir (legal.js). */}
             <div className="plan" data-fundador hidden>
@@ -207,7 +207,7 @@ export function Venta() {
           </div>
           <div className="letra">
             <p className="menor">Los planes abren lo mismo. Pagas en Hotmart y en tu moneda, con los impuestos de tu país si aplican: en Colombia, unos $25.000 al mes o $140.000 al año. La suscripción se renueva sola hasta que la canceles. Lee los <a href="terminos.html">términos</a>.</p>
-            <p className="regalo"><strong>¿Prefieres probar antes?</strong> Al tercer día con algo hecho abres una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas y los conectores llegan al comprar.</p>
+            <p className="regalo"><strong>¿Prefieres probar antes?</strong> Al tercer día con algo hecho abres una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas y los conectores, al comprar.</p>
           </div>
         </div>
       </section>
