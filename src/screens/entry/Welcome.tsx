@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react';
+import { useState } from 'react';
 import { APP_NAME, APP_TAGLINE } from '../../config/brand.ts';
 import { hasCloud } from '../../data/account.ts';
 import { useLogin } from '../../data/providers.ts';
@@ -15,9 +15,9 @@ import { entrySaved } from './stage.ts';
 const t = es.entry;
 const MOODS = { low: 'rest', medium: 'calm', high: 'happy' } as const;
 
-/** Paso 1. Brote y el cielo responden al control; debajo, probar sin cuenta y, más discretas, las formas de entrar. */
-export function Welcome({ style, title, onEmail, onIos, onExplore }: {
-  style: Style; title: RefObject<HTMLHeadingElement | null>; onEmail: () => void; onIos: () => void; onExplore: () => void;
+/** Brote y el cielo responden al control; debajo, probar sin cuenta y, más discretas, las formas de entrar. */
+export function Welcome({ style, onEmail, onIos, onExplore }: {
+  style: Style; onEmail: () => void; onIos: () => void; onExplore: () => void;
 }) {
   const [level, setLevel] = useState(50);
   const [cheer, setCheer] = useState(0);
@@ -42,7 +42,7 @@ export function Welcome({ style, title, onEmail, onIos, onExplore }: {
           {(mode === 'ios' || mode === 'prompt') && <Button kind="text" onPress={mode === 'ios' ? onIos : () => { void install(); }}>{t.install}</Button>}
         </div>
         <div className="sky-text">
-          <h1 ref={title} tabIndex={-1}>{APP_TAGLINE}</h1>
+          <h1>{APP_TAGLINE}</h1>
           <p>{t.promise}</p>
         </div>
         <Ground>

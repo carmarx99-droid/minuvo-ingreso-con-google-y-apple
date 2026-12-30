@@ -123,7 +123,6 @@ test('entrar no muestra planes, y Más > Plus dice todo lo que abre', async ({ b
   const page = await (await browser.newContext()).newPage();
   await page.goto('./');
   await boton(page, 'Probar sin cuenta').tap();
-  await boton(page, 'Saltar').tap();
   await expect(page.locator('.entry')).toHaveCount(0);
   await expect(page.getByRole('radio')).toHaveCount(0);
   await irA(page, /^Plus/);

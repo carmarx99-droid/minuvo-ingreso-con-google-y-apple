@@ -8,7 +8,7 @@ const VACIO = 'Dos minutos para ti';
 const vacio = (page: Page) => page.getByRole('heading', { name: VACIO });
 
 test.describe('primer uso', () => {
-  test('primera acción hecha en 3 toques, sin cuenta, y queda guardada', async ({ page }) => {
+  test('primera acción hecha en 2 toques, sin cuenta, y queda guardada', async ({ page }) => {
     await page.goto('./');
     await page.evaluate(() => {
       const w = window as unknown as { toques: number };
@@ -16,25 +16,26 @@ test.describe('primer uso', () => {
       addEventListener('click', () => w.toques++, true);
     });
     await expect(vacio(page)).toBeVisible();
-    await boton(page, 'Mover el cuerpo').tap();
     await boton(page, 'Empezar (2 min)').tap();
     await expect(page.getByRole('timer')).toHaveText(/^(2:00|1:5\d)$/);
     await expect(page.getByRole('heading', { name: 'Estira los brazos y respira tres veces' })).toBeVisible();
     await boton(page, 'Hecho').tap();
     await expect(page.getByRole('heading', { name: 'Listo por hoy' })).toBeVisible();
-    expect(await page.evaluate(() => (window as unknown as { toques: number }).toques)).toBe(3);
+    expect(await page.evaluate(() => (window as unknown as { toques: number }).toques)).toBe(2);
     await expect(page.getByRole('status').getByText('Hecho. ¿Lo repetimos cada día?')).toBeVisible();
     // Aunque no responda, lo hecho ya cuenta.
     await page.reload();
     await expect(page.getByRole('checkbox', { name: 'Estirar 5 minutos' })).toBeChecked();
   });
 
-  test('al tocar una categoría hay una sola idea y exactamente tres opciones; «Otra idea» rota dentro de ella', async ({ page }) => {
+  test('al llegar ya hay una sola idea, con exactamente tres opciones; al tocar una categoría cambia y «Otra idea» rota dentro de ella', async ({ page }) => {
     await page.goto('./');
     const principal = page.getByRole('main');
     await expect(principal.locator('.chips').getByRole('button')).toHaveText(['Mover el cuerpo', 'Bajar el ruido', 'Avanzar en algo', 'Poner orden', 'Crear', 'Conectar']);
-    await boton(page, 'Poner orden').tap();
     const idea = page.locator('.first-idea');
+    await expect(idea.getByRole('heading')).toHaveText('Estira los brazos y respira tres veces');
+    await expect(boton(page, 'Mover el cuerpo')).toHaveAttribute('aria-pressed', 'true');
+    await boton(page, 'Poner orden').tap();
     await expect(idea.getByRole('button')).toHaveText(['Empezar (2 min)', 'Otra idea', 'Escribir la mía']);
     await expect(idea.getByRole('heading')).toHaveCount(1);
     const vistas: string[] = [];

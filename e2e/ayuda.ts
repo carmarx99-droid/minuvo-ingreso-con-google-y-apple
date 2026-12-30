@@ -22,7 +22,7 @@ export const reloj = async (context: BrowserContext, hora = '2026-12-25T10:00:00
   await context.clock.install({ time: new Date(hora) });
 };
 /**
- * Como quien ya pasó por la bienvenida, el recorrido y los planes: abre en Hoy. La entrada se prueba en `entrada.spec.ts`.
+ * Como quien ya pasó por la bienvenida: abre en Hoy. La entrada se prueba en `entrada.spec.ts`.
  * También ya respondió si guarda lo sensible en su cuenta; preguntarlo se prueba en `legal.spec.ts`.
  */
 export const sinEntrada = (context: BrowserContext, sensible = false) => context.addInitScript((on) => {

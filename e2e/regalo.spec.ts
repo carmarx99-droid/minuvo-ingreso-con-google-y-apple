@@ -10,7 +10,14 @@ const hazlo = async (page: Page) => { await boton(page, 'Hecho').tap(); await ex
 /** El 25, el 26 y el 27 hizo algo. */
 async function tresDias(page: Page) {
   await primeraAccion(page);
-  for (const n of [26, 27]) { await pasaA(page, dia(n)); await hazlo(page); }
+  await expect(page.getByText('Llevas 1 de 3 días para abrir tu semana de Plus')).toBeVisible();
+  await pasaA(page, dia(26));
+  await expect(page.getByText(/para abrir tu semana de Plus/)).toHaveCount(0); // se celebra al hacer algo, no se recuerda lo que falta
+  await hazlo(page);
+  await expect(page.getByText('Llevas 2 de 3 días para abrir tu semana de Plus')).toBeVisible();
+  await pasaA(page, dia(27));
+  await hazlo(page);
+  await expect(page.getByText(/para abrir tu semana de Plus/)).toHaveCount(0);
 }
 test.beforeEach(async ({ context }) => {
   await reloj(context);
@@ -135,4 +142,11 @@ test.describe('el conteo', () => {
     await page.waitForTimeout(500);
     expect(enviado).toEqual([]);
   });
+});
+
+test('la primera acción se celebra a la vista: «Llevas 1 de 3 días»', async ({ page }) => {
+  await primeraAccion(page);
+  await expect(page.getByText('Llevas 1 de 3 días para abrir tu semana de Plus')).toBeInViewport({ ratio: 1 });
+  await page.getByRole('checkbox', { name: 'Meditar 5 minutos' }).tap(); // al desmarcar, se va
+  await expect(page.getByText(/para abrir tu semana de Plus/)).toHaveCount(0);
 });

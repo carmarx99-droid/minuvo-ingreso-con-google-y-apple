@@ -35,6 +35,10 @@ export function giftOpen(gift: LocalDate | null, today: LocalDate): boolean {
   return since >= 0 && since < GIFT_DAYS;
 }
 
+/** Cuántos días lleva hacia su semana de regalo. null si no aplica: tiene Plus, ya la abrió, ya la puede abrir o todavía no empieza. */
+export const towardGift = (activeDays: number, locked: boolean, seen: Seen): number | null =>
+  locked && seen.gift === null && activeDays > 0 && activeDays < GIFT_AFTER ? activeDays : null;
+
 export interface NudgeFacts {
   today: LocalDate;
   activeDays: number;
@@ -54,5 +58,7 @@ export function nudgeFor({ today, activeDays, doneToday, settled, closed, locked
   if (!settled) return null;
   // Con la semana terminada se ofrece Plus; dentro de ella `locked` es falso y no se ofrece nada.
   if (locked && !quiet && seen.gift !== null && (closed || !giftOpen(seen.gift, today))) return 'year';
+  // Camino a su regalo, los días ya se cuentan ahí: una sola cuenta a la vez.
+  if (towardGift(activeDays, locked, seen) !== null) return null;
   return activeDays >= 2 && activeDays <= WEEK_DAYS ? 'week' : null;
 }

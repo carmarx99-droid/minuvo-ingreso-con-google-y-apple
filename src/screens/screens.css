@@ -2384,6 +2384,34 @@ pre.code {
   width: 60%;
   height: 60%;
 }
+/* Camino a la semana de regalo: tres macetas y su frase. */
+.toward {
+  display: grid;
+  gap: 8px;
+  margin-block: 14px 6px;
+}
+.toward .pots {
+  grid-template-columns: repeat(3, 36px);
+  gap: 8px;
+}
+.toward .pots li:not([data-on]) {
+  border: 2px dashed var(--control);
+}
+.toward p {
+  text-wrap: pretty;
+}
+.toward .note {
+  display: block;
+}
+.toward li[data-on]:nth-last-child(1 of [data-on]) {
+  animation: planted .5s .25s var(--ease-spring-snappy) backwards;
+}
+@keyframes planted {
+  from {
+    transform: scale(.6);
+    opacity: 0;
+  }
+}
 .year-peek {
   display: grid;
   grid-template-columns: repeat(14, minmax(0, 1fr));

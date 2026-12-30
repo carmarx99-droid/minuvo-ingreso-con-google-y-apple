@@ -59,9 +59,3 @@ export function YearOf({ of, minutes, onMinutes, children }: { of: Activity; min
     </>
   );
 }
-
-/** Una sola guía, para el recorrido de la entrada. */
-export function Simulator({ of }: { of: Activity }) {
-  const [minutes, setMinutes] = useState<number>(SIM.start);
-  return <div className="sim"><YearOf of={of} minutes={minutes} onMinutes={setMinutes} /></div>;
-}

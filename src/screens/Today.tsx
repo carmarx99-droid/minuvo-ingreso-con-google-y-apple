@@ -8,7 +8,7 @@ import { repo } from '../data/store.ts';
 import {
   activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, shiftFor, sizeFor, splitMission, standing, unmoved,
   type DoneLevel, type Energy, type Item, type LocalDate, type LocalTime, type Scene as SceneId, type Style,
-  momentOf, nudgeFor,
+  momentOf, nudgeFor, towardGift,
 } from '../domain/index.ts';
 import { es, longDate } from '../i18n/es.ts';
 import { hint } from '../native/index.ts';
@@ -21,7 +21,7 @@ import { Row } from '../ui/Row.tsx';
 import { Scene } from '../ui/scenes.tsx';
 import { useFly } from '../ui/fly.ts';
 import { RateCard, useMayRate } from './rating/Rating.tsx';
-import { NudgeCard } from './today/Nudge.tsx';
+import { NudgeCard, TowardGift } from './today/Nudge.tsx';
 import { Moved } from './today/Moved.tsx';
 import { useShell } from './shared.ts';
 import { Closing } from './today/Closing.tsx';
@@ -125,6 +125,8 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
   // Una sola tarjeta extra. La de la primera semana es la que cede el lugar a la de calificar.
   const rate = useMayRate(data.since, dates.size, today) && settled && logsToday.length > 0 && (due === null || due === 'week');
   const nudge = rate && !STORE ? null : due;
+  const steps = settled && logsToday.length > 0 ? towardGift(dates.size, data.locked, state) : null;
+  const toward = steps !== null && <TowardGift days={steps} />;
   // En la app de las tiendas pregunta la propia tienda, con su ventana, y ella decide si la muestra.
   useEffect(() => {
     if (!STORE || !rate) return;
@@ -205,6 +207,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           <h2 ref={heading} tabIndex={-1}>{es.closing.closed}</h2>
           <p>{es.closing.closedNote}</p>
           {nightDay?.mood != null && <p className="note">{es.closing.summary(es.closing.moods[nightDay.mood - 1] ?? '', nightDay.closing_energy)}</p>}
+          {toward}
           <div className="actions">
             <Button kind="text" onPress={() => setEvening('form')}>{es.closing.edit}</Button>
             <Button kind="text" onPress={() => setEvening('away')}>{es.closing.seeDay}</Button>
@@ -240,6 +243,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
       <>
         <h2 ref={heading} tabIndex={-1}>{quiet[view.phase][0]}</h2>
         <p className="note">{quiet[view.phase][1]}</p>
+        {toward}
         <div className="actions">
           {view.phase === 'won' && <Button onPress={() => setGoal(logsToday.length + 1)}>{t.more}</Button>}
           {view.phase === 'rest' && <Button onPress={() => setRest(false)}>{t.unrest}</Button>}

@@ -4,7 +4,6 @@ import { ambiente, boton, guardado, irA, letraGrande, primeraAccion, sinCortes, 
 import { alDia, autoriza, codigo, conCorreo, correoGratis, correoNuevo, creaCuenta, entra, NUBE, pideCodigo, telefono } from './nube.ts';
 
 const titulo = (page: Page, name: string) => page.getByRole('heading', { name, exact: true });
-const lamina = (page: Page) => page.locator('.tour-slide:not([inert])');
 const enHoy = (page: Page) => expect(titulo(page, 'Dos minutos para ti')).toBeVisible();
 
 /** Un teléfono recién instalado: nadie ha pasado por la entrada. */
@@ -26,14 +25,14 @@ async function conGoogle(page: Page) {
   await boton(page, 'Continuar con Google').tap();
   await autoriza(page, 'Continuar con Google');
 }
-/** Termina el recorrido. Los planes no salen al entrar. */
-async function alFinal(page: Page) {
-  await boton(page, 'Saltar').tap();
+/** De la bienvenida directo a Hoy, con una idea lista y sin planes. */
+async function llega(page: Page) {
   await expect(page.locator('.entry')).toHaveCount(0);
+  await enHoy(page);
 }
 
 test.describe('la entrada', () => {
-  test('de abrir a Hoy: bienvenida y dos láminas, sin planes; no se repite', async ({ browser }) => {
+  test('de abrir a Hoy en un toque, con una acción lista y sin planes; no se repite', async ({ browser }) => {
     const page = await nuevo(browser);
     await page.goto('./');
     await expect(titulo(page, APP_TAGLINE)).toBeVisible();
@@ -42,13 +41,10 @@ test.describe('la entrada', () => {
     await expect(page.getByRole('navigation')).toHaveCount(0);
 
     await boton(page, 'Probar sin cuenta').tap();
-    for (const [i, t] of ['Sin culpa', 'Mínimo esfuerzo'].entries()) {
-      await expect(titulo(page, t)).toBeInViewport({ ratio: 1 });
-      await expect(page.getByText(`Paso ${i + 1} de 2`)).toBeAttached();
-      if (i > 0) await expect(titulo(page, t)).toBeFocused();
-      await boton(page, i < 1 ? 'Siguiente' : 'Empezar').tap();
-    }
-    await enHoy(page);
+    await llega(page);
+    await expect(titulo(page, 'Hoy')).toBeFocused();
+    await expect(titulo(page, 'Estira los brazos y respira tres veces')).toBeInViewport({ ratio: 1 });
+    await expect(boton(page, 'Empezar (2 min)')).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('navigation')).toBeVisible();
     await page.reload();
     await enHoy(page);
@@ -69,8 +65,7 @@ test.describe('la entrada', () => {
     await expect(figura).toHaveAttribute('data-mood', 'happy');
     expect(await page.locator('.entry').evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(frio);
     await boton(page, 'Probar sin cuenta').tap();
-    await alFinal(page);
-    await enHoy(page);
+    await llega(page);
     await expect.poll(async () => (await guardado<{ energy: string }>(page, 'day_states')).map((d) => d.energy)).toEqual(['high']);
   });
 
@@ -78,59 +73,19 @@ test.describe('la entrada', () => {
     const page = await nuevo(browser);
     await page.goto('./');
     await boton(page, 'Probar sin cuenta').tap();
-    await alFinal(page);
-    await enHoy(page);
+    await llega(page);
     expect(await guardado(page, 'day_states')).toEqual([]);
-  });
-
-  test('las láminas se deslizan con el dedo y cada una se puede probar', async ({ browser }) => {
-    const page = await nuevo(browser);
-    await page.goto('./');
-    await boton(page, 'Probar sin cuenta').tap();
-    await expect(lamina(page).locator('.demo-count')).toHaveText('12 días con algo hecho');
-    await boton(page, 'Hoy').tap();
-    await expect(lamina(page).locator('.demo-count')).toHaveText('13 días con algo hecho');
-
-    const dedo = await page.context().newCDPSession(page);
-    const desliza = async (de: number, a: number) => {
-      const punto = (x: number) => [{ x, y: 250 }];
-      await dedo.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: punto(de) });
-      for (let i = 1; i <= 16; i++) {
-        await dedo.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: punto(de + ((a - de) * i) / 16) });
-        await page.waitForTimeout(16);
-      }
-      await dedo.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      await page.waitForTimeout(500);
-    };
-    await desliza(380, 60);
-    await expect(titulo(page, 'Mínimo esfuerzo')).toBeInViewport({ ratio: 1 });
-    await expect(lamina(page).getByText('Leer 10 páginas')).toBeVisible();
-    await boton(page, 'Día bajo').tap();
-    await expect(lamina(page).getByText('Lee una página')).toBeVisible();
-    await desliza(60, 380);
-    await expect(titulo(page, 'Sin culpa')).toBeInViewport({ ratio: 1 });
-    await boton(page, 'Siguiente').tap();
-    await expect(titulo(page, 'Mínimo esfuerzo')).toBeFocused();
-    await boton(page, 'Volver').tap();
-    await expect(titulo(page, 'Sin culpa')).toBeFocused();
-    await boton(page, 'Volver').tap();
-    await expect(titulo(page, APP_TAGLINE)).toBeFocused();
   });
 
   test('funciona entera sin internet', async ({ browser }) => {
     const page = await nuevo(browser);
-    // Las láminas pasan sin animación: tocar mientras se deslizaban las movía y la prueba fallaba de vez en cuando.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');
     await sinRed(page);
     await page.reload();
     await conGoogle(page);
     await expect(page.getByRole('alert')).toHaveText('Sin conexión. Puedes probar sin cuenta y entrar después.');
     await boton(page, 'Probar sin cuenta').tap();
-    await boton(page, 'Siguiente').tap();
-    await expect(titulo(page, 'Mínimo esfuerzo')).toBeFocused();
-    await alFinal(page);
-    await boton(page, 'Bajar el ruido').tap();
+    await llega(page);
     await boton(page, 'Empezar (2 min)').tap();
     await boton(page, 'Hecho').tap();
     await boton(page, 'Sí, repetir').tap();
@@ -154,7 +109,7 @@ test.describe('planes', () => {
     const page = await nuevo(browser);
     await page.goto('./');
     await boton(page, 'Probar sin cuenta').tap();
-    await alFinal(page);
+    await llega(page);
     await irA(page, /^Plus/);
     return page;
   }
@@ -183,9 +138,7 @@ test.describe('planes', () => {
     const page = await nuevo(browser);
     await page.goto('./');
     await entra(page, correoNuevo());
-    await expect(titulo(page, 'Sin culpa')).toBeVisible();
-    await alFinal(page);
-    await enHoy(page);
+    await llega(page);
     await expect(page.getByRole('navigation').getByRole('button')).toHaveText(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
   });
 });
@@ -194,7 +147,7 @@ test.describe('planes', () => {
 const enlaceDe = async (correo: string) => /href="([^"]+)"/.exec(await (await fetch(`${NUBE}/_mail?to=${correo}`)).text())![1]!.replaceAll('&amp;', '&');
 
 test.describe('entrar', () => {
-  test('con correo, una cuenta nueva sigue al recorrido', async ({ browser }) => {
+  test('con correo, una cuenta nueva llega directo a Hoy', async ({ browser }) => {
     const page = await nuevo(browser);
     await page.goto('./');
     await boton(page, 'Continuar con correo').tap();
@@ -210,16 +163,13 @@ test.describe('entrar', () => {
     await expect(page.getByRole('dialog').getByText('Enviamos otro código')).toBeVisible();
     await page.getByLabel('Código').fill(await codigo(correo, c));
     await boton(page, 'Entrar').tap();
-    await expect(titulo(page, 'Sin culpa')).toBeVisible();
+    await llega(page);
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(boton(page, 'Volver')).toHaveCount(0); // ya entró: no hay a qué volver
-    await alFinal(page);
-    await enHoy(page);
     await irA(page, /^Cuenta/);
     await alDia(page);
   });
 
-  test('una cuenta con lo suyo va directo a Hoy, sin recorrido ni planes', async ({ browser }) => {
+  test('una cuenta con lo suyo va directo a Hoy, sin bienvenida ni planes', async ({ browser }) => {
     const correo = correoGratis();
     const viejo = await nuevo(browser);
     await sinEntrada(viejo.context());
@@ -239,17 +189,15 @@ test.describe('entrar', () => {
     }
   });
 
-  test('con Google, una cuenta nueva vuelve al recorrido con su energía guardada', async ({ browser }) => {
+  test('con Google, una cuenta nueva llega a Hoy con su energía guardada', async ({ browser }) => {
     const page = await nuevo(browser);
     await page.goto('./');
     await page.getByRole('slider').fill('10');
     await conGoogle(page);
     await eligeCuenta(page, correoGratis());
-    await expect(titulo(page, 'Sin culpa')).toBeVisible();
+    await llega(page);
     expect(new URL(page.url()).search).toBe('');
     expect(await page.evaluate(() => localStorage.getItem('app.trip'))).toBe('null'); // el secreto se usa una vez
-    await alFinal(page);
-    await enHoy(page);
     await expect.poll(async () => (await guardado<{ energy: string }>(page, 'day_states')).map((d) => d.energy)).toEqual(['low']);
     await page.reload();
     await enHoy(page);
@@ -269,7 +217,7 @@ test.describe('entrar', () => {
     await page.goBack(); // o vuelve con el gesto de atrás
     await expect(boton(page, 'Continuar con Google')).toBeEnabled();
     await boton(page, 'Probar sin cuenta').tap();
-    await expect(titulo(page, 'Sin culpa')).toBeVisible();
+    await llega(page);
   });
 
   /** Responde como Supabase con unos proveedores encendidos y otros no. */
@@ -308,7 +256,7 @@ test.describe('entrar', () => {
     const correo = correoGratis();
     await pideCodigo(page, correo);
     await page.goto(await enlaceDe(correo));
-    await expect(titulo(page, 'Sin culpa')).toBeVisible();
+    await llega(page);
     expect(page.url()).toBe('http://localhost:4173/'); // ni las llaves quedan en la dirección
     // El mismo enlace, otra vez: ya se usó.
     await page.goto(await enlaceDe(correo));
@@ -332,7 +280,7 @@ test.describe('entrar', () => {
     await expect(pide.getByText('Enviamos otro código')).toBeVisible();
     await abre.goto(await enlaceDe(correo));
     await autoriza(abre, 'Sí, entrar');
-    await expect(titulo(abre, 'Sin culpa')).toBeVisible();
+    await llega(abre);
   });
 
   test('un código que no pidió esta app se ignora', async ({ browser }) => {
@@ -371,7 +319,7 @@ test.describe('iPhone', () => {
     await expect(page.getByText('Termina de entrar con Google en la otra ventana')).toBeVisible();
     await eligeCuenta(google, correoGratis());
     await expect.poll(() => google.isClosed()).toBe(true);
-    await expect(titulo(page, 'Sin culpa')).toBeVisible();
+    await llega(page);
   });
 
   test('instalada: cerrar la ventana sin entrar no deja nada trabado', async ({ browser }) => {
@@ -410,7 +358,7 @@ test.describe('iPhone', () => {
     await expect(page.getByRole('dialog')).toContainText('Elige «Agregar a Inicio»');
     await sinFallas(page, 'instalar');
     await boton(page, 'Seguir en Safari').tap();
-    await expect(titulo(page, 'Sin culpa')).toBeVisible();
+    await llega(page);
   });
 });
 
@@ -435,26 +383,16 @@ test.describe('se ve y se lee', () => {
         await revisa(`bienvenida ${v}`);
       }
       await boton(page, 'Probar sin cuenta').tap();
-      for (const t of ['Sin culpa', 'Mínimo esfuerzo']) {
-        await expect(titulo(page, t)).toBeInViewport();
-        await page.waitForTimeout(500);
-        await revisa(t);
-        await boton(page, t === 'Mínimo esfuerzo' ? 'Empezar' : 'Siguiente').tap();
-      }
-      await enHoy(page);
+      await llega(page);
       await revisa('Hoy');
     });
   }
 
-  test('con movimiento reducido nada se desliza ni crece solo', async ({ browser }) => {
+  test('con movimiento reducido el sol no se mueve solo', async ({ browser }) => {
     const page = await nuevo(browser);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');
     expect(await page.locator('.sun').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
-    await boton(page, 'Probar sin cuenta').tap();
-    await boton(page, 'Siguiente').tap();
-    await expect(titulo(page, 'Mínimo esfuerzo')).toBeFocused();
-    expect(await page.locator('.tour-track').evaluate((e) => Math.round(e.scrollLeft / e.clientWidth))).toBe(1);
   });
 });
 
@@ -476,7 +414,7 @@ test.describe('cómo llega', () => {
       // Ahí no se puede instalar: entra directo, sin la hoja que habla de Safari.
       await expect(boton(page, 'Instalar')).toHaveCount(0);
       await probar.tap();
-      await expect(titulo(page, 'Sin culpa')).toBeVisible();
+      await llega(page);
     });
   }
 

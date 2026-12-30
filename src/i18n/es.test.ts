@@ -17,10 +17,7 @@ it('ningún texto usa culpa ni cuenta fallos', () => {
   };
   walk(es);
   expect(all.length).toBeGreaterThan(150);
-  // La única que nombra un fallo es la que promete que no se cobra: la primera lámina del recorrido.
-  const promise = es.entry.tour.guilt.text;
-  expect(promise).toMatch(/no vuelves a cero/);
-  expect(all.filter((s) => s !== promise && /fallaste|perdiste|racha|vencid|deber[ií]as|otra vez no/i.test(s))).toEqual([]);
+  expect(all.filter((s) => /fallaste|perdiste|racha|vencid|deber[ií]as|otra vez no/i.test(s))).toEqual([]);
 });
 
 describe('lo que promete Plus', () => {

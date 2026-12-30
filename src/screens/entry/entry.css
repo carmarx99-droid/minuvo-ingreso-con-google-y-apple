@@ -1,4 +1,4 @@
-/* La entrada: bienvenida, recorrido y planes. Una sola escena, el amanecer, que responde a lo que hace la persona. */
+/* La entrada: bienvenida y planes. Una sola escena, el amanecer, que responde a lo que hace la persona. */
 .entry {
   /* En una tableta, todo va en una columna del ancho de un teléfono; el paisaje sigue de lado a lado. */
   --side: max(var(--edge), (100vw - 480px) / 2);
@@ -16,8 +16,7 @@
       color-mix(in oklab, var(--sky-mid) calc(clamp(0, var(--e, .5) * 2, 1) * 100%), var(--sky-low)));
   }
 }
-.entry h1,
-.tour-slide h2 {
+.entry h1 {
   font-size: 2.35rem;
   line-height: 1.06;
   letter-spacing: -.03em;
@@ -64,7 +63,7 @@
   }
 }
 
-/* ---------- 1. Bienvenida ---------- */
+/* ---------- Bienvenida ---------- */
 .entry[data-at='welcome'] {
   grid-template-rows: 1fr auto;
 }
@@ -170,215 +169,6 @@
 }
 .sign-in {
   gap: 20px !important;
-}
-
-/* ---------- 2. Recorrido ---------- */
-.entry[data-at='tour'] {
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  height: 100dvh;
-  overflow: clip;
-}
-.tour-top {
-  padding: calc(14px + var(--safe-t)) calc(var(--side) + var(--safe-r)) 0 calc(var(--side) + var(--safe-l));
-}
-.tour-bar {
-  display: flex;
-  gap: 6px;
-}
-.tour-bar i {
-  position: relative;
-  flex: 1;
-  height: 4px;
-  overflow: clip;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--ink) 20%, transparent);
-}
-.tour-bar i::after {
-  position: absolute;
-  inset: 0;
-  border-radius: 2px;
-  background: var(--ink);
-  content: '';
-  transform: translateX(-101%);
-  transition: transform .4s var(--ease);
-}
-.tour-bar i[data-on]::after {
-  transform: none;
-}
-.tour-nav {
-  display: flex;
-  justify-content: space-between;
-  margin-inline: -12px;
-  padding-top: 4px;
-}
-.tour-nav .btn {
-  color: var(--ink);
-}
-.tour-track {
-  position: relative;
-  z-index: 1; /* el sol pasa por detrás de las tarjetas */
-  display: flex;
-  min-height: 0;
-  overflow: auto hidden;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.tour-track::-webkit-scrollbar {
-  display: none;
-}
-.tour-slide {
-  display: grid;
-  flex: 0 0 100%;
-  grid-template-rows: auto auto minmax(max-content, 1fr);
-  gap: 10px;
-  padding: 6px calc(var(--edge) + var(--safe-r)) var(--gap-3) calc(var(--edge) + var(--safe-l));
-  overflow: hidden auto;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-.tour-slide > * {
-  width: 100%;
-  max-width: 480px;
-  margin-inline: auto;
-}
-.tour-slide > p {
-  font-size: 1.1rem;
-  text-wrap: pretty;
-}
-.entry[data-at='tour'] .ground {
-  min-height: 164px;
-  margin-top: -14px;
-}
-.entry[data-at='tour'] .ground .brote {
-  margin-bottom: 30px;
-}
-.entry-foot {
-  position: relative;
-  display: grid;
-  gap: 8px;
-  padding: 14px calc(var(--edge) + var(--safe-r)) calc(14px + var(--safe-b)) calc(var(--edge) + var(--safe-l));
-  background: var(--bg);
-}
-.entry-foot > * {
-  width: 100%;
-  max-width: 480px;
-  margin-inline: auto;
-}
-.entry-foot .btn {
-  min-height: 52px;
-}
-
-.demo {
-  display: grid;
-  align-self: center;
-  gap: 14px;
-  margin-block: 8px;
-  padding: 18px;
-  border-radius: var(--round-sheet);
-  background: var(--surface);
-}
-.demo .segment {
-  flex: 1 1 0;
-}
-.demo-count b {
-  display: inline-block;
-  margin-inline-end: 4px;
-  font-size: 3.2rem;
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -.04em;
-  font-variant-numeric: tabular-nums;
-  animation: demo-in .34s var(--ease);
-}
-.demo-week {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(44px, 1.2fr);
-  align-items: end;
-  gap: 4px;
-}
-.demo-week > * {
-  display: grid;
-  justify-items: center;
-  align-content: end;
-  gap: 6px;
-  min-width: 0;
-  min-height: 62px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink-2);
-  font-size: min(var(--text-note), 3.4vw); /* siete en una fila, también con letra grande */
-  line-height: 1.2;
-}
-.demo-week i {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 2px solid var(--control);
-  border-radius: 50%;
-  color: transparent;
-  transition: background-color .2s ease, border-color .2s ease, transform .3s var(--ease);
-}
-.demo-week i svg {
-  width: 62%;
-}
-.demo-week [data-done] i,
-.demo-week [aria-pressed='true'] i {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.demo-week button {
-  border-radius: var(--round-control);
-  color: var(--accent);
-  font-weight: 700;
-  cursor: pointer;
-}
-.demo-week button i {
-  width: 38px;
-  height: 38px;
-  border-color: var(--accent);
-}
-.demo-week button[aria-pressed='false'] i {
-  animation: demo-call 2.4s ease-in-out 1s 3;
-}
-.demo-week button:active i {
-  transform: scale(.9);
-}
-.demo-habits {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.demo-habits li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  font-weight: 600;
-  animation: demo-in .34s var(--ease) backwards;
-}
-.demo-habits i {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--control);
-  border-radius: 50%;
-}
-@keyframes demo-in {
-  from {
-    transform: translateY(8px);
-    opacity: 0;
-  }
-}
-@keyframes demo-call {
-  50% {
-    transform: scale(1.12);
-  }
 }
 
 /* ---------- Planes ---------- */
@@ -530,8 +320,7 @@
 
 /* Pantallas bajas: la escena cede antes que los botones. */
 @media (max-height: 800px) {
-  .entry h1,
-  .tour-slide h2 {
+  .entry h1 {
     font-size: 2rem;
   }
   .entry[data-at='welcome'] h1 {
@@ -544,45 +333,9 @@
     width: 104px;
     height: auto;
   }
-  .entry[data-at='tour'] .ground {
-    min-height: 112px;
-  }
-  .entry[data-at='tour'] .ground .brote {
-    width: 62px;
-    height: auto;
-  }
-  .entry[data-at='tour'] .hills {
-    height: 66px;
-  }
-  .entry[data-at='tour'] .ground .brote {
-    margin-bottom: 20px;
-  }
-}
-@media (max-height: 700px) {
-  .entry[data-at='tour'] .ground {
-    min-height: 84px;
-  }
-  .tour-slide,
-  .demo {
-    gap: 8px;
-  }
-  .demo {
-    margin-block: 2px;
-    padding: 14px;
-  }
-}
-/* Teléfono acostado: el contenido se queda con todo el alto. */
-@media (max-height: 480px) {
-  .entry[data-at='tour'] .ground {
-    display: none;
-  }
-  .entry-foot {
-    padding-block: 8px calc(8px + var(--safe-b));
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sun,
-  .demo * {
+  .sun {
     animation: none !important;
   }
 }

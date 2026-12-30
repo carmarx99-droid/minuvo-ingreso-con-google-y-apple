@@ -50,7 +50,7 @@ for (const sistema of SISTEMAS) {
       expect(media).toMatch(/^#[0-9a-f]{6}$/);
       await page.getByRole('slider').fill('100');
       await expect.poll(async () => (await franjas())!['top']).not.toBe(media);
-      // El recorrido tiene su propio cielo.
+      // Hoy tiene su propio encabezado.
       const alta = (await franjas())!['top'];
       await boton(page, 'Probar sin cuenta').tap();
       await expect.poll(async () => (await franjas())!['top']).not.toBe(alta);

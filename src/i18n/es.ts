@@ -39,7 +39,7 @@ export const es = {
     write: 'No se pudo guardar. Revisa si el teléfono tiene espacio.',
   },
 
-  /** Lo primero que se ve al abrir la app: bienvenida y recorrido. Los planes no salen aquí. */
+  /** Lo primero que se ve al abrir la app: la bienvenida. Los planes no salen aquí. */
   entry: {
     install: STORE ? '' : 'Instalar',
     promise: 'Hábitos que caben hasta en tus días difíciles.',
@@ -99,33 +99,6 @@ export const es = {
       steps: STORE ? [] : ['Toca Compartir, abajo o arriba en Safari', 'Elige «Agregar a Inicio»', 'Ábrela desde su ícono'],
       stay: STORE ? '' : 'Seguir en Safari',
     },
-
-    tour: {
-      label: 'Cómo funciona',
-      step: (n: number, of: number) => `Paso ${n} de ${of}`,
-      skip: 'Saltar',
-      next: 'Siguiente',
-      end: 'Empezar',
-      guilt: {
-        title: 'Sin culpa',
-        text: 'Si ayer fallaste, hoy no vuelves a cero.',
-        days: ['L', 'M', 'M', 'J', 'V'],
-        yesterday: 'Ayer',
-        today: 'Hoy',
-        unit: 'días con algo hecho',
-        hint: 'Toca «Hoy»',
-        after: 'Trece. No uno.',
-        week: 'Cinco días hechos, ayer vacío y hoy por hacer',
-      },
-      effort: {
-        title: 'Mínimo esfuerzo',
-        text: 'Cada hábito tiene su versión de 2 minutos para los días bajos.',
-        label: 'Tipo de día',
-        normal: 'Día normal',
-        low: 'Día bajo',
-        note: 'Las dos cuentan igual',
-      },
-    },
   },
 
   /** Progreso sin Plus, y las frases de «qué gana mañana». */
@@ -156,6 +129,10 @@ export const es = {
     done: 'Cerrar',
     event: (app: string) => `${app}: 2 minutos`,
     eventNote: 'Con 2 minutos basta.',
+
+    /** Los primeros días: cuánto falta para la semana de regalo. */
+    path: (n: number, of: number) => `Llevas ${n} de ${of} días para abrir tu semana de Plus`,
+    pathNote: 'No tienen que ser seguidos.',
 
     week: 'Tu primera semana',
     weekNote: (n: number) => `${n} de 7 días con algo hecho. No tienen que ser seguidos.`,

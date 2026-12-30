@@ -97,7 +97,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Textos en español neutro de Latinoamérica, de tú.
 
 ## Volver y conocer Plus
-- Hoy muestra como mucho una tarjeta extra y solo después de hacer algo (`domain/nudge.ts`): al tercer día, la semana de Plus de regalo; antes, «¿Y mañana?»; con la semana terminada, el año en colores; y la primera semana en macetas. «Después» calla lo de Plus 30 días.
+- Hoy muestra como mucho una tarjeta extra y solo después de hacer algo (`domain/nudge.ts`): al tercer día, la semana de Plus de regalo; antes, «¿Y mañana?»; con la semana terminada, el año en colores; y la primera semana en macetas. Los dos primeros días, sin Plus, «Listo por hoy» celebra con tres macetas «Llevas 1 de 3 días para abrir tu semana de Plus» (`towardGift`). «Después» calla lo de Plus 30 días.
 - Semana de regalo: 7 días en ese teléfono, sin cuenta ni cobro. `data.locked` pasa a falso, pero `data.plus` no: crear salas y los conectores los sigue pidiendo el servidor (`domain/access.ts`, `NOT_IN_GIFT`). Lo que el servidor cobra se decide siempre con `plus`.
 - Sin Plus, Progreso se asoma con los últimos 7 días propios (`screens/progress/Preview.tsx`), salvo en el nivel mínimo. Al activarse una compra se abre todo, con «Deshacer».
 - Plus empieza por tres beneficios (`es.plan.best`), los mismos en la app y en la página: salas con amigos, varias metas y la semana armada. La lista completa se abre con un toque. Abrir Plus quita el aviso que haya (`seePlus`, en `App.tsx`): taparía el botón de pagar.
@@ -114,12 +114,11 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - En sesión, la planta y la mascota van grandes dentro del anillo. El jardín sube al inicio de Crecer cuando ya tiene flores.
 
 ## Entrada
-- Dos pasos en `screens/entry/`: bienvenida y recorrido. Los planes no salen aquí. `firstStage` decide una sola vez al abrir: quien ya tiene algo, una sesión o el recorrido hecho va directo a Hoy. Entrar a una cuenta con datos también salta el resto. Quien vuelve de pagar (`?compra=1`) entra directo.
-- Todo funciona sin internet, salvo entrar a una cuenta. Siempre hay cómo seguir: «Probar sin cuenta» y «Saltar». «Probar sin cuenta» es el botón principal y se ve sin bajar, también en un iPhone chico y dentro de Instagram; las cuentas van debajo. Dentro de una red social no se ofrece instalar.
-- La escena es una sola: `--e` (0 a 1) lleva el cielo y el sol. En la bienvenida la mueve la energía; en el recorrido, el dedo. El texto va sobre el cielo: cada color nuevo se mide en `tokens.test.ts`.
-- La energía elegida espera en `entrySaved` y se guarda al llegar a Hoy. Si no se tocó el control, no se guarda nada.
-- Son dos láminas, «Sin culpa» y «Mínimo esfuerzo». Cada una se puede probar y dice algo que la app hace de verdad. No avanzan solas.
-- Hoy sin nada muestra `today/First.tsx`: se toca una categoría y sale una sola idea, con tres opciones exactas: «Empezar (2 min)», «Otra idea» y «Escribir la mía». Con lo primero creado no vuelve nunca, ni al quitarlo todo (`started`).
+- Una sola pantalla en `screens/entry/`, la bienvenida, y de ahí a Hoy en un toque: no hay láminas ni planes. `firstStage` decide una sola vez al abrir: quien ya tiene algo, una sesión o ya la vio va directo a Hoy. Una cuenta nueva también llega directo. Entrar a una cuenta con datos también salta el resto. Quien vuelve de pagar (`?compra=1`) entra directo.
+- Todo funciona sin internet, salvo entrar a una cuenta. «Probar sin cuenta» es el botón principal y se ve sin bajar, también en un iPhone chico y dentro de Instagram; las cuentas van debajo. Dentro de una red social no se ofrece instalar.
+- La escena es una sola: `--e` (0 a 1) lleva el cielo y el sol. La mueve la energía. El texto va sobre el cielo: cada color nuevo se mide en `tokens.test.ts`.
+- La energía elegida espera en `entrySaved` y se guarda al llegar a Hoy, salvo que la cuenta ya existiera. Si no se tocó el control, no se guarda nada.
+- Hoy sin nada muestra `today/First.tsx`: al llegar ya hay una sola idea lista (la primera de `LIBRARY`), con tres opciones exactas: «Empezar (2 min)», «Otra idea» y «Escribir la mía». Las categorías van debajo y la cambian. Con lo primero creado no vuelve nunca, ni al quitarlo todo (`started`).
 
 ## Entrar con Google o Apple
 - Google y correo están siempre. Google y Apple se encienden en Supabase; `data/providers.ts` lo pregunta en `/auth/v1/settings`. Google apagado lo dice en la misma pantalla; el botón de Apple está guardado hasta que se pague su cuenta: se enciende en Supabase y se agrega a `SHOWN` en `config/providers.ts`.
@@ -197,7 +196,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - La semana va de lunes a domingo. Lunes y martes se muestra la que terminó. Sus láminas no avanzan solas.
 - Los colores del año son `--year-0` a `--year-5`: un solo tono. Todo gráfico se puede leer también como texto.
 
-- El simulador (`domain/simulator.ts`) empieza por lo que la persona escribe: cuenta horas, o la medida que ella diga. Leer e Idioma son guías que se cambian. Siempre dice con qué cuenta (`simulator.basis`). Lo comparten Progreso (`MyYear.tsx`) y el recorrido; sus textos van en `i18n/simulator.ts`. Lo último probado queda solo en el teléfono (`yearPlan.ts`).
+- El simulador (`domain/simulator.ts`) empieza por lo que la persona escribe: cuenta horas, o la medida que ella diga. Leer e Idioma son guías que se cambian. Siempre dice con qué cuenta (`simulator.basis`). Se usa en Progreso (`MyYear.tsx`); sus textos van en `i18n/simulator.ts`. Lo último probado queda solo en el teléfono (`yearPlan.ts`).
 
 ## Más
 - Calendario: una fecha es algo que pasa; una tarea, algo por hacer. La fecha se dice en Hoy solo ese día, en una línea bajo el encabezado.

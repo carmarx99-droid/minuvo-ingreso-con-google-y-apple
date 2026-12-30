@@ -2,7 +2,7 @@ import { APP_DOMAIN, APP_NAME } from '../../config/brand.ts';
 import { STORE } from '../../config/store.ts';
 import { alerts } from '../../data/alerts.ts';
 import { seen } from '../../data/nudge.ts';
-import { addDays, ANCHORS, giftOpen, googleReminder, icsFile, type AnchorId, type LocalDate, type Nudge, type Seen } from '../../domain/index.ts';
+import { addDays, ANCHORS, GIFT_AFTER, giftOpen, googleReminder, icsFile, type AnchorId, type LocalDate, type Nudge, type Seen } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { tienda } from '../../i18n/tienda.ts';
 import { install, installMode, isIos } from '../../pwa.ts';
@@ -57,6 +57,16 @@ export function NudgeCard({ kind, today, dates, state, onGift, onPlus }: NudgePr
     </section>
   );
 }
+
+/** Celebra lo hecho: cuántos días lleva hacia su semana de regalo. */
+export const TowardGift = ({ days }: { days: number }) => (
+  <div className="toward">
+    <ul className="pots" aria-hidden="true">
+      {Array.from({ length: GIFT_AFTER }, (_, i) => <li key={i} data-on={i < days || undefined}>{i < days && <SproutIcon />}</li>)}
+    </ul>
+    <p><strong>{t.path(days, GIFT_AFTER)}</strong> <span className="note">{t.pathNote}</span></p>
+  </div>
+);
 
 /** Los últimos 7 días pintados y lo que falta del año en gris. */
 export function YearPeek({ today, dates, cells = 56 }: { today: LocalDate; dates: ReadonlySet<LocalDate>; cells?: number }) {

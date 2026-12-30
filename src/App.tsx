@@ -157,14 +157,13 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     setEntry(opened?.link.action === 'paid' ? 'off' : firstStage(data.started));
     if (data.chooseLevel) showPanel({ kind: 'level' });
   }
-  const entering = entry === 'welcome' || entry === 'tour';
-  if (data && entering) {
+  if (data && entry === 'welcome') {
     // Entró a una cuenta que ya tenía lo suyo: directo a Hoy.
     if (user && !busy && data.started) {
       setEntry('off');
       setHello(es.entry.welcomeBack);
-    } else if (entry === 'welcome' && arrived === 'new') setEntry('tour');
-    else if (entry === 'welcome' && arrived === 'choose') {
+    } else if (arrived === 'new') setEntry('off');
+    else if (arrived === 'choose') {
       setEntry('off');
       showTab('more');
     }
@@ -188,9 +187,13 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   }
   useEffect(() => { if (invite) push('group'); }, [invite, push]);
   useEffect(() => { if (hello) shell.notify(hello); }, [hello, shell]);
+  // Al salir de la entrada, la energía que eligió pasa a su día. A quien ya tenía cuenta no se le cambia la suya.
   useEffect(() => {
-    if (entry === 'off' && !entrySaved.get().done) entrySaved.set({ ...entrySaved.get(), done: true });
-  }, [entry]);
+    const { done, energy } = entrySaved.get();
+    if (entry !== 'off' || done) return;
+    entrySaved.set({ done: true, energy: null });
+    if (energy && (arrived === null || arrived === 'new')) shell.run(() => repo.setDay({ energy }, today));
+  }, [entry, arrived, today, shell]);
 
   const started = data?.started ?? false;
   useEffect(() => {
@@ -200,6 +203,14 @@ export function App({ opened = null }: { opened?: Opened | null }) {
 
   // Al abrir o cerrar una pantalla, el foco va a su título.
   const title = useRef<HTMLHeadingElement>(null);
+  const lastEntry = useRef(entry);
+  useEffect(() => {
+    if (lastEntry.current === 'welcome' && entry === 'off') {
+      scrollTo(0, 0);
+      title.current?.focus();
+    }
+    lastEntry.current = entry;
+  }, [entry]);
   useEffect(() => (STORE ? onLink(setLink) : undefined), []);
   const lastPage = useRef(page);
   useEffect(() => {
@@ -333,15 +344,6 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     session.begin({ kind: 'timer', title: item.title, level: 'micro', steps: [{ title: item.micro_action, seconds: item.micro_seconds, item_id: item.id }] });
     goTo('focus');
   };
-  const leaveEntry = () => {
-    const { energy } = entrySaved.get();
-    if (energy) {
-      entrySaved.set({ done: true, energy: null });
-      shell.run(() => repo.setDay({ energy }, today));
-    }
-    setEntry('off');
-    showTab('today');
-  };
   /** A dónde lleva lo que se escribe de corrido en Agregar y en Pendientes. */
   const routes: CaptureRoutes = {
     today, time, calendar: data.active.has('calendar'),
@@ -439,7 +441,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   return (
     <ShellContext value={shell}>
     <OwnLook value={data.look}>
-      {entry !== 'off' ? <Entry stage={entry} style={look.style} toast={!panel && toast} onStage={setEntry} onDone={leaveEntry} /> : (
+      {entry !== 'off' ? <Entry style={look.style} toast={!panel && toast} onDone={() => setEntry('off')} /> : (
         <OwnWilt value={wilted}>
           <header className="top bar" data-page={inner || undefined} data-sky={sky}>
             <Strip key={sky} />

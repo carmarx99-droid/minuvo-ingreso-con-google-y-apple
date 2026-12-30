@@ -85,7 +85,7 @@ export const PRIVACY: Doc = {
         ['El enlace privado de tu calendario, la dirección de tu webhook y cuántos avisos salieron en el día', 'Con cuenta, si enciendes esos conectores', 'Mostrar tus fechas en tu calendario y avisar a tu automatización'],
         ['El permiso que das en Google Calendar, Outlook o Notion, guardado cifrado, y una marca de lo que ya se envió, sin su contenido', 'Con cuenta, si conectas esos servicios', 'Llevar tus fechas a tu calendario y tu revisión semanal a Notion'],
         ...(STORE ? [] : [
-          ['La red desde la que abriste la app, como Instagram, sin nada que te identifique', 'Solo si vas a pagar en la versión web: viaja en el enlace y Hotmart la anota junto a la compra', 'Saber qué publicaciones sirven'],
+          ['La red o el anuncio desde el que abriste la app, sin nada que te identifique', 'Solo si vas a pagar en la versión web: viaja en el enlace y Hotmart la anota junto a la compra', 'Saber qué publicaciones sirven'],
           ['Correo de la compra, número de transacción, plan, valor, tipo de medio de pago, estado y fechas', 'Al comprar Plus en la versión web', 'Abrir Plus, atender devoluciones y cumplir deberes contables'],
         ]),
         ['Un número interno al azar o el de tu cuenta, el plan, la fecha en que vence y si se renueva', 'Al comprar Plus en App Store o Google Play', 'Abrir Plus y saber si sigue vigente'],

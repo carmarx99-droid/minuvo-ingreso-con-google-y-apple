@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { giftOpen, NOTHING_SEEN, nudgeFor, readSeen, type NudgeFacts, type Seen } from './nudge.ts';
+import { giftOpen, NOTHING_SEEN, nudgeFor, readSeen, towardGift, type NudgeFacts, type Seen } from './nudge.ts';
 import { dailyIcs, googleReminder, icsFile } from './reminder.ts';
 
 const facts: NudgeFacts = { today: '2026-12-25', activeDays: 1, doneToday: 1, settled: true, closed: false, locked: true };
@@ -15,10 +15,15 @@ it('los primeros días pregunta por mañana, aunque quede algo pendiente; una ve
   expect(ask({ activeDays: 4, locked: false })).toBe('week');
 });
 it('al tercer día con algo hecho ofrece la semana de regalo, una sola vez', () => {
-  expect(ask({ activeDays: 2 }, { tomorrow: true })).toBe('week');
+  expect(ask({ activeDays: 2 }, { tomorrow: true })).toBeNull(); // Hoy ya le dice «2 de 3»
   expect(ask({ activeDays: 3 })).toBe('gift');
   expect(ask({ activeDays: 9, settled: false })).toBe('gift');
   expect(ask({ activeDays: 4, locked: false }, { gift: '2026-12-25', tomorrow: true })).toBe('week');
+});
+it('antes del regalo se cuentan los días que lleva; con Plus o con la semana abierta, no', () => {
+  expect([0, 1, 2, 3].map((n) => towardGift(n, true, NOTHING_SEEN))).toEqual([null, 1, 2, null]);
+  expect(towardGift(1, false, NOTHING_SEEN)).toBeNull();
+  expect(towardGift(1, true, { ...NOTHING_SEEN, gift: '2026-12-01' })).toBeNull();
 });
 it('dentro de la semana no se ofrece nada; al terminar, o al cerrar el día, se ofrece Plus', () => {
   expect(ask({ activeDays: 9, locked: false }, { gift: '2026-12-19' })).toBeNull();
