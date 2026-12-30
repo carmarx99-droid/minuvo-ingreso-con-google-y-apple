@@ -106,7 +106,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - La semana de regalo dice hasta cuándo va en Progreso, en Más y en Plus, y avisa el último día. Al salir a pagar, «¿Ya pagaste?» queda bajo el botón (`Plan.tsx`); al volver con `?compra=1`, quien no tiene cuenta va directo a entrar con su correo, sin volver a ver precios.
 - Conteo: `count_event` suma por día, canal y suceso, sin identificadores; `data/count.ts` en la app y `legal/fill.js` en la página. Los navegadores automáticos no cuentan. Se lee en Administración. Si cambia qué se cuenta, cambia la política de datos.
 - No hay notificaciones: el aviso diario es un evento del calendario (`domain/reminder.ts`). En iPhone es un `aviso-HHMM.ics` que genera `npm run web`.
-- `?de=ig|tt|fb|wa` queda en el teléfono y viaja a Hotmart como `sck`, junto al correo de quien ya entró (`domain/origin.ts`). En el navegador de una red social no se ofrece Google.
+- `?de=ig|tt|fb|wa`, o `ad1|ad2|ad3` en los anuncios, queda en el teléfono y viaja a Hotmart como `sck`, junto al correo de quien ya entró (`domain/origin.ts`). En el navegador de una red social no se ofrece Google.
 
 ## Pantallas principales
 - Hoy, Enfoque, Crecer y Plus usan `.page[data-grid]`: 24 px entre secciones y 8 dentro. Con menos de 700 px de alto (Safari del iPhone) el paisaje y los espacios se aprietan.
@@ -295,7 +295,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 ### Próximo despliegue semanal, en espera
 `claude/tiendas-app` ya trae `claude/pagina-pila` y `claude/deseo-plus`: es la única rama que sube. Textos legales y cambios del servidor aprobados el 29 de diciembre de 2026. El día del despliegue, con un sí, en este orden:
 1. Enlace del Pase Fundador comprobado y guardado en Administración.
-2. Servidor: migraciones `20261229210000_store` y `20261229210100_room_plants`, y la función `health`. La versión que ya está en vivo sigue sirviendo con ellas. La función `store` espera a que existan las cuentas de las tiendas y sus claves.
+2. Servidor: migraciones `20261229210000_store`, `20261229210100_room_plants` y `20261229210200_ad_channels`, y la función `health`. La versión que ya está en vivo sigue sirviendo con ellas. La función `store` espera a que existan las cuentas de las tiendas y sus claves.
 3. Freno de `scripts/publicar.mjs` de 15 a 17, `main` al día con la rama y Publicador encendido una sola vez.
 4. Comprobar `soporte.html`, `borrar-cuenta.html`, los textos legales y una sala. Apagar el Publicador.
 

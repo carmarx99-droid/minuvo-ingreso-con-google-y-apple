@@ -21,15 +21,15 @@ const DEMO = ['Entrenar', 'Leer 10 páginas', 'Avanzar mi proyecto', 'Ordenar 10
 const ETAPAS = [0, 1, 2, 3, 4] as const;
 
 const DIAS: [pasa: string, hace: string][] = [
-  ['Ayer no hiciste nada', 'Ninguna racha vuelve a cero. Lo que ya hiciste sigue contando y hoy retomas donde ibas.'],
-  ['Tienes cuarenta pendientes', 'Ves una sola acción a la vez. El resto espera guardado, sin fechas vencidas en rojo.'],
+  ['Ayer no hiciste nada', 'Nada vuelve a cero. Hoy retomas donde ibas.'],
+  ['Tienes cuarenta pendientes', 'Ves una sola acción a la vez. El resto espera guardado.'],
   ['Hoy no tienes energía', 'Bajas la pila y lo que no cabe pasa a otro día. Si la subes, vuelve.'],
 ];
 const MOMENTOS: [foto: string, alt: string, plan: 'Gratis' | 'Plus', titulo: string, texto: string][] = [
-  ['hoy', 'La pantalla Hoy con una acción, «Caminar», los botones Hecho, Solo 2 min, Otra y Hoy descanso, y la pila de energía cargada, en verde', 'Gratis', 'Una sola cosa a la vez', 'Abres y ya sabes por dónde empezar. Si no te sirve, tocas «Otra». Y «Hoy descanso» también vale.'],
-  ['enfoque', 'La pantalla Enfoque: 25 minutos, la planta junto a la mascota, los botones «Modo caja / Boca abajo» y «En grupo», la duración, los sonidos y Empezar', 'Gratis', 'Concentrarte acompañado', 'Lluvia, olas o río, y una planta que crece mientras sigues. Si pones el teléfono boca abajo, te avisa cuando lo levantas.'],
-  ['semana', 'Tu semana en un minuto: cuántas acciones hiciste y en qué días, con la cara de cómo estuviste cada uno', 'Plus', 'Ver que sí avanzaste', 'Tu semana en un minuto, ya armada: lo que hiciste, cómo estuviste y lo bueno que anotaste.'],
-  ['progreso', 'El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor', 'Plus', 'Tu año en colores', 'Cada día queda pintado. En los meses difíciles se ve todo lo que igual hiciste.'],
+  ['hoy', 'La pantalla Hoy con una acción, «Caminar», los botones Hecho, Solo 2 min, Otra y Hoy descanso, y la pila de energía cargada, en verde', 'Gratis', 'Una sola cosa a la vez', 'Abres y ya sabes por dónde empezar. Si no te sirve, tocas «Otra».'],
+  ['enfoque', 'La pantalla Enfoque: 25 minutos, la planta junto a la mascota, los botones «Modo caja / Boca abajo» y «En grupo», la duración, los sonidos y Empezar', 'Gratis', 'Concentrarte acompañado', 'Lluvia, olas o río, y una planta que crece mientras sigues. Boca abajo, el teléfono te avisa si lo levantas.'],
+  ['semana', 'Tu semana en un minuto: cuántas acciones hiciste y en qué días, con la cara de cómo estuviste cada uno', 'Plus', 'Ver que sí avanzaste', 'Lo que hiciste, cómo estuviste y lo bueno que anotaste, ya armado.'],
+  ['progreso', 'El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor', 'Plus', 'Tu año en colores', 'Cada día queda pintado, también los difíciles.'],
 ];
 /** La sala de muestra: las mismas plantas unidas que se ven en la app. */
 const SALA: [nombre: string, color: Tint, puesto: CompanionLook['wearing']][] = [['Menta', 'green', { face: 'glasses' }], ['Helecho', 'sky', { head: 'beanie' }], ['Tú', 'lilac', { neck: 'bowtie' }]];
@@ -58,12 +58,12 @@ export function Venta() {
         <main className="portada ancho">
           <div className="portada-texto">
             <h1>Para los días sin ganas, {'2\u00a0minutos'} bastan</h1>
-            <p className="entrada">{APP_NAME} es la app de hábitos sin rachas que se rompen ni regaños. Haces la versión corta, y con las semanas ves que sí avanzaste.</p>
+            <p className="entrada">La app de hábitos sin rachas que se rompen. Haces la versión corta y, con las semanas, ves que sí avanzaste.</p>
             <div className="acciones">
               <Empezar />
               <a className="ir" data-tipo="linea" href="#precios">Ver precios</a>
             </div>
-            <p className="menor">Empieza gratis, sin tarjeta ni anuncios. <span data-plus>Plus cuesta {$.anio} al año.</span> Funciona en iPhone y Android, desde el navegador.</p>
+            <p className="menor">Sin tarjeta ni anuncios. <span data-plus>Plus cuesta {$.anio} al año.</span> En iPhone y Android, desde el navegador.</p>
           </div>
           <section className="demo" aria-labelledby="demo-titulo" data-etapa="0">
             <div className="demo-brote" aria-hidden="true">
@@ -107,6 +107,38 @@ export function Venta() {
             ))}
           </ol>
           <p className="menor centro">Pantallas reales de la app con datos de ejemplo.</p>
+        </div>
+      </section>
+
+      <section className="campo seccion" id="en-grupo" aria-labelledby="grupo-titulo">
+        <div className="ancho grupo">
+          <div className="grupo-texto" data-entra>
+            <h2 id="grupo-titulo">Concéntrate con alguien, aunque esté lejos</h2>
+            <p className="entrada">Hasta seis personas cuidan una misma planta. Comparten un código, ponen el teléfono boca abajo y empiezan a la vez.</p>
+            <p className="menor">Unirse es gratis y sin cuenta. Crear la sala es de Plus.</p>
+          </div>
+          <div className="sala" data-sala data-entra>
+            <ul className="linked" style={{ '--n': SALA.length, '--at': '0ms' } as React.CSSProperties}>
+              <svg className="linked-roots" viewBox={`0 0 ${SALA.length * 100} 30`} preserveAspectRatio="none" aria-hidden="true">
+                {SALA.slice(1).map(([n], i) => {
+                  const x = i * 100 + 50;
+                  const raiz = `M${x} 4C${x + 22} 34 ${x + 38} 2 ${x + 50} 16S${x + 78} 34 ${x + 100} 4`;
+                  return <g key={n}><path d={raiz} /><path d={raiz} className="linked-light" data-on="true" /></g>;
+                })}
+              </svg>
+              {SALA.map(([nombre, tint, wearing]) => (
+                <li key={nombre} className="linked-seat">
+                  <button type="button" className="linked-pet" aria-label={`Saludar a la planta de ${nombre === 'Tú' ? 'ti' : nombre}`}>
+                    <Brote stage={2} mood="calm" bloom={false} look={{ tint, wearing }} size={96} />
+                  </button>
+                  <strong>{nombre}</strong>
+                  <span>En el enfoque</span>
+                </li>
+              ))}
+            </ul>
+            <p className="sala-dice" aria-live="polite">Toca una planta: las demás le responden.</p>
+            <button type="button" className="ir" data-tipo="linea" data-levantar>Levantar el teléfono de Helecho</button>
+          </div>
         </div>
       </section>
 
@@ -184,59 +216,22 @@ export function Venta() {
           <ul className="letra">
             <li><strong>Pruébalo antes.</strong> Al tercer día con algo hecho abres una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas y los conectores llegan al comprar.</li>
             <li><strong>Si no es para ti.</strong> Pide la devolución de tu primer pago dentro de los {GARANTIA_DIAS} días siguientes a la compra.</li>
-            <li><strong>Pagas en Hotmart.</strong> Ves el total en tu moneda, con los impuestos de tu país si aplican: en Colombia, unos $25.000 al mes o $140.000 al año. Luego entras a la app con el correo de tu compra y Plus se abre solo.</li>
+            <li><strong>Pagas en Hotmart.</strong> Ves el total en tu moneda, con los impuestos de tu país si aplican: en Colombia, unos $25.000 al mes o $140.000 al año. Plus se abre al entrar con el correo de tu compra.</li>
           </ul>
-        </div>
-      </section>
-
-      <section className="campo seccion" id="en-grupo" aria-labelledby="grupo-titulo">
-        <div className="ancho grupo">
-          <div className="grupo-texto" data-entra>
-            <h2 id="grupo-titulo">Concéntrate con alguien, aunque esté lejos</h2>
-            <p className="entrada">Hasta seis personas cuidan una misma planta. Comparten un código, ponen el teléfono boca abajo y empiezan a la vez.</p>
-            <p className="menor">Unirse es gratis y sin cuenta. Crear la sala es de Plus.</p>
-          </div>
-          <div className="sala" data-sala data-entra>
-            <ul className="linked" style={{ '--n': SALA.length, '--at': '0ms' } as React.CSSProperties}>
-              <svg className="linked-roots" viewBox={`0 0 ${SALA.length * 100} 30`} preserveAspectRatio="none" aria-hidden="true">
-                {SALA.slice(1).map(([n], i) => {
-                  const x = i * 100 + 50;
-                  const raiz = `M${x} 4C${x + 22} 34 ${x + 38} 2 ${x + 50} 16S${x + 78} 34 ${x + 100} 4`;
-                  return <g key={n}><path d={raiz} /><path d={raiz} className="linked-light" data-on="true" /></g>;
-                })}
-              </svg>
-              {SALA.map(([nombre, tint, wearing]) => (
-                <li key={nombre} className="linked-seat">
-                  <button type="button" className="linked-pet" aria-label={`Saludar a la planta de ${nombre === 'Tú' ? 'ti' : nombre}`}>
-                    <Brote stage={2} mood="calm" bloom={false} look={{ tint, wearing }} size={96} />
-                  </button>
-                  <strong>{nombre}</strong>
-                  <span>En el enfoque</span>
-                </li>
-              ))}
-            </ul>
-            <p className="sala-dice" aria-live="polite">Toca una planta: las demás le responden.</p>
-            <button type="button" className="ir" data-tipo="linea" data-levantar>Levantar el teléfono de Helecho</button>
-          </div>
         </div>
       </section>
 
       <Jardin />
 
-      <section className="ancho seccion quien" aria-labelledby="quien">
-        <h2 id="quien">Quién está detrás</h2>
-        <p className="entrada">{APP_NAME} es un proyecto pequeño, hecho en Colombia para los días sin ganas. Sin anuncios.</p>
-        <p>La ofrece <Dato de="name" />, desde <Dato de="city" />.</p>
-        <p>Si algo falla o no se entiende, escribe a <Correo />.</p>
-      </section>
-
       <section className="ancho seccion tuyo" aria-labelledby="tuyo">
         <h2 id="tuyo">Lo que escribes es tuyo</h2>
         <ul>
-          <li><strong>Sin cuenta, lo que escribes no sale de tu teléfono.</strong> Solo tu apodo, si te enfocas en grupo. Si creas la cuenta, es para verlo en tus otros equipos.</li>
+          <li><strong>Sin cuenta, no sale de tu teléfono.</strong> Solo tu apodo, si te enfocas en grupo.</li>
           <li><strong>Sin anuncios ni rastreadores.</strong> {APP_NAME} vive de sus suscripciones.</li>
           <li><strong>La borras tú.</strong> Tu cuenta y todo lo que hay en la nube, desde la misma app. <a href="privacidad.html">Cómo cuidamos tus datos</a></li>
         </ul>
+        <p>Un proyecto pequeño, hecho en Colombia.</p>
+        <p>La ofrece <Dato de="name" />, desde <Dato de="city" />. Si algo falla, escribe a <Correo />.</p>
       </section>
 
       <section className="ancho seccion preguntas" id="preguntas" aria-labelledby="dudas">

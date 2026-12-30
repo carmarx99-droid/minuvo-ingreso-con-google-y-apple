@@ -164,9 +164,9 @@ describe('administración', () => {
   });
   it('el conteo suma por día y canal, ignora lo que no conoce y solo lo lee quien administra', async () => {
     await db.sql('delete from daily_counts');
-    for (const [what, via] of [['start', "'ig'"], ['start', "'ig'"], ['start', 'null'], ['start', "'otra-cosa'"], ['inventado', "'ig'"]]) await call(null, `count_event('${what}', ${via})`);
+    for (const [what, via] of [['start', "'ig'"], ['start', "'ig'"], ['start', 'null'], ['start', "'otra-cosa'"], ['tap_buy', "'ad1'"], ['inventado', "'ig'"]]) await call(null, `count_event('${what}', ${via})`);
     const got = await call<{ channel: string; event: string; n: number }[]>(jefa, 'admin_counts()');
-    expect(got.sort((a, b) => a.channel.localeCompare(b.channel))).toEqual([{ channel: 'directo', event: 'start', n: 2 }, { channel: 'ig', event: 'start', n: 2 }]);
+    expect(got.sort((a, b) => a.channel.localeCompare(b.channel))).toEqual([{ channel: 'ad1', event: 'tap_buy', n: 1 }, { channel: 'directo', event: 'start', n: 2 }, { channel: 'ig', event: 'start', n: 2 }]);
     await expect(call(ana, 'admin_counts()')).rejects.toThrow();
     await expect(call(null, 'admin_counts()')).rejects.toThrow(DENIED);
     await expect(db.as(ana, () => db.sql('select * from daily_counts'))).rejects.toThrow(DENIED);

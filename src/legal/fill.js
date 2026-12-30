@@ -49,7 +49,7 @@ function showFounder(data) {
   try { to = new URL(data.founder); } catch { return; }
   if (to.protocol !== 'https:' || !/(^|\.)hotmart\.com$/.test(to.hostname)) return;
   const via = new URLSearchParams(location.search).get('de');
-  if (['ig', 'tt', 'fb', 'wa'].includes(via)) to.searchParams.set('sck', via);
+  if (['ig', 'tt', 'fb', 'wa', 'ad1', 'ad2', 'ad3'].includes(via)) to.searchParams.set('sck', via);
   card.querySelector('[data-ir]').href = to.toString();
   card.querySelector('[data-precio]').textContent = `US$${Number(data.founder_price).toFixed(2)}`;
   card.querySelector('[data-quedan]').textContent = `Quedan ${data.founder_left} de 20.`;

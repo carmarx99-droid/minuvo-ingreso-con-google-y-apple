@@ -121,8 +121,6 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .momentos p { color: var(--ink-2); }
 .sello { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border: 1.5px solid var(--line); border-radius: 999px; font-size: .85rem; font-weight: 600; }
 .sello[data-plan='Plus'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.quien { display: grid; gap: 12px; }
-.quien h2 { margin-bottom: 4px; }
 @media (min-width: 900px) { .momentos { gap: 28px; } .momentos li { flex: 1 1 0; } }
 
 .mejor { display: grid; gap: 14px; margin-bottom: 20px; }
@@ -211,6 +209,8 @@ a { color: var(--accent); text-underline-offset: .2em; }
 /* ---------- Tuyo, preguntas, cierre ---------- */
 .tuyo ul { display: grid; gap: 24px 44px; color: var(--ink-2); }
 .tuyo strong { display: block; margin-bottom: 4px; color: var(--ink); font: 600 1.25rem/1.25 'Gabarito', system-ui, sans-serif; }
+.tuyo > p { color: var(--ink-2); }
+.tuyo ul + p { margin-top: 28px; }
 @media (min-width: 860px) { .tuyo ul { grid-template-columns: repeat(3, 1fr); } }
 .preguntas { padding-top: 0; }
 .preguntas > div { max-width: 780px; }

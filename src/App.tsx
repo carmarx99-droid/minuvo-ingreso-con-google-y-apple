@@ -484,7 +484,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
                     onTimer={twoMinutes} onRate={(stars) => setPanel({ kind: 'rate', stars })}
                     onGift={() => goTo('progress')} onPlus={() => seePlus('year')} />}
 
-          {bar && <TabBar tabs={tabs} current={tab} onChange={goTo} />}
+          {bar && <TabBar tabs={tabs} current={tab} onChange={(id) => { if (!notice?.undo) clearNotice(); goTo(id); }} />}
         </OwnWilt>
       )}
 

@@ -57,7 +57,7 @@ export const es = {
     email: 'Continuar con correo',
     explore: 'Probar sin cuenta',
     start: 'Empezar',
-    why: 'O entra con tu cuenta: lo que escribes queda en la nube y aparece en tus otros dispositivos.',
+    why: 'O guarda lo tuyo en la nube, con tu cuenta',
     emailTitle: 'Entra sin contraseña',
     opening: (who: string) => `Abriendo ${who}…`,
     waiting: (who: string) => (STORE ? `Termina de entrar con ${who}` : `Termina de entrar con ${who} en la otra ventana`),

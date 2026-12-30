@@ -7,8 +7,8 @@ export function inAppBrowser(userAgent: string): 'Instagram' | 'Facebook' | 'Tik
   return /musical_ly|BytedanceWebview|trill_/.test(userAgent) ? 'TikTok' : null;
 }
 
-/** El canal del enlace: `?de=ig`. Solo estos; lo demás se ignora. */
-export const CHANNELS = ['ig', 'tt', 'fb', 'wa'] as const;
+/** El canal del enlace: `?de=ig`, o `?de=ad1` para el primer anuncio. Solo estos; lo demás se ignora. */
+export const CHANNELS = ['ig', 'tt', 'fb', 'wa', 'ad1', 'ad2', 'ad3'] as const;
 export type Channel = (typeof CHANNELS)[number];
 export const readChannel = (v: unknown): Channel | null => CHANNELS.find((c) => c === v) ?? null;
 

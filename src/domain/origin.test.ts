@@ -8,7 +8,7 @@ it('reconoce los navegadores de Instagram, Facebook y TikTok, y no los normales'
   expect(inAppBrowser('Mozilla/5.0 (iPhone) AppleWebKit/605 Version/17 Safari/604')).toBeNull();
 });
 it('solo acepta los canales conocidos', () => {
-  expect(['ig', 'tt', 'fb', 'wa', 'x', '', null].map(readChannel)).toEqual(['ig', 'tt', 'fb', 'wa', null, null, null]);
+  expect(['ig', 'tt', 'fb', 'wa', 'ad1', 'ad4', '', null].map(readChannel)).toEqual(['ig', 'tt', 'fb', 'wa', 'ad1', null, null, null]);
 });
 it('el enlace de pago lleva el correo y el canal sin perder la oferta', () => {
   const url = 'https://pay.hotmart.com/R1?off=abc';

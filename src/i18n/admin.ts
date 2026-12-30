@@ -20,7 +20,7 @@ export const adm = {
   usage: 'Uso en los últimos 14 días',
   usageNone: 'Todavía no hay nada que contar.',
   counted: { page: 'Vieron la página', start: 'Abrieron la app por primera vez', first_action: 'Marcaron su primera acción', return: 'Volvieron otro día', saw_plus: 'Vieron Plus', tap_buy: 'Tocaron comprar' },
-  channels: { ig: 'Instagram', tt: 'TikTok', fb: 'Facebook', wa: 'WhatsApp', directo: 'Directo' } as Record<string, string>,
+  channels: { ig: 'Instagram', tt: 'TikTok', fb: 'Facebook', wa: 'WhatsApp', ad1: 'Anuncio 1', ad2: 'Anuncio 2', ad3: 'Anuncio 3', directo: 'Directo' } as Record<string, string>,
   plus: 'con Plus activo',
   stats: { users: 'Usuarios', grace: 'En gracia', canceled: 'Cancelados', refunded: 'Reembolsos' },
   unclaimed: (n: number) => `${many(n, 'compra espera', 'compras esperan')} a que su dueño entre con el correo con que pagó.`,

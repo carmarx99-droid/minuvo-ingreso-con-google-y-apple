@@ -1,7 +1,7 @@
 // El canal del enlace (?de=ig) sigue hasta la app y el pago, sin cookies ni terceros. Y dentro de una red social, se avisa.
 {
   const de = new URLSearchParams(location.search).get('de');
-  if (['ig', 'tt', 'fb', 'wa'].includes(de)) {
+  if (['ig', 'tt', 'fb', 'wa', 'ad1', 'ad2', 'ad3'].includes(de)) {
     for (const a of document.querySelectorAll('a[href^="https://app."], a[href^="https://pay.hotmart.com/"]')) {
       const to = new URL(a.href);
       to.searchParams.set(to.hostname === 'pay.hotmart.com' ? 'sck' : 'de', de);

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { ambiente, animo, agregar, boton, energia, brote, escribeLaMia, irA, irAHoy, pasaA, primeraAccion, reloj, sinRed, letraGrande, sinCortes, sinFallas } from './ayuda.ts';
+import { ambiente, animo, agregar, boton, energia, brote, escribeLaMia, irA, irAHoy, irAProgreso, pasaA, primeraAccion, reloj, sinRed, letraGrande, sinCortes, sinFallas } from './ayuda.ts';
 
 test.beforeEach(({ context }) => reloj(context));
 
@@ -396,4 +396,11 @@ test('la mascota piensa algo distinto en la mañana, al mediodía y en la noche,
   await toca.tap();
   await expect(queja).toHaveText('¡Ya!');
   await expect(idea).toHaveCount(0);
+});
+
+test('un aviso sin botón se va al cambiar de pestaña, para no tapar la siguiente', async ({ page }) => {
+  await primeraAccion(page);
+  await expect(page.locator('.toast')).toBeVisible();
+  await irAProgreso(page);
+  await expect(page.locator('.toast')).toHaveCount(0);
 });

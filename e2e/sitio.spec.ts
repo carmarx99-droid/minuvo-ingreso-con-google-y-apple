@@ -113,6 +113,8 @@ for (const archivo of PAGINAS) {
 test('el canal del enlace sigue hasta la app, sin guardar nada', async ({ page }) => {
   await page.goto('./?de=ig');
   await expect(page.getByRole('link', { name: 'Empezar gratis' }).first()).toHaveAttribute('href', /^https:\/\/app\.[^?]+\?de=ig$/);
+  await page.goto('./?de=ad1'); // un anuncio, contado aparte
+  await expect(page.getByRole('link', { name: 'Elegir el plan anual' })).toHaveAttribute('href', /[?&]sck=ad1$/);
   const aviso = await page.request.get('aviso-0700.ics');
   expect(await aviso.text()).toContain('RRULE:FREQ=DAILY');
 });
