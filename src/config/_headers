@@ -1,9 +1,8 @@
-# Encabezados del hosting (Cloudflare Pages). «!» quita uno que Cloudflare pone solo.
+# Encabezados del hosting (Netlify; Cloudflare Pages usa el mismo formato).
 # scripts/serve.mjs lee este archivo, así que las pruebas corren con las mismas reglas.
 # vite.config.ts pone la dirección de la nube en %CONNECT% y lo deja en dist/_headers.
 
 /*
-  ! Access-Control-Allow-Origin
   Content-Security-Policy: default-src 'self'; connect-src %CONNECT%; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer

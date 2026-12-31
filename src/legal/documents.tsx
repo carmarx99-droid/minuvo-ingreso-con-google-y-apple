@@ -136,7 +136,7 @@ export const PRIVACY: Doc = {
       <Table heads={['Proveedor', 'Qué hace', 'Dónde']} rows={[
         ['Supabase', 'Guarda las cuentas y su contenido', 'Estados Unidos'],
         ['Resend', 'Envía los códigos de entrada', 'Estados Unidos'],
-        ['Cloudflare', 'Aloja la versión web y nuestro sitio', 'Estados Unidos y su red mundial'],
+        ['Netlify', 'Aloja la versión web y nuestro sitio', 'Estados Unidos y su red mundial'],
         ['RevenueCat', 'En la app de iPhone y Android, confirma con la tienda si Plus está vigente. Recibe un número interno y tus compras de la app; nunca tu correo, tu nombre, lo que escribes ni un identificador de anuncios', 'Estados Unidos'],
         ...(STORE ? [] : [['Hotmart', 'Procesa la compra en la versión web, con su propia política de privacidad', 'Países Bajos, Brasil y otros países']]),
         ['App Store (Apple) y Google Play (Google)', 'Entregan la app y cobran lo que compres en ella, con su propia política de privacidad', 'Estados Unidos y otros países'],
