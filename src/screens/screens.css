@@ -2650,4 +2650,13 @@ pre.code {
   .page[data-grid] .plan-card {
     padding-block: 6px;
   }
+  .plans:has([data-plan='founder']) .note {
+    display: none;
+  }
+  .page[data-grid] .plans:has([data-plan='founder']) {
+    gap: var(--gap-1);
+  }
+  .page[data-grid] .plans:has([data-plan='founder']) .plan-card {
+    padding-block: 3px;
+  }
 }

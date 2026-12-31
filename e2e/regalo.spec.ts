@@ -97,6 +97,12 @@ test('en el Safari de un iPhone, la pila y el botón de comprar se ven sin desli
   expect(await abajo(page.getByRole('slider', { name: '¿Cómo andas de energía?' }))).toBeLessThanOrEqual(borde);
   await irA(page, /^Plus/);
   expect(await abajo(boton(page, 'Continuar con el plan anual'))).toBeLessThanOrEqual(borde);
+  // Y con el Pase Fundador ya abierto, que va primero.
+  await page.evaluate(() => localStorage.setItem('app.launch', JSON.stringify({ founder: 'https://pay.hotmart.com/F1?off=fundador', founder_left: 7 })));
+  await page.reload();
+  await irA(page, /^Plus/);
+  await expect(page.getByText('Quedan 7 de 20')).toBeVisible();
+  expect(await abajo(page.getByText('Continuar con el Pase Fundador', { exact: true }))).toBeLessThanOrEqual(borde);
 });
 
 test('la pila cambia de color con la energía', async ({ page }) => {

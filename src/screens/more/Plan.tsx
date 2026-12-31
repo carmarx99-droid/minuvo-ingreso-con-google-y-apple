@@ -18,7 +18,7 @@ import { CalendarIcon, GroupIcon, SproutIcon } from '../../ui/icons.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { LastDays, lastDays } from '../progress/Preview.tsx';
 import { useShell } from '../shared.ts';
-import { Buy, Guarantee, PlanCards, Renewal, useBilling } from './Offers.tsx';
+import { Buy, FounderSoon, Guarantee, PlanCards, Renewal, useBilling } from './Offers.tsx';
 import { Shop, Subscription } from './Shop.tsx';
 import { useTask } from './task.ts';
 
@@ -132,6 +132,7 @@ export function Plan({ data, why, onAccount, onStrict }: { data: AppData; why?: 
             <PlanCards value={billing} onChange={setBilling} />
             <Buy plan={billing} onGo={() => setWent(true)} />
             <Guarantee />
+            <FounderSoon />
             {went && (
               <div className="card" role="status">
                 <h2>{t.went}</h2>

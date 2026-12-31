@@ -126,10 +126,9 @@ test.describe('planes', () => {
     await sinFallas(page, 'pago sin configurar');
     await boton(page, 'Seguir con lo gratis').tap();
     await expect(hoja).toBeHidden();
-    // El Pase Fundador va primero, sin marcarse solo, y mientras no tenga enlace lo dice.
-    await expect(page.getByRole('radio').first()).toHaveAccessibleName(/^Pase Fundador Disponible pronto/);
-    await page.getByRole('radio', { name: /^Pase Fundador/ }).tap();
-    await boton(page, 'Continuar con el Pase Fundador').tap();
+    // El Pase Fundador, mientras no tenga enlace, queda bajo el botón de comprar y lo dice al tocarlo.
+    await expect(page.getByRole('radio', { name: /Pase Fundador/ })).toHaveCount(0);
+    await boton(page, /^Pase Fundador.*US\$19\.99 una sola vez/).tap();
     await expect(hoja.getByRole('heading', { name: 'Disponible pronto' })).toBeVisible();
     await sinFallas(page, 'Pase Fundador por abrir');
     await boton(page, 'Ver los planes').tap();
