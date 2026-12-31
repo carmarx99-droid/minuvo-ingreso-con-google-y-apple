@@ -443,6 +443,9 @@ select.field-input {
 }
 .pieces {
   display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.4rem), 1fr));
   gap: 8px;
 }
@@ -472,7 +475,11 @@ select.field-input {
 .piece[aria-pressed='true'] strong {
   color: var(--accent);
 }
-.piece:active {
+.piece[data-locked] {
+  background: transparent;
+  cursor: default;
+}
+.piece:active:not([data-locked]) {
   background: var(--press);
 }
 .tints {

@@ -1,7 +1,7 @@
 import { APP_NAME } from '../config/brand.ts';
 import { STORE } from '../config/store.ts';
 import { daysBetween, type Capture } from '../domain/index.ts';
-import type { AnchorId, AccessoryId, BuiltId, RecapPlant, RecapSpan, CoachCue, Energy, Level, Measure, PixelKind, PostcardId, QuestId, SeatState, Sound, TabId, Tint } from '../domain/index.ts';
+import type { AnchorId, AccessoryId, BuiltId, RecapPlant, RecapSpan, CoachCue, Energy, Level, Source, PixelKind, PostcardId, QuestId, SeatState, Sound, TabId, Tint } from '../domain/index.ts';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -9,13 +9,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const lower = (s: string) => (/^\p{Lu}(?!\p{Lu})/u.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
 /** Cómo se gana cada cosa. `have` es lo que ya lleva. */
-const GOALS: Record<Measure, (n: number) => string> = {
+const GOALS: Record<Source, (n: number) => string> = {
   actions: (n) => plural(n, 'acción hecha', 'acciones hechas'),
   days: (n) => `${plural(n, 'día activo', 'días activos')}, seguidos o no`,
   tasks: (n) => plural(n, 'tarea terminada', 'tareas terminadas'),
   habit: (n) => `Un mismo hábito ${plural(n, 'vez', 'veces')}`,
   rests: () => 'Elegir un día de descanso',
   returns: () => 'Volver después de una pausa',
+  strict: (n) => `Termina un reto de ${n} días`,
 };
 
 /** «5 h 20 min», «45 min». */
@@ -1217,10 +1218,12 @@ export const es = {
     missing: 'Por conseguir',
     missingNote: 'Se gana con lo que haces. No se compra ni se pierde.',
     more: (n: number) => `Ver ${n} más`,
-    goal: (of: Measure, n: number, have: number) => (have > 0 ? `${GOALS[of](n)}. Llevas ${have}` : GOALS[of](n)),
+    goal: (of: Source, n: number, have: number) => (have > 0 ? `${GOALS[of](n)}. Llevas ${have}` : GOALS[of](n)),
     pieces: {
       scarf: 'Bufanda', cup: 'Taza de té', beanie: 'Gorro de lana', glasses: 'Gafas redondas', cape: 'Capa', can: 'Regadera',
       books: 'Libros', bowtie: 'Corbatín', straw: 'Sombrero de paja', medal: 'Medalla', shades: 'Gafas de sol', crown: 'Corona de flores',
+      headband: 'Cinta de reto', moon: 'Collar de luna', lantern: 'Farol', laurel: 'Laurel dorado', mask: 'Antifaz', telescope: 'Telescopio',
+      gold: 'Corona de oro', wings: 'Alas doradas', trophy: 'Trofeo',
     } satisfies Record<AccessoryId, string>,
   },
   look: {
@@ -1567,7 +1570,7 @@ export const es = {
       ['Y además', [
         ['Calendario, metas, revisión y hábitos en grupo', ['calendar', 'goals', 'weekly', 'systems']],
         ['Tu calendario, Siri y copias a otras apps', ['connectors']],
-        ['Modo Estricto: retos de 30, 60 o 90 días', []],
+        ['Modo Estricto: retos de 7, 30, 60 o 90 días, con premios únicos', []],
       ]],
     ] as readonly (readonly [title: string, rows: readonly (readonly [text: string, modules: readonly BuiltId[]])[]])[],
 

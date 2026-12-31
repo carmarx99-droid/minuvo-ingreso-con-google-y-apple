@@ -4,7 +4,7 @@ import { STORE } from '../config/store.ts';
 import { PATHS } from '../content/paths.ts';
 import { QUESTIONS } from '../content/questions.ts';
 import { ROUTINES } from '../content/routines.ts';
-import { activeModules, addDays, giftOpen, GIFT_DAYS, isOpen, bestPlan, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, readShift, wardrobe, type DayFacts, type Instant, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
+import { activeModules, addDays, grownOf, wonTerms, giftOpen, GIFT_DAYS, isOpen, bestPlan, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, readShift, wardrobe, type DayFacts, type Instant, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
 import { readConnectors, readHookLast } from './connectors.ts';
 import { seen } from './nudge.ts';
 import { clock, db } from './store.ts';
@@ -50,7 +50,10 @@ async function read(gift: LocalDate | null, today: LocalDate) {
     db.paths.toArray(), db.path_steps.toArray(), db.cards.toArray(), db.card_reviews.toArray(), db.postcards.toArray(),
     db.dates.toArray(), db.goals.toArray(), db.weekly_reviews.toArray(), db.commitments.toArray(), db.profiles.toCollection().first(), db.meta.toArray(),
   ]);
-  const look = readLook(profile?.companion);
+  const saved = readLook(profile?.companion);
+  const won = wonTerms(pacts, items, logs, clock.now(), today);
+  /** `grown`: el tamaño al que llegó con los retos que terminó. */
+  const look = { ...saved, grown: grownOf(saved.earned, won) };
   const modules = readModules(profile?.modules);
   const local = Object.fromEntries(meta.map((m) => [m.key, m.value]));
   const plan = bestPlan(readPlan(local['plan']), STORE ? readPlan(local['store_plan']) : null, clock.now());
@@ -65,7 +68,7 @@ async function read(gift: LocalDate | null, today: LocalDate) {
     readable: profile?.readable_mode ?? false,
     ambient: profile?.ambient ?? 'daylight',
     scene: profile?.scene ?? 'greenhouse',
-    wardrobe: wardrobe(look, measure(items, logs, days)),
+    wardrobe: wardrobe(look, measure(items, logs, days), won),
     /** Falso solo antes de la primera acción; quitar todo no devuelve a la bienvenida. */
     started: items.length > 0,
     items: byPosition(live(items)),
@@ -121,6 +124,8 @@ async function read(gift: LocalDate | null, today: LocalDate) {
 export type AppData = Awaited<ReturnType<typeof read>> & {
   /** Se mira durante un reto: sin mascota ni plantas, y sin marcar días que ya cerraron. */
   strict?: true;
+  /** Cómo se ve la app fuera del reto: los premios se muestran igual. */
+  usual?: 'companion' | 'text';
 };
 
 /** Lo que hizo hoy, para medir sus misiones. */

@@ -1,6 +1,7 @@
 import { activeDates } from './companion.ts';
 import { addDays } from './dates.ts';
 import type { DayState, Item, ItemLog } from './model.ts';
+import type { Term } from './strict.ts';
 
 /** Una prenda por lugar. */
 export const SLOTS = ['head', 'face', 'neck', 'side'] as const;
@@ -10,10 +11,12 @@ export type Tint = (typeof TINTS)[number];
 
 /** Lo que cuenta para ganar algo. Todo se acumula; nada exige días seguidos. */
 export type Measure = 'actions' | 'days' | 'tasks' | 'habit' | 'rests' | 'returns';
+/** Lo que solo se gana terminando un reto del Modo Estricto: `n` es su plazo. */
+export type Source = Measure | 'strict';
 export interface Accessory {
   id: string;
   slot: Slot;
-  of: Measure;
+  of: Source;
   n: number;
   /** No se anuncia: mostrarla como meta invitaría a dejar la app unos días. */
   secret?: true;
@@ -32,6 +35,16 @@ export const ACCESSORIES = [
   { id: 'medal', slot: 'neck', of: 'habit', n: 21 },
   { id: 'shades', slot: 'face', of: 'actions', n: 40 },
   { id: 'crown', slot: 'head', of: 'days', n: 30 },
+  // Cada reto da solo lo suyo. Nada de esto se consigue de otra forma ni se compra.
+  { id: 'headband', slot: 'head', of: 'strict', n: 7 },
+  { id: 'moon', slot: 'neck', of: 'strict', n: 30 },
+  { id: 'lantern', slot: 'side', of: 'strict', n: 30 },
+  { id: 'laurel', slot: 'head', of: 'strict', n: 60 },
+  { id: 'mask', slot: 'face', of: 'strict', n: 60 },
+  { id: 'telescope', slot: 'side', of: 'strict', n: 60 },
+  { id: 'gold', slot: 'head', of: 'strict', n: 90 },
+  { id: 'wings', slot: 'neck', of: 'strict', n: 90 },
+  { id: 'trophy', slot: 'side', of: 'strict', n: 90 },
 ] as const satisfies readonly Accessory[];
 export type AccessoryId = (typeof ACCESSORIES)[number]['id'];
 
@@ -97,17 +110,27 @@ export type Piece = Accessory & {
   fresh: boolean;
 };
 
-/** Primero lo ganado, en el orden de la lista; después lo que falta, desde lo más cercano. */
-export function wardrobe(look: CompanionLook, totals: Record<Measure, number>): Piece[] {
+/** Lo que deja terminar un reto de ese plazo. */
+export const prizesOf = (days: number): AccessoryId[] => ACCESSORIES.filter((a) => a.of === 'strict' && a.n === days).map((a) => a.id);
+
+/** 0: el de siempre · 1: con piecitos · 2: mediano, con brazos · 3: el más grande, con su árbol. */
+export type Grown = 0 | 1 | 2 | 3;
+export const GROWN = { 7: 0, 30: 1, 60: 2, 90: 3 } as const satisfies Record<Term, Grown>;
+/** Brote crece con el reto más largo que terminó, y no se encoge: queda guardado con sus premios. */
+export const grownOf = (earned: readonly AccessoryId[], won: readonly Term[] = []): Grown =>
+  Math.max(0, ...ACCESSORIES.flatMap((a) => (a.of === 'strict' && (earned.includes(a.id) || won.includes(a.n)) ? [GROWN[a.n]] : []))) as Grown;
+
+/** Primero lo ganado, en el orden de la lista; después lo que falta, desde lo más cercano y al final lo de los retos. */
+export function wardrobe(look: CompanionLook, totals: Record<Measure, number>, won: readonly Term[] = []): Piece[] {
   const pieces = ACCESSORIES.map((a): Piece => {
-    const have = Math.min(totals[a.of], a.n);
+    const have = a.of === 'strict' ? (won.includes(a.n) ? a.n : 0) : Math.min(totals[a.of], a.n);
     const received = look.earned.includes(a.id);
     return { ...a, have, owned: received || have === a.n, fresh: !received && have === a.n };
   });
   const left = (p: Piece) => p.n - p.have;
   return [
     ...pieces.filter((p) => p.owned),
-    ...pieces.filter((p) => !p.owned).sort((a, b) => left(a) - left(b) || b.have / b.n - a.have / a.n),
+    ...pieces.filter((p) => !p.owned).sort((a, b) => Number(a.of === 'strict') - Number(b.of === 'strict') || left(a) - left(b) || b.have / b.n - a.have / a.n),
   ];
 }
 

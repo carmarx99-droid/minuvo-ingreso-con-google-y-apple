@@ -7,6 +7,13 @@
   height: max(160px, 9rem);
   background: linear-gradient(var(--sky-top), var(--sky-end) 78%);
 }
+/* Brote crecido pide más cielo. */
+.scene:has([data-grown='2']) {
+  height: max(178px, 10rem);
+}
+.scene:has([data-grown='3']) {
+  height: max(214px, 12rem);
+}
 .scene[data-scene='night'] {
   background: linear-gradient(var(--night-top), var(--night-end));
 }

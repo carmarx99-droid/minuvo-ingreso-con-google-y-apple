@@ -382,21 +382,25 @@
 }
 
 /* ---------- Firma ---------- */
+/* Los cuatro tamaños, uno al lado de otro: con letra grande, de a dos. */
 .strict-terms {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(45%, 4.6em), 1fr));
   gap: 8px;
 }
 .strict-term {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
   min-height: 60px;
-  padding: 10px 16px;
+  padding: 12px 4px 10px;
   border: 1px solid var(--control);
   border-radius: var(--round-control);
   background: var(--surface);
-  text-align: start;
+  text-align: center;
   cursor: pointer;
   transition: transform .5s var(--ease-spring-snappy), border-color .16s ease, box-shadow .16s ease;
 }
@@ -404,8 +408,14 @@
   transform: scale(.97);
   transition-duration: .11s;
 }
-.strict-term strong {
-  font-size: var(--text-head);
+/* El elegido se asoma un poco más. */
+.strict-term .brote {
+  max-width: 100%;
+  transform-origin: 50% 100%;
+  transition: transform .5s var(--ease-bounce-gentle);
+}
+.strict-term[aria-pressed='true'] .brote {
+  transform: scale(1.12);
 }
 .strict-term[aria-pressed='true'] {
   border-color: var(--ink);

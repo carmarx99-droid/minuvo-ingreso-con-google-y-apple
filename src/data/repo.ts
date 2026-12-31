@@ -1,6 +1,6 @@
 import { v4, v5 } from 'uuid';
 import {
-  addDays, answer, changeSchedule, currentOf, endOf, habitStarted, holdSchedule, maySign, nextEmergency, openDayOf, releaseSchedule, stageOf, taskRule, TRIAL_DAYS, CLOSING_FROM, DEFAULT_LOOK, DEFAULT_MODULES, HOOK_WAIT, postcardFor, readLook, readShift, REVIEW_DAY, sameIdentity, shiftFor, standing, tidyIdentity,
+  addDays, answer, changeSchedule, currentOf, endOf, habitStarted, holdSchedule, isTrial, maySign, nextEmergency, openDayOf, releaseSchedule, stageOf, taskRule, CLOSING_FROM, DEFAULT_LOOK, DEFAULT_MODULES, HOOK_WAIT, postcardFor, readLook, readShift, REVIEW_DAY, sameIdentity, shiftFor, standing, tidyIdentity,
   type Area, type CompanionLook, type DayState, type DoneLevel, type Energy, type Habit, type Instant,
   type Card, type CardAnswer, type CardReview, type Commitment, type DateMark, type FocusSession, type Goal, type HookEvent, type Item, type ItemLog, type LocalDate, type LocalTime, type Note, type Path, type PathStep, type PathStepDone, type Postcard, type PostcardId, type Profile, type Routine, type RoutineStep,
   type Move, type ScheduleStep, type Shift, type SignedHabit, type StrictRule, type System, type Task, type UUID, type WeeklyReview,
@@ -52,7 +52,7 @@ export function ownedBy(user_id: UUID, rows: AllRows): AllRows {
     dates: to(rows.dates),
     goals: to(rows.goals),
     weekly_reviews: to(rows.weekly_reviews, (r) => own.weekly(r.week)),
-    commitments: to(rows.commitments, (c) => (c.days === TRIAL_DAYS ? own.trial() : c.id)),
+    commitments: to(rows.commitments, (c) => (isTrial(c) ? own.trial() : c.id)),
   };
 }
 
@@ -653,7 +653,7 @@ export function createRepo(db: AppDb, clock: Clock) {
       if (signed.length === 0) throw new Error('Falta un hábito');
       const starts_on = addDays(today, 1);
       const draft: Draft<Commitment> = {
-        id: days === TRIAL_DAYS ? ownId(await userId()).trial() : v4(), starts_on, days, time_zone: clock.timeZone,
+        id: plus ? v4() : ownId(await userId()).trial(), starts_on, days, time_zone: clock.timeZone,
         habits: signed.map((h) => {
           const proof = proofs.get(h.id);
           return { id: h.id, title: h.title, weekdays: [...chosen.get(h.id)!].sort((a, b) => a - b), ...(proof ? { proof } : {}) };

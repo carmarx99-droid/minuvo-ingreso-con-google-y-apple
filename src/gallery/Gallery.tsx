@@ -46,6 +46,19 @@ function Pieces() {
         </div>
       </section>
       <section>
+        <h2>Brote crecido</h2>
+        <div className="demo-line" style={{ alignItems: 'end' }}>
+          {([0, 1, 2, 3] as const).map((grown) => <Brote key={grown} stage={4} mood="happy" bloom={false} size={110} look={{ tint: 'green', wearing: {}, grown }} />)}
+          {([1, 2, 3] as const).map((grown) => <Brote key={grown} stage={2} mood="wilted" bloom={false} size={84} look={{ tint: 'lilac', wearing: {}, grown }} />)}
+          {([1, 2, 3] as const).map((grown) => <Brote key={grown} stage={3} mood="happy" bloom size={84} look={{ tint: 'sky', wearing: {}, grown }} />)}
+        </div>
+        {([0, 1, 2, 3] as const).map((grown) => (
+          <div key={grown} className="demo-line" style={{ alignItems: 'end' }}>
+            {ACCESSORIES.map((a, i) => <Brote key={a.id} stage={2} mood="calm" bloom={false} still size={70} look={{ tint: TINTS[i % TINTS.length]!, wearing: { [a.slot]: a.id }, grown }} />)}
+          </div>
+        ))}
+      </section>
+      <section>
         <h2>Accesorios y colores</h2>
         <div className="demo-line" style={{ alignItems: 'end' }}>
           {ACCESSORIES.map((a, i) => (

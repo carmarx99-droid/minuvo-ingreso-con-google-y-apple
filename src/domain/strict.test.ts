@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closesIn, currentOf, dayNumber, dutiesOn, emergenciesOf, endOf, fullLogs, holdSchedule, maySign, midnightAfter, nextEmergency, recordOf, releaseSchedule, roleOn, stageOf, strictDay, taskRule, trialUsed, verdictOf, type Commitment, type Habit, type Item, type ItemLog, type Task } from './index.ts';
+import { closesIn, currentOf, dayNumber, dutiesOn, emergenciesOf, endOf, fullLogs, holdSchedule, isWon, maySign, midnightAfter, nextEmergency, recordOf, releaseSchedule, roleOn, stageOf, strictDay, taskRule, trialUsed, verdictOf, wonTerms, type Commitment, type Habit, type Item, type ItemLog, type Task } from './index.ts';
 
 const Z = 'America/Bogota';
 const synced = { user_id: 'u', created_at: '2027-01-01T12:00:00.000Z', updated_at: '2027-01-01T12:00:00.000Z', deleted_at: null, rev: 0 };
@@ -57,16 +57,39 @@ describe('día de emergencia', () => {
 });
 
 describe('quién puede firmar', () => {
-  it('30, 60 y 90 son de Plus; la prueba de 7 es una sola y sin Plus', () => {
-    expect([30, 60, 90].map((d) => maySign(d, true, []))).toEqual([true, true, true]);
-    expect([30, 60, 90].map((d) => maySign(d, false, []))).toEqual([false, false, false]);
-    expect([maySign(7, false, []), maySign(7, true, []), maySign(45, true, [])]).toEqual([true, false, false]);
+  /** El de la prueba es un uuid v5; el de un reto con Plus, un v4. */
+  const TRIAL = '11111111-1111-5111-8111-111111111111', PLUS = '11111111-1111-4111-8111-111111111111';
+  it('con Plus, los cuatro plazos; sin Plus, solo la prueba de 7', () => {
+    expect([7, 30, 60, 90].map((d) => maySign(d, true, []))).toEqual([true, true, true, true]);
+    expect([7, 30, 60, 90].map((d) => maySign(d, false, []))).toEqual([true, false, false, false]);
+    expect(maySign(45, true, [])).toBe(false);
+  });
+  it('con Plus, 7 días las veces que quiera, y eso no gasta la prueba', () => {
+    const week = pact({ id: PLUS, days: 7, closed_at: at('2027-01-12T10:00:00') });
+    expect(maySign(7, true, [week, pact({ id: TRIAL, days: 7 })])).toBe(true);
+    expect([trialUsed([week]), maySign(7, false, [week])]).toEqual([false, true]);
   });
   it('la prueba se gasta al empezar, también si la abandonó; cancelarla antes no la gasta', () => {
-    const used = pact({ days: 7, quit_asked_at: at('2027-01-05T10:00:00'), closed_at: at('2027-01-07T10:00:00') });
+    const used = pact({ id: TRIAL, days: 7, quit_asked_at: at('2027-01-05T10:00:00'), closed_at: at('2027-01-07T10:00:00') });
     expect([trialUsed([used]), maySign(7, false, [used])]).toEqual([true, false]);
-    const cancelled = pact({ days: 7, deleted_at: at('2027-01-03T20:00:00') });
+    const cancelled = pact({ id: TRIAL, days: 7, deleted_at: at('2027-01-03T20:00:00') });
     expect(maySign(7, false, [cancelled])).toBe(true);
+  });
+});
+
+describe('premios', () => {
+  const until = (n: number, day = '2027-01-04') => Array.from({ length: n }, (_, i) => log('a', new Date(Date.parse(day) + i * 864e5).toISOString().slice(0, 10)));
+  const now = at('2027-05-01T10:00:00'), today = '2027-05-01';
+  const won = (c: Commitment, kept: number) => wonTerms([c], [habit('a')], until(kept), now, today);
+  it('se gana al llegar al final con la mitad de los días o más', () => {
+    expect([won(pact(), 15), won(pact(), 14), won(pact(), 30)]).toEqual([[30], [], [30]]);
+    expect(isWon('done', { kept: 0, failed: 0 })).toBe(false);
+  });
+  it('en curso, abandonado o cancelado no da nada; ya visto, sigue dando', () => {
+    expect(wonTerms([pact()], [habit('a')], until(20), at('2027-01-25T10:00:00'), '2027-01-25')).toEqual([]);
+    expect(won(pact({ quit_asked_at: at('2027-01-28T10:00:00') }), 24)).toEqual([]);
+    expect(won(pact({ deleted_at: at('2027-01-03T10:00:00') }), 30)).toEqual([]);
+    expect(won(pact({ closed_at: at('2027-02-04T10:00:00') }), 30)).toEqual([30]);
   });
 });
 

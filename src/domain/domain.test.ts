@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeDates, addDays, changeSchedule, companion, consistency, dayView, isBack, localDateOf, pendingOn, planToday, roleOn, sizeFor, weekdayOf,
-  ACCESSORIES, DEFAULT_LOOK, measure, readLook, SLOTS, toggleWear, wardrobe,
+  ACCESSORIES, grownOf, prizesOf, DEFAULT_LOOK, measure, readLook, SLOTS, toggleWear, wardrobe,
   activeModules, BUILT, CLOSING_FROM, closingDay, coachCue, DEFAULT_MODULES, levelOf, localTimeOf, MODULES, pickOfDay, readModules, splitMission, toggleModule, visibleTabs,
-  type CompanionLook, type Habit, type ItemLog, type Level, type ModulePrefs, type Task,
+  type CompanionLook, type Term, type Habit, type ItemLog, type Level, type ModulePrefs, type Task,
 } from './index.ts';
 
 const T = '2026-12-25T18:00:00Z';
@@ -323,6 +323,25 @@ describe('guardarropa', () => {
     expect(readLook(undefined)).toEqual(DEFAULT_LOOK);
     expect(readLook({ name: 3, tint: 'neón', wearing: { head: 'jetpack', neck: 'scarf' }, earned: ['scarf', 'scarf', 'jetpack'] }))
       .toEqual({ name: '', tint: 'green', wearing: { neck: 'scarf' }, earned: ['scarf'] });
+  });
+  it('los premios de los retos no salen por otra vía, y ganarlos los entrega como nuevos', () => {
+    const all = wardrobe(DEFAULT_LOOK, { ...none, actions: 9999, days: 9999, tasks: 9999, habit: 9999, rests: 9999, returns: 9999 });
+    expect(all.filter((p) => !p.owned).every((p) => p.of === 'strict')).toBe(true);
+    const got = wardrobe(DEFAULT_LOOK, none, [30]).filter((p) => p.owned);
+    expect(got.map((p) => [p.id, p.fresh])).toEqual([['moon', true], ['lantern', true]]);
+    expect([7, 30, 60, 90].map((d) => prizesOf(d).length)).toEqual([1, 2, 3, 3]);
+  });
+  it('cada reto largo trae al menos un accesorio y un solo objeto, y se pueden llevar juntos', () => {
+    for (const d of [30, 60, 90]) {
+      const slots = prizesOf(d).map((id) => ACCESSORIES.find((a) => a.id === id)!.slot);
+      expect(slots.filter((s) => s === 'side'), String(d)).toHaveLength(1);
+      expect(new Set(slots).size).toBe(slots.length);
+    }
+  });
+  it('Brote crece con el reto más largo y no vuelve atrás', () => {
+    expect([[], [7], [30], [60], [90], [90, 30]].map((w) => grownOf([], w as Term[]))).toEqual([0, 0, 1, 2, 3, 3]);
+    expect(grownOf(['trophy'], [])).toBe(3); // el reto no está en este teléfono, pero ya se recibió
+    expect(grownOf(['headband', 'scarf'], [])).toBe(0);
   });
   it('cada lugar tiene algo alcanzable en las primeras dos semanas', () => {
     for (const slot of SLOTS) expect(ACCESSORIES.some((a) => a.slot === slot && a.n <= 14), slot).toBe(true);

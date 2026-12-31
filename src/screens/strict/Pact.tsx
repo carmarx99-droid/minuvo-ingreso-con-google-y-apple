@@ -2,13 +2,14 @@ import { useState } from 'react';
 import type { AppData } from '../../data/hooks.ts';
 import { clock, repo } from '../../data/store.ts';
 import { extras } from '../../data/strict.ts';
-import { addDays, endOf, localDateOf, quitsAt, sameWords, type Commitment, type Instant, type LocalDate } from '../../domain/index.ts';
+import { addDays, endOf, localDateOf, quitsAt, sameWords, type Commitment, type Instant, type LocalDate, type Term } from '../../domain/index.ts';
 import { plainDate } from '../../i18n/es.ts';
 import { estricto, leftText } from '../../i18n/estricto.ts';
 import { Button } from '../../ui/Button.tsx';
 import { feel } from '../../ui/feel.ts';
 import { Field } from '../../ui/Field.tsx';
 import { morph, morphSave } from '../../ui/motion.ts';
+import { Prizes } from '../../ui/Prizes.tsx';
 import { Ticked } from '../../ui/Tick.tsx';
 import { useShell } from '../shared.ts';
 import { SignedRows } from './Proof.tsx';
@@ -50,6 +51,7 @@ export function Pact({ pact, data, today, now }: { pact: Commitment; data: AppDa
         <p>{t.range(plainDate(pact.starts_on, today), plainDate(addDays(endOf(pact), -1), today))}</p>
         <p className="note">{t.signed(plainDate(localDateOf(pact.created_at, clock.timeZone), today))}</p>
       </section>
+      <section><Prizes days={pact.days as Term} look={data.look} pet={data.usual === 'companion'} /></section>
       <section>
         <h2 className="quiet-head">{t.habits}</h2>
         <SignedRows habits={pact.habits} />

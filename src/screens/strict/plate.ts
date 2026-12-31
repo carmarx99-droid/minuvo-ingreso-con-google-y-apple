@@ -6,7 +6,7 @@ const W = 1080, H = 1920, EDGE = 110;
 const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 /** La lámina del resultado: blanco sobre negro, igual en cualquier teléfono. Sin nombres de hábitos. */
-export function drawPlate(pen: CanvasRenderingContext2D, title: string, record: Tally, days: number): void {
+export function drawPlate(pen: CanvasRenderingContext2D, title: string, record: Tally, days: number, figure: HTMLImageElement | null = null): void {
   const t = estricto.record;
   pen.canvas.width = W;
   pen.canvas.height = H;
@@ -17,7 +17,12 @@ export function drawPlate(pen: CanvasRenderingContext2D, title: string, record: 
   pen.textBaseline = 'alphabetic';
   const text = (s: string, x: number, y: number, size: number, weight = 400, width = W - EDGE * 2) => { pen.font = `${weight} ${size}px ${FONT}`; pen.fillText(s, x, y, width); };
   text(estricto.name, EDGE, 230, 44);
-  text(title, EDGE, 330, 78, 700);
+  text(title, EDGE, 330, figure ? 66 : 78, 700, figure ? 560 : undefined);
+  // Lo único a color: Brote con lo que ganó.
+  if (figure) {
+    const scale = Math.min(280 / figure.width, 330 / figure.height);
+    pen.drawImage(figure, W - EDGE - figure.width * scale, 405 - figure.height * scale, figure.width * scale, figure.height * scale);
+  }
 
   // Un cuadro por día: lleno, tachado o vacío.
   const cols = days > 30 ? 10 : days > 7 ? 6 : 7;

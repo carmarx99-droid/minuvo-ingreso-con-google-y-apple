@@ -401,7 +401,6 @@ describe('Modo Estricto', () => {
     const a = await repo.addHabit(leer);
     const sign = (days: number, plus: boolean) => repo.signPact({ days, habits: [{ id: a.id, weekdays: cada }] }, plus);
     await expect(sign(30, false)).rejects.toThrow();
-    await expect(sign(7, true)).rejects.toThrow();
     const trial = await sign(7, false);
     await expect(sign(30, true)).rejects.toThrow();
     await repo.cancelPact(trial.id); // antes de empezar no la gasta
@@ -411,6 +410,19 @@ describe('Modo Estricto', () => {
     await repo.closePact(again.id);
     await expect(sign(7, false)).rejects.toThrow();
     await expect(sign(30, true)).resolves.toBeTruthy();
+  });
+  it('con Plus, 7 días las veces que quiera; al dejar Plus la prueba sigue sin usar', async () => {
+    const a = await repo.addHabit(leer);
+    const sign = (plus: boolean) => repo.signPact({ days: 7, habits: [{ id: a.id, weekdays: cada }] }, plus);
+    const ids = new Set<string>();
+    for (let n = 0; n < 2; n++) {
+      const pact = await sign(true);
+      ids.add(pact.id);
+      for (let i = 0; i < 8; i++) next();
+      await repo.closePact(pact.id);
+    }
+    expect(ids.size).toBe(2);
+    await expect(sign(false)).resolves.toBeTruthy();
   });
   it('lo que pide prueba no se marca sin ella, venga de donde venga; quitar la marca quita su foto', async () => {
     const a = await repo.addHabit(leer);

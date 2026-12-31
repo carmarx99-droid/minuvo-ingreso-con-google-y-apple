@@ -7,10 +7,12 @@ import { count } from '../../data/count.ts';
 import type { AppData } from '../../data/hooks.ts';
 import { launch } from '../../data/launch.ts';
 import { clock, repo } from '../../data/store.ts';
-import { activeDates, BUILT, FREE, levelOf, localDateOf, TABS, type LocalDate, type Plan as PlanData } from '../../domain/index.ts';
+import { activeDates, BUILT, FREE, levelOf, localDateOf, TABS, type LocalDate, type Plan as PlanData, type Term } from '../../domain/index.ts';
 import { es, plainDate } from '../../i18n/es.ts';
+import { estricto } from '../../i18n/estricto.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Field } from '../../ui/Field.tsx';
+import { Prizes, TermPicker } from '../../ui/Prizes.tsx';
 import { Row } from '../../ui/Row.tsx';
 import { CalendarIcon, GroupIcon, SproutIcon } from '../../ui/icons.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -59,10 +61,27 @@ function MyWeek({ dates }: { dates: ReadonlySet<LocalDate> }) {
   );
 }
 
+/** Los retos del Modo Estricto por lo que dejan: cada tamaño de Brote se toca y cuenta sus premios. */
+function Challenges({ data: { look, style, usual }, onStrict }: { data: AppData; onStrict: (() => void) | null }) {
+  const [days, setDays] = useState<Term>(90);
+  const pet = (usual ?? style) === 'companion';
+  const p = estricto.prizes;
+  return (
+    <section className="challenges">
+      <h2>{pet ? p.plan : p.planText}</h2>
+      <p className="note">{p.planNote}</p>
+      <TermPicker label={estricto.name} value={days} onChange={setDays} look={look} pet={pet} />
+      <Prizes days={days} look={look} pet={pet} />
+      {onStrict && <Button wide onPress={onStrict}>{p.sign}</Button>}
+    </section>
+  );
+}
+
 /** Por qué se abrió: cambia solo el encabezado. */
 export type Why = keyof typeof t.why;
 
-export function Plan({ data: { plan, plus, giftUntil, modules, logs }, why, onAccount }: { data: AppData; why?: Why | null; onAccount: () => void }) {
+export function Plan({ data, why, onAccount, onStrict }: { data: AppData; why?: Why | null; onAccount: () => void; onStrict: () => void }) {
+  const { plan, plus, giftUntil, modules, logs } = data;
   const { notify, run } = useShell();
   const { user, busy } = useAccount();
   const [other, setOther] = useState(false);
@@ -97,6 +116,7 @@ export function Plan({ data: { plan, plus, giftUntil, modules, logs }, why, onAc
           <p className="note">{t.allNote}</p>
         </section>
       )}
+      {plus && <Challenges data={data} onStrict={onStrict} />}
       {!plus && (
         <>
           {mine && <MyWeek dates={activeDates(logs)} />}
@@ -122,6 +142,7 @@ export function Plan({ data: { plan, plus, giftUntil, modules, logs }, why, onAc
             )}
             <Renewal plan={billing} after={user ? t.buyNote(user.email) : t.buyAny} />
           </section>}
+          <Challenges data={data} onStrict={null} />
           <section>
             <p>{t.free}</p>
             <Button kind="text" expanded={all} onPress={() => setAll(!all)}>{all ? t.lessList : t.fullList}</Button>

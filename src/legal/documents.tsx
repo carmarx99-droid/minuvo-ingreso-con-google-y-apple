@@ -78,7 +78,7 @@ export const PRIVACY: Doc = {
         ['Tu correo', 'Al crear una cuenta', 'Enviarte el código de entrada e identificar tu cuenta'],
         ['Tu correo, tu nombre y, en el caso de Google, tu foto', 'Si eliges entrar con Google o Apple', 'Identificar tu cuenta. La app usa solo el correo'],
         ['La imagen de tu resumen', 'Con o sin cuenta, si la compartes', 'Nada: se crea en tu dispositivo y va solo a donde tú la envíes'],
-        ['Las fotos que pones en tu jardín', 'Con o sin cuenta', 'Nada: se guardan solo en tu dispositivo y en la copia que tú descargues. En iPhone, la copia de seguridad de tu propio iCloud puede incluir lo que guarda la app'],
+        ['Las fotos que pones en tu jardín y las de prueba del Modo Estricto', 'Con o sin cuenta', 'Nada: se guardan solo en tu dispositivo y en la copia que tú descargues. En iPhone, la copia de seguridad de tu propio iCloud puede incluir lo que guarda la app'],
         ['Hábitos, tareas, metas, caminos con sus notas, fechas, rutinas, tarjetas, sesiones y ajustes, como tu zona horaria, y tus retos del Modo Estricto, con sus fechas y si pediste salir', 'Con cuenta', 'Guardarlos y mostrarlos igual en tus equipos'],
         ['Ánimo, energía, cosas buenas del día, notas y respuestas de tu revisión semanal', 'Con cuenta, solo si lo autorizas aparte', 'Mostrártelos en tus equipos, con tu progreso'],
         ['Qué autorizaste, cuándo y con qué texto', 'Al crear la cuenta y cada vez que lo cambias', 'Poder probar tu autorización, como pide la ley'],

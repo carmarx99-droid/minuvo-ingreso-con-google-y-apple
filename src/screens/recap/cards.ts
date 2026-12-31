@@ -15,6 +15,8 @@ export interface Card {
   count?: number;
   lines: string[];
   stats?: [value: string, name: string][];
+  /** Hasta dónde llega el dibujo. */
+  tall?: number;
   /** Lleva algo que la persona escribió. */
   named?: boolean;
 }

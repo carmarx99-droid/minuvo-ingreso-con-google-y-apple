@@ -3,12 +3,13 @@ import { useAccount } from '../../data/account.ts';
 import type { AppData } from '../../data/hooks.ts';
 import { repo } from '../../data/store.ts';
 import { startExtras } from '../../data/strict.ts';
-import { addDays, dayNumber, endOf, openDayOf, recordOf, stageOf, TERMS, TRIAL_DAYS, trialUsed, type Commitment, type Instant, type LocalDate, type Proof, type UUID } from '../../domain/index.ts';
+import { addDays, dayNumber, endOf, openDayOf, recordOf, stageOf, TRIAL_DAYS, trialUsed, type Commitment, type Instant, type LocalDate, type Proof, type Term, type UUID } from '../../domain/index.ts';
 import { es, plainDate } from '../../i18n/es.ts';
 import { estricto } from '../../i18n/estricto.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Field } from '../../ui/Field.tsx';
 import { morph, morphSave } from '../../ui/motion.ts';
+import { Prizes, TermPicker } from '../../ui/Prizes.tsx';
 import { Row } from '../../ui/Row.tsx';
 import { Segments } from '../../ui/Segments.tsx';
 import { useShell } from '../shared.ts';
@@ -59,7 +60,10 @@ function Form({ data, today, onPlus }: SignProps) {
   const trial = !plus && !trialUsed(data.pacts);
   const habits = data.items.filter((i) => i.kind === 'habit');
   const [step, setStep] = useState(0);
-  const [term, setTerm] = useState<number>(plus ? 30 : TRIAL_DAYS);
+  const [term, setTerm] = useState<Term>(trial ? TRIAL_DAYS : 30);
+  /** Los que puede firmar. Los demás se miran igual: se ve qué dan antes de pensar en Plus. */
+  const mine = (n: Term) => plus || (trial && n === TRIAL_DAYS);
+  const pet = data.style === 'companion';
   /** Los que entran, con sus días. Lo pausado no entra solo. */
   const [chosen, setChosen] = useState<ReadonlyMap<UUID, number[]>>(() => new Map(habits.filter((h) => h.paused_at === null).map((h) => [h.id, h.weekdays ?? []])));
   const put = (id: UUID, days: number[] | null) => setChosen((old) => {
@@ -79,32 +83,18 @@ function Form({ data, today, onPlus }: SignProps) {
   const from = addDays(today, 1);
   const move = (to: number) => morph(to > step ? 'push' : 'back', () => setStep(to), () => scrollTo(0, 0));
 
-  if (!plus && !trial) return (
-    <section>
-      <p>{t.intro}</p>
-      <p>{t.trialUsed}</p>
-      <Button kind="primary" wide onPress={onPlus}>{t.seePlus}</Button>
-    </section>
-  );
   return (
     <section className="strict-sign">
-      <p className="note">{t.at(step + 1)}</p>
+      {(plus || trial) && <p className="note">{t.at(step + 1)}</p>}
       <h2>{t.steps[step]}</h2>
       {step === 0 && (
         <>
           <p>{t.intro}</p>
-          <div className="strict-terms" role="group" aria-label={t.steps[0]}>
-            {(trial ? [TRIAL_DAYS, ...TERMS] : TERMS).map((n) => {
-              const mine = n === TRIAL_DAYS || plus;
-              return (
-                <button key={n} type="button" className="strict-term" aria-pressed={mine ? term === n : undefined} onClick={() => (mine ? setTerm(n) : onPlus())}>
-                  <strong>{t.term(n)}</strong>
-                  <span className="note">{n === TRIAL_DAYS ? t.trial : mine ? '' : t.plus}</span>
-                </button>
-              );
-            })}
-          </div>
-          <Button kind="primary" wide onPress={() => move(1)}>{t.next}</Button>
+          {!plus && !trial && <p>{t.trialUsed}</p>}
+          <TermPicker label={t.steps[0]!} value={term} onChange={setTerm} look={data.look} pet={pet} />
+          {!plus && <p className="note" role="status">{mine(term) ? t.trial : t.plus}</p>}
+          <Prizes days={term} look={data.look} pet={pet} />
+          {mine(term) ? <Button kind="primary" wide onPress={() => move(1)}>{t.next}</Button> : <Button kind="primary" wide onPress={onPlus}>{t.seePlus}</Button>}
         </>
       )}
       {step === 1 && (

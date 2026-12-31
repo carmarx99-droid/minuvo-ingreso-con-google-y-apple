@@ -3,6 +3,7 @@ import type { AppData } from '../data/hooks.ts';
 import { repo } from '../data/store.ts';
 import { NAME_MAX, toggleWear, type CompanionState, type Piece } from '../domain/index.ts';
 import { es } from '../i18n/es.ts';
+import { estricto } from '../i18n/estricto.ts';
 import { Brote } from '../ui/Brote.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Field } from '../ui/Field.tsx';
@@ -11,17 +12,19 @@ import { TintPicker } from '../ui/TintPicker.tsx';
 import { useShell } from './shared.ts';
 
 const t = es.companion;
+const s = estricto.prizes;
 /** Lo que falta se muestra de a poco: primero lo más cercano. */
 const NEAR = 3;
 
 /** Nivel de divulgación 1: se abre tocando a la mascota. Con «Solo texto» no aparece. */
-export function Wardrobe({ data: { look, wardrobe }, figure }: { data: AppData; figure: CompanionState }) {
+export function Wardrobe({ data: { look, wardrobe }, figure, onStrict }: { data: AppData; figure: CompanionState; onStrict: () => void }) {
   const { run } = useShell();
   const [name, setName] = useState(look.name);
   const [cheer, setCheer] = useState(0);
   const [all, setAll] = useState(false);
   const owned = wardrobe.filter((p) => p.owned);
-  const missing = wardrobe.filter((p) => !p.owned && !p.secret);
+  const missing = wardrobe.filter((p) => !p.owned && !p.secret && p.of !== 'strict');
+  const strict = wardrobe.filter((p) => !p.owned && p.of === 'strict');
   // «Nuevo» se ve mientras esté abierta; al abrirla, todo lo ganado queda recibido.
   const [fresh] = useState(() => new Set(owned.filter((p) => p.fresh).map((p) => p.id)));
   const toReceive = owned.some((p) => p.fresh);
@@ -78,6 +81,16 @@ export function Wardrobe({ data: { look, wardrobe }, figure }: { data: AppData; 
       )}
       {missing.length > NEAR && (
         <Button kind="text" onPress={() => setAll(!all)}>{all ? es.today.fold : t.more(missing.length - NEAR)}</Button>
+      )}
+
+      {strict.length > 0 && (
+        <div className="field">
+          <h3 className="field-name">{s.wardrobe}</h3>
+          <ul className="pieces" aria-label={s.wardrobe}>
+            {strict.map((p) => <li key={p.id} className="piece" data-locked>{mini(p)}<strong>{t.pieces[p.id]}</strong><span className="note">{s.goal(p.n)}</span></li>)}
+          </ul>
+          <Button wide onPress={onStrict}>{s.sign}</Button>
+        </div>
       )}
     </div>
   );

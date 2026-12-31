@@ -46,7 +46,8 @@ test('se firma sosteniendo tres segundos; antes de mañana se cancela en un toqu
   await lleno(page);
   await abre(page);
   await sinFallas(page, 'duración');
-  await expect(boton(page, /^7 días/)).toHaveCount(0); // con Plus no hay prueba
+  await expect(boton(page, '7 días')).toBeVisible(); // con Plus también, cuando quiera
+  await expect(page.getByText('Prueba gratis')).toHaveCount(0);
   await boton(page, /^60 días/).tap();
   await boton(page, 'Continuar').tap();
   await marca(page, 'Ordenar el escritorio').tap(); // fuera
@@ -210,10 +211,83 @@ test('30 días completos terminan solos, y nada se renueva', async ({ page, cont
   await pasaA(page, '2027-01-25T00:00:30-05:00');
   await expect(page.getByRole('heading', { level: 1, name: 'Terminado. 30 días' })).toBeVisible();
   await expect(page.locator('main')).toContainText('Cumplidos');
+  await expect(page.getByText('Sin premio esta vez')).toBeVisible(); // un día de treinta
   await boton(page, 'Firmar otro reto').tap();
   await expect(page.getByRole('heading', { name: 'Duración' })).toBeVisible();
   await expect(page.locator('html')).not.toHaveAttribute('data-strict');
 });
+
+/** Un reto con casi todo hecho, que termina hoy viernes 25. Uno de cada seis días falló. */
+async function ganado(page: Page, days: number) {
+  const suma = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const starts_on = suma('2026-12-25', -days);
+  const fila = { user_id: 'u', created_at: `${suma(starts_on, -1)}T12:00:00.000Z`, updated_at: `${suma(starts_on, -1)}T12:00:00.000Z`, deleted_at: null, rev: 0 };
+  const weekdays = [0, 1, 2, 3, 4, 5, 6];
+  await page.goto('./');
+  await expect(page.getByRole('main')).toBeVisible();
+  await llenar(page, {
+    items: [{ ...fila, id: 'caminar', kind: 'habit', title: 'Caminar', micro_action: 'Dar una vuelta corta', micro_seconds: 120, system_id: null, energy_level: 'medium', target_value: null, unit: null, due_on: null, paused_at: null, position: 1, weekdays, identity: null, history: [{ from: starts_on, weekdays, paused: false }] }],
+    item_logs: Array.from({ length: days }, (_, n) => n).filter((n) => n % 6 !== 5).map((n) => ({ ...fila, id: `l${n}`, item_id: 'caminar', local_date: suma(starts_on, n), level: 'full', value: null })),
+    commitments: [{ ...fila, id: '0b6f2f8e-1f2a-4c3d-8e4f-0123456789ab', starts_on, days, time_zone: 'America/Bogota', habits: [{ id: 'caminar', title: 'Caminar', weekdays }], quit_asked_at: null, closed_at: null }],
+  });
+}
+test('terminar 90 días hace crecer a Brote, da sus premios una vez y se puede presumir', async ({ page, context }) => {
+  await context.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }));
+  await reloj(context);
+  await ganado(page, 90);
+  await expect(page.getByRole('heading', { level: 1, name: 'Terminado. 90 días' })).toBeVisible();
+  await expect(page.getByRole('status', { name: 'Al volver te espera' })).toContainText('Corona de oro');
+  await sinFallas(page, 'final ganado');
+  await boton(page, /^Volver a/).tap();
+  const hoja = page.getByRole('dialog', { name: 'Brote creció' });
+  await expect(hoja).toBeVisible();
+  await expect(hoja.locator('.prize-stage [data-grown="3"]')).toBeVisible();
+  for (const premio of ['Corona de oro', 'Alas doradas', 'Trofeo']) await expect(hoja.getByText(premio)).toBeVisible();
+  await page.waitForTimeout(900);
+  await sinFallas(page, 'celebración');
+  await hoja.getByRole('button', { name: 'Ponérselo' }).tap();
+  await expect.poll(async () => (await guardado<{ companion: { wearing: object } }>(page, 'profiles'))[0]?.companion.wearing).toEqual({ head: 'gold', neck: 'wings', side: 'trophy' });
+  const baja = page.waitForEvent('download');
+  await hoja.getByRole('button', { name: 'Compartir' }).tap();
+  expect((await baja).suggestedFilename()).toMatch(/-reto-90\.png$/);
+  await hoja.getByRole('button', { name: 'Listo' }).tap();
+  await expect(hoja).toBeHidden();
+  await expect(page.locator('.scene [data-grown="3"]')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.scene [data-grown="3"]')).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden(); // se celebra una sola vez
+  await sinFallas(page, 'Hoy con Brote grande');
+  await barra(page, 'Más').tap();
+  await boton(page, /^Brote/).tap();
+  await expect(boton(page, /^Trofeo/)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('list', { name: 'Solo en el Modo Estricto' })).toContainText('Laurel dorado');
+});
+test('7 días dan su accesorio sin cambiar el tamaño, y cerrar la hoja no pierde nada', async ({ page, context }) => {
+  await reloj(context);
+  await ganado(page, 7);
+  await boton(page, /^Volver a/).tap();
+  const hoja = page.getByRole('dialog', { name: 'Premio nuevo' });
+  await expect(hoja.getByText('Cinta de reto')).toBeVisible();
+  await expect(hoja.locator('.prize-stage .brote')).toBeVisible();
+  await expect(hoja.locator('[data-grown]')).toHaveCount(0); // el tamaño no cambia
+  await hoja.getByRole('button', { name: 'Cerrar' }).tap();
+  await barra(page, 'Más').tap();
+  await boton(page, /^Brote/).tap();
+  await expect(boton(page, /^Cinta de reto/)).toBeVisible(); // cerrar no pierde nada
+});
+
+for (const ancho of [360, 430]) {
+  test(`el final ganado y su celebración caben con letra al doble (${ancho})`, async ({ page, context }) => {
+    await reloj(context);
+    await letraGrande(page, ancho);
+    await ganado(page, 60);
+    await sinCortes(page, 'final');
+    await boton(page, /^Volver a/).tap();
+    await expect(page.getByRole('button', { name: 'Ponérselo' })).toBeVisible();
+    await page.waitForTimeout(1200);
+    await sinCortes(page, 'celebración');
+  });
+}
 
 for (const ancho of [360, 430]) {
   test(`con letra al doble nada se corta (${ancho})`, async ({ page, context }) => {

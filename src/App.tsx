@@ -66,6 +66,7 @@ import { RateForm } from './screens/rating/Rating.tsx';
 import { Recap } from './screens/recap/Recap.tsx';
 import { ShellContext, type Shell } from './screens/shared.ts';
 import { Over, overTitle } from './screens/strict/Over.tsx';
+import { Prize, type Won } from './screens/strict/Prize.tsx';
 import { Pact } from './screens/strict/Pact.tsx';
 import { Record as StrictRecord } from './screens/strict/Record.tsx';
 import { Sign } from './screens/strict/Sign.tsx';
@@ -106,7 +107,7 @@ const STRICT_PAGES: ReadonlySet<Page> = new Set<Page>(['strict', 'calendar', 'go
 type Panel = { kind: 'item'; item: Item | null; start?: Planned } | { kind: 'path'; path: AnyPath | null } | { kind: 'card'; card: Card | null } | { kind: 'postcard'; postcard: Postcard } |
   { kind: 'identity'; identity: Identity | null } | { kind: 'date'; mark: DateMark | null; day: LocalDate; draft?: Pick<DateMark, 'title' | 'at_time' | 'yearly'> } | { kind: 'goal'; goal: Goal | null } |
   { kind: 'routine'; routine: AnyRoutine | null } | { kind: 'system'; system: System | null } | { kind: 'inbox'; text: string } | { kind: 'export'; day: LocalDate } | { kind: 'away' } | { kind: 'paid' } |
-  { kind: 'flower'; id: string } | { kind: 'rate'; stars: number | null } | { kind: 'companion' | 'mission' | 'level' | 'target' | 'questions' };
+  { kind: 'flower'; id: string } | { kind: 'prize'; won: Won } | { kind: 'rate'; stars: number | null } | { kind: 'companion' | 'mission' | 'level' | 'target' | 'questions' };
 
 /** Va dentro del encabezado: al cambiar su cielo, la franja del teléfono lo sigue. */
 function Strip() {
@@ -127,7 +128,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
   const ended = pact?.stage === 'done' || pact?.stage === 'quit' ? pact : null;
   /** Blanco y negro. Antes de leer los datos, lo que este teléfono recuerda: así no parpadea. */
   const mono = loaded ? strict !== null || ended !== null : held.get() !== null;
-  const data = useMemo(() => (loaded && mono ? { ...loaded, style: 'text' as const, strict: true as const } : loaded), [loaded, mono]);
+  const data = useMemo(() => (loaded && mono ? { ...loaded, style: 'text' as const, usual: loaded.style, strict: true as const } : loaded), [loaded, mono]);
   const [failed, setFailed] = useState(false);
   const [chosenTab, showTab] = useState<TabId>('today');
   const { page, under, push, back, leave } = usePages<Page>();
@@ -458,7 +459,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
     goal: () => goal && <GoalPage key={goal.id} goal={goal} data={data} today={today} onEdit={() => setPanel({ kind: 'goal', goal })} />,
     weekly: () => <Weekly today={today} data={data} onCustomize={() => setPanel({ kind: 'questions' })} />,
     modules: () => <Modules data={data} onPlan={() => seePlus()} />,
-    plan: () => <Plan data={data} why={why} onAccount={() => push('account')} />,
+    plan: () => <Plan data={data} why={why} onAccount={() => push('account')} onStrict={() => push('strict')} />,
     look: () => <Look look={look} time={time} onLook={changeLook} />,
     account: () => <Account onBackup={() => push('backup')} />,
     backup: () => <Backup data={data} onImported={() => goTo('today')} />,
@@ -488,7 +489,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
               <p className="note">{estricto.name}</p>
             </div>
           </header>
-          <Over pact={ended.pact} stage={ended.stage} data={data} today={today} onAgain={() => leave(() => { showTab('more'); push('strict'); })} onPlus={() => leave(() => { showTab('more'); seePlus(); })} />
+          <Over pact={ended.pact} stage={ended.stage} data={data} today={today} now={at} onWon={(won) => setPanel({ kind: 'prize', won })} onAgain={() => leave(() => { showTab('more'); push('strict'); })} onPlus={() => leave(() => { showTab('more'); seePlus(); })} />
         </>
       ) : (
         <OwnWilt value={wilted}>
@@ -630,8 +631,11 @@ export function App({ opened = null }: { opened?: Opened | null }) {
               activeDays: activeDates(data.logs).size,
               doneToday: data.logs.filter((l) => l.local_date === today).length,
               rested: day?.rested ?? false, wilted,
-            })} />
+            })} onStrict={() => { close(); goTo('more'); push('strict'); }} />
           )}
+        </Sheet>
+        <Sheet open={panel?.kind === 'prize'} title={panel?.kind !== 'prize' ? '' : panel.won.now > panel.won.was ? estricto.prizes.grown(pet) : estricto.prizes.won} onClose={close}>
+          {panel?.kind === 'prize' && <Prize won={panel.won} data={data} onClose={close} />}
         </Sheet>
         <Sheet open={panel?.kind === 'rate'} title={es.rating.ask(APP_NAME)} onClose={close}>
           {panel?.kind === 'rate' && <RateForm stars={panel.stars} onClose={close}

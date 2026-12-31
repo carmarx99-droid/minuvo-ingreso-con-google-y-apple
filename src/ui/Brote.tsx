@@ -1,6 +1,7 @@
 import { use, type CSSProperties } from 'react';
-import { SLOTS, type CompanionLook, type CompanionState } from '../domain/index.ts';
+import { SLOTS, type CompanionLook, type CompanionState, type Grown } from '../domain/index.ts';
 import { DRAWINGS } from './accessories.tsx';
+import { FORMS, type LeafAt } from './forms.tsx';
 import { OwnLook, OwnWilt } from './ownLook.ts';
 
 /** Altura del tallo y hojas por etapa. Cada etapa agrega; ninguna quita. */
@@ -14,7 +15,7 @@ const LEAVES: readonly [at: number, side: 1 | -1, size: number][][] = [
 ];
 
 export interface BroteProps extends CompanionState {
-  look?: Pick<CompanionLook, 'tint' | 'wearing'>;
+  look?: Pick<CompanionLook, 'tint' | 'wearing'> & { grown?: Grown };
   size?: number;
   /** Cada vez que sube, da un saltito. En 0 no se mueve. */
   cheer?: number;
@@ -49,49 +50,88 @@ export function Brote({ look: given, size = 104, cheer = 0, move = null, still, 
   const { stage } = rest;
   const mood = weak ? 'wilted' : rest.mood, bloom = !weak && rest.bloom, face = weak ? undefined : rest.face;
   const worn = SLOTS.flatMap((slot) => look.wearing[slot] ?? []);
-  const lift = Math.max(0, ...worn.map((id) => DRAWINGS[id].lift ?? 0));
-  const top = 52 - STEM[stage];
-  const y = top - lift - 22; // el dibujo empieza donde termina la planta: crecer la hace más alta, no más chica
-  const height = 102 - y;
-  const width = look.wearing.side ? 100 : 72;
+    const wide = Math.max(0, ...worn.map((id) => DRAWINGS[id].wide ?? 0));
+  const grown = look.grown ?? 0, form = FORMS[grown], tree = form.plant;
+  const lift = Math.max(0, ...worn.map((id) => DRAWINGS[id].lift ?? 0)) * (form.lift ?? 1);
+  const top = tree?.top ?? 52 - STEM[stage];
+  const y = top - lift - (tree ? 12 : 22); // el dibujo empieza donde termina la planta: crecer la hace más alta, no más chica
+  const height = form.floor - y;
+  const left = Math.max(form.half, wide && 50 - 14 + wide), right = Math.max(left, look.wearing.side ? 64 + form.aside[0] : 0);
+  const width = left + right;
+  const px = (size * form.scale) / 100;
   const wilted = mood === 'wilted' && face === undefined;
   const [eyes, mouth] = FACES[(wilted ? 1 : face ?? 0) - 1] ?? [];
   const fall = wilted ? 1 : droop;
-  const leaf = ([at, side, s]: (typeof LEAVES)[number][number], i: number) => (
-    <path
-      key={i}
-      d="M0 0C3-11 14-15 24-12 22-2 12 4 0 0Z"
-      fill="var(--brote-leaf)"
-      className="brote-leaf"
-      style={{ transform: `translate(50px, ${56 - STEM[stage] * at - (at === 1 ? 4 : 0)}px) scale(${side * s}, ${s}) rotate(${fall * 46}deg)` }}
-    />
+  const leaf = ([x, at, side, s, turn = 0]: LeafAt, vein: boolean, key?: number) => (
+    <g key={key} fill="var(--brote-leaf)" className="brote-leaf" style={{ transform: `translate(${x}px, ${at}px) scale(${side * s}, ${s}) rotate(${turn + fall * 46}deg)` }}>
+      <path d="M0 0C3-11 14-15 24-12 22-2 12 4 0 0Z" />
+      {vein && <path d="M.300-.900C4-5 9-8 14.300-8.400 9-6.600 4.500-4-.800.400Z" fill="var(--brote-face)" opacity=".18" />}
+    </g>
   );
+  /** La segunda es la que saluda: gira desde donde nace. Con brazos, saluda la mano. */
+  const leaves: readonly LeafAt[] = tree?.leaves ?? LEAVES[stage]!.map(([at, side, s]) => [50, 56 - STEM[stage] * at - (at === 1 ? 4 : 0), side, s] as const);
   const draw = (slots: readonly (typeof SLOTS)[number][]) =>
-    slots.map((slot) => look.wearing[slot]).map((id) => id && <g key={id}>{DRAWINGS[id].art}</g>);
+    slots.map((slot) => {
+      const id = look.wearing[slot];
+      return id && <g key={id} transform={slot === 'side' ? (grown ? `translate(${form.aside.join(' ')})` : undefined) : form.fit?.[slot]}>{DRAWINGS[id].art}</g>;
+    });
+  const hat = look.wearing.head !== undefined;
+  const plant = (
+    <g transform={`translate(0 ${-lift})`}>
+      <g className="brote-plant">
+        {tree ? (
+          <>
+            <g className="brote-stem" fill="none" stroke="var(--brote-leaf)" strokeLinecap="round">{tree.back}</g>
+            <g className={grown === 3 ? 'brote-sprout' : undefined}>{tree.small?.map((l, i) => leaf(l, false, i))}</g>
+            {leaves.map((l, i) => leaf(l, true, i))}
+            <g className="brote-stem brote-wood" fill="var(--brote-leaf)" stroke="var(--brote-leaf)" strokeLinecap="round">{tree.wood}</g>
+          </>
+        ) : (
+          <>
+            <path d={wilted ? `M50 56C50 ${top + 8} 51 ${top} 55 ${top - 1}` : `M50 56V${top}`} className="brote-stem" fill="none" stroke="var(--brote-leaf)" strokeWidth="4" strokeLinecap="round" />
+            {leaves.map((l, i) => (i === 1 ? <g key={i} className="brote-wave">{leaf(l, grown > 0)}</g> : leaf(l, grown > 0, i)))}
+          </>
+        )}
+        {bloom && (tree?.flowers ?? [[50, top - 7, 1] as const]).map(([x, at, s]) => (
+          <g key={x} transform={`translate(${x} ${at}) scale(${s})`}>
+            <g className="brote-bloom" fill="var(--brote-bloom)">
+              <circle r="4.6" cy="-5" /><circle r="4.6" cx="4.8" cy="-1.5" /><circle r="4.6" cx="3" cy="4" />
+              <circle r="4.6" cx="-3" cy="4" /><circle r="4.6" cx="-4.8" cy="-1.5" />
+              <circle r="3" fill="var(--bg)" />
+            </g>
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+  const limb = (part: readonly [string, string] | undefined, name: string) => part && ([1, -1] as const).map((side) => (
+    <g key={side} transform={side === 1 ? undefined : 'translate(100 0) scale(-1 1)'}>
+      <g className={`${name}${side === -1 ? ' brote-hand' : ''}`}>
+        <path className="brote-skin" d={part[0]} fill="var(--brote)" />
+        <path d={part[1]} fill="var(--brote-leaf)" opacity=".42" />
+      </g>
+    </g>
+  ));
   return (
     <svg className="brote" data-mood={mood} data-face={face} data-stage={stage} data-tint={look.tint} data-wearing={worn.join(' ') || undefined}
-      data-still={still || undefined} data-move={move ?? undefined} viewBox={`14 ${y} ${width} ${height}`} width={(size * width) / 100} height={(size * height) / 100} aria-hidden="true">
+      data-still={still || undefined} data-move={move ?? undefined} data-grown={grown || undefined} viewBox={`${50 - left} ${y} ${width} ${height}`} width={px * width} height={px * height} aria-hidden="true">
       <g className="brote-move">
       <g key={cheer} className="brote-hop" data-on={cheer > 0 || undefined}>
         {worn.map((id) => <g key={id}>{DRAWINGS[id].behind}</g>)}
         <g className="brote-body">
-          <g transform={`translate(0 ${-lift})`}>
-            <g className="brote-plant">
-              <path d={wilted ? `M50 56C50 ${top + 8} 51 ${top} 55 ${top - 1}` : `M50 56V${top}`} className="brote-stem" fill="none" stroke="var(--brote-leaf)" strokeWidth="4" strokeLinecap="round" />
-              {/* La segunda es la que saluda: gira desde donde nace. */}
-              {LEAVES[stage]!.map((l, i) => (i === 1 ? <g key={i} className="brote-wave">{leaf(l, i)}</g> : leaf(l, i)))}
-              {bloom && (
-                <g transform={`translate(50 ${top - 7})`}>
-                  <g className="brote-bloom" fill="var(--brote-bloom)">
-                    <circle r="4.6" cy="-5" /><circle r="4.6" cx="4.8" cy="-1.5" /><circle r="4.6" cx="3" cy="4" />
-                    <circle r="4.6" cx="-3" cy="4" /><circle r="4.6" cx="-4.8" cy="-1.5" />
-                    <circle r="3" fill="var(--bg)" />
-                  </g>
-                </g>
-              )}
-            </g>
-          </g>
-          <path className="brote-skin" d="M50 46c21 0 32 14 32 30S69 101 50 101 18 92 18 76s11-30 32-30Z" fill="var(--brote)" />
+          {limb(form.leg, 'brote-leg')}
+          {limb(form.arm, 'brote-arm')}
+          {grown === 3 && [[18.200, 81.300, -1, 0.270, -46], [18.200, 81.300, -1, 0.270, 26]].map((l, i) => leaf(l as unknown as LeafAt, false, i))}
+          {/* El árbol echa raíces por delante; con algo en la cabeza, vuelve a salir de atrás. */}
+          {(grown < 3 || hat) && plant}
+          <path className="brote-skin" d={form.skin} fill="var(--brote)" />
+          {grown === 3 && !hat && (
+            <>
+              {plant}
+              <path d="M56.500 51.300Q56.600 49.400 58 48.300" className="brote-stem" fill="none" stroke="var(--brote-leaf)" strokeWidth="1" strokeLinecap="round" />
+              {leaf([57.900, 48.300, 1, 0.215], false)}
+            </>
+          )}
           <g className="brote-eyes" fill="none" stroke="var(--brote-face)" strokeWidth="3.4" strokeLinecap="round">
             {eyes ? <path d={eyes} strokeWidth={eyes.includes('q') ? 3.4 : 5.6} /> : mood === 'rest' ? (
               <path d="M34 75q4 3.5 8 0M58 75q4 3.5 8 0" />

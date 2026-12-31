@@ -7,9 +7,10 @@ import { roleOn } from './schedule.ts';
  * Se juzga el día, nunca a la persona. Fuera del reto nada de esto se usa.
  */
 
-/** Con Plus. */
-export const TERMS = [30, 60, 90] as const;
-/** Sin Plus: una sola vez. */
+/** Con Plus, cuando quiera y las veces que quiera. */
+export const TERMS = [7, 30, 60, 90] as const;
+export type Term = (typeof TERMS)[number];
+/** Sin Plus, este y una sola vez. */
 export const TRIAL_DAYS = 7;
 /** Desde que escribe la frase hasta que el reto termina. */
 export const QUIT_WAIT = 24 * 3_600_000;
@@ -45,10 +46,12 @@ export function currentOf<C extends Commitment>(list: readonly C[], now: Instant
   return staged.find((x) => x.stage === 'active') ?? staged.find((x) => x.stage === 'waiting') ?? staged[0] ?? null;
 }
 
-export const trialUsed = (list: readonly Pick<Commitment, 'days' | 'deleted_at'>[]): boolean => list.some((c) => c.days === TRIAL_DAYS && c.deleted_at === null);
-/** 30, 60 y 90 piden una compra: la semana de regalo no los abre. La prueba es una sola, para quien no tiene Plus. */
-export const maySign = (days: number, plus: boolean, list: readonly Pick<Commitment, 'days' | 'deleted_at'>[]): boolean =>
-  (days === TRIAL_DAYS ? !plus && !trialUsed(list) : plus && (TERMS as readonly number[]).includes(days));
+/** La prueba lleva un identificador que sale de la persona (uuid v5); los retos de 7 días firmados con Plus, uno al azar. */
+export const isTrial = (c: Pick<Commitment, 'id' | 'days'>): boolean => c.days === TRIAL_DAYS && c.id[14] === '5';
+export const trialUsed = (list: readonly Pick<Commitment, 'id' | 'days' | 'deleted_at'>[]): boolean => list.some((c) => isTrial(c) && c.deleted_at === null);
+/** Todos piden una compra: la semana de regalo no los abre. Sin ella, solo la prueba, una vez. */
+export const maySign = (days: number, plus: boolean, list: readonly Pick<Commitment, 'id' | 'days' | 'deleted_at'>[]): boolean =>
+  (plus ? (TERMS as readonly number[]).includes(days) : days === TRIAL_DAYS && !trialUsed(list));
 
 /** «Día 12»: 1 es el primero. */
 export const dayNumber = (c: Pick<Commitment, 'starts_on' | 'days'>, day: LocalDate): number => Math.min(c.days, Math.max(1, daysBetween(c.starts_on, day) + 1));
@@ -138,6 +141,17 @@ export function recordOf(c: Row, stage: Stage, items: readonly Item[], logs: rea
   const done = days.reduce((sum, d) => sum + d.done, 0), planned = days.reduce((sum, d) => sum + d.planned, 0);
   // Hacia abajo: 100 solo si de verdad fue todo.
   return { days, kept: count('kept'), failed: count('failed'), free: count('free'), share: planned === 0 ? null : Math.floor((100 * done) / planned) };
+}
+
+/** Un reto da su premio si llegó al último día con al menos la mitad de sus días cumplidos. Los días sin nada programado no cuentan. */
+export const isWon = (stage: Stage, r: Pick<Tally, 'kept' | 'failed'>): boolean => stage === 'done' && r.kept > 0 && r.kept >= r.failed;
+/** Los plazos que ya terminó y ganó. */
+export function wonTerms(list: readonly Commitment[], items: readonly Item[], logs: readonly ItemLog[], now: Instant, today: LocalDate): Term[] {
+  const won = list.filter((c) => {
+    const stage = c.deleted_at === null ? stageOf(c, now, today) : null;
+    return stage === 'done' && isWon(stage, recordOf(c, stage, items, logs, today));
+  });
+  return TERMS.filter((n) => won.some((c) => c.days === n));
 }
 
 // ---------- El reloj ----------

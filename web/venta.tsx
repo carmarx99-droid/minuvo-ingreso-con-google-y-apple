@@ -154,7 +154,7 @@ export function Venta() {
                   <h3>{GRUPOS[tab]}</h3>
                   <ul>
                     {tab === 'focus' && <li><strong>Crear salas de enfoque en grupo</strong> Para dos a seis personas, de 15, 25 o 45 minutos</li>}
-                    {tab === 'more' && <li><strong>Modo Estricto</strong> Firmas un reto de 30, 60 o 90 días y cada día se cumple o se falla. Si quieres, con foto o código para marcar. Sin Plus lo pruebas 7 días, una sola vez</li>}
+                    {tab === 'more' && <li><strong>Modo Estricto</strong> Firmas un reto de 7, 30, 60 o 90 días y cada día se cumple o se falla. Al terminarlo, Brote crece y gana accesorios que no se consiguen de otra forma. Sin Plus lo pruebas 7 días, una sola vez</li>}
                     {lista.map((m) => <Modulo key={m.id} id={m.id} />)}
                   </ul>
                 </section>

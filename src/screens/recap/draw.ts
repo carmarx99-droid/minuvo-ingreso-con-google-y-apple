@@ -88,7 +88,7 @@ export function draw(pen: Pen, card: Card, images: HTMLImageElement[], t: number
   pen.textAlign = 'center';
   write(pen, card.kicker, 262, 62, 2, 700, step(t, 0));
   const sum = card.stats !== undefined;
-  if (images.length) figures(pen, images, sum ? 1000 : 1080, sum ? 600 : 660, step(t, 0.1));
+  if (images.length) figures(pen, images, sum ? 1000 : 1080, card.tall ?? (sum ? 600 : 660), step(t, 0.1));
   const text = card.count === undefined ? card.big : String(Math.round(card.count * out(t * 1.1)));
   let y = write(pen, text, sum ? 1050 : 1140, card.count === undefined ? (sum ? 92 : 138) : 270, 2, 800, step(t, 0.25)) + 16;
   if (card.stats) {

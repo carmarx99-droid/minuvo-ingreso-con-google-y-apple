@@ -810,6 +810,17 @@ input[type='range']:focus-visible::-moz-range-thumb {
 .brote[data-mood='wilted'] .brote-stem {
   stroke: color-mix(in srgb, var(--brote-leaf) 38%, var(--bloom-dry));
 }
+.brote[data-mood='wilted'] .brote-wood {
+  fill: color-mix(in srgb, var(--brote-leaf) 38%, var(--bloom-dry));
+}
+/* Los brotes nuevos del árbol: más claros. */
+.brote-sprout {
+  stroke: color-mix(in srgb, var(--brote) 58%, var(--brote-leaf));
+}
+.brote:not([data-mood='wilted']) .brote-sprout .brote-leaf {
+  fill: color-mix(in srgb, var(--brote) 58%, var(--brote-leaf));
+  stroke: none;
+}
 .brote[data-mood='wilted'] .brote-body {
   transform: scale(1.03, .95);
   animation-name: brote-sigh;
@@ -906,6 +917,14 @@ input[type='range']:focus-visible::-moz-range-thumb {
 .brote[data-move='4'] .brote-wave {
   animation: brote-wave 1.2s ease-in-out;
 }
+/* Con brazos, saluda con la mano. */
+.brote-hand {
+  transform-box: fill-box;
+  transform-origin: 92% 8%;
+}
+.brote[data-move='4'] .brote-hand {
+  animation: brote-hand 1.2s ease-in-out;
+}
 @keyframes brote-jump {
   0% {
     animation-timing-function: ease-in-out;
@@ -961,6 +980,14 @@ input[type='range']:focus-visible::-moz-range-thumb {
   }
   50%, 65% {
     transform: scale(.94, 1.12);
+  }
+}
+@keyframes brote-hand {
+  22%, 54%, 84% {
+    transform: rotate(96deg);
+  }
+  38%, 69% {
+    transform: rotate(66deg);
   }
 }
 @keyframes brote-wave {
@@ -1220,5 +1247,132 @@ input[type='range']:focus-visible::-moz-range-thumb {
   from {
     transform: translateY(6px) scale(.94);
     opacity: 0;
+  }
+}
+
+/* ---------- Premios de los retos ---------- */
+.prizes {
+  display: grid;
+  gap: var(--gap-2);
+}
+.prizes-in {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 16px;
+  padding: 18px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-group);
+  background: var(--surface);
+}
+.prizes-figure {
+  display: grid;
+  place-items: end center;
+  min-width: 128px;
+  min-height: 172px;
+  transform-origin: 50% 100%;
+  animation: prize-pop .7s var(--ease-bounce-gentle);
+}
+.prizes-list {
+  display: grid;
+  gap: 10px;
+  align-self: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prizes-in > .prizes-list:only-child {
+  grid-column: 1 / -1;
+}
+.prizes-list li {
+  --from: 0, 8px;
+  display: grid;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  animation: view-in .4s var(--ease-spring-soft) backwards;
+}
+.prizes-list li:nth-child(2) {
+  animation-delay: .06s;
+}
+.prizes-list li:nth-child(3) {
+  animation-delay: .12s;
+}
+.prizes-list li:nth-child(4) {
+  animation-delay: .18s;
+}
+@media (max-width: 20em) {
+  .prizes-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@keyframes prize-pop {
+  from {
+    transform: scale(.72);
+    opacity: 0;
+  }
+}
+/* Dentro del reto todo es blanco y negro, también lo que espera. */
+[data-strict] .prizes-figure {
+  filter: grayscale(1);
+}
+
+/* La celebración: Brote crece ahí mismo y los premios llegan uno tras otro. */
+.prize-stage {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  min-height: 250px;
+  padding-bottom: 10px;
+  overflow: clip;
+  border-radius: var(--round-group);
+  background: radial-gradient(ellipse 70% 60% at 50% 100%, color-mix(in srgb, var(--brote) 34%, transparent), transparent);
+}
+.prize-pop {
+  transform-origin: 50% 100%;
+}
+.prize-stage[data-grew] .prize-pop {
+  animation: prize-grow .9s var(--ease-bounce-gentle);
+}
+@keyframes prize-grow {
+  from {
+    transform: scale(.62, .5);
+  }
+}
+.prize-pieces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.4rem), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prize-pieces > .piece {
+  cursor: default;
+  opacity: 0;
+  transform: translateY(18px) scale(.9);
+  transition: transform .6s var(--ease-bounce-gentle), opacity .2s ease;
+}
+.prize-pieces[data-ready] > .piece {
+  opacity: 1;
+  transform: none;
+}
+.prize-pieces > .piece:nth-child(1) {
+  transition-delay: .25s;
+}
+.prize-pieces > .piece:nth-child(2) {
+  transition-delay: .35s;
+}
+.prize-pieces > .piece:nth-child(3) {
+  transition-delay: .45s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .prizes-figure,
+  .prizes-list li,
+  .prize-stage[data-grew] .prize-pop {
+    animation: none;
+  }
+  .prize-pieces > .piece {
+    transform: none;
+    transition: opacity .2s ease;
   }
 }

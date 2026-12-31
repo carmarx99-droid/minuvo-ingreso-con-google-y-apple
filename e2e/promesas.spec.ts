@@ -94,8 +94,13 @@ test.describe('en la versión gratis', () => {
   test('el Modo Estricto se prueba 7 días, una sola vez; los retos largos llevan a los planes', async ({ page }) => {
     await primeraAccion(page);
     await irA(page, /^Modo Estricto 7 días gratis/);
-    await boton(page, /^30 días/).tap();
+    // Los largos se miran: se ve lo que dan, y de ahí a los planes.
+    await boton(page, '90 días').tap();
+    await expect(page.getByText('Brote crece a su tamaño máximo')).toBeVisible();
+    await expect(boton(page, 'Continuar')).toHaveCount(0);
+    await boton(page, 'Ver Plus').tap();
     await expect(titulo(page)).toHaveText('Plus');
+    await expect(page.getByRole('heading', { name: 'Retos que hacen crecer a tu Brote' })).toBeVisible();
     await page.goBack();
     await quieta(page);
     for (let i = 0; i < 3; i++) await boton(page, 'Continuar').tap();
@@ -120,12 +125,14 @@ test.describe('en la versión gratis', () => {
 
 test.describe('con Plus', () => {
   test.use({ storageState: 'node_modules/.cache/plus.json' });
-  test('el Modo Estricto abre los retos de 30, 60 y 90 días', async ({ page }) => {
+  test('el Modo Estricto abre los retos de 7, 30, 60 y 90 días, y cada uno dice lo que da', async ({ page }) => {
     await primeraAccion(page);
     await irA(page, /^Modo Estricto/);
-    for (const dias of ['30 días', '60 días', '90 días']) {
+    for (const [dias, premio] of [['7 días', 'Cinta de reto'], ['30 días', 'Farol'], ['60 días', 'Telescopio'], ['90 días', 'Corona de oro']] as const) {
       await boton(page, dias).tap();
       await expect(boton(page, dias)).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByRole('status', { name: 'Lo que te espera al terminarlo' })).toContainText(premio);
+      await expect(boton(page, 'Continuar')).toBeVisible();
     }
     await expect(page.getByText('Prueba gratis. Una sola vez.')).toHaveCount(0);
   });
