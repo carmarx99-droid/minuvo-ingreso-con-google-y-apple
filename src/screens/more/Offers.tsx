@@ -5,7 +5,7 @@ import { count } from '../../data/count.ts';
 import { channel } from '../../data/channel.ts';
 import { consent } from '../../data/consent.ts';
 import { launch } from '../../data/launch.ts';
-import { FOUNDER_SEATS, founderOpen, payLink, priceFacts } from '../../domain/index.ts';
+import { FOUNDER_SEATS, founderOpen, founderSoon, payLink, priceFacts } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Check } from '../../ui/Check.tsx';
@@ -18,19 +18,20 @@ const facts = /* @__PURE__ */ priceFacts(PRICES);
 export type Billing = 'year' | 'month' | 'founder';
 const priceOf = (plan: Billing, founder: number) => t.money(plan === 'founder' ? founder : PRICES[plan]);
 
-/** El plan marcado: el que eligió; si no, el Pase Fundador mientras queden cupos, y después el anual. */
+/** El plan marcado: el que eligió; si no, el Pase Fundador mientras se pueda pagar y queden cupos, y si no, el anual. */
 export function useBilling(): [Billing, (plan: Billing) => void] {
-  const open = founderOpen(launch.use());
+  const links = launch.use();
+  const open = founderOpen(links);
   const [picked, setPicked] = useState<Billing | null>(null);
   const fallback: Billing = open ? 'founder' : 'year';
-  return [picked === null || (picked === 'founder' && !open) ? fallback : picked, setPicked];
+  return [picked === null || (picked === 'founder' && !open && !founderSoon(links)) ? fallback : picked, setPicked];
 }
 
-/** Los planes. Con cupos, el Pase Fundador va primero; lo que se cobra se lee siempre junto al equivalente. */
+/** Los planes. El Pase Fundador va primero, salvo que ya no queden cupos; lo que se cobra se lee siempre junto al equivalente. */
 export function PlanCards({ value, onChange }: { value: Billing; onChange: (plan: Billing) => void }) {
   const links = launch.use();
   const { founder_price, founder_left } = links;
-  const plans: Billing[] = founderOpen(links) ? ['founder', 'year', 'month'] : ['year', 'month'];
+  const plans: Billing[] = founderOpen(links) || founderSoon(links) ? ['founder', 'year', 'month'] : ['year', 'month'];
   return (
     <fieldset className="plans">
       <legend className="sr-only">{t.label}</legend>
@@ -39,7 +40,7 @@ export function PlanCards({ value, onChange }: { value: Billing; onChange: (plan
           <input type="radio" name="plan" value={plan} checked={value === plan} onChange={() => onChange(plan)} />
           <i aria-hidden="true"><CheckIcon /></i>
           <span className="plan-text">
-            <span className="plan-name">{t[plan]}{plan === 'year' && <em>{t.save(facts.percent)}</em>}{plan === 'founder' && founder_left !== null && <em>{t.founderLeft(founder_left, FOUNDER_SEATS)}</em>}</span>
+            <span className="plan-name">{t[plan]}{plan === 'year' && <em>{t.save(facts.percent)}</em>}{plan === 'founder' && <em>{founderSoon(links) || founder_left === null ? t.founderSoon : t.founderLeft(founder_left, FOUNDER_SEATS)}</em>}</span>
             <span className="plan-price"><b>{priceOf(plan, founder_price)}</b> {t.per[plan]}</span>
             <span className="note">{plan === 'year' ? t.instead(t.money(facts.twelve)) : plan === 'month' ? t.monthNote : t.founderNote}</span>
           </span>
@@ -74,7 +75,7 @@ export function Buy({ plan, onFree, onGo }: { plan: Billing; onFree?: () => void
   return (
     <>
       {to && adult ? <Pay to={to} onGo={() => onGo?.()}>{t.choose[plan]}</Pay> : <Button kind="primary" wide onPress={() => setOpen(true)}>{t.choose[plan]}</Button>}
-      <Sheet open={open && !to} title={t.pendingTitle} onClose={close}>
+      <Sheet open={open && !to} title={plan === 'founder' ? t.founderSoon : t.pendingTitle} onClose={close}>
         <p>{t.pending[plan]}</p>
         <p>{t.pendingNote}</p>
         <Button kind="primary" wide onPress={() => { close(); onFree?.(); }}>{t.enter}</Button>

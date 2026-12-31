@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { founderOpen, offerOf, ownerGaps, payUrl, readLaunch, type Launch } from './launch.ts';
+import { founderOpen, founderSoon, offerOf, ownerGaps, payUrl, readLaunch, type Launch } from './launch.ts';
 
 const EMPTY: Launch = { year: '', month: '', founder: '', founder_price: 19.99, founder_left: null, owner: { name: '', nit: '', city: '', address: '', phone: '', email: '', since: '', site: '' } };
 it('un enlace de pago solo puede ir a Hotmart, con https', () => {
@@ -26,5 +26,7 @@ it('el Pase Fundador se ofrece solo con enlace y cupos contados', () => {
   expect(founderOpen(readLaunch({ founder: link, founder_left: 20 }, EMPTY))).toBe(true);
   for (const odd of [0, -1, 2.5, '3', null, undefined]) expect(founderOpen(readLaunch({ founder: link, founder_left: odd }, EMPTY)), String(odd)).toBe(false);
   expect(founderOpen(readLaunch({ founder_left: 20 }, EMPTY))).toBe(false);
+  // Sin enlace se ve con «Disponible pronto»; con enlace y sin cupos, ya no.
+  expect([founderSoon(EMPTY), founderSoon(readLaunch({ founder: link, founder_left: 0 }, EMPTY))]).toEqual([true, false]);
   expect([offerOf(link), offerOf('https://pay.hotmart.com/F1'), offerOf('nada')]).toEqual(['fundador', '', '']);
 });

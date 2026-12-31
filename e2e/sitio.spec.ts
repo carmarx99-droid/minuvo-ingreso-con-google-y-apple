@@ -132,17 +132,22 @@ test('si la red parpadea al abrir, los datos y el Pase Fundador salen en el sigu
     json: { owner: { name: 'Persona de Ejemplo', email: 'ayuda@ejemplo.test' }, founder: 'https://pay.hotmart.com/F1?off=fundador', founder_price: 19.99, founder_left: 7 }, headers: { 'Access-Control-Allow-Origin': '*' },
   })));
   await page.goto('./');
-  await expect(page.locator('[data-fundador]')).toBeVisible();
+  await expect(page.locator('[data-fundador]')).toContainText('Quedan 7 de 20.');
   // El pie dice solo la marca; quién vende se lee completo en Términos.
   await expect(page.locator('.pie')).not.toContainText('Persona de Ejemplo');
   expect(veces).toBe(3);
 });
 
-test('el Pase Fundador aparece solo con enlace y cupos, con el número real', async ({ page }) => {
+test('el Pase Fundador avisa mientras no tiene enlace, lleva al pago con cupos y se esconde sin ellos', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.pie').getByRole('link', { name: 'ayuda@ejemplo.test' })).toBeVisible();
   const tarjeta = page.locator('[data-fundador]');
-  await expect(tarjeta).toBeHidden();
+  // Sin enlace todavía: se ve con su precio, y el botón avisa sin llevar a ninguna parte.
+  await expect(tarjeta).toContainText('US$19.99');
+  await expect(tarjeta.getByRole('link')).toHaveCount(0);
+  await tarjeta.getByRole('button', { name: 'Elegir el Pase Fundador' }).click();
+  await expect(tarjeta.getByRole('status')).toContainText('Disponible pronto');
+  await sinCortes(page, 'con el Pase Fundador por abrir');
   const responde = (founder_left: number) => page.route('**/rest/v1/rpc/launch_settings', (r) => r.fulfill({
     json: { owner: { email: 'ayuda@ejemplo.test' }, founder: 'https://pay.hotmart.com/F1?off=fundador', founder_price: 19.99, founder_left }, headers: { 'Access-Control-Allow-Origin': '*' },
   }));
@@ -156,6 +161,7 @@ test('el Pase Fundador aparece solo con enlace y cupos, con el número real', as
   await expect(page.locator('.planes')).toContainText('15 días de garantía');
   await expect(page.locator('.portada')).toContainText('Pase Fundador: US$19.99 una sola vez, quedan 7 de 20.');
   await expect(page.locator('.portada')).not.toContainText('Plus cuesta');
+  await expect(tarjeta.getByRole('button')).toHaveCount(0);
   await expect(tarjeta.locator('[data-ir]')).toHaveAttribute('href', 'https://pay.hotmart.com/F1?off=fundador&sck=ig');
   await expect(page.locator('#precios')).toContainText('una semana de Plus de regalo, sin tarjeta y sin cobro');
   await sinCortes(page, 'con Pase Fundador');

@@ -126,6 +126,14 @@ test.describe('planes', () => {
     await sinFallas(page, 'pago sin configurar');
     await boton(page, 'Seguir con lo gratis').tap();
     await expect(hoja).toBeHidden();
+    // El Pase Fundador va primero, sin marcarse solo, y mientras no tenga enlace lo dice.
+    await expect(page.getByRole('radio').first()).toHaveAccessibleName(/^Pase Fundador Disponible pronto/);
+    await page.getByRole('radio', { name: /^Pase Fundador/ }).tap();
+    await boton(page, 'Continuar con el Pase Fundador').tap();
+    await expect(hoja.getByRole('heading', { name: 'Disponible pronto' })).toBeVisible();
+    await sinFallas(page, 'Pase Fundador por abrir');
+    await boton(page, 'Ver los planes').tap();
+    await expect(hoja).toBeHidden();
     await expect(page.getByRole('navigation').getByRole('button')).toHaveText(['Hoy', 'Enfoque', 'Crecer', 'Progreso', 'Más']);
   });
 

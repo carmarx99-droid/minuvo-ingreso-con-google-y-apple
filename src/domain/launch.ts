@@ -20,7 +20,7 @@ export interface Launch {
   /** Enlaces de pago de Hotmart. Vacíos: la compra todavía no se puede abrir. */
   year: string;
   month: string;
-  /** Pase Fundador: un solo pago. Vacío: no se ofrece. */
+  /** Pase Fundador: un solo pago. Vacío: se ve, con «Disponible pronto». */
   founder: string;
   founder_price: number;
   /** Cupos del Pase Fundador que quedan, contados por el servidor. null: no se sabe, y no se ofrece. */
@@ -52,8 +52,10 @@ export function readLaunch(raw: unknown, base: Launch): Launch {
 }
 /** El Pase Fundador tiene cupos contados. */
 export const FOUNDER_SEATS = 20;
-/** Solo se ofrece con enlace y con cupos que se hayan podido contar. */
+/** Solo se puede pagar con enlace y con cupos que se hayan podido contar. */
 export const founderOpen = ({ founder, founder_left }: Pick<Launch, 'founder' | 'founder_left'>): boolean => founder !== '' && founder_left !== null && founder_left > 0;
+/** Todavía sin enlace: se muestra, y su botón dice que estará disponible pronto. */
+export const founderSoon = ({ founder }: Pick<Launch, 'founder'>): boolean => founder === '';
 /** El código de la oferta dentro del enlace: con él se cuentan los cupos. */
 export const offerOf = (url: string): string => (URL.canParse(url) ? new URL(url).searchParams.get('off') ?? '' : '');
 /** Lo que la política no puede callar. El dominio no hace falta para publicarla. */

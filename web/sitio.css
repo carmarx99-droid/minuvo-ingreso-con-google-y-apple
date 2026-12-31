@@ -53,6 +53,7 @@ a { color: var(--accent); text-underline-offset: .2em; }
 .ir[data-tipo='campo'] { background: var(--accent); color: var(--on-accent); }
 .ir[data-tipo='linea'] { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; color: inherit; }
 .ir[aria-disabled] { cursor: not-allowed; }
+.ir[hidden], [data-aviso]:empty { display: none; }
 /* Un dato que aún no se escribe en Administración: su frase o su fila no se muestra. */
 :is(p, tr):has(.falta) { display: none; }
 

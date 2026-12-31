@@ -104,7 +104,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Sin Plus, Progreso se asoma con los últimos 7 días propios (`screens/progress/Preview.tsx`), salvo en el nivel mínimo. Al activarse una compra se abre todo, con «Deshacer».
 - Plus empieza por «Así va tu semana», con los días de verdad de la persona, y luego los beneficios (`es.plan.best`). Quien llega desde un camino o una sala lee primero sobre eso. La lista completa se abre con un toque. Abrir Plus quita el aviso que haya (`seePlus`, en `App.tsx`): taparía el botón de pagar.
 - Pase Fundador: va primero y ya marcado mientras queden cupos; en la portada de la página, `legal/fill.js` pone su precio en vez del anual.
-- Pase Fundador: 20 cupos que cuenta `founder_left()` por el código `off=` del enlace. Sin código, sin número o sin cupos, no se ofrece. Hotmart no corta solo: con 20, apagar la oferta allá.
+- Pase Fundador: 20 cupos que cuenta `founder_left()` por el código `off=` del enlace. Sin enlace se ve igual y su botón dice «Disponible pronto» (`founderSoon`). Con enlace pero sin número o sin cupos, no se ofrece: al venderse los 20, dejar el enlace puesto para que se esconda. Hotmart no corta solo: con 20, apagar la oferta allá.
 - La semana de regalo dice hasta cuándo va en Progreso, en Más y en Plus, y avisa el último día. Al salir a pagar, «¿Ya pagaste?» queda bajo el botón (`Plan.tsx`); al volver con `?compra=1`, quien no tiene cuenta va directo a entrar con su correo, sin volver a ver precios.
 - Conteo: `count_event` suma por día, canal y suceso, sin identificadores; `data/count.ts` en la app y `legal/fill.js` en la página. Los navegadores automáticos no cuentan. Se lee en Administración. Si cambia qué se cuenta, cambia la política de datos.
 - No hay notificaciones: el aviso diario es un evento del calendario (`domain/reminder.ts`). En iPhone es un `aviso-HHMM.ics` que genera `npm run web`.
@@ -271,7 +271,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 ## Cobro
 - Gratis: todo Hoy con su cierre, el temporizador, Respira y un camino a la vez en Crecer (`FREE` y `mayStart`, en `domain/access.ts`). Lo demás pide Plus, también en la base (`plus_open`). Plus se ofrece en Más, nunca al entrar ni dentro de una acción. Perderlo esconde módulos; no borra ni bloquea la copia de seguridad.
 - Los enlaces de pago los usan la entrada, Más > Plus y el sitio. Si falta uno, `Buy` lo dice y deja seguir; nunca hay un botón muerto. La primera compra en un teléfono confirma los 18 años. Las cuentas del ahorro salen de `domain/prices.ts`, redondeadas en contra.
-- El Pase Fundador es opcional: `founder` y `founder_price` en `launch.ts` o en Administración. Sin enlace no aparece en ninguna parte. En la base es una compra única, sin fecha final.
+- El Pase Fundador sale de `founder` y `founder_price` en `launch.ts` o en Administración. Sin enlace dice «Disponible pronto»; nunca en la versión de las tiendas. En la base es una compra única, sin fecha final.
 - El plan se pregunta con `my_plan()` después de sincronizar y se guarda en `meta.plan`; sin internet vale hasta su fecha.
 - `functions/hotmart`: compara el Hottok antes de leer, descarta documento, dirección, teléfono y nombre, y llama a `process_hotmart_event` con la clave del servidor. No lleva dependencias.
 - Compra y suscripción van por funciones separadas del SQL: una compra es una transacción; una suscripción, el código del suscriptor, que se extiende con cada cobro y tiene 7 días de gracia.

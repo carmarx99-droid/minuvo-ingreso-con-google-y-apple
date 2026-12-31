@@ -98,7 +98,7 @@ export const adm = {
   payYear: 'Enlace del plan anual',
   payMonth: 'Enlace del plan mensual',
   payFounder: 'Enlace del Pase Fundador (opcional)',
-  payFounderHint: 'Un solo pago, con 20 cupos. El enlace debe llevar el código de la oferta (?off=…): con él se cuentan. Sin enlace no aparece. Si en Hotmart es otro producto, guarda también su número abajo.',
+  payFounderHint: 'Un solo pago, con 20 cupos. El enlace debe llevar el código de la oferta (?off=…): con él se cuentan. Sin enlace se ve con «Disponible pronto». Si en Hotmart es otro producto, guarda también su número abajo.',
   payNoOffer: 'Falta el código de la oferta: el enlace debe tener ?off=…',
   founderPrice: 'Precio del Pase Fundador, en dólares',
   founderPriceWrong: 'Escribe el precio, como 19.99',

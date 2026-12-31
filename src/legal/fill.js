@@ -41,19 +41,27 @@ if (cloud.url)
     })
     .catch(() => undefined);
 
-// El Pase Fundador aparece solo con enlace de Hotmart y cupos contados.
+// El Pase Fundador se ve siempre. Mientras no tenga enlace de pago, su botón avisa en vez de llevar a una página que no existe.
+document.querySelector('[data-pronto]')?.addEventListener('click', () => {
+  document.querySelector('[data-aviso]').textContent = 'Disponible pronto. Hoy ya puedes abrir lo mismo con el plan anual o el mensual.';
+});
+// Con enlace de Hotmart y cupos contados, el botón lleva al pago. Con los cupos completos, deja de ofrecerse.
 function showFounder(data) {
   const card = document.querySelector('[data-fundador]');
-  if (!card || !(data?.founder_left > 0)) return;
+  if (!card || !data?.founder) return;
   let to;
   try { to = new URL(data.founder); } catch { return; }
   if (to.protocol !== 'https:' || !/(^|\.)hotmart\.com$/.test(to.hostname)) return;
+  if (!(data.founder_left > 0)) { card.hidden = true; return; }
   const via = new URLSearchParams(location.search).get('de');
   if (['ig', 'tt', 'fb', 'wa', 'ad1', 'ad2', 'ad3'].includes(via)) to.searchParams.set('sck', via);
-  card.querySelector('[data-ir]').href = to.toString();
+  const go = card.querySelector('[data-ir]');
+  go.href = to.toString();
+  go.hidden = false;
+  card.querySelector('[data-pronto]').hidden = true;
+  card.querySelector('[data-aviso]').textContent = '';
   card.querySelector('[data-precio]').textContent = `US$${Number(data.founder_price).toFixed(2)}`;
   card.querySelector('[data-quedan]').textContent = `Quedan ${data.founder_left} de 20.`;
-  card.hidden = false;
   // Y arriba, en la portada, su precio en vez del anual: es la mejor oferta mientras queden cupos.
   const portada = document.querySelector('[data-plus]');
   if (portada) portada.textContent = `Pase Fundador: ${card.querySelector('[data-precio]').textContent} una sola vez, quedan ${data.founder_left} de 20.`;

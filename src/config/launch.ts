@@ -14,7 +14,7 @@ export const LAUNCH: Launch = {
   year: 'https://pay.hotmart.com/R109213289K?off=qzcgzdka',
   /** Enlace de pago de Hotmart del plan mensual, con https. */
   month: 'https://pay.hotmart.com/R109213289K?off=4gf3sppd',
-  /** Pase Fundador, de un solo pago. Es opcional: sin enlace no se muestra en ninguna parte. */
+  /** Pase Fundador, de un solo pago. Sin enlace se ve igual, y su botón dice «Disponible pronto». */
   founder: '',
   /** Cuánto cuesta el Pase Fundador, en dólares. El cobro real lo define Hotmart. */
   founder_price: 19.99,

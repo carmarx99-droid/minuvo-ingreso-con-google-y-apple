@@ -184,12 +184,14 @@ export function Venta() {
         <div className="ancho precios">
           <h2 id="precio">Un año cuesta menos que seis meses</h2>
           <div className="planes">
-            {/* Sale solo si hay enlace y quedan cupos: lo dice el servidor al abrir (legal.js). */}
-            <div className="plan" data-fundador hidden>
+            {/* Sin enlace, el botón avisa. Con enlace y cupos, lleva al pago; con los 20 vendidos, se esconde (legal.js). */}
+            <div className="plan" data-fundador>
               <h3>Pase Fundador</h3>
               <p className="valor"><b data-precio>{usd(LAUNCH.founder_price)}</b> una sola vez</p>
               <p>Un solo pago, sin renovaciones, por todo lo de Plus mientras {APP_NAME} preste el servicio. <strong data-quedan /></p>
-              <a className="ir" data-tipo="flor" data-ir>Elegir el Pase Fundador</a>
+              <a className="ir" data-tipo="flor" data-ir hidden>Elegir el Pase Fundador</a>
+              <button type="button" className="ir" data-tipo="flor" data-pronto>Elegir el Pase Fundador</button>
+              <p role="status" data-aviso />
             </div>
             <div className="plan" data-anual>
               <h3>Plan anual <span className="ahorro">Ahorras {$.porcentaje}{'\u00a0'}%</span></h3>
