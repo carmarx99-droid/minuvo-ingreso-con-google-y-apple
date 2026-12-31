@@ -1,4 +1,4 @@
-import { GROWN, prizesOf, SLOTS, TERMS, ACCESSORIES, type AccessoryId, type CompanionLook, type Grown, type Term } from '../domain/index.ts';
+import { GROWN, prizesOf, SLOTS, TERMS, WIN_SHARE, ACCESSORIES, type AccessoryId, type CompanionLook, type Grown, type Term } from '../domain/index.ts';
 import { es } from '../i18n/es.ts';
 import { estricto } from '../i18n/estricto.ts';
 import { Brote } from './Brote.tsx';
@@ -46,7 +46,7 @@ export function Prizes({ days, look, pet = true, title = t.title, rule = true }:
           {grow > (look.grown ?? 0) && <li><strong>{t.grows[grow][0](name)}</strong><span className="note">{t.grows[grow][1]}</span></li>}
         </ul>
       </div>
-      {rule && <p className="note">{t.rule}</p>}
+      {rule && <p className="note">{t.rule(WIN_SHARE)}</p>}
     </div>
   );
 }

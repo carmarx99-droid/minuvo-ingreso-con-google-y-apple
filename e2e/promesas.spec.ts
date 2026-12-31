@@ -97,10 +97,12 @@ test.describe('en la versión gratis', () => {
     // Los largos se miran: se ve lo que dan, y de ahí a los planes.
     await boton(page, '90 días').tap();
     await expect(page.getByText('Brote crece a su tamaño máximo')).toBeVisible();
+    await expect(page.getByText('al menos el 85 % de los días cumplidos')).toBeVisible(); // antes de empezar
     await expect(boton(page, 'Continuar')).toHaveCount(0);
     await boton(page, 'Ver Plus').tap();
     await expect(titulo(page)).toHaveText('Plus');
     await expect(page.getByRole('heading', { name: 'Retos que hacen crecer a tu Brote' })).toBeVisible();
+    await expect(page.getByText('al menos el 85 % de los días cumplidos')).toBeVisible();
     await page.goBack();
     await quieta(page);
     for (let i = 0; i < 3; i++) await boton(page, 'Continuar').tap();

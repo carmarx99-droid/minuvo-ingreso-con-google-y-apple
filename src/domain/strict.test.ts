@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closesIn, currentOf, dayNumber, dutiesOn, emergenciesOf, endOf, fullLogs, holdSchedule, isWon, maySign, midnightAfter, nextEmergency, recordOf, releaseSchedule, roleOn, stageOf, strictDay, taskRule, trialUsed, verdictOf, wonTerms, type Commitment, type Habit, type Item, type ItemLog, type Task } from './index.ts';
+import { closesIn, currentOf, dayNumber, dutiesOn, emergenciesOf, endOf, canWin, fullLogs, holdSchedule, isWon, keptShare, maySign, midnightAfter, nextEmergency, recordOf, releaseSchedule, roleOn, stageOf, strictDay, taskRule, trialUsed, verdictOf, wonTerms, type Commitment, type Habit, type Item, type ItemLog, type Task } from './index.ts';
 
 const Z = 'America/Bogota';
 const synced = { user_id: 'u', created_at: '2027-01-01T12:00:00.000Z', updated_at: '2027-01-01T12:00:00.000Z', deleted_at: null, rev: 0 };
@@ -81,13 +81,27 @@ describe('premios', () => {
   const until = (n: number, day = '2027-01-04') => Array.from({ length: n }, (_, i) => log('a', new Date(Date.parse(day) + i * 864e5).toISOString().slice(0, 10)));
   const now = at('2027-05-01T10:00:00'), today = '2027-05-01';
   const won = (c: Commitment, kept: number) => wonTerms([c], [habit('a')], until(kept), now, today);
-  it('se gana al llegar al final con la mitad de los días o más', () => {
-    expect([won(pact(), 15), won(pact(), 14), won(pact(), 30)]).toEqual([[30], [], [30]]);
+  it('se gana al llegar al final con el 85 % de los días o más', () => {
+    // El mínimo exacto de cada reto y uno menos.
+    for (const [days, min] of [[7, 6], [30, 26], [60, 51], [90, 77]] as const) {
+      expect(won(pact({ days }), min), `${min} de ${days}`).toEqual([days]);
+      expect(won(pact({ days }), min - 1), `${min - 1} de ${days}`).toEqual([]);
+    }
+    expect([isWon('done', { kept: 17, failed: 3 }), isWon('done', { kept: 84, failed: 16 })]).toEqual([true, false]);
     expect(isWon('done', { kept: 0, failed: 0 })).toBe(false);
+  });
+  it('lo que se muestra no redondea a favor, y los días libres no cuentan', () => {
+    expect([keptShare({ kept: 25, failed: 5 }), keptShare({ kept: 849, failed: 151 }), keptShare({ kept: 0, failed: 0 })]).toEqual([83, 84, 0]);
+    const mondays = wonTerms([pact()], [habit('a', [1])], [0, 7, 14, 21, 28].map((n) => log('a', new Date(Date.parse('2027-01-04') + n * 864e5).toISOString().slice(0, 10))), now, today);
+    expect(mondays).toEqual([30]);
+  });
+  it('en pleno reto avisa solo cuando ya no alcanza', () => {
+    const tally = (kept: number, failed: number) => ({ days: Array.from({ length: kept + failed }, () => null as never), kept, failed });
+    expect([canWin(pact(), tally(0, 4)), canWin(pact(), tally(0, 5)), canWin(pact(), tally(20, 4)), canWin(pact(), tally(0, 0))]).toEqual([true, false, true, true]);
   });
   it('en curso, abandonado o cancelado no da nada; ya visto, sigue dando', () => {
     expect(wonTerms([pact()], [habit('a')], until(20), at('2027-01-25T10:00:00'), '2027-01-25')).toEqual([]);
-    expect(won(pact({ quit_asked_at: at('2027-01-28T10:00:00') }), 24)).toEqual([]);
+    expect(won(pact({ quit_asked_at: at('2027-01-31T10:00:00') }), 27)).toEqual([]);
     expect(won(pact({ deleted_at: at('2027-01-03T10:00:00') }), 30)).toEqual([]);
     expect(won(pact({ closed_at: at('2027-02-04T10:00:00') }), 30)).toEqual([30]);
   });

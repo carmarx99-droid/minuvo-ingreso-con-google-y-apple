@@ -185,7 +185,7 @@ export const estricto = {
     trial: 'Fue tu prueba gratis. Con Plus firmas retos de 7, 30, 60 o 90 días cuando quieras.',
     won: 'Al volver te espera',
     again7: 'Ya tenías lo que da este reto. Los más largos dan otra cosa.',
-    short: 'Sin premio esta vez: se cumplió menos de la mitad de los días. Lo hecho queda en tu registro.',
+    short: (share: number, min: number) => `Sin premio esta vez: se cumplió el ${share} % de los días y hacía falta el ${min} %. Lo hecho queda en tu registro.`,
   },
 
   /** Lo que deja terminar un reto. Se muestra antes de firmar, en Plus, al terminar y en el guardarropa. */
@@ -199,7 +199,9 @@ export const estricto = {
       2: [(name: string) => `${name} crece a tamaño mediano`, 'Con brazos y ramas nuevas'],
       3: [(name: string) => `${name} crece a su tamaño máximo`, 'Con su propio árbol'],
     } as const,
-    rule: 'Se ganan al llegar al último día con al menos la mitad de los días cumplidos. No se consiguen de otra forma y se quedan contigo.',
+    rule: (min: number) => `Se ganan al llegar al último día con al menos el ${min} % de los días cumplidos. No se consiguen de otra forma y se quedan contigo.`,
+    /** En pleno reto, cuando ya no alcanza ni cumpliendo todo lo que falta. */
+    out: (min: number) => `Este reto ya no llega al ${min} % de los días cumplidos que piden los premios. Sigue hasta el final y queda en tu registro.`,
     plan: 'Retos que hacen crecer a tu Brote',
     planText: 'Retos con premios únicos',
     planNote: 'Con el Modo Estricto firmas un reto. Al terminarlo ganas lo que no se consigue de otra forma.',

@@ -208,6 +208,9 @@ test('30 días completos terminan solos, y nada se renueva', async ({ page, cont
   await expect(page.getByText('Día cumplido. 2 de 2.')).toBeVisible();
   await pasaA(page, '2027-01-05T09:00:00-05:00'); // nueve días sin abrirla
   await expect(page.getByText('Último registro: 26 de diciembre. 9 días fallados.')).toBeVisible();
+  await barra(page, 'Más').tap();
+  await boton(page, /^Tu compromiso/).tap();
+  await expect(page.getByText('Este reto ya no llega al 85 % de los días cumplidos')).toBeVisible();
   await pasaA(page, '2027-01-25T00:00:30-05:00');
   await expect(page.getByRole('heading', { level: 1, name: 'Terminado. 30 días' })).toBeVisible();
   await expect(page.locator('main')).toContainText('Cumplidos');
@@ -217,8 +220,8 @@ test('30 días completos terminan solos, y nada se renueva', async ({ page, cont
   await expect(page.locator('html')).not.toHaveAttribute('data-strict');
 });
 
-/** Un reto con casi todo hecho, que termina hoy viernes 25. Uno de cada seis días falló. */
-async function ganado(page: Page, days: number) {
+/** Un reto que termina hoy viernes 25. Falló uno de cada `falla` días; sin decirlo, uno de cada diez. */
+async function ganado(page: Page, days: number, falla = 10) {
   const suma = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
   const starts_on = suma('2026-12-25', -days);
   const fila = { user_id: 'u', created_at: `${suma(starts_on, -1)}T12:00:00.000Z`, updated_at: `${suma(starts_on, -1)}T12:00:00.000Z`, deleted_at: null, rev: 0 };
@@ -227,7 +230,7 @@ async function ganado(page: Page, days: number) {
   await expect(page.getByRole('main')).toBeVisible();
   await llenar(page, {
     items: [{ ...fila, id: 'caminar', kind: 'habit', title: 'Caminar', micro_action: 'Dar una vuelta corta', micro_seconds: 120, system_id: null, energy_level: 'medium', target_value: null, unit: null, due_on: null, paused_at: null, position: 1, weekdays, identity: null, history: [{ from: starts_on, weekdays, paused: false }] }],
-    item_logs: Array.from({ length: days }, (_, n) => n).filter((n) => n % 6 !== 5).map((n) => ({ ...fila, id: `l${n}`, item_id: 'caminar', local_date: suma(starts_on, n), level: 'full', value: null })),
+    item_logs: Array.from({ length: days }, (_, n) => n).filter((n) => n % falla !== falla - 1).map((n) => ({ ...fila, id: `l${n}`, item_id: 'caminar', local_date: suma(starts_on, n), level: 'full', value: null })),
     commitments: [{ ...fila, id: '0b6f2f8e-1f2a-4c3d-8e4f-0123456789ab', starts_on, days, time_zone: 'America/Bogota', habits: [{ id: 'caminar', title: 'Caminar', weekdays }], quit_asked_at: null, closed_at: null }],
   });
 }
@@ -261,6 +264,18 @@ test('terminar 90 días hace crecer a Brote, da sus premios una vez y se puede p
   await boton(page, /^Brote/).tap();
   await expect(boton(page, /^Trofeo/)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('list', { name: 'Solo en el Modo Estricto' })).toContainText('Laurel dorado');
+});
+test('por debajo del 85 % no hay premio ni crece, y se dice cuánto faltó', async ({ page, context }) => {
+  await reloj(context);
+  await ganado(page, 90, 6); // 75 de 90
+  await expect(page.getByRole('heading', { level: 1, name: 'Terminado. 90 días' })).toBeVisible();
+  await expect(page.getByText('Sin premio esta vez: se cumplió el 83 % de los días y hacía falta el 85 %.')).toBeVisible();
+  await expect(page.getByText('Al volver te espera')).toHaveCount(0);
+  await sinFallas(page, 'final sin premio');
+  await boton(page, /^Volver a/).tap();
+  await expect(page.locator('.scene .brote')).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.locator('.scene [data-grown]')).toHaveCount(0);
 });
 test('7 días dan su accesorio sin cambiar el tamaño, y cerrar la hoja no pierde nada', async ({ page, context }) => {
   await reloj(context);

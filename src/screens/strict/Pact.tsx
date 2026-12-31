@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { AppData } from '../../data/hooks.ts';
 import { clock, repo } from '../../data/store.ts';
 import { extras } from '../../data/strict.ts';
-import { addDays, endOf, localDateOf, quitsAt, sameWords, type Commitment, type Instant, type LocalDate, type Term } from '../../domain/index.ts';
+import { addDays, canWin, endOf, localDateOf, quitsAt, recordOf, sameWords, stageOf, WIN_SHARE, type Commitment, type Instant, type LocalDate, type Term } from '../../domain/index.ts';
 import { plainDate } from '../../i18n/es.ts';
 import { estricto, leftText } from '../../i18n/estricto.ts';
 import { Button } from '../../ui/Button.tsx';
@@ -27,6 +27,7 @@ export function Pact({ pact, data, today, now }: { pact: Commitment; data: AppDa
   const [misses, setMisses] = useState(0);
   const { witness } = extras.use();
   const quit = quitsAt(pact);
+  const reachable = canWin(pact, recordOf(pact, stageOf(pact, now, today), data.allItems, data.logs, today));
   const open = (on: boolean) => {
     feel(on ? 'warn' : 'on');
     morph('swap', () => setAsking(on));
@@ -51,7 +52,7 @@ export function Pact({ pact, data, today, now }: { pact: Commitment; data: AppDa
         <p>{t.range(plainDate(pact.starts_on, today), plainDate(addDays(endOf(pact), -1), today))}</p>
         <p className="note">{t.signed(plainDate(localDateOf(pact.created_at, clock.timeZone), today))}</p>
       </section>
-      <section><Prizes days={pact.days as Term} look={data.look} pet={data.usual === 'companion'} /></section>
+      <section>{reachable ? <Prizes days={pact.days as Term} look={data.look} pet={data.usual === 'companion'} /> : <p className="note">{estricto.prizes.out(WIN_SHARE)}</p>}</section>
       <section>
         <h2 className="quiet-head">{t.habits}</h2>
         <SignedRows habits={pact.habits} />

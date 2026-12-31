@@ -143,8 +143,15 @@ export function recordOf(c: Row, stage: Stage, items: readonly Item[], logs: rea
   return { days, kept: count('kept'), failed: count('failed'), free: count('free'), share: planned === 0 ? null : Math.floor((100 * done) / planned) };
 }
 
-/** Un reto da su premio si llegó al último día con al menos la mitad de sus días cumplidos. Los días sin nada programado no cuentan. */
-export const isWon = (stage: Stage, r: Pick<Tally, 'kept' | 'failed'>): boolean => stage === 'done' && r.kept > 0 && r.kept >= r.failed;
+/** Cuánto hay que cumplir para ganar los premios: de cada 100 días con algo programado. */
+export const WIN_SHARE = 85;
+const enough = (kept: number, failed: number): boolean => kept > 0 && kept * 100 >= WIN_SHARE * (kept + failed);
+/** Qué parte de los días cumplió, sin redondear hacia arriba: 84,9 no se muestra como 85. */
+export const keptShare = (r: Pick<Tally, 'kept' | 'failed'>): number => (r.kept + r.failed === 0 ? 0 : Math.floor((r.kept * 100) / (r.kept + r.failed)));
+/** Un reto da su premio si llegó al último día con ese mínimo. Los días sin nada programado no cuentan. */
+export const isWon = (stage: Stage, r: Pick<Tally, 'kept' | 'failed'>): boolean => stage === 'done' && enough(r.kept, r.failed);
+/** Si cumpliendo todo lo que falta todavía llega al mínimo. */
+export const canWin = (c: Pick<Commitment, 'days'>, r: Pick<Tally, 'days' | 'kept' | 'failed'>): boolean => enough(r.kept + c.days - r.days.length, r.failed);
 /** Los plazos que ya terminó y ganó. */
 export function wonTerms(list: readonly Commitment[], items: readonly Item[], logs: readonly ItemLog[], now: Instant, today: LocalDate): Term[] {
   const won = list.filter((c) => {
