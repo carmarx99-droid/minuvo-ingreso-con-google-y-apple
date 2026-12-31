@@ -49,11 +49,11 @@ test('en la sala de muestra, una planta saluda y todas responden; levantar un te
   await expect(page.locator('[data-sala] .linked-light[data-on]')).toHaveCount(2);
   await expect(boton(page, 'Levantar el teléfono de Helecho')).toBeVisible();
 });
-test('en el celular cabe en unas siete pantallas', async ({ page }) => {
+test('en el celular cabe en unas siete pantallas y media', async ({ page }) => {
   await page.route('**/rest/v1/rpc/launch_settings', (r) => r.abort()); // sin los datos legales del pie
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
-  expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThan(7.3);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThan(7.7); // con la tarjeta del Pase Fundador, que suma un tercio
 });
 test('al subir la pila de muestra, las tareas vuelven a hoy; al bajarla, pasan a otro día', async ({ page }) => {
   await page.goto('./');
