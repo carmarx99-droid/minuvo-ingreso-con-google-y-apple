@@ -34,7 +34,7 @@ it('el precio lleva al lado cómo se cobra, que se renueva y la garantía', () =
 });
 it('la política nombra a cada proveedor y el mínimo que pide la ley', () => {
   const politica = texto(html['privacidad.html']!);
-  for (const t of ['Supabase', 'Resend', 'Netlify', 'Hotmart', 'Google y Apple', 'no estás obligado', '10 días hábiles', '15 días hábiles', 'Superintendencia de Industria y Comercio', 'Rige desde']) expect(politica).toContain(t);
+  for (const t of ['Supabase', 'Resend', 'Cloudflare', 'Hotmart', 'Google y Apple', 'no estás obligado', '10 días hábiles', '15 días hábiles', 'Superintendencia de Industria y Comercio', 'Rige desde']) expect(politica).toContain(t);
 });
 it('«Borrar mi cuenta» dice lo que pide Google Play, y «Soporte» cómo cancelar en cada lugar', () => {
   const borrar = texto(html['borrar-cuenta.html']!), soporte = texto(html['soporte.html']!);
