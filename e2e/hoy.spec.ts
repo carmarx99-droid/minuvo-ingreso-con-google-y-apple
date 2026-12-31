@@ -178,9 +178,12 @@ test.describe('Brote', () => {
     await bufanda.tap();
     await expect(bufanda).toHaveAttribute('aria-pressed', 'true');
     await expect(hoja.getByText('3 días activos, seguidos o no. Llevas 1')).toBeVisible();
-    await expect(hoja.getByRole('listitem')).toHaveCount(3);
+    // Los nueve de los retos van aparte, siempre a la vista.
+    const retos = hoja.getByRole('list', { name: 'Solo en el Modo Estricto' }).getByRole('listitem');
+    await expect(retos).toHaveCount(9);
+    await expect(hoja.getByRole('listitem')).toHaveCount(3 + 9);
     await boton(page, 'Ver 7 más').tap();
-    await expect(hoja.getByRole('listitem')).toHaveCount(10);
+    await expect(hoja.getByRole('listitem')).toHaveCount(10 + 9);
     await expect(hoja.getByText('Capa')).toHaveCount(0); // sorpresa
     await boton(page, 'Lila').tap();
     await page.getByLabel('Nombre').fill('Pepe');
