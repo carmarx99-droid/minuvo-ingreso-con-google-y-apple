@@ -61,6 +61,8 @@ export function Pet({ className = 'own-pet', onCry, energy, ...pet }: PetProps) 
       const text = all[greets.current++ % all.length]!;
       setKind(text);
       say(text);
+    } else if (kind !== null && says === kind) {
+      say(null); // si sigue tocando, deja de saludar
     }
     clearTimeout(quiet.current);
     quiet.current = setTimeout(() => {
