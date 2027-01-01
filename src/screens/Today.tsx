@@ -6,7 +6,7 @@ import { seen } from '../data/nudge.ts';
 import { rating } from '../data/rating.ts';
 import { repo } from '../data/store.ts';
 import {
-  activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, planToday, shiftFor, sizeFor, splitMission, standing, unmoved,
+  activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, planToday, shiftFor, sizeFor, splitMission, standing,
   type DoneLevel, type Energy, type Item, type LocalDate, type LocalTime, type Scene as SceneId, type Style,
   momentOf, nudgeFor, towardGift,
 } from '../domain/index.ts';
@@ -15,7 +15,7 @@ import { hint } from '../native/index.ts';
 import { Battery } from '../ui/Battery.tsx';
 import { Pet } from '../ui/Pet.tsx';
 import { Button } from '../ui/Button.tsx';
-import { EditIcon } from '../ui/icons.tsx';
+import { AnchorIcon, EditIcon } from '../ui/icons.tsx';
 import { buzz, sound } from '../ui/feedback.ts';
 import { feel as touch } from '../ui/feel.ts';
 import { Petals } from '../ui/Petals.tsx';
@@ -27,6 +27,7 @@ import { NudgeCard, TowardGift } from './today/Nudge.tsx';
 import { Moved } from './today/Moved.tsx';
 import { useShell } from './shared.ts';
 import { Closing } from './today/Closing.tsx';
+import { Frontier } from './today/Frontier.tsx';
 import { MissionRow } from './today/Mission.tsx';
 
 const t = es.today;
@@ -81,7 +82,11 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
   /** Lo último que marcó: su visto llega con rebote. */
   const [fresh, setFresh] = useState<string | null>(null);
   /** Lo que se está eligiendo en el cierre o en la batería: Brote lo refleja mientras se desliza. */
-  const [feel, setFeel] = useState<{ face?: number; droop?: number; energy?: Energy }>({});
+  const [feel, setFeel] = useState<{ face?: number; droop?: number; energy?: Energy; level?: number }>({});
+  /** La pila soltada, sin confirmar. */
+  const [draft, setDraft] = useState<{ energy: Energy; level: number } | null>(null);
+  /** Cambiar la llave devuelve la pila a lo guardado. */
+  const [reset, setReset] = useState(0);
 
   const day = data.days.find((d) => d.local_date === today);
   const energy: Energy = day?.energy ?? 'low'; // sin respuesta, lo más liviano
@@ -93,19 +98,19 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
 
   const mission = active.has('mission') ? (data.items.find((i) => i.id === day?.mission_id) ?? null) : null;
   const { offered, row } = splitMission(pending, mission?.id ?? null);
-  const facts = { pending: offered, energy, doneToday: logsToday.length, rested, goal, skipped, today };
+  const anchors = data.anchors;
+  const facts = { pending: offered, energy, doneToday: logsToday.length, rested, goal, skipped, anchors, today };
   const view = dayView(facts);
   const { now } = view;
-  /** Mientras arrastra la batería, lo de abajo ya muestra lo que cabría y a qué día iría el resto. La acción de arriba espera a que suelte. */
-  const trying = feel.energy ?? null;
+  /** La pila en la mano o soltada sin confirmar: se muestra cómo quedaría, sin guardar nada. */
+  const trying = feel.energy !== undefined && feel.level !== undefined ? { energy: feel.energy, level: feel.level } : draft;
   const stood = standing(data.shift, data.items, data.logs);
-  const moves = trying ? shiftFor({ items: data.items, logs: data.logs, day, shift: data.shift, energy: trying, skipped, today }) : stood;
-  const gone = new Set(moves.map((m) => m.id));
-  const { next, folded } = trying
-    ? dayView({ ...facts, energy: trying, pending: splitMission(pendingOn(unmoved(data.items, stood), data.logs, today), mission?.id ?? null).offered.filter((i) => !gone.has(i.id)) })
-    : view;
+  const movesFor = (pick: { energy: Energy; level: number }) => shiftFor({ items: data.items, logs: data.logs, day, shift: data.shift, ...pick, anchors, skipped, today });
+  const preview = trying ? movesFor(trying) : stood;
+  const same = (a: typeof stood) => a.length === stood.length && a.every((m) => stood.some((x) => x.id === m.id));
+  const { next, folded } = view;
   const board = useRef<HTMLDivElement>(null);
-  useFly(board, `${moves.map((m) => m.id + m.to).join()}|${next.map((i) => i.id).join()}`);
+  useFly(board, `${stood.map((m) => m.id + m.to).join()}|${next.map((i) => i.id).join()}`);
   const missionDone = mission !== null && isDone(mission);
   const missionShown = active.has('mission') && !rested &&
     // Con el día resuelto no se pide elegir otra cosa más.
@@ -113,7 +118,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
   const doneItems = data.items.filter((i) => isDone(i) && !(missionShown && i.id === mission?.id));
 
   /** El día ya cuenta y todavía hay algo anotado: se dice cuál, para que nada parezca perdido. */
-  const left = view.phase === 'won' && !enough ? planToday(offered, energy, skipped).now : null;
+  const left = view.phase === 'won' && !enough ? planToday(offered, energy, skipped, anchors).now : null;
   const others = left ? offered.filter((i) => i.id !== left.id) : folded;
 
   // Cierre: de noche se ofrece debajo de la acción. Ocupa la pantalla solo si la persona lo abre.
@@ -183,9 +188,10 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
       else notify(up !== null ? t.weekUp(up) : last ? t.dayDone : t.marked, () => run(() => repo.unmark(item.id, today)));
     });
   };
-  const charge = (value: Energy) =>
+  const charge = (value: Energy, level: number) =>
     run(async () => {
-      const { moved, back: came, undo } = await repo.setEnergy(value, { skipped }, today);
+      setDraft(null);
+      const { moved, back: came, undo } = await repo.setEnergy(value, { skipped, level }, today);
       if (moved > 0) notify(t.moved.gone(moved), () => run(undo));
       else if (came > 0) notify(t.moved.back(came));
     });
@@ -197,6 +203,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
       <Row
         key={item.id}
         fly={item.id}
+        {...(anchors.has(item.id) ? { value: <span className="anchor"><AnchorIcon />{es.today.anchor.tag}</span> } : {})}
         title={level === 'micro' ? item.micro_action : item.title}
         note={level === 'micro' ? item.title : t.micro(item.micro_action)}
         check={{ checked: false, onChange: () => mark(item, level) }}
@@ -240,6 +247,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           </div>
           <p className="note">{micro ? t.partOf(now.title) : t.micro(now.micro_action)}</p>
           {now.id === mission?.id && <p className="note">{es.mission.isMission}</p>}
+          {anchors.has(now.id) && <p className="anchor"><AnchorIcon />{es.today.anchor.tag}</p>}
           <Button kind="primary" wide onPress={() => { touch('on'); mark(now, micro ? 'micro' : 'full'); }}>{t.done}</Button>
           {/* La promesa de la app a la vista: un botón suave, sin competir con «Hecho». */}
           {!micro && <Button wide onPress={() => setSmall([...small, now.id])}>{t.small}</Button>}
@@ -283,7 +291,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
     <main>
       {style === 'companion' && (
         <Scene id={scene} lit={lit} time={time} cheer={cheer}>
-          <Pet className="companion-figure" onCry={setCrying} energy={trying ?? energy} {...figure} cheer={cheer} size={96} {...(feel.face === undefined ? {} : { face: feel.face })} {...(feel.droop === undefined ? {} : { droop: feel.droop })} />
+          <Pet className="companion-figure" onCry={setCrying} energy={trying?.energy ?? energy} {...figure} cheer={cheer} size={96} {...(feel.face === undefined ? {} : { face: feel.face })} {...(feel.droop === undefined ? {} : { droop: feel.droop })} />
           {party > 0 && <Petals key={party} />}
           {news.length > 0 && !closing && (
             <button type="button" className="bubble" onClick={onDress}>
@@ -320,9 +328,19 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
       {!closing && !rested && (
         <section data-block="honey">
           <h2>{t.energy}</h2>
-          <Battery label={t.energy} value={day?.energy ?? null}
-            onFeel={(level) => setFeel(level === null ? {} : { face: Math.min(5, 2 + Math.floor(level / 25)), droop: Math.max(0, 1 - level / 50), energy: energyOf(level) })}
-            onPick={(value) => { if (value !== day?.energy) charge(value); }} />
+          <Battery key={reset} label={t.energy} value={day?.energy ?? null} at={data.shift.level}
+            onFeel={(level) => setFeel(level === null ? {} : { face: Math.min(5, 2 + Math.floor(level / 25)), droop: Math.max(0, 1 - level / 50), energy: energyOf(level), level })}
+            onPick={(value, _done, level) => {
+              // Si nada cambia de día, se guarda de una. Si algo pasa o vuelve, primero se muestra.
+              if (!same(movesFor({ energy: value, level }))) setDraft({ energy: value, level });
+              else if (value !== day?.energy || level !== data.shift.level) charge(value, level);
+              else setDraft(null);
+            }} />
+          {trying && !(same(preview) && !draft) && (
+            <Frontier today={today} items={data.items} logs={data.logs} anchors={anchors} stood={stood} moves={preview}
+              onConfirm={draft && feel.level === undefined ? () => charge(draft.energy, draft.level) : undefined}
+              onCancel={() => { setDraft(null); setReset((n) => n + 1); }} />
+          )}
         </section>
       )}
       {nudge !== 'gift' && card}
@@ -346,7 +364,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
               <Button kind="text" onPress={() => setOpen(!open)}>{open ? t.fold : t.folded(others.length)}</Button>
             </section>
           )}
-          {moves.length > 0 && !rested && <Moved today={today} items={data.items} logs={data.logs} moves={moves} onKeep={(item) => run(() => repo.keepToday(item.id, today))} />}
+          {stood.length > 0 && !rested && !draft && <Moved today={today} items={data.items} logs={data.logs} moves={stood} onKeep={(item) => run(() => repo.keepToday(item.id, today))} />}
           {active.has('inbox') && (
             <section>
               <ul className="group"><Row title={es.inbox.title} {...(data.notes.length ? { value: String(data.notes.length) } : {})} onOpen={onInbox} /></ul>

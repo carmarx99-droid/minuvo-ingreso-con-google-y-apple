@@ -551,6 +551,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
           {panel?.kind === 'item' && !strict && (
             <ItemEditor item={panel.item} systems={data.active.has('systems') ? data.systems : []}
               notes={data.active.has('inbox')} dates={data.active.has('calendar')} connectors={data.active.has('connectors')}
+              anchored={panel.item !== null && data.anchors.has(panel.item.id)}
               routes={routes} start={panel.start} onDate={draftDate} onClose={close} />
           )}
         </Sheet>

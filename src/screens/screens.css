@@ -2672,3 +2672,13 @@ pre.code {
 @media (prefers-reduced-motion: reduce) {
   .toward[data-fresh] .pots li { animation: none !important; }
 }
+
+/* Lo innegociable lleva su ancla. */
+.anchor { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-s, .875rem); font-weight: 700; }
+.anchor svg { width: 1em; height: 1em; }
+/* La frontera entre hoy y mañana, antes de confirmar. */
+.frontier { display: grid; gap: 8px; margin-top: 12px; }
+.frontier h3 { margin: 0 0 4px; }
+.frontier ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.frontier li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; overflow-wrap: anywhere; }
+.frontier-side[data-side='tomorrow'] { border-top: 2px dashed var(--control); padding-top: 8px; }

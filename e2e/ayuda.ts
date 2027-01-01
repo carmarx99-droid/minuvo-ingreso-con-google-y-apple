@@ -141,6 +141,9 @@ export async function energia(page: Page, cual: 'Baja' | 'Media' | 'Alta') {
   const bateria = page.getByRole('slider', { name: '¿Cómo andas de energía?' });
   await bateria.fill({ Baja: '10', Media: '50', Alta: '90' }[cual]);
   await bateria.press('Enter');
+  // Si algo cambia de día, primero se muestra y hay que confirmar.
+  const confirmar = page.getByRole('button', { name: 'Confirmar' });
+  if (await confirmar.isVisible()) await confirmar.tap();
 }
 
 /** Lo que ve la página cuando la persona sale de la app o bloquea el teléfono. */

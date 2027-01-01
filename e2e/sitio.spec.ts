@@ -55,7 +55,7 @@ test('en el celular cabe en menos de ocho pantallas', async ({ page }) => {
   await page.goto('./');
   expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThan(8); // con la tarjeta del Pase Fundador; cambia un poco con la letra de cada equipo
 });
-test('al subir la pila de muestra, las tareas vuelven a hoy; al bajarla, pasan a otro día', async ({ page }) => {
+test('al subir la pila de muestra, las tareas vuelven a hoy; al bajarla, pasan a mañana de una en una', async ({ page }) => {
   await page.goto('./');
   const pila = page.locator('[data-pila]'), listas = pila.locator('ul');
   const control = page.getByRole('slider', { name: 'Pila de ejemplo' });

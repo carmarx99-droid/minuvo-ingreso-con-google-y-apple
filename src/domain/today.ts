@@ -15,18 +15,32 @@ export function sizeFor(item: Pick<Item, 'energy_level'>, today: Energy): DoneLe
 }
 
 type Plannable = Pick<Item, 'energy_level' | 'position'> & { id?: string; due_on?: LocalDate | null };
-/** La persona le puso día, y ese día ya llegó: por eso está entre lo pendiente. */
-const dated = (x: Plannable) => x.due_on != null;
+const NONE: ReadonlySet<string> = new Set();
+/** El día que le puso; lo que no tiene va después de todo. */
+const when = (x: Plannable) => x.due_on ?? '9999-99-99';
 
 /**
- * Una acción a la vista. Primero va lo que la persona puso para un día; después, salvo con energía alta, lo más liviano.
+ * Quién se queda primero en hoy y quién pasa primero a mañana: lo innegociable, lo que tenía fecha (la más vieja antes),
+ * lo más liviano y, al final, el orden de la lista. No depende de la pila: así cada paso mueve una sola.
+ */
+export function byUrgency<T extends Plannable>(pending: T[], skipped: readonly string[] = [], anchors: ReadonlySet<string> = NONE): T[] {
+  const turn = (x: T) => (x.id === undefined ? -1 : skipped.indexOf(x.id));
+  const fixed = (x: T) => Number(x.id !== undefined && anchors.has(x.id));
+  return [...pending].sort((a, b) =>
+    fixed(b) - fixed(a) || turn(a) - turn(b) || when(a).localeCompare(when(b)) || RANK[a.energy_level] - RANK[b.energy_level] || a.position - b.position);
+}
+
+/**
+ * Una acción a la vista. Primero va lo innegociable y lo que la persona puso para un día; después, salvo con energía alta, lo más liviano.
  * `skipped` son las que la persona dejó para después, en ese orden: pasan al final, no desaparecen.
  */
-export function planToday<T extends Plannable>(pending: T[], today: Energy, skipped: readonly string[] = []) {
+export function planToday<T extends Plannable>(pending: T[], today: Energy, skipped: readonly string[] = [], anchors: ReadonlySet<string> = NONE) {
   const turn = (x: T) => (x.id === undefined ? -1 : skipped.indexOf(x.id));
+  const fixed = (x: T) => Number(x.id !== undefined && anchors.has(x.id));
   const sorted = [...pending].sort((a, b) =>
+    fixed(b) - fixed(a) ||
     turn(a) - turn(b) ||
-    Number(dated(b)) - Number(dated(a)) ||
+    when(a).localeCompare(when(b)) ||
     (today === 'high' ? 0 : RANK[a.energy_level] - RANK[b.energy_level]) ||
     a.position - b.position,
   );
@@ -48,6 +62,8 @@ export function dayView<T extends Plannable>(day: {
   /** Cuántas quiso hacer en un día bajo. Empieza en 1 y sube solo si pide seguir. */
   goal: number;
   skipped?: readonly string[];
+  /** Lo innegociable: se ofrece aunque el día ya cuente. */
+  anchors?: ReadonlySet<string>;
   /** La fecha: lo puesto para hoy se ofrece aunque el día ya cuente. */
   today: LocalDate;
 }): { phase: Phase; now: T | null; next: T[]; folded: T[] } {
@@ -55,10 +71,10 @@ export function dayView<T extends Plannable>(day: {
   if (day.rested) return quiet('rest');
   if (day.pending.length === 0) return quiet(day.doneToday > 0 ? 'clear' : 'empty');
   if (day.energy === 'low' && day.doneToday >= day.goal) {
-    const now = day.pending.find((x) => x.due_on === day.today && !(x.id !== undefined && day.skipped?.includes(x.id)));
+    const now = day.pending.find((x) => (x.due_on === day.today || (x.id !== undefined && day.anchors?.has(x.id))) && !(x.id !== undefined && day.skipped?.includes(x.id)));
     return now ? { phase: 'open', now, next: [], folded: day.pending.filter((x) => x !== now) } : quiet('won');
   }
-  return { phase: 'open', ...planToday(day.pending, day.energy, day.skipped) };
+  return { phase: 'open', ...planToday(day.pending, day.energy, day.skipped, day.anchors) };
 }
 
 /**

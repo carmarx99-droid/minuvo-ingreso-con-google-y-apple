@@ -17,6 +17,8 @@ export const PiecesIcon = () => icon(<><rect x="4" y="4" width="16" height="6" r
 export const TextIcon = () => icon(<path d="M4 18 9 6l5 12M5.7 14h6.6M16.5 18v-5a2 2 0 0 1 4 0v5M16.5 15.5h4" />);
 export const ListIcon = () => icon(<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" strokeWidth="2.4" />);
 export const SettingsIcon = () => icon(<><path d="M4 8h9M19 8h1M4 16h1M11 16h9" /><circle cx="16" cy="8" r="2.6" /><circle cx="8" cy="16" r="2.6" /></>);
+/** Innegociable: se queda en hoy. */
+export const AnchorIcon = () => icon(<><circle cx="12" cy="5" r="2.500" /><path d="M12 7.500V21M8 11h8M4 14a8 7 0 0 0 16 0" /></>);
 export const EditIcon = () => icon(<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4" />);
 export const TimerIcon = () => icon(<path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16M12 9v4l2.500 2M9.500 2h5" />);
 /** Pasar al día siguiente. */

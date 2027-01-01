@@ -1,6 +1,6 @@
 import { v4, v5 } from 'uuid';
 import {
-  addDays, answer, changeSchedule, currentOf, endOf, habitStarted, holdSchedule, isTrial, maySign, nextEmergency, openDayOf, releaseSchedule, stageOf, taskRule, CLOSING_FROM, DEFAULT_LOOK, DEFAULT_MODULES, HOOK_WAIT, postcardFor, readLook, readShift, REVIEW_DAY, sameIdentity, shiftFor, standing, tidyIdentity,
+  addDays, answer, readAnchors, changeSchedule, currentOf, endOf, habitStarted, holdSchedule, isTrial, maySign, nextEmergency, openDayOf, releaseSchedule, stageOf, taskRule, CLOSING_FROM, DEFAULT_LOOK, DEFAULT_MODULES, HOOK_WAIT, postcardFor, readLook, readShift, REVIEW_DAY, sameIdentity, shiftFor, standing, tidyIdentity,
   type Area, type CompanionLook, type DayState, type DoneLevel, type Energy, type Habit, type Instant,
   type Card, type CardAnswer, type CardReview, type Commitment, type DateMark, type FocusSession, type Goal, type HookEvent, type Item, type ItemLog, type LocalDate, type LocalTime, type Note, type Path, type PathStep, type PathStepDone, type Postcard, type PostcardId, type Profile, type Routine, type RoutineStep,
   type Move, type ScheduleStep, type Shift, type SignedHabit, type StrictRule, type System, type Task, type UUID, type WeeklyReview,
@@ -380,16 +380,18 @@ export function createRepo(db: AppDb, clock: Clock) {
      * La pila: guarda la energía y reparte. Lo que no cabe pasa a los días que siguen; si la sube, vuelve.
      * Dice cuántas pasaron y cuántas volvieron, y cómo dejarlas todas en hoy.
      */
-    setEnergy: (energy: Energy, { skipped = [], ...change }: DayPatch & { skipped?: readonly UUID[] } = {}, day: LocalDate = clock.today()) => tx(async () => {
+    setEnergy: (energy: Energy, { skipped = [], level, ...change }: DayPatch & { skipped?: readonly UUID[]; level?: number } = {}, day: LocalDate = clock.today()) => tx(async () => {
       if ((await pactNow()).active) throw new StrictError('rest'); // la pila mueve tareas a otro día
       const [items, logs, shift] = [await db.items.toArray(), await db.item_logs.toArray(), await shiftOn(day)];
+      const anchors = readAnchors((await db.meta.get('anchors'))?.value);
+      const at = level === undefined ? {} : { level };
       const row = await putDay({ ...change, energy }, day);
       const old = standing(shift, items, logs);
-      const moves = shiftFor({ items, logs, day: row, shift, energy, skipped, today: day });
+      const moves = shiftFor({ items, logs, day: row, shift, energy, ...at, anchors, skipped, today: day });
       const before = new Map(old.map((m) => [m.id, m])), after = new Map(moves.map((m) => [m.id, m]));
       await bringBack(old.filter((m) => !after.has(m.id)));
       for (const m of moves) if (before.get(m.id)?.to !== m.to) await patch('items', m.id, { due_on: m.to });
-      await putShift({ ...shift, moves });
+      await putShift({ ...shift, moves, ...at });
       return {
         moved: moves.filter((m) => !before.has(m.id)).length,
         back: old.filter((m) => !after.has(m.id)).length,
@@ -405,6 +407,18 @@ export function createRepo(db: AppDb, clock: Clock) {
       const shift = await shiftOn(day);
       await bringBack(standing(shift, await db.items.toArray(), await db.item_logs.toArray()).filter((m) => m.id === id));
       await putShift({ day, moves: shift.moves.filter((m) => m.id !== id), kept: [...new Set([...shift.kept, id])] });
+    }),
+
+    /** Innegociable: no pasa a mañana al bajar la pila. Si ya había pasado hoy, vuelve. */
+    setAnchor: (id: UUID, on: boolean, day: LocalDate = clock.today()) => tx(async () => {
+      const anchors = new Set(readAnchors((await db.meta.get('anchors'))?.value));
+      if (on) anchors.add(id);
+      else anchors.delete(id);
+      await db.meta.put({ key: 'anchors', value: [...anchors] });
+      if (!on) return;
+      const shift = await shiftOn(day);
+      await bringBack(standing(shift, await db.items.toArray(), await db.item_logs.toArray()).filter((m) => m.id === id));
+      await putShift({ ...shift, moves: shift.moves.filter((m) => m.id !== id) });
     }),
 
     /** Escribe la misión como una tarea de verdad. Devuelve lo necesario para deshacer. */

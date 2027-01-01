@@ -263,6 +263,11 @@ export const es = {
     /** La batería: qué cabe hoy con cada carga. */
     charge: { none: 'Sin elegir', hint: 'Desliza la batería o tócala.', low: 'Una sola cosa, en su versión corta.', medium: 'Hasta 3 cosas a la vista.', high: 'Hasta 5 cosas a la vista.' },
     /** Lo que no cabe con la energía de hoy. */
+    anchor: { tag: 'Innegociable', title: 'Innegociable', hint: 'Nunca pasa a mañana al bajar la pila' },
+    frontier: {
+      title: 'Así quedaría', today: (n: number) => `Hoy (${n})`, tomorrow: (n: number) => `Mañana (${n})`,
+      confirm: 'Confirmar', cancel: 'Dejar como estaba', note: 'Nada cambia hasta que confirmes.', none: 'Nada',
+    },
     moved: {
       title: 'Pasa a otro día',
       note: 'Toca una para dejarla en hoy. Si subes la pila, vuelven solas.',

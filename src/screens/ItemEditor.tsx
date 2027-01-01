@@ -6,6 +6,7 @@ import type { Energy, Item, System } from '../domain/index.ts';
 import { es } from '../i18n/es.ts';
 import { Button } from '../ui/Button.tsx';
 import { Field } from '../ui/Field.tsx';
+import { Row } from '../ui/Row.tsx';
 import { Segments } from '../ui/Segments.tsx';
 import { AddToCalendar } from './AddToCalendar.tsx';
 import { CapturePreview, captureTitle, useCapture, useSaveCapture, type CaptureRoutes, type Planned } from './Capture.tsx';
@@ -27,6 +28,8 @@ export interface ItemEditorProps {
   dates: boolean;
   /** Permite llevar una tarea con día a otro calendario. */
   connectors: boolean;
+  /** Está marcada como innegociable. */
+  anchored: boolean;
   /** Entiende lo que se escribe de corrido. */
   routes: CaptureRoutes;
   /** Llega de Pendientes, para revisar lo que se entendió. */
@@ -37,7 +40,7 @@ export interface ItemEditorProps {
 }
 
 /** Contenido de la hoja. App la monta de nuevo cada vez que se abre. */
-export function ItemEditor({ item, systems, notes, dates, connectors, routes, start, onDate, onClose }: ItemEditorProps) {
+export function ItemEditor({ item, systems, notes, dates, connectors, anchored, routes, start, onDate, onClose }: ItemEditorProps) {
   const { notify, run } = useShell();
   const [title, setTitle] = useState(item?.title ?? (start ? captureTitle(start) : ''));
   const [micro, setMicro] = useState<string | null>(item?.micro_action ?? null); // null: sigue la sugerencia
@@ -47,6 +50,7 @@ export function ItemEditor({ item, systems, notes, dates, connectors, routes, st
   const [due, setDue] = useState(item?.due_on ?? (start?.kind === 'task' ? start.on : null) ?? '');
   const [system, setSystem] = useState(item?.system_id ?? '');
   const [more, setMore] = useState(start !== undefined);
+  const [anchor, setAnchor] = useState(anchored);
   const [tried, setTried] = useState(false);
 
   /** Prefirió llenar los detalles a mano. */
@@ -81,11 +85,15 @@ export function ItemEditor({ item, systems, notes, dates, connectors, routes, st
       });
     run(async () => {
       const input = { title: title.trim(), micro_action: microText.trim(), energy_level: energy, system_id: system || null };
-      if (!item) await (kind === 'habit' ? repo.addHabit({ ...input, weekdays: days }) : repo.addTask({ ...input, due_on: due || null }));
-      else {
+      if (!item && kind === 'habit') await repo.addHabit({ ...input, weekdays: days });
+      else if (!item) {
+        const task = await repo.addTask({ ...input, due_on: due || null });
+        if (anchor) await repo.setAnchor(task.id, true);
+      } else {
         const same = JSON.stringify([...days].sort()) === JSON.stringify([...(item.weekdays ?? [])].sort());
         const patch: ItemPatch = item.kind === 'habit' && !same ? { ...input, weekdays: days } : item.kind === 'task' ? { ...input, due_on: due || null } : input;
         await repo.editItem(item.id, patch);
+        if (item.kind === 'task' && anchor !== anchored) await repo.setAnchor(item.id, anchor);
       }
       onClose();
       notify(t.saved);
@@ -125,6 +133,11 @@ export function ItemEditor({ item, systems, notes, dates, connectors, routes, st
             </div>
           )}
           {kind === 'task' && dates && <Field label={t.due} hint={t.dueHint} type="date" value={due} onChange={setDue} />}
+          {kind === 'task' && (
+            <ul className="group" data-settings>
+              <Row title={es.today.anchor.title} note={es.today.anchor.hint} check={{ checked: anchor, onChange: setAnchor }} />
+            </ul>
+          )}
           <div className="field">
             <span className="field-name">{t.energy}</span>
             <Segments label={t.energy} options={ENERGY} value={energy} onChange={setEnergy} />

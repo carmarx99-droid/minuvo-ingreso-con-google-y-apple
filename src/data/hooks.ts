@@ -4,7 +4,7 @@ import { STORE } from '../config/store.ts';
 import { PATHS } from '../content/paths.ts';
 import { QUESTIONS } from '../content/questions.ts';
 import { ROUTINES } from '../content/routines.ts';
-import { activeModules, addDays, grownOf, wonTerms, giftOpen, GIFT_DAYS, isOpen, bestPlan, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, readShift, wardrobe, type DayFacts, type Instant, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
+import { activeModules, addDays, grownOf, wonTerms, giftOpen, GIFT_DAYS, isOpen, bestPlan, localDateOf, CLOSING_FROM, measure, openModules, pendingOn, readLook, readModules, readPlan, readQuestions, readReviewDay, readAnchors, readShift, wardrobe, type DayFacts, type Instant, type LocalDate, type LocalTime, type Path, type Routine } from '../domain/index.ts';
 import { readConnectors, readHookLast } from './connectors.ts';
 import { seen } from './nudge.ts';
 import { clock, db } from './store.ts';
@@ -114,6 +114,8 @@ async function read(gift: LocalDate | null, today: LocalDate) {
     hookLast: readHookLast(local['hook_last']),
     /** Las tareas que la pila pasó hoy a otro día. */
     shift: readShift(local['shift'], today),
+    /** Lo innegociable: nunca pasa a mañana. Vive en este teléfono. */
+    anchors: readAnchors(local['anchors']),
     closingFrom: profile?.closing_from ?? CLOSING_FROM,
     /** Última copia de seguridad hecha en este teléfono. */
     backupAt: typeof local['backup_at'] === 'string' ? local['backup_at'] : null,

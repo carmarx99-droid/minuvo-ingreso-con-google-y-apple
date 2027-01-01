@@ -334,15 +334,24 @@ describe('la pila', () => {
   const tareas = async () => { for (const title of ['A', 'B', 'C', 'D']) await repo.addTask({ title, micro_action: 'm', due_on: title === 'D' ? null : HOY }); };
   const fechas = async () => Object.fromEntries((await db.items.toArray()).map((i) => [i.title, i.due_on]));
   const deHoy = { A: HOY, B: HOY, C: HOY, D: null };
-  it('baja deja una cosa y reparte el resto; al subirla vuelven con la fecha que tenían', async () => {
+  it('baja deja una cosa y pasa el resto a mañana; al subirla vuelven con la fecha que tenían', async () => {
     await tareas();
     expect(await repo.setEnergy('low')).toMatchObject({ moved: 3, back: 0 });
-    expect(await fechas()).toEqual({ A: HOY, B: '2026-12-26', C: '2026-12-27', D: '2026-12-28' });
+    expect(await fechas()).toEqual({ A: HOY, B: '2026-12-26', C: '2026-12-26', D: '2026-12-26' });
     expect(await pending()).toEqual(['A']);
     expect(await repo.setEnergy('medium')).toMatchObject({ moved: 0, back: 2 });
     expect(await repo.setEnergy('high')).toMatchObject({ moved: 0, back: 1 });
     expect(await fechas()).toEqual(deHoy);
     expect((await db.day_states.toArray()).map((d) => d.energy)).toEqual(['high']);
+  });
+  it('lo innegociable no pasa a mañana, y marcarlo lo trae de vuelta', async () => {
+    await tareas();
+    const id = async (x: string) => (await db.items.toArray()).find((i) => i.title === x)!.id;
+    await repo.setAnchor(await id('C'), true);
+    await repo.setEnergy('low', { level: 0 });
+    expect(await pending()).toEqual(['C']);
+    await repo.setAnchor(await id('B'), true);
+    expect((await pending()).sort()).toEqual(['B', 'C']);
   });
   it('deshacer las deja en hoy, y la pila no las vuelve a mover ese día', async () => {
     await tareas();
@@ -365,15 +374,15 @@ describe('la pila', () => {
     await repo.editItem(await b!, { due_on: '2027-02-01' });
     await repo.mark(await c!, 'full');
     await repo.setEnergy('high');
-    expect(await fechas()).toEqual({ A: HOY, B: '2027-02-01', C: '2026-12-27', D: null });
+    expect(await fechas()).toEqual({ A: HOY, B: '2027-02-01', C: '2026-12-26', D: null });
   });
   it('al día siguiente cada una ya es de su día: subir la pila no las regresa', async () => {
     await tareas();
     await repo.setEnergy('low');
     day = '2026-12-26';
     expect(await repo.setEnergy('high')).toMatchObject({ moved: 0, back: 0 });
-    expect((await fechas())['C']).toBe('2026-12-27');
-    expect((await pending()).sort()).toEqual(['A', 'B']);
+    expect((await fechas())['C']).toBe('2026-12-26');
+    expect((await pending()).sort()).toEqual(['A', 'B', 'C', 'D']);
   });
 });
 

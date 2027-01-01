@@ -18,7 +18,7 @@ describe('Battery', () => {
     expect(control.getAttribute('aria-valuetext')).toBe('Sin elegir');
     fireEvent.pointerDown(control);
     fireEvent.pointerUp(control);
-    expect(onPick.mock.calls).toEqual([['medium', true]]);
+    expect(onPick.mock.calls).toEqual([['medium', true, 50]]);
   });
   it('mientras arrastra solo avisa; guarda una vez, al soltar', () => {
     const { control, onFeel, onPick } = arma('low');
@@ -29,7 +29,7 @@ describe('Battery', () => {
     expect(onPick).not.toHaveBeenCalled();
     fireEvent.pointerUp(control);
     fireEvent.change(control);
-    expect(onPick.mock.calls).toEqual([['high', true]]);
+    expect(onPick.mock.calls).toEqual([['high', true, 90]]);
     expect(onFeel.mock.calls).toEqual([[60], [90], [null]]);
   });
   it('si el dedo iba a deslizar la página, vuelve a como estaba', () => {
@@ -44,8 +44,8 @@ describe('Battery', () => {
   it('con el teclado guarda en cada paso sin cerrarse, y Enter confirma', () => {
     const { control, onPick } = arma('medium');
     fireEvent.input(control, { target: { value: '70' } });
-    expect(onPick).toHaveBeenLastCalledWith('high', false);
+    expect(onPick).toHaveBeenLastCalledWith('high', false, 70);
     fireEvent.keyUp(control, { key: 'Enter' });
-    expect(onPick).toHaveBeenLastCalledWith('high', true);
+    expect(onPick).toHaveBeenLastCalledWith('high', true, 70);
   });
 });

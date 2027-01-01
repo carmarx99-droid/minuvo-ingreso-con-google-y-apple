@@ -6,15 +6,17 @@ import { buzz } from './feedback.ts';
 export interface BatteryProps {
   label: string;
   value: Energy | null;
+  /** El punto exacto donde se dejó, si se sabe. */
+  at?: number | undefined;
   /** Lo que se está eligiendo, de 0 a 100, para que Brote lo refleje. null: ya no se toca. */
   onFeel: (level: number | null) => void;
   /** `done`: soltó o confirmó. Con el teclado o un lector de pantalla se guarda en cada paso y sigue abierta. */
-  onPick: (energy: Energy, done: boolean) => void;
+  onPick: (energy: Energy, done: boolean, level: number) => void;
 }
 
 /** La energía de hoy como una batería que se arrastra o se toca. Empezar a deslizar la página encima no elige nada. */
-export function Battery({ label, value, onFeel, onPick }: BatteryProps) {
-  const [level, setLevel] = useState<number | null>(value === null ? null : LEVEL[value]);
+export function Battery({ label, value, at, onFeel, onPick }: BatteryProps) {
+  const [level, setLevel] = useState<number | null>(value === null ? null : at !== undefined && energyOf(at) === value ? at : LEVEL[value]);
   // Si la energía cambió por fuera (deshacer, otro equipo), la carga la sigue.
   const [last, setLast] = useState(value);
   if (last !== value) {
@@ -28,7 +30,8 @@ export function Battery({ label, value, onFeel, onPick }: BatteryProps) {
   const finish = () => {
     held.current = null;
     onFeel(null);
-    onPick(energyOf(Number(input.current?.value ?? shown)), true);
+    const end = Number(input.current?.value ?? shown);
+    onPick(energyOf(end), true, end);
   };
   // `change` avisa que terminó de arrastrar también donde `pointerup` no llega. React solo escucha `input`.
   const release = useRef(finish);
@@ -42,7 +45,7 @@ export function Battery({ label, value, onFeel, onPick }: BatteryProps) {
     if (energyOf(next) !== energy) buzz('pile'); // solo al cambiar de nivel, no en cada paso
     setLevel(next);
     onFeel(next);
-    if (!held.current) onPick(energyOf(next), false);
+    if (!held.current) onPick(energyOf(next), false, next);
   };
   return (
     <div className="battery" data-idle={level === null || undefined} data-level={energy} style={{ '--v': shown / 100 } as CSSProperties}>

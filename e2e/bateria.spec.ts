@@ -71,23 +71,30 @@ test('con letra grande no se corta', async ({ page }) => {
 const fechas = async (page: Page) => Object.fromEntries((await guardado<{ title: string; due_on: string | null }>(page, 'items')).map((i) => [i.title, i.due_on]));
 const dejar = (page: Page) => page.getByRole('button', { name: /Dejar en hoy$/ });
 const SIN_FECHA = { 'Enviar uno': null, 'Enviar dos': null, 'Enviar tres': null, 'Enviar cuatro': null, 'Enviar cinco': null, 'Enviar seis': null };
-const REPARTIDAS = { 'Enviar uno': null, 'Enviar dos': '2026-12-26', 'Enviar tres': '2026-12-27', 'Enviar cuatro': '2026-12-28', 'Enviar cinco': '2026-12-29', 'Enviar seis': '2026-12-26' };
+const PASADAS = { 'Enviar uno': null, 'Enviar dos': '2026-12-26', 'Enviar tres': '2026-12-26', 'Enviar cuatro': '2026-12-26', 'Enviar cinco': '2026-12-26', 'Enviar seis': '2026-12-26' };
 
-test('al bajarla se ve a qué día iría cada tarea antes de soltar; al subirla vuelven', async ({ page }) => {
+test('al bajarla pasan de una en una, se ve Hoy contra Mañana y nada se guarda sin confirmar', async ({ page }) => {
   await quieta(page);
   await bateria(page).scrollIntoViewIfNeeded();
-  const caja = (await bateria(page).boundingBox())!, y = caja.y + caja.height / 2;
-  await page.mouse.move(caja.x + caja.width * .95, y);
-  await page.mouse.down();
-  await page.mouse.move(caja.x + caja.width * .9, y, { steps: 3 });
-  await expect(dejar(page)).toHaveCount(0);
-  await page.mouse.move(caja.x + caja.width * .05, y, { steps: 6 });
-  await expect(dejar(page)).toHaveCount(5);
-  await expect(page.getByRole('heading', { name: 'Mañana' })).toBeVisible();
+  const lado = (dia: string) => page.getByRole('heading', { name: new RegExp(`^${dia} \\(\\d+\\)$`) });
+  await bateria(page).fill('90');
+  let antes = 0;
+  for (let nivel = 83; nivel >= 0; nivel--) {
+    await bateria(page).fill(String(nivel));
+    const van = (await lado('Mañana').count()) ? Number((await lado('Mañana').textContent())!.match(/\d+/)![0]) : 0;
+    expect(van - antes).toBeLessThanOrEqual(1);
+    antes = van;
+  }
+  await expect(lado('Hoy')).toHaveText('Hoy (1)');
+  await expect(lado('Mañana')).toHaveText('Mañana (5)');
   expect(await fechas(page)).toEqual(SIN_FECHA); // todavía es un anticipo
-  await page.mouse.up();
+  await sinFallas(page, 'frontera');
+  await boton(page, 'Dejar como estaba').tap();
+  await expect(lado('Mañana')).toHaveCount(0);
+  expect(await fechas(page)).toEqual(SIN_FECHA);
+  await energia(page, 'Baja');
   await expect(page.getByText('5 tareas cambiaron de día')).toBeVisible();
-  expect(await fechas(page)).toEqual(REPARTIDAS);
+  expect(await fechas(page)).toEqual(PASADAS);
   await energia(page, 'Alta');
   await expect(page.getByText('5 tareas volvieron a hoy')).toBeVisible();
   await expect(dejar(page)).toHaveCount(0);
@@ -118,7 +125,7 @@ test('lo movido se ve en el Calendario y llega solo a Hoy cuando es su día', as
   await expect(page.getByText('Enviar seis', { exact: true })).toBeVisible();
   await pasaA(page, '2026-12-27T10:00:00-05:00');
   await energia(page, 'Alta');
-  expect(await fechas(page)).toEqual(REPARTIDAS); // al otro día, subirla ya no las mueve
+  expect(await fechas(page)).toEqual(PASADAS); // al otro día, subirla ya no las mueve
   await expect(dejar(page)).toHaveCount(0);
 });
 
