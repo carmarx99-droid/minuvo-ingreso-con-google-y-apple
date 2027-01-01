@@ -23,6 +23,10 @@ PWA local-first de hábitos para días con poca energía. React, Vite, TS y Dexi
 - Máximo 3 intentos; si sigue fallando, parar y contarlo.
 
 ## Ahorro de tokens
+- Minimalismo: sin sobreingeniería, sin quitar validación, seguridad ni accesibilidad.
+- Diffs, JSON y trazas, sin comprimir; nunca `--ultra-compact` en `npm test` ni en builds.
+- Notas cortas; no volcar el repo. Si un error se arrastra, empezar sesión nueva.
+- No instalar `LLMLingua-2`; usar `code-review-graph` o `token-savior`, no los dos.
 - Sin saludos, relleno ni cierre. No releer un archivo que no cambió ni abrir los de más de 100 KB sin necesidad.
 - No adivinar APIs, versiones, opciones ni paquetes: comprobar en el código o la documentación.
 - El cambio más pequeño que resuelve la tarea; nada que no se haya pedido.

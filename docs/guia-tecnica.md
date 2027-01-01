@@ -78,6 +78,7 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 - Curvas: `--ease-spring-snappy` para lo que se toca o se desliza, `--ease-spring-soft` para lo que llega, `--ease-bounce-gentle` solo para celebrar. Se hunde en 110 ms y vuelve con resorte.
 - Cambiar de pantalla, abrir una hoja o cambiar de ambiente pasa por `morph` (`ui/motion.ts`). El cambio se aplica un instante después: si dos dependen entre sí, van en la misma llamada. `keepTouch` entrega el toque que caiga en medio.
 - `useThumb` mide la opción elegida para deslizar el indicador; se usa en `Segments` y `TabBar`.
+- Sonido y vibración (`ui/feedback.ts`): sonido calculado con Web Audio al marcar, y uno distinto al ganar un día hacia el regalo. En Android web vibran la pila, Brote y marcar. Se apagan en Apariencia; con movimiento reducido no vibra. Brote saluda según la energía de hoy.
 - Celebración: pétalos y un aviso, solo cuando el día ya cuenta o cuando sube `weekUp`, los días activos de los últimos siete. Un día en blanco no la devuelve a cero.
 
 ## Producto

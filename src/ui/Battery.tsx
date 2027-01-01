@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { energyOf, LEVEL, type Energy } from '../domain/index.ts';
 import { es } from '../i18n/es.ts';
+import { buzz } from './feedback.ts';
 
 export interface BatteryProps {
   label: string;
@@ -38,6 +39,7 @@ export function Battery({ label, value, onFeel, onPick }: BatteryProps) {
     return () => el?.removeEventListener('change', end);
   }, []);
   const move = (next: number) => {
+    if (energyOf(next) !== energy) buzz('pile'); // solo al cambiar de nivel, no en cada paso
     setLevel(next);
     onFeel(next);
     if (!held.current) onPick(energyOf(next), false);

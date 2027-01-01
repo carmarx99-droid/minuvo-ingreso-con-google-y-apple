@@ -15,6 +15,7 @@ import { focusPrefs } from '../../session/prefs.ts';
 import { prepare, retry, useSound } from '../../session/sound.ts';
 import { Button } from '../../ui/Button.tsx';
 import { feel } from '../../ui/feel.ts';
+import { buzz, sound as chirp } from '../../ui/feedback.ts';
 import { InboxIcon } from '../../ui/icons.tsx';
 import { morph } from '../../ui/motion.ts';
 import { Pet } from '../../ui/Pet.tsx';
@@ -57,6 +58,11 @@ function useMark(run: Run, data: AppData, first: UUID | null) {
   const mark = (id: UUID) => work(async () => {
     if (done(id)) return; // ya estaba: no cambia cómo se hizo
     if (data.strict) feel('on');
+    else {
+      feel('on');
+      chirp('pop');
+      buzz('done');
+    }
     await repo.mark(id, run.level, run.local_date, true); // la sesión cuenta para el día en que empezó
     if (id === first) notify(es.first.keepAsk, () => work(async () => { await repo.repeatDaily(id); notify(es.first.kept); }), es.first.keepYes);
     else notify(es.today.marked, () => work(() => repo.unmark(id, run.local_date, true)));
@@ -89,7 +95,7 @@ function Running({ run, data, first, onNote, onClose }: SessionProps) {
             <Ring value={1 - remaining(run, at) / run.length} big>
               <div className="ring-pair">
                 {!data.strict && <Plant size={fullSize(run)} grown={growth(run, at)} bloom={bloomOf(run.room ?? run.id)} dry={run.dried || withered} width={84} />}
-                {data.style === 'companion' && <Pet {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted: false })} size={104} />}
+                {data.style === 'companion' && <Pet energy={data.days.find((d) => d.local_date === run.local_date)?.energy ?? 'low'} {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted: false })} size={104} />}
               </div>
             </Ring>
           )}

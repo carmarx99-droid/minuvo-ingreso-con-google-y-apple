@@ -16,6 +16,8 @@ import { Battery } from '../ui/Battery.tsx';
 import { Pet } from '../ui/Pet.tsx';
 import { Button } from '../ui/Button.tsx';
 import { EditIcon } from '../ui/icons.tsx';
+import { buzz, sound } from '../ui/feedback.ts';
+import { feel as touch } from '../ui/feel.ts';
 import { Petals } from '../ui/Petals.tsx';
 import { Row } from '../ui/Row.tsx';
 import { Scene } from '../ui/scenes.tsx';
@@ -133,7 +135,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
   const nudge = rate && !STORE ? null : due;
   const card = nudge && <NudgeCard kind={nudge} today={today} dates={dates} state={state} onGift={onGift} onPlus={onPlus} />;
   const steps = settled && logsToday.length > 0 ? towardGift(dates.size, data.locked, state) : null;
-  const toward = steps !== null && <TowardGift days={steps} />;
+  const toward = steps !== null && <TowardGift days={steps} fresh={party > 0} />;
   // En la app de las tiendas pregunta la propia tienda, con su ventana, y ella decide si la muestra.
   useEffect(() => {
     if (!STORE || !rate) return;
@@ -162,9 +164,12 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
   }, [shown]);
 
   const size = (item: Item): DoneLevel => (small.includes(item.id) ? 'micro' : sizeFor(item, energy));
-  const mark = (item: Item, level: DoneLevel) =>
-    run(async () => {
-      const first = logsToday.length === 0;
+  const mark = (item: Item, level: DoneLevel) => {
+    const first = logsToday.length === 0;
+    // Un día más hacia la semana de regalo suena distinto. Va aquí, en respuesta al toque.
+    sound(first && towardGift(new Set([...dates, today]).size, data.locked, state) !== null ? 'cheer' : 'pop');
+    buzz('done');
+    return run(async () => {
       const last = pending.every((i) => i.id === item.id) || (energy === 'low' && logsToday.length + 1 === goal);
       await repo.mark(item.id, level, today);
       setCheer((n) => n + 1);
@@ -177,6 +182,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
       if (gift) hush();
       else notify(up !== null ? t.weekUp(up) : last ? t.dayDone : t.marked, () => run(() => repo.unmark(item.id, today)));
     });
+  };
   const charge = (value: Energy) =>
     run(async () => {
       const { moved, back: came, undo } = await repo.setEnergy(value, { skipped }, today);
@@ -234,7 +240,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
           </div>
           <p className="note">{micro ? t.partOf(now.title) : t.micro(now.micro_action)}</p>
           {now.id === mission?.id && <p className="note">{es.mission.isMission}</p>}
-          <Button kind="primary" wide onPress={() => { hint((phone) => phone.tap()); mark(now, micro ? 'micro' : 'full'); }}>{t.done}</Button>
+          <Button kind="primary" wide onPress={() => { touch('on'); mark(now, micro ? 'micro' : 'full'); }}>{t.done}</Button>
           {/* La promesa de la app a la vista: un botón suave, sin competir con «Hecho». */}
           {!micro && <Button wide onPress={() => setSmall([...small, now.id])}>{t.small}</Button>}
           {micro && timer && <Button wide onPress={() => onTimer(now)}>{timer === 'running' ? t.running : t.timer}</Button>}
@@ -277,7 +283,7 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
     <main>
       {style === 'companion' && (
         <Scene id={scene} lit={lit} time={time} cheer={cheer}>
-          <Pet className="companion-figure" onCry={setCrying} {...figure} cheer={cheer} size={96} {...(feel.face === undefined ? {} : { face: feel.face })} {...(feel.droop === undefined ? {} : { droop: feel.droop })} />
+          <Pet className="companion-figure" onCry={setCrying} energy={trying ?? energy} {...figure} cheer={cheer} size={96} {...(feel.face === undefined ? {} : { face: feel.face })} {...(feel.droop === undefined ? {} : { droop: feel.droop })} />
           {party > 0 && <Petals key={party} />}
           {news.length > 0 && !closing && (
             <button type="button" className="bubble" onClick={onDress}>

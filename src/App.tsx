@@ -524,7 +524,7 @@ export function App({ opened = null }: { opened?: Opened | null }) {
                 ? <Session run={run} data={data} first={firstId} onNote={data.active.has('inbox') ? inbox : null}
                     onClose={() => { session.close(); setTarget(undefined); if (run.level === 'micro') goTo('today'); }}
                     {...(preview ? { onWeek: () => { session.close(); setTarget(undefined); goTo('progress'); } } : {})} />
-                : <Focus data={data} wilted={wilted} target={aim} onTarget={() => setPanel({ kind: 'target' })} onPage={push} />)
+                : <Focus data={data} today={today} wilted={wilted} target={aim} onTarget={() => setPanel({ kind: 'target' })} onPage={push} />)
               : strict && tab === 'today' ? <StrictToday pact={strict} data={data} today={today} now={at} onItem={edit} />
               : strict && tab === 'progress' ? <StrictRecord pact={strict} data={data} today={today} />
               : strict && tab === 'more' ? <StrictMore data={data} today={today} timeZone={clock.timeZone} look={look} onLook={changeLook} onPage={(p) => (p === 'plan' ? seePlus() : push(p))} onInbox={inbox} />

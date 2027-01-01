@@ -276,7 +276,7 @@ test.describe('modo boca abajo', () => {
     const w = window as unknown as { voltear: (beta: number) => void; preguntas: number; vibro: number };
     w.preguntas = 0;
     w.vibro = 0;
-    navigator.vibrate = () => { w.vibro++; return true; };
+    navigator.vibrate = (beat) => { if (String(beat) === '70,60,70') w.vibro++; return true; }; // solo el aviso: la app también vibra al tocarla
     if (r) Object.assign(DeviceOrientationEvent, { requestPermission: () => { w.preguntas++; return Promise.resolve(r); } });
     else Reflect.deleteProperty(DeviceOrientationEvent, 'requestPermission'); // un teléfono que no pregunta; los navegadores nuevos ya la traen
     w.voltear = (beta) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta, gamma: 0 }));

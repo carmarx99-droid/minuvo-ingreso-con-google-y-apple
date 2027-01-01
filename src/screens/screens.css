@@ -2660,3 +2660,15 @@ pre.code {
     padding-block: 3px;
   }
 }
+
+/* El día recién ganado hacia la semana de regalo salta una vez. */
+.toward[data-fresh] .pots li[data-on]:last-of-type,
+.toward[data-fresh] .pots li[data-on]:has(+ li:not([data-on])) {
+  animation: toward-pop .7s var(--ease-bounce-gentle);
+}
+@keyframes toward-pop {
+  from { transform: scale(.4); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toward[data-fresh] .pots li { animation: none !important; }
+}

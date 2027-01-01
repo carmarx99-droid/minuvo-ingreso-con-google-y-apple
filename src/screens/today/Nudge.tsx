@@ -59,8 +59,8 @@ export function NudgeCard({ kind, today, dates, state, onGift, onPlus }: NudgePr
 }
 
 /** Celebra lo hecho: cuántos días lleva hacia su semana de regalo. */
-export const TowardGift = ({ days }: { days: number }) => (
-  <div className="toward">
+export const TowardGift = ({ days, fresh }: { days: number; fresh?: boolean }) => (
+  <div className="toward" data-fresh={fresh || undefined}>
     <ul className="pots" aria-hidden="true">
       {Array.from({ length: GIFT_AFTER }, (_, i) => <li key={i} data-on={i < days || undefined}>{i < days && <SproutIcon />}</li>)}
     </ul>

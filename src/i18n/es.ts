@@ -1205,6 +1205,12 @@ export const es = {
     /** Con muchos toques seguidos, en orden. */
     cries: ['¡Ya!', '¡Auch!', '¡Oye!', '¡Cosquillas no!', 'Ya, ya, ya…', '¡Me mareo!', '¿Y si mejor un abrazo?', '¡Auxilio!'],
     forgives: 'Ya pasó. Te quiero igual',
+    /** Lo que dice al saludarlo, según la energía de hoy. */
+    byEnergy: {
+      low: ['Hoy vamos suavecito', 'Dos minutos ya cuentan', 'Aquí estoy, sin prisa'],
+      medium: ['Vamos paso a paso', 'Una cosa y luego vemos', 'Me gusta este ritmo'],
+      high: ['¡Qué buena energía!', 'Aprovechemos, sin exigirte', 'Hoy brillas. Guarda un poco'],
+    },
     news: 'Tengo algo nuevo',
     newsMany: (n: number) => `${n} para ponerme`,
     owned: 'Lo que tiene',
@@ -1235,6 +1241,8 @@ export const es = {
     scene: 'Paisaje de Hoy',
     sceneNote: 'Se llena de vida con cada cosa que haces.',
     scenes: { greenhouse: 'Invernadero de Luz', pond: 'Estanque Sereno', night: 'Cielo Nocturno', forest: 'Bosque de Niebla' },
+    feedback: 'Sonido y vibración',
+    feedbackNote: 'Un toque suave al marcar y al saludar',
     readable: 'Modo legible',
     readableNote: 'Refuerza el texto secundario y las líneas',
     title: 'Apariencia',

@@ -1,6 +1,7 @@
 import { AMBIENTS, HOURS, LIGHTS, SCENES, toneOf, type LocalTime, type Palette } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import type { Appearance } from '../../ui/appearance.ts';
+import { feedbackOn } from '../../ui/feedback.ts';
 import { Row } from '../../ui/Row.tsx';
 import { Scene } from '../../ui/scenes.tsx';
 import { StylePicker } from '../StylePicker.tsx';
@@ -12,6 +13,7 @@ const Swatch = ({ palettes }: { palettes: readonly Palette[] }) => (
 );
 
 export function Look({ look, time, onLook }: { look: Appearance; time: LocalTime; onLook: (next: Appearance) => void }) {
+  const feedback = feedbackOn.use();
   return (
     <main className="page">
       <section>
@@ -48,6 +50,8 @@ export function Look({ look, time, onLook }: { look: Appearance; time: LocalTime
         <ul className="group" data-settings>
           <Row title={t.readable} note={t.readableNote}
             check={{ checked: look.readable, onChange: (readable) => onLook({ ...look, readable }) }} />
+          <Row title={t.feedback} note={t.feedbackNote}
+            check={{ checked: feedback, onChange: feedbackOn.set }} />
         </ul>
       </section>
     </main>

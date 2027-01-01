@@ -1,8 +1,9 @@
 import { use, useEffect, useRef, useState } from 'react';
-import { cryAt, MOVES } from '../domain/index.ts';
+import { cryAt, MOVES, type Energy } from '../domain/index.ts';
 import { es } from '../i18n/es.ts';
 import { GESTURE } from '../session/room.ts';
 import { Brote, type BroteProps } from './Brote.tsx';
+import { buzz } from './feedback.ts';
 import { OwnLook, OwnWilt } from './ownLook.ts';
 import { PetName } from './PetName.tsx';
 
@@ -23,14 +24,18 @@ export interface PetProps extends Omit<BroteProps, 'move' | 'still' | 'look'> {
   className?: string;
   /** Avisa cuando protesta y cuando se le pasa. */
   onCry?: (crying: boolean) => void;
+  /** Con esto, al saludar dice algo según la energía de hoy. */
+  energy?: Energy;
 }
 /** La mascota que responde al tacto. Con muchos toques seguidos se queja, y si la dejan en paz, perdona. */
-export function Pet({ className = 'own-pet', onCry, ...pet }: PetProps) {
+export function Pet({ className = 'own-pet', onCry, energy, ...pet }: PetProps) {
   const { name } = use(OwnLook);
   const [move, setMove] = useState<number | null>(null);
   const [says, setSays] = useState<string | null>(null);
   const last = useRef<number | null>(null);
   const taps = useRef(0);
+  const [kind, setKind] = useState<string | null>(null);
+  const greets = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const quiet = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => { clearTimeout(timer.current); clearTimeout(quiet.current); }, []);
@@ -38,6 +43,7 @@ export function Pet({ className = 'own-pet', onCry, ...pet }: PetProps) {
   const wilted = weak || pet.mood === 'wilted';
   const say = (text: string | null) => { setSays(text); onCry?.(text !== null); };
   const poke = () => {
+    buzz('pet');
     last.current = nextMove(last.current, wilted);
     setMove(last.current);
     clearTimeout(timer.current);
@@ -45,11 +51,22 @@ export function Pet({ className = 'own-pet', onCry, ...pet }: PetProps) {
 
     taps.current += 1;
     const cry = cryAt(taps.current, es.companion.cries.length);
-    if (cry !== null) say(es.companion.cries[cry]!);
+    if (cry !== null) {
+      setKind(null);
+      say(es.companion.cries[cry]!);
+    } else if (energy && taps.current === 1) {
+      const all = es.companion.byEnergy[wilted ? 'low' : energy];
+      const text = all[greets.current++ % all.length]!;
+      setKind(text);
+      say(text);
+    }
     clearTimeout(quiet.current);
     quiet.current = setTimeout(() => {
       taps.current = 0;
-      if (cry === null) return;
+      if (cry === null) {
+        if (energy) quiet.current = setTimeout(() => say(null), LAST);
+        return;
+      }
       say(es.companion.forgives);
       quiet.current = setTimeout(() => say(null), LAST);
     }, CALM);
@@ -57,7 +74,7 @@ export function Pet({ className = 'own-pet', onCry, ...pet }: PetProps) {
   return (
     <div className={className}>
       <button type="button" className="pet" aria-label={(wilted ? es.companion.wilted : es.companion.greet)(name || es.companion.defaultName)} onClick={poke}>
-        <Brote {...pet} {...(says && says !== es.companion.forgives && !wilted ? { face: 1 } : {})} move={move} />
+        <Brote {...pet} {...(says && says !== kind && says !== es.companion.forgives && !wilted ? { face: 1 } : {})} move={move} />
       </button>
       <PetName />
       <span className="pet-says" role="status">{says && <span key={says}>{says}</span>}</span>

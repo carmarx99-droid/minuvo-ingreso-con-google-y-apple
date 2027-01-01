@@ -17,6 +17,7 @@ import { currentRun, isActive, startSessions } from './session/engine.ts';
 import { startRooms } from './session/room.ts';
 import { applyAppearance, loadAppearance } from './ui/appearance.ts';
 import { keepFeel } from './ui/feel.ts';
+import { keepSound } from './ui/feedback.ts';
 import { keepTouch } from './ui/motion.ts';
 import './ui/tokens.css';
 import './ui/base.css';
@@ -32,6 +33,7 @@ applyAppearance({ ...loadAppearance(), strict: held.get() !== null });
 startPwa();
 keepTouch();
 keepFeel();
+keepSound();
 /** El botón de volver de Android: cierra la hoja, después la pantalla, y al final deja la app abierta por detrás. */
 const goBack = () => {
   const sheet = [...document.querySelectorAll('dialog[open]')].at(-1);

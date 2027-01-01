@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AppData } from '../../data/hooks.ts';
 import { CLOUD } from '../../data/session.ts';
-import { activeDates, BREATHS, companion, MINUTES, WAITS, plants, plantSize, bloomOf, type Item } from '../../domain/index.ts';
+import { activeDates, BREATHS, companion, MINUTES, WAITS, plants, plantSize, bloomOf, type Item, type LocalDate } from '../../domain/index.ts';
 import { es } from '../../i18n/es.ts';
 import { estricto } from '../../i18n/estricto.ts';
 import { session } from '../../session/engine.ts';
@@ -26,6 +26,7 @@ const RECENT = 4;
 export type FocusPage = 'breathe' | 'routines' | 'greenhouse' | 'group';
 export interface FocusProps {
   data: AppData;
+  today: LocalDate;
   /** Para qué es la sesión. */
   target: Item | null;
   /** Sin fuerza por hoy. */
@@ -35,7 +36,7 @@ export interface FocusProps {
 }
 
 /** La pestaña Enfoque cuando no corre nada. Muestra solo los módulos encendidos. */
-export function Focus({ data, target, wilted, onTarget, onPage }: FocusProps) {
+export function Focus({ data, today, target, wilted, onTarget, onPage }: FocusProps) {
   const { active, sessions, routines } = data;
   const seat = useSeat();
   const { minutes, sound, strict, box, wait } = focusPrefs.use();
@@ -51,7 +52,7 @@ export function Focus({ data, target, wilted, onTarget, onPage }: FocusProps) {
           <section className="session" data-block="sky">
             {!data.strict && <div className="focus-pair">
               <Plant size={plantSize(minutes * 60)} width={76} />
-              {data.style === 'companion' && <Pet {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted })} size={84} />}
+              {data.style === 'companion' && <Pet energy={data.days.find((d) => d.local_date === today)?.energy ?? 'low'} {...companion({ activeDays: activeDates(data.logs).size, doneToday: 0, rested: false, wilted })} size={84} />}
             </div>}
             <p className="clock">{minutes}:00</p>
             <Button kind="text" onPress={onTarget}>{target ? t.for(target.title) : t.choose}</Button>

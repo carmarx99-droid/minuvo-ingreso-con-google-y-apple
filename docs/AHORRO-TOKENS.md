@@ -28,3 +28,6 @@ Cuidados:
 - No conectar la suscripción de Claude ni su inicio de sesión: usarla a través de terceros puede ir contra los términos y arriesgar la cuenta.
 - No usar `omniroute configure claude`: escribe en `~/.claude/settings.json` y cambia la configuración normal.
 - No guardar claves en este repo, que es público. Con OmniRoute, el código y los mensajes pasan por el otro proveedor.
+
+## Pendiente para el PC con Windows (sin activar)
+Solo si hace falta: `winget install rtk-ai.rtk` y los plugins de DSH (`dsh-context`, `dsh-bash-encoding`, `dsh-context-mode-pure`). Comprobar cada nombre en su fuente oficial antes de instalar.

@@ -1,6 +1,8 @@
 import { STORE } from '../config/store.ts';
 import { hint } from '../native/index.ts';
 import { isIos } from '../pwa.ts';
+import { feedbackOn } from './feedback.ts';
+import { calm } from './motion.ts';
 
 /** Lo que dice el dedo: elegir, desmarcar, marcar, todo hecho, sostener, firmar, atención y no se puede. */
 export type Feel = 'pick' | 'off' | 'on' | 'complete' | 'hold' | 'seal' | 'warn' | 'wrong';
@@ -14,6 +16,7 @@ const SHARED: ReadonlySet<Feel> = new Set<Feel>(['pick', 'off', 'on']);
 
 /** Un toque en el dedo. Va siempre junto a algo que se ve: quien no lo siente no se pierde nada. */
 export function feel(what: Feel, firm = strict() || !SHARED.has(what)): void {
+  if (!feedbackOn.get() || calm()) return;
   if (!firm) {
     if (what === 'on' && STORE) hint((phone) => phone.tap());
     return;
@@ -36,4 +39,4 @@ export function keepFeel(): void {
  * iPhone no deja vibrar a una página: solo hace su clic cuando el dedo toca un interruptor del sistema.
  * Donde existe ese interruptor, `Tick` pone uno invisible encima del botón.
  */
-export const canTick = (): boolean => !STORE && isIos() && 'switch' in HTMLInputElement.prototype;
+export const canTick = (): boolean => !STORE && feedbackOn.get() && !calm() && isIos() && 'switch' in HTMLInputElement.prototype;
