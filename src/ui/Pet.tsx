@@ -9,6 +9,8 @@ import { PetName } from './PetName.tsx';
 
 /** Con poca fuerza, solo gestos tranquilos. */
 const GENTLE = [1, 3];
+/** La cara con que saluda, según la energía. */
+const GLAD: Record<Energy, number> = { low: 3, medium: 4, high: 5 };
 /** Toques más separados que esto ya no son seguidos. */
 const CALM = 1600;
 /** Lo que tarda en irse la última palabra. */
@@ -74,7 +76,7 @@ export function Pet({ className = 'own-pet', onCry, energy, ...pet }: PetProps) 
   return (
     <div className={className}>
       <button type="button" className="pet" aria-label={(wilted ? es.companion.wilted : es.companion.greet)(name || es.companion.defaultName)} onClick={poke}>
-        <Brote {...pet} {...(says && says !== kind && says !== es.companion.forgives && !wilted ? { face: 1 } : {})} move={move} />
+        <Brote {...pet} {...(says && says !== es.companion.forgives && !wilted ? { face: says === kind ? GLAD[energy ?? 'low'] : 1 } : {})} move={move} />
       </button>
       <PetName />
       <span className="pet-says" role="status">{says && <span key={says}>{says}</span>}</span>
