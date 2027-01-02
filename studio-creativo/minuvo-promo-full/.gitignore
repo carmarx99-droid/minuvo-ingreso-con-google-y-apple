@@ -1,0 +1,8 @@
+node_modules
+out
+.cache
+public/app
+public/brote
+public/premios
+public/audio/maestra.wav
+__pycache__

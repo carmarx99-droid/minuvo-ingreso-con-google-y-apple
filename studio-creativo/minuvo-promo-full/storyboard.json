@@ -1,0 +1,238 @@
+{
+ "titulo": "Minuvo: para los días sin ganas",
+ "formato": {
+  "ancho": 1080,
+  "alto": 1920,
+  "fps": 60
+ },
+ "voz": {
+  "nombre": "es-CO-GonzaloNeural",
+  "velocidad": "+10%"
+ },
+ "version_app": "claude/pagina-cloudflare (sin publicar)",
+ "escenas": [
+  {
+   "id": "gancho",
+   "voz": "Otra racha rota. Otra lista eterna. Y otra vez, la culpa.",
+   "pantalla": [
+    "RACHA: 0",
+    "Lista eterna",
+    "La culpa"
+   ],
+   "textura": "tipografía gigante, negro editorial",
+   "transicion": "corte seco a verde",
+   "brote": "no aparece",
+   "cola": 0.1,
+   "entra": "0:00.00",
+   "sale": "0:05.50",
+   "segundos": 5.5
+  },
+  {
+   "id": "brote",
+   "voz": "Te presento a Brote. Vive en Minuvo, cambia con tu día, y no cabe en la pantalla.",
+   "pantalla": [
+    "Mañana",
+    "Tarde",
+    "Noche"
+   ],
+   "textura": "3D cálido, luz de estudio",
+   "transicion": "match cut verde",
+   "brote": "salta fuera del teléfono y saluda",
+   "cola": 0.35,
+   "entra": "0:05.50",
+   "sale": "0:11.00",
+   "segundos": 5.5
+  },
+  {
+   "id": "pila",
+   "voz": "Dile cuánta energía tienes. ¿Poquita? Lo que no cabe se pasa a mañana, de una en una. Lo innegociable se queda.",
+   "pantalla": [
+    "La pila de energía",
+    "Hoy → Mañana",
+    "Innegociable"
+   ],
+   "textura": "pantalla real en teléfono 3D",
+   "transicion": "match cut miel",
+   "brote": "baja las hojas con la energía",
+   "cola": 0.4,
+   "entra": "0:11.00",
+   "sale": "0:19.00",
+   "segundos": 8.0
+  },
+  {
+   "id": "minimo",
+   "voz": "¿Sin ganas? Solo dos minutos. Lo mínimo también cuenta. ¿Y si hoy no? Descansas, y nada vuelve a cero.",
+   "pantalla": [
+    "Solo 2 min",
+    "Lo mínimo también cuenta",
+    "Hoy descanso"
+   ],
+   "textura": "color sólido menta y UI 2D",
+   "transicion": "golpe de escala",
+   "brote": "celebra y luego duerme",
+   "cola": 0.35,
+   "entra": "0:19.00",
+   "sale": "0:28.00",
+   "segundos": 9.0
+  },
+  {
+   "id": "enfoque",
+   "voz": "Para concentrarte: de dos a noventa minutos, con lluvia, olas o río.",
+   "pantalla": [
+    "2 · 10 · 15 · 25 · 50 · 90",
+    "Lluvia",
+    "Olas",
+    "Río"
+   ],
+   "textura": "fondo cielo con pantalla real",
+   "transicion": "barrido",
+   "brote": "dentro del anillo de la sesión",
+   "cola": 0.9,
+   "entra": "0:28.00",
+   "sale": "0:33.00",
+   "segundos": 5.0
+  },
+  {
+   "id": "salas",
+   "voz": "¿Solo te distraes? Arma una sala, de dos a seis. Tus amigos se unen gratis.",
+   "pantalla": [
+    "Salas de 2 a 6",
+    "Crear: Plus",
+    "Unirse: gratis"
+   ],
+   "textura": "3D cálido",
+   "transicion": "match cut lila",
+   "brote": "tres Brotes de colores salen del teléfono",
+   "cola": 0.35,
+   "entra": "0:33.00",
+   "sale": "0:39.00",
+   "segundos": 6.0
+  },
+  {
+   "id": "crecer",
+   "voz": "Siembra tus metas, sigue rutinas guiadas y arma tu semana. Cada meta cumplida es una flor en tu jardín.",
+   "pantalla": [
+    "Varias metas",
+    "Rutinas guiadas",
+    "Tu semana",
+    "Tu jardín"
+   ],
+   "textura": "pantallas reales en abanico 3D",
+   "transicion": "match cut menta",
+   "brote": "florece",
+   "cola": 0.3,
+   "entra": "0:39.00",
+   "sale": "0:45.00",
+   "segundos": 6.0
+  },
+  {
+   "id": "progreso",
+   "voz": "Mira tu ánimo, tu cumplimiento y tu año entero en colores.",
+   "pantalla": [
+    "Ánimo",
+    "Cumplimiento",
+    "Tu año en colores"
+   ],
+   "textura": "2D plano, cuadros que se encienden",
+   "transicion": "los cuadros llenan la pantalla",
+   "brote": "no aparece",
+   "cola": 1.2,
+   "entra": "0:45.00",
+   "sale": "0:49.00",
+   "segundos": 4.0
+  },
+  {
+   "id": "estricto",
+   "voz": "¿Quieres mano dura? Modo Estricto: siete, treinta, sesenta o noventa días. Cumple el ochenta y cinco por ciento, y Brote se lleva los premios.",
+   "pantalla": [
+    "7 · 30 · 60 · 90 días",
+    "85 %",
+    "Los nueve premios"
+   ],
+   "textura": "blanco y negro, y estalla el color",
+   "transicion": "explosión de premios",
+   "brote": "con corona de oro y trofeo",
+   "cola": 0.7,
+   "entra": "0:49.00",
+   "sale": "0:59.00",
+   "segundos": 10.0
+  },
+  {
+   "id": "ademas",
+   "voz": "Y todavía hay más.",
+   "pantalla": [
+    "Respira",
+    "Misión del día",
+    "Cierre del día",
+    "Boca abajo",
+    "Repaso",
+    "Postales",
+    "Tu resumen",
+    "Calendario",
+    "Metas",
+    "Revisión semanal",
+    "Días buenos",
+    "Identidad"
+   ],
+   "textura": "ráfaga de pantallas reales",
+   "transicion": "ráfaga a 0,2 s",
+   "brote": "no aparece",
+   "cola": 2.0,
+   "entra": "0:59.00",
+   "sale": "1:02.00",
+   "segundos": 3.0
+  },
+  {
+   "id": "conecta",
+   "voz": "Se conecta con tu calendario, Siri, Notion y Anki. Funciona sin internet. Cero rastreadores. Tus datos, en tu dispositivo.",
+   "pantalla": [
+    "Calendario",
+    "Siri",
+    "Notion",
+    "Anki",
+    "Sin internet",
+    "Cero rastreadores"
+   ],
+   "textura": "color sólido, tipografía cinética",
+   "transicion": "match cut verde hondo",
+   "brote": "no aparece",
+   "cola": 0.3,
+   "entra": "1:02.00",
+   "sale": "1:12.00",
+   "segundos": 10.0
+  },
+  {
+   "id": "planes",
+   "voz": "Empieza gratis. Con Plus lo abres todo: por mes, por año o con un solo pago. Y quince días de garantía en la web.",
+   "pantalla": [
+    "US$7.99 al mes",
+    "US$44.99 al año",
+    "Pase Fundador US$54.99",
+    "En Colombia: COP 24.900 · 129.000 · 159.000"
+   ],
+   "textura": "tarjetas 2D con profundidad",
+   "transicion": "match cut miel",
+   "brote": "asoma detrás del plan anual",
+   "cola": 0.5,
+   "entra": "1:12.00",
+   "sale": "1:20.00",
+   "segundos": 8.0
+  },
+  {
+   "id": "cierre",
+   "voz": "Prueba dos minutos gratis, en minuvo punto app.",
+   "pantalla": [
+    "Prueba 2 minutos gratis",
+    "minuvo.app"
+   ],
+   "textura": "3D cálido, verde Minuvo",
+   "transicion": "fin",
+   "brote": "salta y saluda a cámara",
+   "cola": 1.8,
+   "entra": "1:20.00",
+   "sale": "1:24.50",
+   "segundos": 4.5
+  }
+ ],
+ "duracion": 84.5
+}
