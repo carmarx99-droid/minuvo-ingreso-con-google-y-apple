@@ -16,7 +16,7 @@ const Brote3D = ({ clip, x, piso, w, t }: { clip: keyof typeof LARGO; x: number;
   return (
     <>
       <div style={{ position: 'absolute', left: x - w * 0.3, top: piso - w * 0.07, width: w * 0.6, height: w * 0.14, borderRadius: '50%', background: 'rgb(25 50 35 / .28)', filter: 'blur(10px)', transform: `scale(${e})` }} />
-      <Img src={staticFile(`brote/${clip}/${n3(Math.floor(t * 30) % LARGO[clip])}.png`)} style={{ position: 'absolute', left: x - w / 2, top: piso - h * 0.9 + vive(t, 6, 0.8), width: w, height: h, transform: `scale(${e})`, transformOrigin: '50% 90%' }} />
+      <Img src={staticFile(`brote/${clip}/${n3(Math.floor(Math.max(0, t) * 30) % LARGO[clip])}.png`)} style={{ position: 'absolute', left: x - w / 2, top: piso - h * 0.9 + vive(t, 6, 0.8), width: w, height: h, transform: `scale(${e})`, transformOrigin: '50% 90%' }} />
     </>
   );
 };
