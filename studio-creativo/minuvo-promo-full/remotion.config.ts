@@ -7,3 +7,4 @@ Config.setPixelFormat('yuv420p');
 Config.setChromiumOpenGlRenderer('swangle');
 Config.setBrowserExecutable('/opt/pw-browsers/chromium');
 Config.setOverwriteOutput(true);
+Config.setX264Preset("medium");
