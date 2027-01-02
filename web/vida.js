@@ -63,3 +63,11 @@
     levantar.textContent = arriba ? 'Ponerlo boca abajo otra vez' : 'Levantar el teléfono de Helecho';
   });
 }
+
+// La barra: transparente sobre la portada y esmerilada al bajar.
+{
+  const barra = document.querySelector('.cabecera');
+  const mira = () => barra.toggleAttribute('data-arriba', scrollY < 8);
+  addEventListener('scroll', mira, { passive: true });
+  mira();
+}

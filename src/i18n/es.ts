@@ -267,6 +267,9 @@ export const es = {
     frontier: {
       title: 'Así quedaría', today: (n: number) => `Hoy (${n})`, tomorrow: (n: number) => `Mañana (${n})`,
       confirm: 'Confirmar', cancel: 'Dejar como estaba', note: 'Nada cambia hasta que confirmes.', none: 'Nada',
+      lighter: (n: number) => `Hoy más liviano: ${n === 1 ? '1 cosa pasa' : `${n} cosas pasan`} a mañana.`,
+      back: (n: number) => (n ? `${n === 1 ? '1 cosa vuelve' : `${n} cosas vuelven`} a hoy.` : 'Todo se queda en hoy.'),
+      why: 'Hoy → Mañana, puede esperar',
     },
     moved: {
       title: 'Pasa a otro día',

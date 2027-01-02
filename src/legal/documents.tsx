@@ -1,7 +1,7 @@
 import { createContext, use, type ReactNode } from 'react';
 import { APP_NAME } from '../config/brand.ts';
 import { STORE } from '../config/store.ts';
-import { GUARANTEE_DAYS, PRICES } from '../config/plans.ts';
+import { GUARANTEE_DAYS, PRICES, PRICES_COP } from '../config/plans.ts';
 import { FOUNDER_SEATS, usd, type Owner } from '../domain/index.ts';
 
 /**
@@ -210,6 +210,8 @@ export const PRIVACY: Doc = {
     ],
 };
 
+const pesos = (n: number) => `COP $${n.toLocaleString('es-CO')}`;
+
 export const TERMS: Doc = {
   title: 'Términos y condiciones',
   short: [
@@ -255,6 +257,7 @@ export const TERMS: Doc = {
         ['Mensual', usd(PRICES.month), 'Cada mes'],
       ]} />
       <ul>
+        <li>En Colombia se puede pagar en pesos: {pesos(PRICES_COP.month)} al mes, {pesos(PRICES_COP.year)} al año o {pesos(PRICES_COP.founder)} el Pase Fundador.</li>
         <li>El pago lo procesa Hotmart, bajo sus <Out to="https://hotmart.com/es/legal/plazo-de-compra">condiciones de compra</Out>. Antes de confirmar ves el total en tu moneda y los impuestos que correspondan.</li>
         <li>Plus se abre cuando Hotmart confirma el pago, normalmente en minutos. Si pasaron 24 horas y no se abrió, escríbenos.</li>
         <li><strong>El Pase Fundador</strong> tiene {FOUNDER_SEATS} cupos: cuando se completan, deja de ofrecerse. Es un único pago, sin renovación, por el precio que ves antes de confirmar, y abre Plus mientras {APP_NAME} preste el servicio.</li>

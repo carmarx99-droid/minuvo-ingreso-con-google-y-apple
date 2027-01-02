@@ -3,7 +3,7 @@
 **La idea en una frase:** la app de hábitos para los días sin ganas.
 **A quién:** personas de 18 a 35 años que ya abandonaron una app de hábitos y se sienten culpables por eso.
 **Por qué ahora:** el 1 y el 4 de enero (el primer lunes del año) todo el mundo habla de metas.
-**Qué se vende:** empezar es gratis. Plus cuesta US$39 al año o US$6.99 al mes.
+**Qué se vende:** empezar es gratis. Plus cuesta US$44.99 al año o US$7.99 al mes.
 
 ## 0. Antes de invitar a desconocidos
 1. **Sube los dos ZIP** y abre las dos páginas en tu celular.
@@ -93,7 +93,7 @@ Las primeras ventas suelen venir de gente que ya te conoce. **Meta: 20 mensajes 
 > ¿Qué planta te salió? 🌱 ¿Qué fue lo que más te sirvió?
 
 **Mensaje 3 (solo si le gustó)**
-> Me alegra. Si quieres crear salas para enfocarte con amigos y ver tu año completo, eso es Plus: US$39 al año. Si no te convence, hay garantía de 15 días. Y si te quedas con la gratis, también me ayudas contándome cómo te va.
+> Me alegra. Si quieres crear salas para enfocarte con amigos y ver tu año completo, eso es Plus: US$44.99 al año. Si no te convence, hay garantía de 15 días. Y si te quedas con la gratis, también me ayudas contándome cómo te va.
 
 **A creadores pequeños (1.000 a 20.000 seguidores, estudio o bienestar)**
 > Hola, [nombre]. Me gustó tu video de [tema]. Hice Minuvo, una app de hábitos que no te regaña si fallas. ¿Te doy Plus gratis para que la pruebes? Si te gusta, la muestras; si no, me dices por qué. Sin compromiso.
@@ -104,7 +104,7 @@ Si alguien publica a cambio de Plus gratis o de una comisión, debe decirlo en e
 | Dicen | Respondes |
 |---|---|
 | «¿Es gratis?» | Lo de cada día, sí, y sin tarjeta. Plus agrega salas en grupo, rutinas y tu año completo. |
-| «Está cara» | El plan anual sale a unos 11 centavos de dólar al día. Y la gratis no vence. |
+| «Está cara» | El plan anual sale a unos 12 centavos de dólar al día. Y la gratis no vence. |
 | «No la veo en la App Store» | Se instala desde el navegador en unos segundos: minuvo.app. Te paso el video. |
 | «Ya tengo otra app» | Buenísimo si te sirve. Esta es para cuando esa ya te dio culpa. |
 | «¿Mis datos?» | Sin cuenta, lo que anotas se queda en tu teléfono. Con cuenta, tu copia va cifrada en el camino y la borras cuando quieras. |

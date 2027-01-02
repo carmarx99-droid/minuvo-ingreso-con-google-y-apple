@@ -117,7 +117,7 @@ test.describe('planes', () => {
   test('sin enlace de Hotmart, el botón lo dice y deja seguir con lo gratis', async ({ browser }) => {
     const page = await aPlus(browser);
     await expect(page.getByRole('radio', { name: /Plan anual/ })).toBeChecked();
-    for (const dato of ['US$39.00', 'US$6.99', 'Ahorras 53\u00a0%', 'En vez de US$83.88 pagando mes a mes', '15 días de garantía.']) await expect(page.getByText(dato, { exact: true })).toBeVisible();
+    for (const dato of ['US$44.99', 'US$7.99', 'Ahorras 53\u00a0%', 'En vez de US$95.88 pagando mes a mes', '15 días de garantía.']) await expect(page.getByText(dato, { exact: true })).toBeVisible();
     await page.getByRole('radio', { name: /Plan mensual/ }).tap();
     await boton(page, 'Continuar con el plan mensual').tap();
     const hoja = page.getByRole('dialog');
@@ -128,7 +128,7 @@ test.describe('planes', () => {
     await expect(hoja).toBeHidden();
     // El Pase Fundador, mientras no tenga enlace, queda bajo el botón de comprar y lo dice al tocarlo.
     await expect(page.getByRole('radio', { name: /Pase Fundador/ })).toHaveCount(0);
-    await boton(page, /^Pase Fundador.*US\$19\.99 una sola vez/).tap();
+    await boton(page, /^Pase Fundador.*US\$54\.99 una sola vez/).tap();
     await expect(hoja.getByRole('heading', { name: 'Disponible pronto' })).toBeVisible();
     await sinFallas(page, 'Pase Fundador por abrir');
     await boton(page, 'Ver los planes').tap();

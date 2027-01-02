@@ -18,7 +18,8 @@ it('cuenta lo que queda en hoy y lo que iría a mañana, y no guarda hasta confi
     stood={[]} moves={[{ id: 'Leer', from: HOY, to: '2026-12-30' }]} onConfirm={onConfirm} onCancel={() => undefined} />);
   const side = (name: string) => within(screen.getByRole('heading', { name }).parentElement!).getAllByRole('listitem').map((li) => li.textContent);
   expect(side('Hoy (1)')).toEqual(['PagarInnegociable']);
-  expect(side('Mañana (2)')).toEqual(['Leer', 'Llamar']);
+  expect(side('Mañana (2)')).toEqual(['LeerHoy → Mañana, puede esperar', 'Llamar']);
+  expect(screen.getByText('Hoy más liviano: 1 cosa pasa a mañana.')).toBeTruthy();
   expect(onConfirm).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
   expect(onConfirm).toHaveBeenCalledOnce();

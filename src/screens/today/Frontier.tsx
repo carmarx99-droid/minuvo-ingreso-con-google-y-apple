@@ -30,9 +30,11 @@ export function Frontier({ today, items, logs, anchors, stood, moves, onConfirm,
   const there = original.filter((i) => leaving.has(i.id) || (i.kind === 'task' && i.deleted_at === null && i.paused_at === null && i.due_on === tomorrow && !done.has(i.id)));
   const sides = [['today', t.today(here.length), here], ['tomorrow', t.tomorrow(there.length), there]] as const;
   const board = useRef<HTMLDivElement>(null);
-  useFly(board, moves.map((m) => m.id).join());
+  useFly(board, moves.map((m) => m.id).join(), 70);
+  const back = stood.filter((m) => !leaving.has(m.id)).length;
   return (
     <div className="frontier" role="group" aria-label={t.title} ref={board}>
+      <p className="frontier-sum">{moves.length ? t.lighter(moves.length) : t.back(back)}</p>
       {sides.map(([id, title, list]) => (
         <div key={id} className="frontier-side" data-side={id}>
           <h3>{title}</h3>
@@ -40,6 +42,7 @@ export function Frontier({ today, items, logs, anchors, stood, moves, onConfirm,
             {list.map((i) => (
               <li key={i.id} data-fly={i.id}>
                 <span>{i.title}</span>
+                {leaving.has(i.id) && <small className="frontier-why">{t.why}</small>}
                 {anchors.has(i.id) && <span className="anchor"><AnchorIcon />{es.today.anchor.tag}</span>}
               </li>
             ))}

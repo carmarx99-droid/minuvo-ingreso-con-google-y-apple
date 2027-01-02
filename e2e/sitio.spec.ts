@@ -60,10 +60,12 @@ test('al subir la pila de muestra, las tareas vuelven a hoy; al bajarla, pasan a
   const pila = page.locator('[data-pila]'), listas = pila.locator('ul');
   const control = page.getByRole('slider', { name: 'Pila de ejemplo' });
   const quedan = async (hoy: string[], otro: string[], nivel: string) => {
-    await expect(listas.first().locator('li')).toHaveText(hoy);
-    await expect(listas.last().locator('li')).toHaveText(otro);
+    await expect(listas.first().locator('li')).toContainText(hoy);
+    await expect(listas.first().locator('li')).toHaveCount(hoy.length);
+    await expect(listas.last().locator('li')).toContainText(otro);
+    await expect(listas.last().locator('li')).toHaveCount(otro.length);
     await expect(control).toHaveAttribute('aria-valuetext', nivel);
-    await expect(pila.getByText(`${nivel}.`)).toBeVisible();
+    await expect(pila.getByRole('button', { name: nivel, exact: true })).toHaveAttribute('aria-pressed', 'true');
   };
   await quedan(['Pagar la luz'], ['Ir al banco', 'Comprar café', 'Lavar ropa'], 'Baja');
   await control.scrollIntoViewIfNeeded();
@@ -80,13 +82,29 @@ test('al subir la pila de muestra, las tareas vuelven a hoy; al bajarla, pasan a
   await control.press('Home');
   await quedan(['Pagar la luz'], ['Ir al banco', 'Comprar café', 'Lavar ropa'], 'Baja');
 });
-test('una flor abre su recuerdo', async ({ page }) => {
+test('los tres niveles, Brote y el sonido responden al tocarlos', async ({ page }) => {
   await page.goto('./');
-  const recuerdo = page.locator('.recuerdos figure:visible');
-  await expect(recuerdo).toContainText('Correr 5 km');
-  await page.locator('.flores').getByRole('button', { name: 'Menos celular' }).tap();
-  await expect(recuerdo).toHaveCount(1);
-  await expect(recuerdo).toContainText('Menos celular');
+  const pila = page.locator('[data-pila]');
+  await boton(page, 'Alta').tap();
+  await expect(pila.locator('ul').first().locator('li')).toHaveCount(4);
+  await boton(page, 'Saludar a Brote').tap();
+  await expect(pila.locator('.globo')).toHaveText('Un poco también cuenta');
+  await boton(page, 'Sonido suave').tap();
+  await expect(boton(page, 'Sonido suave')).toHaveAttribute('aria-pressed', 'true');
+});
+test('los precios se ven en dólares, y en pesos al elegirlo o si se abre desde Colombia', async ({ page }) => {
+  await page.goto('./');
+  const precios = page.locator('#precios');
+  await expect(precios.getByText('US$44.99', { exact: true })).toBeVisible();
+  await expect(precios.getByText('PSE')).toBeHidden();
+  await boton(page, 'COP').tap();
+  await expect(precios.getByText('$129.000', { exact: true })).toBeVisible();
+  await expect(precios.getByText('PSE')).toBeVisible();
+  await expect(precios.getByText('US$44.99', { exact: true })).toBeHidden();
+  // Fuera de «localhost» se pregunta el país, como en el hosting.
+  await page.route('**/api/geo', (r) => r.fulfill({ json: { country: 'CO', currency: 'COP' } }));
+  await page.goto('http://127.0.0.1:4175/');
+  await expect(precios.getByText('$24.900', { exact: true })).toBeVisible();
 });
 test('sin huecos a la vista, y lo de Administración aparece solo', async ({ page }) => {
   for (const archivo of PAGINAS) {
@@ -119,7 +137,7 @@ for (const archivo of PAGINAS) {
 
 test('el canal del enlace sigue hasta la app, sin guardar nada', async ({ page }) => {
   await page.goto('./?de=ig');
-  await expect(page.getByRole('link', { name: 'Empezar gratis' }).first()).toHaveAttribute('href', /^https:\/\/app\.[^?]+\?de=ig$/);
+  await expect(page.getByRole('link', { name: 'Probar gratis' }).first()).toHaveAttribute('href', /^https:\/\/app\.[^?]+\?de=ig$/);
   await page.goto('./?de=ad1'); // un anuncio, contado aparte
   await expect(page.getByRole('link', { name: 'Elegir el plan anual' })).toHaveAttribute('href', /[?&]sck=ad1$/);
   const aviso = await page.request.get('aviso-0700.ics');
@@ -129,7 +147,7 @@ test('el canal del enlace sigue hasta la app, sin guardar nada', async ({ page }
 test('si la red parpadea al abrir, los datos y el Pase Fundador salen en el siguiente intento', async ({ page }) => {
   let veces = 0;
   await page.route('**/rest/v1/rpc/launch_settings', (r) => (++veces === 1 ? r.abort() : veces === 2 ? r.fulfill({ status: 503, body: '' }) : r.fulfill({
-    json: { owner: { name: 'Persona de Ejemplo', email: 'ayuda@ejemplo.test' }, founder: 'https://pay.hotmart.com/F1?off=fundador', founder_price: 19.99, founder_left: 7 }, headers: { 'Access-Control-Allow-Origin': '*' },
+    json: { owner: { name: 'Persona de Ejemplo', email: 'ayuda@ejemplo.test' }, founder: 'https://pay.hotmart.com/F1?off=fundador', founder_price: 54.99, founder_left: 7 }, headers: { 'Access-Control-Allow-Origin': '*' },
   })));
   await page.goto('./');
   await expect(page.locator('[data-fundador]')).toContainText('Quedan 7 de 20.');
@@ -143,24 +161,21 @@ test('el Pase Fundador avisa mientras no tiene enlace, lleva al pago con cupos y
   await expect(page.locator('.pie').getByRole('link', { name: 'ayuda@ejemplo.test' })).toBeVisible();
   const tarjeta = page.locator('[data-fundador]');
   // Sin enlace todavía: se ve con su precio, y el botón avisa sin llevar a ninguna parte.
-  await expect(tarjeta).toContainText('US$19.99');
+  await expect(tarjeta).toContainText('US$54.99');
   await expect(tarjeta.getByRole('link')).toHaveCount(0);
   await tarjeta.getByRole('button', { name: 'Elegir el Pase Fundador' }).click();
   await expect(tarjeta.getByRole('status')).toContainText('Disponible pronto');
   await sinCortes(page, 'con el Pase Fundador por abrir');
   const responde = (founder_left: number) => page.route('**/rest/v1/rpc/launch_settings', (r) => r.fulfill({
-    json: { owner: { email: 'ayuda@ejemplo.test' }, founder: 'https://pay.hotmart.com/F1?off=fundador', founder_price: 19.99, founder_left }, headers: { 'Access-Control-Allow-Origin': '*' },
+    json: { owner: { email: 'ayuda@ejemplo.test' }, founder: 'https://pay.hotmart.com/F1?off=fundador', founder_price: 54.99, founder_left }, headers: { 'Access-Control-Allow-Origin': '*' },
   }));
   await responde(7);
   await page.goto('./?de=ig');
   await expect(tarjeta).toBeVisible();
-  await expect(tarjeta).toContainText('US$19.99');
+  await expect(tarjeta).toContainText('US$54.99');
   await expect(tarjeta).toContainText('Quedan 7 de 20.');
-  // Va primero entre los planes, y la portada dice su precio.
-  await expect(page.locator('.planes .plan:visible h3').first()).toHaveText('Pase Fundador');
-  await expect(page.locator('.planes')).toContainText('15 días de garantía');
-  await expect(page.locator('.portada')).toContainText('Pase Fundador: US$19.99 una sola vez, quedan 7 de 20.');
-  await expect(page.locator('.portada')).not.toContainText('Plus cuesta');
+  await expect(page.locator('.planes .plan:visible')).toHaveCount(3);
+  await expect(page.locator('#precios')).toContainText('15 días de garantía en la web');
   await expect(tarjeta.getByRole('button')).toHaveCount(0);
   await expect(tarjeta.locator('[data-ir]')).toHaveAttribute('href', 'https://pay.hotmart.com/F1?off=fundador&sck=ig');
   await expect(page.locator('#precios')).toContainText('una semana de Plus de regalo, sin tarjeta y sin cobro');

@@ -10,19 +10,19 @@ export function Ir({ a, tipo, children, falta }: { a: string | null; tipo: 'flor
     ? <a className="ir" data-tipo={tipo} href={a}>{children}</a>
     : <span className="ir-falta"><a className="ir" data-tipo={tipo} role="link" aria-disabled="true">{children}</a><mark className="falta">{falta}</mark></span>;
 }
-export const Empezar = ({ tipo = 'flor' }: { tipo?: 'flor' | 'campo' | 'linea' }) => <Ir a={APP_URL} tipo={tipo} falta="falta tu dominio">Empezar gratis</Ir>;
+/** El único llamado principal de la página, siempre con las mismas palabras. */
+export const Empezar = ({ texto = 'Probar 2 minutos gratis' }: { texto?: string }) => <Ir a={APP_URL} tipo="flor" falta="falta tu dominio">{texto}</Ir>;
 
 export const Cabecera = ({ legal }: { legal?: boolean }) => (
   <header className="cabecera campo" data-legal={legal || undefined}>
    <div className="ancho">
     <a className="marca" href="index.html">{APP_NAME}</a>
     <nav aria-label="Principal">
-      <a href="index.html#un-dia">Cómo se usa</a>
-      <a href="index.html#trae">Qué trae</a>
+      <a href="index.html#como">Cómo funciona</a>
+      <a href="index.html#salas">Salas</a>
       <a href="index.html#precios">Precios</a>
-      <a href="index.html#preguntas">Preguntas</a>
     </nav>
-    <Empezar />
+    <Empezar texto="Probar gratis" />
    </div>
   </header>
 );

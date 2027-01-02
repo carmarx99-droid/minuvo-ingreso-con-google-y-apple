@@ -1,4 +1,5 @@
 import { APP_DOMAIN } from './brand.ts';
+import { FOUNDER_PRICE } from './plans.ts';
 import type { Launch } from '../domain/launch.ts';
 
 /**
@@ -17,7 +18,7 @@ export const LAUNCH: Launch = {
   /** Pase Fundador, de un solo pago. Sin enlace se ve igual, y su botón dice «Disponible pronto». */
   founder: '',
   /** Cuánto cuesta el Pase Fundador, en dólares. El cobro real lo define Hotmart. */
-  founder_price: 19.99,
+  founder_price: FOUNDER_PRICE,
   /** Los cupos los cuenta el servidor. */
   founder_left: null as number | null,
   owner: {

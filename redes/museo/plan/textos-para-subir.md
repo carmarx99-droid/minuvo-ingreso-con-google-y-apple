@@ -21,7 +21,7 @@ Aquí el que se queja es él. Faltas un día y lo hecho se queda.
 
 Dos minutos al día son 12 horas al año.
 
-Plus: US$39 al año (unos 11 centavos al día), con 15 días para pedir la devolución.
+Plus: US$44.99 al año (unos 12 centavos al día), con 15 días para pedir la devolución.
 
 Hoy también sirve como lunes. minuvo.app
 
@@ -270,7 +270,7 @@ En Minuvo escribes lo que quieres, empiezas con un paso que dé risa y la planta
 ```
 Así se ve un año de tu vida: cada cuadro es un día.
 
-El año en píxeles es parte de Plus (US$39 al año).
+El año en píxeles es parte de Plus (US$44.99 al año).
 
 ¿Cómo quieres ver tu 2027? minuvo.app
 
@@ -334,7 +334,7 @@ Cerramos el museo. Culpa de una planta: vació todas las vitrinas.
 
 Con Plus se abre todo: crear salas en grupo, tu año en píxeles, tarjetas de repaso, rutinas guiadas y todos los caminos.
 
-US$39 al año o US$6.99 al mes, con 15 días de garantía.
+US$44.99 al año o US$7.99 al mes, con 15 días de garantía.
 
 ¿Entras tú o tu mancuerna? minuvo.app
 

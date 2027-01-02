@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from '../src/config/brand.ts';
+import { APP_NAME, APP_TAGLINE } from '../src/config/brand.ts';
 import { BorrarCuenta, Soporte } from './ayuda.tsx';
 import { DATOS, faltan, HUECOS, PROPIOS, type Datos } from './datos.ts';
 import { Privacidad, Terminos } from './legal.tsx';
@@ -16,7 +16,7 @@ export function Dato({ de }: { de: keyof Datos }) {
 export const Correo = () => (DATOS.email ? <a href={`mailto:${DATOS.email}`}>{DATOS.email}</a> : <Dato de="email" />);
 
 export const PAGINAS: Pagina[] = [
-  { archivo: 'index.html', titulo: `${APP_NAME}: la app de hábitos para los días sin ganas`, descripcion: APP_DESCRIPTION, guion: ['demo.js', 'vida.js', 'jardin.js', 'pila.js'], cuerpo: <Venta /> },
+  { archivo: 'index.html', titulo: `${APP_NAME}: Hábitos sin culpa`, descripcion: 'Hábitos de 2 minutos para los días sin ganas. Sin culpa, anuncios ni rastreadores.', guion: ['demo.js', 'vida.js', 'pila.js', 'moneda.js'], cuerpo: <Venta /> },
   { archivo: 'privacidad.html', titulo: `Política de tratamiento de datos de ${APP_NAME}`, descripcion: `Qué datos usa ${APP_NAME}, para qué y cómo borrarlos.`, cuerpo: <Privacidad /> },
   { archivo: 'terminos.html', titulo: `Términos y condiciones de ${APP_NAME}`, descripcion: `Precio, renovación, cancelación y garantía de ${APP_NAME}.`, cuerpo: <Terminos /> },
   { archivo: 'soporte.html', titulo: `Soporte de ${APP_NAME}`, descripcion: `Dónde pedir ayuda con ${APP_NAME}, cómo cancelar y cómo recuperar una compra.`, cuerpo: <Soporte /> },

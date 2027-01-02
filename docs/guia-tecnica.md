@@ -315,6 +315,10 @@ El nombre vive solo en `src/config/brand.ts` (`APP_NAME`). No escribirlo en ning
 ### Despliegue del 30 de diciembre de 2026
 Subieron la versión para tiendas, la página de ventas y los cambios del servidor (`20261230140942_store`, `20261230140946_room_plants`, `20261230140947_ad_channels` y `health`). Queda pendiente, sin publicar nada: el enlace del Pase Fundador en Administración, y la función `store` cuando existan las cuentas de las tiendas y sus claves.
 
+## Precios y moneda de la página
+- Los precios están en `src/config/plans.ts` (dólares y pesos). Hotmart cobra lo que tenga su panel: se cambian los dos a la vez.
+- `functions/api/geo.js` lee `CF-IPCountry`; con `CO`, la página muestra pesos (`web/moneda.js`). Sin respuesta, dólares. Necesita «IP Geolocation» encendido en Cloudflare.
+
 ## Mudanza de Netlify a Cloudflare Pages
 Preparada en la rama `claude/cloudflare`. El día de la mudanza, con un sí, en este orden. Netlify no se toca y queda de respaldo.
 1. Cuenta gratis de Cloudflare. En GitHub → Settings → Secrets → Actions, los dos secretos de abajo. Nunca por chat.

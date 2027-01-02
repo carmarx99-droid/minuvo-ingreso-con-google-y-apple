@@ -20,6 +20,10 @@
   --energy-low: #C0703C;
   --energy-mid: #A87814;
   --energy-high: #2F855A;
+  /* El globo de Brote: claro en todos los ambientes. */
+  --say: #FFFFFF;
+  --say-ink: #12201A;
+  --say-edge: #CFE3D8;
   --year-0: #E2EBE7;
   --year-1: #9DCAB3;
   --year-2: #73AD91;

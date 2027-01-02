@@ -41,4 +41,4 @@ Es el mismo texto que sale en pantalla. Léelo como quien le habla a un amigo, s
 ## De dónde salen los números
 - 52 lunes: del 4 de enero al 27 de diciembre de 2027.
 - 12 horas: 2 minutos por 365 días son 730 minutos.
-- 11 centavos: US$39 entre 365 días. Si cambia el precio, hay que volver a grabar el video 2.
+- 12 centavos: US$44.99 entre 365 días. Si cambia el precio, hay que volver a grabar el video 2.

@@ -185,7 +185,9 @@
   padding: 8px 13px;
   border: 0;
   border-radius: 16px 16px 16px 4px;
-  background: var(--surface);
+  background: var(--say);
+  color: var(--say-ink);
+  box-shadow: 0 0 0 1.5px var(--say-edge);
   line-height: 1.3;
   text-align: start;
   transform-origin: 0 100%;
@@ -194,7 +196,7 @@
   animation: bubble-in .5s var(--ease-spring-snappy) .5s backwards;
 }
 button.bubble:active {
-  background: var(--press);
+  background: var(--say-edge);
 }
 .bubble[data-thought] {
   margin: 0;
@@ -203,7 +205,7 @@ button.bubble:active {
   cursor: default;
 }
 .bubble strong {
-  color: var(--accent);
+  color: var(--say-ink);
 }
 @keyframes bubble-in {
   from {
@@ -2681,4 +2683,6 @@ pre.code {
 .frontier h3 { margin: 0 0 4px; }
 .frontier ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .frontier li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; overflow-wrap: anywhere; }
+.frontier-sum { margin: 0; font-weight: 700; }
+.frontier-why { width: 100%; color: var(--ink-2); font-size: var(--text-note); }
 .frontier-side[data-side='tomorrow'] { border-top: 2px dashed var(--control); padding-top: 8px; }

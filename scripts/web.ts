@@ -31,7 +31,7 @@ try {
   const { CLOUD_KEY: key, CLOUD_URL: url } = (await servidor.ssrLoadModule('/src/config/cloud.ts')) as { CLOUD_KEY: string; CLOUD_URL: string };
   writeFileSync(`${salida}legal.js`, lee('src/legal/fill.js').replace("'%CLOUD%'", JSON.stringify({ url, key })));
   writeFileSync(`${salida}_headers`, lee('web/_headers').replace('%CLOUD%', url));
-  for (const f of ['demo.js', 'vida.js', 'jardin.js', 'pila.js', 'gabarito.woff2', 'img']) cpSync(`${raiz}web/${f}`, salida + f, { recursive: true });
+  for (const f of ['demo.js', 'vida.js', 'pila.js', 'moneda.js', 'gabarito.woff2', 'img']) cpSync(`${raiz}web/${f}`, salida + f, { recursive: true });
   cpSync(`${raiz}public/icons/icon-192.png`, `${salida}icono.png`);
   // Los avisos diarios para el iPhone: un archivo de calendario por hora.
   const { ANCHORS, dailyIcs, icsFile } = (await servidor.ssrLoadModule('/src/domain/reminder.ts')) as typeof Aviso;

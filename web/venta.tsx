@@ -1,6 +1,6 @@
 import { APP_NAME, APP_TAGLINE } from '../src/config/brand.ts';
-import { LAUNCH } from '../src/config/launch.ts';
 import { LIBRARY } from '../src/content/library.ts';
+import { FOUNDER_PRICE } from '../src/config/plans.ts';
 import { BUILT, FREE, flowerFor, TABS, usd, type CompanionLook, type Tint } from '../src/domain/index.ts';
 import { es } from '../src/i18n/es.ts';
 import { bloomOf, plantFor } from '../src/screens/grow/Trail.tsx';
@@ -8,43 +8,52 @@ import { Brote } from '../src/ui/Brote.tsx';
 import { BoltIcon, CalendarIcon, CardsIcon, CheckIcon, PlugIcon, ShieldIcon } from '../src/ui/icons.tsx';
 import { Plant } from '../src/ui/Plant.tsx';
 import { DATOS, GARANTIA_DIAS } from './datos.ts';
-import { Jardin } from './jardin.tsx';
 import { Cabecera, Empezar, Ir, Pie } from './partes.tsx';
 import { Pila } from './pila.tsx';
-import { cuentas } from './precios.ts';
+import { cuentas, enPesos } from './precios.ts';
 
 const $ = cuentas();
+const cop = enPesos();
 /** Las mismas ideas y versiones cortas que trae la app. */
 const DEMO = ['Entrenar', 'Leer 10 páginas', 'Ordenar 10 minutos', 'Dibujar']
   .map((title) => LIBRARY.flatMap((a) => a.ideas).find((i) => i.title === title)!);
 const ETAPAS = [0, 1, 2, 3, 4] as const;
 
-const MOMENTOS: [foto: string, alt: string, plan: 'Gratis' | 'Plus', titulo: string, texto: string][] = [
-  ['hoy', 'La pantalla Hoy con una acción, «Caminar», los botones Hecho, Solo 2 min, Otra y Hoy descanso, y la pila de energía cargada, en verde', 'Gratis', 'Una sola cosa a la vez', 'Ya sabes por dónde empezar.'],
-  ['enfoque', 'La pantalla Enfoque: 25 minutos, la planta junto a la mascota, los botones «Modo caja / Boca abajo» y «En grupo», la duración, los sonidos y Empezar', 'Gratis', 'Concentrarte acompañado', 'Con sonido de lluvia y una planta que crece.'],
-  ['progreso', 'El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor', 'Plus', 'Tu año en colores', 'También los días difíciles.'],
-];
 /** La sala de muestra: las mismas plantas unidas que se ven en la app. */
 const SALA: [nombre: string, color: Tint, puesto: CompanionLook['wearing']][] = [['Menta', 'green', { face: 'glasses' }], ['Helecho', 'sky', { head: 'beanie' }], ['Tú', 'lilac', { neck: 'bowtie' }]];
 const color = (n: number) => ({ background: `var(--year-${n})` });
 /** Lo más deseable de Plus, con su dibujo y sin contar funciones: un «14 y 16» se lee como si Plus sumara dos. */
 const DESEO: [titulo: string, dibujo: React.ReactNode][] = [
-  ['Salas con tus amigos', SALA.map(([n, tint, wearing]) => <Brote key={n} stage={2} mood="happy" bloom={false} look={{ tint, wearing }} size={40} />)],
-  ['Varias metas a la vez', ([[7, 'peach'], [30, 'sky'], [14, 'rose']] as const).map(([dias, c]) => <Plant key={c} size={plantFor(dias)} flower={flowerFor(dias)} bloom={bloomOf(c)} width={26} />)],
+  ['Salas de enfoque con amigos', SALA.map(([n, tint, wearing]) => <Brote key={n} stage={2} mood="happy" bloom={false} look={{ tint, wearing }} size={40} />)],
+  ['Varias metas y tu semana armada', ([[7, 'peach'], [30, 'sky'], [14, 'rose']] as const).map(([dias, c]) => <Plant key={c} size={plantFor(dias)} flower={flowerFor(dias)} bloom={bloomOf(c)} width={26} />)],
+  ['Modo Estricto de 7 a 90 días, con premios para Brote', <span key="e" className="reto">{Array.from({ length: 14 }, (_, i) => <i key={i} data-lleno={i < 9 && i !== 4 || undefined} data-no={i === 4 || undefined} />)}</span>],
   ['Tu año en colores', <span key="a" className="anio">{Array.from({ length: 36 }, (_, i) => <i key={i} style={color([2, 4, 1, 3, 5, 0, 4, 3, 2, 5, 1][(i * 7) % 11]!)} />)}</span>],
   ['Rutinas guiadas', <span key="r" className="rutina">{[5, 4, 1].map((n) => <i key={n} style={color(n)} />)}</span>],
-  ['Modo Estricto: 30, 60 o 90 días', <span key="e" className="reto">{Array.from({ length: 14 }, (_, i) => <i key={i} data-lleno={i < 9 && i !== 4 || undefined} data-no={i === 4 || undefined} />)}</span>],
   ['Calendario, Siri, Notion y Anki', [CalendarIcon, BoltIcon, PlugIcon, CardsIcon].map((I, i) => <I key={i} />)],
 ];
 const PARA_EMPEZAR = ['Hábitos y tareas, sin límite', 'Con su versión de dos minutos', 'Temporizador con lluvia, olas o río', 'Una meta a la vez, y tu jardín'];
 const PREGUNTAS: [string, React.ReactNode][] = [
   ['¿Quién ve lo que escribo?', <>Lo que escribes es tuyo. Sin cuenta, no sale de tu teléfono. No hay anuncios ni rastreadores, y lo borras cuando quieras. <a href="privacidad.html">Cómo cuidamos tus datos</a></>],
-  ['¿Está en las tiendas de apps?', `En la App Store y en Google Play, todavía no. ${APP_NAME} se instala desde el navegador. En iPhone: Safari, Compartir, Agregar a inicio. En Android, Chrome te ofrece instalarla. Queda con su ícono y abre sin internet.`],
-  ['¿Cómo se abre Plus al pagar?', 'Solo: entras a la app con el correo de tu compra, con Google o con un código. Si pagaste con otro correo, lo unes en Más, Plus.'],
-  ['¿Cómo cancelo? ¿Pierdo lo mío?', 'Desde tus compras en Hotmart, cuando quieras. No hay más cobros y Plus sigue abierto hasta el final de lo que ya pagaste. Después se esconde con lo que guardaste y vuelve si regresas. Lo gratis sigue igual.'],
-  ['¿Me manda recordatorios?', 'No envía notificaciones. Si quieres, desde la app pones un aviso diario en el calendario de tu teléfono.'],
-  ['¿Y si cambio de teléfono?', 'Con una cuenta gratis, lo tuyo aparece en el nuevo; el ánimo, la energía y las notas, solo si lo autorizas. Las fotos de tu jardín pasan con la copia de seguridad.'],
+  ['¿Y si no me sirve?', <>Tienes {GARANTIA_DIAS} días desde la compra en la web para pedir la devolución de tu primer pago. La suscripción se cancela desde tus compras en Hotmart, cuando quieras.</>],
+  ['¿Qué pasa si falto un día?', 'Nada vuelve a cero. Al volver, lo tuyo sigue ahí y empiezas por una sola cosa de dos minutos.'],
+  ['¿Cómo la instalo en el celular?', `En iPhone: abre ${APP_NAME} en Safari, toca Compartir y Agregar a inicio. En Android, Chrome te ofrece instalarla. Queda con su ícono y abre sin internet.`],
 ];
+const CONFIANZA = ['Un poco también cuenta', 'Sin rastreadores ni píxeles', 'Funciona sin internet', `Garantía web de ${GARANTIA_DIAS} días`];
+
+/** El mismo precio en las dos monedas: la página muestra una (moneda.js). */
+const Precio = ({ en, enCop, children }: { en: React.ReactNode; enCop: React.ReactNode; children?: React.ReactNode }) => (
+  <>
+    <span data-usd>{en}</span>
+    <span data-cop>{enCop}</span>
+    {children}
+  </>
+);
+const Foto = ({ de, alt }: { de: string; alt: string }) => (
+  <picture>
+    <source srcSet={`img/${de}-dark.webp`} media="(prefers-color-scheme: dark)" />
+    <img src={`img/${de}-light.webp`} alt={alt} width="624" height="1248" loading="lazy" />
+  </picture>
+);
 
 export function Venta() {
   const primera = DEMO[0]!;
@@ -55,92 +64,50 @@ export function Venta() {
         <main className="portada ancho">
           <div className="portada-texto">
             <h1>Para los días sin ganas, {'2\u00a0minutos'} bastan</h1>
-            <p className="entrada">La app de hábitos donde lo pequeño cuenta y un mal día no borra nada.</p>
+            <p className="entrada">Ajusta tu día a tu energía real. Sin rachas que vuelven a cero, sin anuncios ni rastreadores.</p>
             <div className="acciones">
               <Empezar />
-              <a className="ir" data-tipo="linea" href="#precios">Ver precios</a>
             </div>
-            <p className="menor">Sin tarjeta ni anuncios. <span data-plus>Plus cuesta {$.anio} al año.</span> En iPhone y Android, desde el navegador.</p>
+            <p className="menor">Sin tarjeta. Empieza sin crear cuenta, en 10 segundos.</p>
           </div>
-          <section className="demo" aria-labelledby="demo-titulo" data-etapa="0">
-            <div className="demo-brote" aria-hidden="true">
-              <Invernadero />
-              {ETAPAS.map((e) => <Brote key={e} stage={e} mood={e === 0 ? 'calm' : 'happy'} bloom={e === 4} size={210} />)}
-            </div>
-            <div className="tarjeta">
-              <h2 id="demo-titulo">¿Qué llevas días posponiendo?</h2>
-              <div className="fichas">
-                {DEMO.map((i, n) => <button key={i.title} type="button" aria-pressed={n === 0} data-corta={i.micro}>{i.title}</button>)}
-              </div>
-              <p className="corta" aria-live="polite"><span>Hoy basta con esto:</span> <strong>{primera.micro}</strong></p>
-              <button type="button" className="ir" data-tipo="campo" data-hecho>Ya lo hice</button>
-            </div>
-          </section>
+          <Pila />
         </main>
       </div>
 
-      <section className="ancho seccion malos" aria-labelledby="malos">
-        <div>
-          <h2 id="malos">Hecha para cuando el día sale mal</h2>
-          <p>Nada vuelve a cero. Bajas la pila y el día se acomoda a ti. Pruébala.</p>
-        </div>
-        <Pila />
-      </section>
+      <ul className="confianza" data-bloque="menta">{CONFIANZA.map((c) => <li key={c}><CheckIcon />{c}</li>)}</ul>
 
-      <section className="seccion" id="un-dia" aria-labelledby="dia-titulo">
+      <section className="seccion" id="como" aria-labelledby="como-titulo">
         <div className="ancho">
-          <h2 id="dia-titulo">Abres, haces una cosa y ya</h2>
-          <ol className="momentos" tabIndex={0} aria-labelledby="dia-titulo">
-            {MOMENTOS.map(([foto, alt, plan, titulo, texto], i) => (
-              <li key={foto} data-entra data-bloque={(['menta', 'cielo', 'miel'] as const)[i]}>
-                <span className="sello" data-plan={plan}>{plan}</span>
-                <div><h3>{titulo}</h3><p>{texto}</p></div>
-                <picture>
-                  <source srcSet={`img/${foto}-dark.webp`} media="(prefers-color-scheme: dark)" />
-                  <img src={`img/${foto}-light.webp`} alt={alt} width="624" height="1248" loading="lazy" />
-                </picture>
-              </li>
-            ))}
+          <h2 id="como-titulo">Así se usa en un día cualquiera</h2>
+          <ol className="momentos" tabIndex={0} aria-labelledby="como-titulo">
+            <li data-entra data-bloque="miel">
+              <div><h3>1. Mide tu energía hoy</h3><p>Desliza la pila. Tu día se acomoda a lo que hay.</p></div>
+              <Foto de="hoy" alt="La pantalla Hoy con una sola acción, Brote y la pila de energía" />
+            </li>
+            <li data-entra data-bloque="menta">
+              <div><h3>2. Haz solo 2 minutos</h3><p>Prueba: marca una y mira a Brote.</p></div>
+              <div className="demo" data-etapa="0">
+                <div className="demo-brote" aria-hidden="true">
+                  {ETAPAS.map((e) => <Brote key={e} stage={e} mood={e === 0 ? 'calm' : 'happy'} bloom={e === 4} size={110} />)}
+                </div>
+                <div className="fichas">
+                  {DEMO.map((i, n) => <button key={i.title} type="button" aria-pressed={n === 0} data-corta={i.micro}>{i.title}</button>)}
+                </div>
+                <p className="corta" aria-live="polite"><span>Hoy basta con esto:</span> <strong>{primera.micro}</strong></p>
+                <button type="button" className="ir" data-tipo="campo" data-hecho>Ya lo hice</button>
+              </div>
+            </li>
+            <li data-entra data-bloque="cielo">
+              <div><h3>3. Sostén tu ritmo</h3><p>Tu año en colores, también con los días difíciles.</p></div>
+              <Foto de="progreso" alt="El año en píxeles: un cuadro por día, más intenso cuando el ánimo fue mejor" />
+            </li>
           </ol>
           <p className="menor centro">Pantallas reales de la app con datos de ejemplo.</p>
         </div>
       </section>
 
-      <section className="campo seccion" id="en-grupo" aria-labelledby="grupo-titulo">
-        <div className="ancho grupo">
-          <div className="grupo-texto" data-entra>
-            <h2 id="grupo-titulo">Concéntrate con alguien, aunque esté lejos</h2>
-            <p className="entrada">Pasas un código, ponen el teléfono boca abajo y empiezan a la vez.</p>
-            <a className="ir" data-tipo="flor" href="#precios">Crear mi sala con Plus</a>
-            <p className="menor">Hasta seis. Unirse es gratis y sin cuenta.</p>
-          </div>
-          <div className="sala" data-sala data-entra>
-            <ul className="linked" style={{ '--n': SALA.length, '--at': '0ms' } as React.CSSProperties}>
-              <svg className="linked-roots" viewBox={`0 0 ${SALA.length * 100} 30`} preserveAspectRatio="none" aria-hidden="true">
-                {SALA.slice(1).map(([n], i) => {
-                  const x = i * 100 + 50;
-                  const raiz = `M${x} 4C${x + 22} 34 ${x + 38} 2 ${x + 50} 16S${x + 78} 34 ${x + 100} 4`;
-                  return <g key={n}><path d={raiz} /><path d={raiz} className="linked-light" data-on="true" /></g>;
-                })}
-              </svg>
-              {SALA.map(([nombre, tint, wearing]) => (
-                <li key={nombre} className="linked-seat">
-                  <button type="button" className="linked-pet" aria-label={`Saludar a la planta de ${nombre === 'Tú' ? 'ti' : nombre}`}>
-                    <Brote stage={2} mood="calm" bloom={false} look={{ tint, wearing }} size={96} />
-                  </button>
-                  <strong>{nombre}</strong>
-                  <span>En el enfoque</span>
-                </li>
-              ))}
-            </ul>
-            <p className="sala-dice" aria-live="polite">Toca una planta: las demás le responden.</p>
-            <button type="button" className="ir" data-tipo="linea" data-levantar>Levantar el teléfono de Helecho</button>
-          </div>
-        </div>
-      </section>
-
-      <section className="ancho seccion" aria-labelledby="trae">
-        <h2 id="trae">Empieza gratis. Crece con Plus</h2>
+      <section className="ancho seccion" id="trae" aria-labelledby="trae-titulo">
+        <h2 id="trae-titulo">Empieza gratis. Crece con Plus</h2>
         <div className="trae">
           <div className="plus" data-entra>
             <h3>Plus</h3>
@@ -148,6 +115,29 @@ export function Venta() {
             <ul className="deseo">
               {DESEO.map(([titulo, dibujo], i) => <li key={titulo} data-bloque={(['cielo', 'miel', 'menta', 'miel', 'menta', 'cielo'] as const)[i]}><div aria-hidden="true">{dibujo}</div>{titulo}</li>)}
             </ul>
+            <div className="sala" id="salas" data-sala>
+              <ul className="linked" style={{ '--n': SALA.length, '--at': '0ms' } as React.CSSProperties}>
+                <svg className="linked-roots" viewBox={`0 0 ${SALA.length * 100} 30`} preserveAspectRatio="none" aria-hidden="true">
+                  {SALA.slice(1).map(([n], i) => {
+                    const x = i * 100 + 50;
+                    const raiz = `M${x} 4C${x + 22} 34 ${x + 38} 2 ${x + 50} 16S${x + 78} 34 ${x + 100} 4`;
+                    return <g key={n}><path d={raiz} /><path d={raiz} className="linked-light" data-on="true" /></g>;
+                  })}
+                </svg>
+                {SALA.map(([nombre, tint, wearing]) => (
+                  <li key={nombre} className="linked-seat">
+                    <button type="button" className="linked-pet" aria-label={`Saludar a la planta de ${nombre === 'Tú' ? 'ti' : nombre}`}>
+                      <Brote stage={2} mood="calm" bloom={false} look={{ tint, wearing }} size={76} />
+                    </button>
+                    <strong>{nombre}</strong>
+                    <span>En el enfoque</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="sala-dice" aria-live="polite">Toca una planta: las demás le responden.</p>
+              <button type="button" className="ir" data-tipo="linea" data-levantar>Levantar el teléfono de Helecho</button>
+              <p className="menor">Salas de dos a seis. Unirse es gratis y sin cuenta.</p>
+            </div>
             <Desplegable titulo="Ver todo lo que abre Plus">
               {TABS.map((tab) => [tab, BUILT.filter((m) => m.tab === tab && !FREE.has(m.id))] as const).filter(([, l]) => l.length > 0).map(([tab, lista]) => (
                 <section key={tab}>
@@ -163,7 +153,6 @@ export function Venta() {
           </div>
           <div className="gratis" data-bloque="menta" data-entra>
             <h3>Gratis</h3>
-            <p>Para empezar hoy, sin límite de tiempo:</p>
             <ul className="tiene">{PARA_EMPEZAR.map((t) => <li key={t}><CheckIcon />{t}</li>)}</ul>
             <Desplegable titulo="Ver todo lo gratis">
               <ul>
@@ -180,41 +169,49 @@ export function Venta() {
         </div>
       </section>
 
-      <section className="campo seccion" id="precios" aria-labelledby="precio">
+      <section className="campo seccion" id="precios" aria-labelledby="precio" data-moneda="usd">
         <div className="ancho precios">
           <h2 id="precio">Un año cuesta menos que seis meses</h2>
+          {/* Sin JavaScript se ven dólares y no hay nada que elegir. */}
+          <div className="monedas" role="group" aria-label="Moneda" hidden>
+            <button type="button" data-elige="usd" aria-pressed="true">USD</button>
+            <button type="button" data-elige="cop" aria-pressed="false">COP</button>
+          </div>
           <div className="planes">
-            {/* Sin enlace, el botón avisa. Con enlace y cupos, lleva al pago; con los 20 vendidos, se esconde (legal.js). */}
-            <div className="plan" data-fundador>
-              <h3>Pase Fundador</h3>
-              <p className="valor"><b data-precio>{usd(LAUNCH.founder_price)}</b> una sola vez</p>
-              <p>Un solo pago, sin renovaciones, por todo lo de Plus mientras {APP_NAME} preste el servicio. <strong data-quedan /></p>
-              <a className="ir" data-tipo="flor" data-ir hidden>Elegir el Pase Fundador</a>
-              <button type="button" className="ir" data-tipo="flor" data-pronto>Elegir el Pase Fundador</button>
-              <p role="status" data-aviso />
-            </div>
-            <div className="plan" data-anual>
-              <h3>Plan anual <span className="ahorro">Ahorras {$.porcentaje}{'\u00a0'}%</span></h3>
-              <p className="valor"><b>{$.anio}</b> al año</p>
-              <p>En vez de {$.doceMeses} mes a mes. Se paga completo una vez al año.</p>
-              <Ir a={DATOS.year || null} tipo="flor" falta="falta el enlace de Hotmart">Elegir el plan anual</Ir>
-            </div>
-            <div className="plan">
-              <h3>Plan mensual</h3>
-              <p className="valor"><b>{$.mes}</b> al mes</p>
+            <div className="plan" data-entra>
+              <h3>Mensual</h3>
+              <p className="valor"><Precio en={<><b>{$.mes}</b> al mes</>} enCop={<><b>{cop.mes}</b> COP al mes</>} /></p>
+              <p><Precio en={<>Doce meses así suman {$.doceMeses}.</>} enCop={<>Doce meses así suman COP {cop.doceMeses}.</>} /></p>
               <Ir a={DATOS.month || null} tipo="linea" falta="falta el enlace de Hotmart">Elegir el plan mensual</Ir>
             </div>
-            {/* Una sola vez, bajo los botones de compra y para todos los planes. */}
-            <p className="garantia"><ShieldIcon /><span><strong>{GARANTIA_DIAS} días de garantía.</strong> Si no es para ti, pides la devolución de tu primer pago dentro de los {GARANTIA_DIAS} días siguientes a la compra.</span></p>
+            <div className="plan" data-anual data-entra>
+              <h3>Anual <span className="ahorro">Más popular</span></h3>
+              <p className="valor"><Precio en={<><b>{$.anio}</b> al año</>} enCop={<><b>{cop.anio}</b> COP al año</>} /></p>
+              <p><Precio en={<><strong>Más de {$.mesesGratis} meses gratis.</strong> Sale a {$.alMes} al mes y ahorras {$.ahorrado} frente a {$.doceMeses}.</>}
+                enCop={<><strong>Ahorras {cop.porcentaje}{'\u00a0'}%</strong> frente a pagar doce meses (COP {cop.doceMeses}).</>} /></p>
+              <p>Se paga completo una vez al año.</p>
+              <Ir a={DATOS.year || null} tipo="flor" falta="falta el enlace de Hotmart">Elegir el plan anual</Ir>
+            </div>
+            {/* Sin enlace, el botón avisa. Con enlace y cupos, lleva al pago; con los 20 vendidos, se esconde (legal.js). */}
+            <div className="plan" data-fundador data-entra>
+              <h3>Pase Fundador</h3>
+              <p className="valor"><Precio en={<><b data-precio>{usd(FOUNDER_PRICE)}</b> una sola vez</>} enCop={<><b>{cop.fundador}</b> COP una sola vez</>} /></p>
+              <p>Edición limitada para los primeros fundadores. Sin renovaciones, todo lo de Plus mientras {APP_NAME} preste el servicio. <strong data-quedan /></p>
+              <a className="ir" data-tipo="linea" data-ir hidden>Elegir el Pase Fundador</a>
+              <button type="button" className="ir" data-tipo="linea" data-pronto>Elegir el Pase Fundador</button>
+              <p role="status" data-aviso />
+            </div>
           </div>
           <div className="letra">
-            <p className="menor">Los planes abren lo mismo. Pagas en Hotmart y en tu moneda, con los impuestos de tu país si aplican: en Colombia, unos $25.000 al mes o $140.000 al año. La suscripción se renueva sola hasta que la canceles. Lee los <a href="terminos.html">términos</a>.</p>
+            {/* La garantía, bajo los botones de compra y para todos los planes. */}
+            <p className="garantia"><ShieldIcon /><span><strong>{GARANTIA_DIAS} días de garantía en la web.</strong> Si no es para ti, pides la devolución de tu primer pago dentro de los {GARANTIA_DIAS} días siguientes a la compra.</span></p>
+            <p className="sello-privado"><strong>Tus hábitos viven en tu dispositivo.</strong> Sin rastreadores ni anuncios.</p>
+            <p className="menor" data-cop>Paga en pesos con PSE, Nequi o Efecty vía Hotmart.</p>
+            <p className="menor">Los planes abren lo mismo. Pagas en Hotmart, con los impuestos de tu país si aplican. La suscripción se renueva sola hasta que la canceles. Lee los <a href="terminos.html">términos</a>.</p>
             <p className="regalo"><strong>¿Prefieres probar antes?</strong> Al tercer día con algo hecho abres una semana de Plus de regalo, sin tarjeta y sin cobro. Crear salas, los conectores y los retos del Modo Estricto, al comprar.</p>
           </div>
         </div>
       </section>
-
-      <Jardin />
 
       <section className="ancho seccion preguntas" id="preguntas" aria-labelledby="dudas">
         <h2 id="dudas">Por si te queda alguna duda</h2>
@@ -241,19 +238,6 @@ const GRUPOS = { today: 'Hoy', focus: 'Para concentrarte', grow: 'Para crecer', 
 
 const Desplegable = ({ titulo, children }: { titulo: string; children: React.ReactNode }) => (
   <details className="caja"><summary>{titulo}</summary><div className="caja-dentro">{children}</div></details>
-);
-
-/** El invernadero de Hoy, en líneas: se dibuja solo al abrir y el sol sube detrás de Brote. */
-const Invernadero = () => (
-  <svg className="invernadero" viewBox="0 0 520 300" aria-hidden="true">
-    <circle className="halo" cx="372" cy="104" r="66" /><circle className="sol" cx="372" cy="104" r="38" />
-    <g className="vidrios">
-      <path pathLength="1" d="M20 300V170C20 80 140 20 260 14C380 20 500 80 500 170V300" />
-      <path pathLength="1" d="M140 300V52" /><path pathLength="1" d="M260 300V14" /><path pathLength="1" d="M380 300V52" />
-      <path pathLength="1" d="M20 176H500" />
-    </g>
-    <g className="polen">{[[90, 210], [150, 130], [205, 236], [318, 190], [420, 226], [456, 150]].map(([x, y], i) => <circle key={x} cx={x} cy={y} r={i % 2 ? 3 : 4} style={{ animationDelay: `${i * -1.3}s` }} />)}</g>
-  </svg>
 );
 
 function Modulo({ id }: { id: keyof typeof es.modules }) {

@@ -1027,8 +1027,9 @@ input[type='range']:focus-visible::-moz-range-thumb {
   max-width: 7.5rem;
   padding: 7px 12px;
   border-radius: 16px 16px 4px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--say);
+  color: var(--say-ink);
+  box-shadow: 0 0 0 1.5px var(--say-edge), 0 6px 16px rgb(14 60 40 / .18);
   font-size: var(--text-note);
   font-weight: 700;
   line-height: 1.25;
