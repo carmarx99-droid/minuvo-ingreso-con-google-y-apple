@@ -42,7 +42,7 @@ export const Brotes = () => {
         {f >= no && <Titular y={170} t={150} color={C.blanco} partes={[['¡No', no], ['cabe!', no + 9, C.miel, C.mielTinta]]} />}
         <Telefonos poses={[{ y: 1080 + (1 - llega) * 1500 + cerca * 130, s: 0.85 - cerca * 0.06, ry: (1 - llega) * -330 + vive(f, 7, 0.8) + cerca * 20, rx: 6 - 6 * llega + vive(f, 2, 1.1), rz: -4 + vive(f, 1.5, 0.7) - cerca * 6, src: `app/hoy-${['manana', 'tarde', 'noche'][m]}.png` }]} />
         {f >= sale && f < no && <Brote de={f < dia ? 'salto' : 'saluda'} t={f < dia ? sale : dia} x={540 - 190 * vuelo} piso={850 + 590 * vuelo} w={640} s={0.16 + 0.9 * vuelo + Math.sin(vuelo * Math.PI) * 0.25} r={-14 * Math.sin(vuelo * Math.PI)} sombra={vuelo} />}
-        {f >= no && <Brote de="giro" t={no} x={350 + 190 * cerca} piso={1440 + 190 * cerca} w={640} s={1.06 + 0.52 * cerca + golpe(f, fin, 0.03)} />}
+        {f >= no && <Brote de="giro" t={no - 14} x={350 + 190 * cerca} piso={1440 + 190 * cerca} w={640} s={1.06 + 0.52 * cerca + golpe(f, fin, 0.03)} />}
         <Chispas x={480} y={1000} t={sale + 24} n={14} />
       </Cubre>
     </Abre>
