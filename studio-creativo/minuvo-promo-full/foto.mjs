@@ -4,7 +4,7 @@ import { openBrowser, renderStill, selectComposition } from '@remotion/renderer'
 import { mkdirSync } from 'node:fs';
 const cuadros = process.argv.slice(2).map(Number), browserExecutable = '/opt/pw-browsers/chromium', chromiumOptions = { gl: 'swangle' };
 mkdirSync('out/fotos', { recursive: true });
-const serveUrl = await bundle({ entryPoint: 'src/index.ts', symlinkPublicDir: true });
+const serveUrl = await bundle({ entryPoint: "src/video.tsx", symlinkPublicDir: true });
 const puppeteerInstance = await openBrowser('chrome', { browserExecutable, chromiumOptions });
 const composition = await selectComposition({ serveUrl, id: 'MinuvoPromo', puppeteerInstance, browserExecutable, chromiumOptions });
 let i = 0;

@@ -1,15 +1,20 @@
 {
  "titulo": "El viaje de Brote", "formato": "1080x1920, 60 fps",
- "voz": { "nombre": "es-CO-GonzaloNeural", "velocidad": "+8%",
-  "dicho": { "Minuvo": "Minúvo", "minuvo": "Minúvo", "Notion": "Nóshion", "olas, o río": "olas, o río", "Otra lista eterna": "Otra lista... eterna" } },
+ "voz": { "nombre": "es-CO-GonzaloNeural", "velocidad": "+8%", "dicho": { "Minuvo": "Minúvo", "minuvo": "Minúvo", "Notion": "Nóshion", "lista eterna": "lista... eterna", "coach": "couch", "Con Plus abres": "Con Plus, abres" } },
  "escenas": [
-  { "id": "culpa", "dura": 15, "voz": "¿Te suena? Otra racha rota. Otra lista eterna. Notificaciones en rojo, y otra vez, la culpa. Él es Brote, de Minuvo. Y hoy vamos a salir de ahí.", "mundo": "Brote salta notificaciones rojas y una racha en cero junto a una lista gris sin fin" },
-  { "id": "pila", "dura": 20, "voz": "Primero, dile cuánta energía tienes: baja, media o alta. Lo que no cabe pasa de hoy a mañana, una por una. Lo innegociable se queda anclado. Tú confirmas. Menos peso, el mismo camino.", "mundo": "Tarjetas pastel, deslizador de energía y un dedo que las pasa de Hoy a Mañana" },
-  { "id": "minimo", "dura": 13, "voz": "¿Sin ganas? Solo dos minutos. Lo mínimo también cuenta, y el día se enciende sin culpa. ¿Toca descansar? Nada vuelve a cero.", "mundo": "Reloj gigante, botón Solo 2 min y descanso" },
-  { "id": "enfoque", "dura": 14, "voz": "Para concentrarte, ponte los audífonos. De dos a noventa minutos, con lluvia, olas, o río. Y cuando terminas, suena una campana.", "mundo": "Brote con audífonos cruza lluvia, olas y río" },
-  { "id": "salas", "dura": 12, "voz": "¿Solo te distraes? Arma una sala, de dos a seis. Tus amigos se unen gratis, y avanzan contigo.", "mundo": "Brotes de colores que chocan los cinco" },
-  { "id": "metas", "dura": 14, "voz": "Siembra tus metas: cada meta cumplida es una flor. Mira tu ánimo, tu cumplimiento, y tu año entero en colores. Paso a paso, sin perder el ritmo.", "mundo": "Camino de cuadritos, flores y año en colores" },
-  { "id": "estricto", "dura": 14, "voz": "¿Mano dura? Modo Estricto, de siete a noventa días. Cumple el ochenta y cinco por ciento, y gana: cinta, farol, laurel, antifaz, telescopio, corona, alas y trofeo.", "mundo": "Contador, anillo al 85 % y premios en arco" },
-  { "id": "cierre", "dura": 17, "voz": "Se conecta con tu calendario, Siri, Notion y Anki. Tus hábitos viven en tu dispositivo, sin rastreadores. Empieza gratis. Con Plus abres todo, y en la web tienes quince días de garantía. Prueba dos minutos gratis, en minuvo punto app.", "mundo": "Conectores, privacidad, planes y llamada final" }
+  { "id": "procrast", "dura": 3.7, "fija": true, "voz": "La procrastinación empuja." },
+  { "id": "pereza", "dura": 2.3, "fija": true, "voz": "La pereza te atrapa." },
+  { "id": "distrac", "dura": 4.5, "fija": true, "voz": "Y las distracciones te jalan para otro lado." },
+  { "id": "cima", "dura": 2.4667, "fija": true, "voz": "Brote salta. Vive en Minuvo." },
+  { "id": "pila", "dura": 5.5333, "fija": true, "voz": "Hoy, lo que no te cabe, pasa para mañana. Y lo importante, se queda." },
+  { "id": "energia", "dura": 3, "voz": "Tú solo dices cuánta energía tienes." },
+  { "id": "hoy", "dura": 10, "voz": "Nada de otra lista eterna. Misión del día, frase del coach y tus pendientes. ¿Sin ganas? Solo dos minutos. ¿Toca descansar? Nada vuelve a cero. Y de noche, cierras el día." },
+  { "id": "enfoque", "dura": 13, "voz": "Para concentrarte, de dos a noventa minutos, con lluvia, olas, o río. Sin salir de la app, o con el celular boca abajo. Respira, sigue tus rutinas y mira crecer tu invernadero." },
+  { "id": "salas", "dura": 6, "voz": "En las salas, de dos a seis amigos avanzan contigo. Unirse es gratis." },
+  { "id": "crecer", "dura": 8, "voz": "Siembra tu meta y da un paso al día. Repasa tarjetas, gana postales de viaje y descubre qué planta eres." },
+  { "id": "progreso", "dura": 11, "voz": "Mira tu semana en un minuto, tu año en colores, a dónde llegas con diez minutos, qué va con tus días buenos, tu ritmo, y en quién te estás convirtiendo." },
+  { "id": "mas", "dura": 9, "voz": "Además, calendario, metas, revisión semanal, y áreas y sistemas. Viste a Brote, cambia la apariencia y guarda tu copia." },
+  { "id": "estricto", "dura": 10, "voz": "¿Quieres un reto? Modo Estricto, de siete a noventa días. Cumple el ochenta y cinco por ciento, y gana premios para Brote." },
+  { "id": "cierre", "dura": 18, "voz": "Se conecta con tu calendario, Siri, Notion y Anki. Tus hábitos viven en tu dispositivo, sin rastreadores, y funciona sin internet. Empieza gratis. Con Plus abres todo, y en la web tienes quince días de garantía. Prueba dos minutos gratis, en minuvo punto app." }
  ]
 }

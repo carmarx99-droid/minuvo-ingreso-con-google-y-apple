@@ -38,19 +38,18 @@ def sube(t0,d): t=T(d); k=t/d; put('efx',t0,fil(ruido(t),'bandpass',[1500,9000])
 # ---- música: 120 por minuto, cuatro acordes alegres
 b=.5; s=b/4; PROG=[[60,64,67,71],[55,59,62,67],[57,60,64,67],[65,69,72,76]]; MENOR=[[57,60,64,69],[57,60,64,69],[53,57,60,65],[52,56,59,64]]
 MEL=[(0,79),(3,76),(6,79),(8,84),(11,83),(14,79),(16,81),(19,79),(22,76),(24,79),(28,74),(32,81),(35,84),(38,88),(40,86),(44,84),(48,81),(51,84),(54,83),(56,79),(60,81)]
-M=json.loads((R/'.cache/momentos.json').read_text()); seg=lambda i,w: next(e['desde']+p[1] for e in [E[i]] for p in e['palabras'] if p[0].lower().strip('¿?.,:')==w)
+M=json.loads((R/'.cache/momentos.json').read_text())
 #       bombo palma plato bajo acorde melodía filtro
-PLAN={'culpa':(0,0,.5,0,0,0,900),'pila':(1,1,1,1,1,1,3400),'minimo':(1,.8,1,1,1,1,3800),'enfoque':(.6,0,.5,.8,.7,1,2000),'salas':(1,1,1,1,1,1,4600),'metas':(1,1,1,1,1,1,4000),'estricto':(1,0,.7,1,.3,0,1500),'cierre':(1,1,1,1,1,1,4600)}
-alegre=seg('culpa','él'); premio=seg('estricto','gana'); FINAL=D-1.5; pump=[]
+TENSO={'procrast','pereza','distrac'}
+PLAN={'cima':(1,0,1,1,.5,0,2000),'pila':(1,1,1,1,1,1,3600),'energia':(1,.8,1,1,1,1,3600),'hoy':(1,1,1,1,1,1,3800),'enfoque':(.6,0,.5,.8,.7,1,2200),'salas':(1,1,1,1,1,1,4600),'crecer':(1,1,1,1,1,1,4200),'progreso':(1,1,1,1,1,1,4200),'mas':(1,1,1,1,1,1,4400),'estricto':(1,.6,.8,1,.6,0,2400),'cierre':(1,1,1,1,1,1,4600)}
+alegre=E['cima']['desde']; FINAL=D-1.5; pump=[]
 for n in range(int(FINAL/s)):
-    t=n*s; i=next(e['id'] for e in TI['escenas'] if t<e['desde']+e['dura']-1e-6); K,P,H,B,A,Mm,fc=PLAN[i]; k=n%16; c=(n//16)%4
-    sube_=(i=='culpa' and t>=alegre) or (i=='estricto' and t>=premio)
-    if sube_: K,P,H,B,A,Mm,fc=1,1,1,1,1,1,5000
-    ac=MENOR[c] if i in('culpa','estricto') and not sube_ else PROG[c]
-    if i=='culpa' and not sube_:
-        if k%4==0: put('bat',t,clic(),.5); put('bajo',t,bajo(33,.3),.34)
+    t=n*s; i=next(e['id'] for e in TI['escenas'] if t<e['desde']+e['dura']-1e-6); k=n%16; c=(n//16)%4
+    if i in TENSO:
+        if k%4==0: put('bat',t,clic(),.5); put('bajo',t,bajo(33 if (n//16)%2==0 else 31,.3),.36)
         if k%8==0: put('mus',t,acorde([45,52,57],.9,800),.55)
         continue
+    K,P,H,B,A,Mm,fc=PLAN[i]; ac=PROG[c]
     if K and k%4==0: put('bat',t,bombo(),.9*K); pump.append(t)
     if P and k%8==4: put('bat',t,palma(),.56*P)
     if H: put('bat',t,plato(.11,30) if k%4==2 else plato(),(.26 if k%4==2 else .09)*H,.25)
@@ -59,8 +58,8 @@ for n in range(int(FINAL/s)):
     if Mm:
         for q,x in MEL:
             if q==n%64: put('mus',t,marimba(x),.34*Mm,.12); put('mus',t,marimba(x+12,.3),.1*Mm,-.3)
-for e in TI['escenas'][1:]: put('efx',e['desde'],crash(),.14); put('efx',e['desde']-.55,aire(1.1),.4)
-put('efx',alegre,crash(),.3); put('efx',premio,crash(),.3); sube(alegre-1,1); sube(premio-1,1)
+for e in TI['escenas'][5:]: put('efx',e['desde'],crash(),.1); put('efx',e['desde']-.4,aire(.8),.32)
+put('efx',alegre,crash(),.3); sube(alegre-1.2,1.2)
 put('bat',FINAL,bombo(.6,46)); put('bat',FINAL,palma(),.6); put('efx',FINAL,crash(),.25)
 for x in(48,60,64,67,72,79): put('mus',FINAL,marimba(x,1.4),.3)
 g=np.ones(N+SR*5)
@@ -97,7 +96,7 @@ for e in TI['escenas']:
 guarda('voz.wav',v*.9)
 # la voz manda: la música y el ambiente se agachan solos cuando habla
 F=('[3:a]highpass=f=80,equalizer=f=3200:t=q:w=1:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2,loudnorm=I=-16:TP=-2:LRA=7,aresample=48000,asplit=3[v][k1][k2];'
-   '[0:a]volume=0.4[m];[m][k1]sidechaincompress=threshold=0.05:ratio=4:attack=12:release=260[md];[2:a][k2]sidechaincompress=threshold=.05:ratio=2.5:attack=20:release=200[ad];'
+   '[0:a]volume=0.46[m];[m][k1]sidechaincompress=threshold=0.05:ratio=4:attack=12:release=260[md];[2:a][k2]sidechaincompress=threshold=.05:ratio=2.5:attack=20:release=200[ad];'
    '[md][1:a][ad][v]amix=inputs=4:normalize=0:weights=1 .5 1 1.25,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]')
 (R/'public/audio').mkdir(exist_ok=True)
 subprocess.run(['ffmpeg','-v','error','-y',*sum((['-i',C/n] for n in('musica.wav','efectos.wav','ambiente.wav','voz.wav')),[]),'-filter_complex',F,'-map','[a]','-t',str(D),'-c:a','pcm_s16le',R/'public/audio/maestra.wav'],check=True)

@@ -42,7 +42,7 @@ roca=mate('roca','#6F8F86'); pasto=mate('pasto','#9DC7A0'); nieve=mate('nieve','
 caja('suelo',(60,40,2),(0,6,-1.0),mate('tierra','#86A98E'),.5)
 PASOS=[(-2.4,0),(-.8,.75),(.8,1.5),(2.4,2.25),(4.0,3.0)]
 for i,(x,z) in enumerate(PASOS[1:],1):
-    caja('paso',(1.75,3.2,z+.4),(x,.4,z/2-.2),roca,.34); caja('tapa',(1.86,3.3,.3),(x,.4,z-.15),pasto,.15)
+    caja('paso',(1.75,3.2,z+.4),(x,.4,z/2-.2),roca,.34); caja('tapa',(1.86,3.3,.3),(x,.4,z-.12),pasto,.15)
 for x,y,r,h,m in((-7,16,6,11,lejos),(6,20,8,15,lejos),(-1,30,11,21,lejos2),(11,12,4,7,lejos)):
     cono(r,.5,h,(x,y,h/2-.5),m,bisel=.5); cono(r*.3+.25,.45,h*.27,(x,y,h*.88-.4),nieve,bisel=.4)
 def arbol(x,y,z,s):
@@ -124,6 +124,19 @@ dedo=empty('dedo'); piel=mate('piel','#F2C29C',.65)
 capsula((0,0,0),(.28,-.1,-.7),.17,piel,dedo); esfera(.4,(.42,-.12,-1.0),piel,(1,.75,1),dedo); capsula((.55,-.1,-1.2),(.95,-.1,-2.1),.3,mate('manga','#3F6189',.8),dedo)
 for k in range(3): capsula((.4+k*.17,-.1,-.82-k*.1),(.34+k*.17,-.14,-1.12-k*.1),.12,piel,dedo)
 
+# ---- Distracciones: burbujas rojas con picos que jalan (triángulos = peligro)
+rojo2=mate('burbuja','#E4553F',.55); pico=mate('pico','#B93A2B',.6); hilo=mate('hilo','#C96A5C',.7)
+burbujas=[]; hilos=[]; chispas=[]
+for i in range(3):
+    e=empty('burbuja',(0,0,-20)); esfera(.55,(0,0,0),rojo2,p=e)
+    for k in range(9):
+        a=2*math.pi*k/9; c=cono(.17,.01,.36,(math.cos(a)*.66,.08,math.sin(a)*.66),pico,e,.03,12); c.rotation_euler=(0,math.pi/2-a,0)
+    cara_enemiga(e,-.52,.06,.8); capsula((-.14,-.55,-.22),(.14,-.55,-.22),.04,TINTA,e); burbujas.append(e)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=12,radius=.055,depth=1); h=bpy.context.object
+    for v in h.data.vertices: v.co.z+=.5
+    h.data.materials.append(hilo); hilos.append(h)
+for i in range(18): chispas.append(esfera(.1+.05*(i%3),(0,0,-20),mate('chispa%d'%(i%3),['#F5D272','#A9DFBE','#F4A797'][i%3],.7)))
+
 # ================= Brote, luz y cámara =================
 B=Brote(cara='feliz')
 sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.samples=MS; sc.cycles.use_denoising=True; sc.cycles.max_bounces=4; sc.cycles.use_adaptive_sampling=True; sc.cycles.adaptive_threshold=.03
@@ -162,7 +175,30 @@ def escena_en(t):
     for z in ZZ: z.location=(0,0,-20)
     for n in nubes: n.hide_render=True
     cielo='#F6D5B8'
-    if t<3.0:      # --- contrapicado: sube y esquiva a la Procrastinación
+    for b in burbujas: b.location=(0,0,-20)
+    for h in hilos: h.location=(0,0,-20); h.scale=(0,0,0)
+    for c in chispas: c.location=(0,0,-20)
+    if t>=20:      # --- las distracciones jalan a Brote
+        v=t-20; revienta=2.75; tiron=math.sin(v*6.2)*e_((v-.5)/.5)*(1-e_((v-2.2)/.2))
+        if v<2.35:
+            p=(XC+tiron*.75,-.3,0); pon_brote(p,1+.07*abs(tiron)-.22*e_((v-2.15)/.2),-tiron*.6,'triste' if v>.7 else 'feliz',lado=tiron*17,t=t); hb=p
+        else:
+            p,s,h=brinco(t,22.35,.85,(XC,-.3,0),(XC,-.3,0),2.6); gi=360*e_((v-2.35)/.85); pon_brote(p,s,h,'risa',giro=gi,t=t); hb=p
+        sitios=[(-2.25,.2,3.1),(2.3,.1,2.5),(-1.9,.5,.9)]
+        for i,(bx,by,bz) in enumerate(sitios):
+            llega=sale((v-.1-i*.18)/.45); b=burbujas[i]
+            pos=Vector((XC+bx*(1+(1-llega)*1.6)+tiron*.18*(1 if i%2 else -1),by,bz+.16*math.sin(v*3+i*2)+(1-llega)*2))
+            if v<revienta:
+                b.location=pos; g=1+.12*max(0,math.sin(v*6.2+i*2))+(.35*e_((v-2.55)/.2)); b.scale=(g,g,g); b.rotation_euler=(0,math.sin(v*4+i)*.16,0)
+            if .65<v<2.45:
+                a=Vector((hb[0],hb[1],hb[2]+1.1)); d=pos-a; h=hilos[i]; h.location=a; h.rotation_euler=d.to_track_quat('Z','Y').to_euler(); k=e_((v-.65)/.2); h.scale=(1,1,d.length*k)
+            if v>=revienta:
+                u=v-revienta
+                for j in range(6):
+                    a=j*1.047+i; c=chispas[i*6+j]; r=sale(u/.5)*1.7; c.location=pos+Vector((math.cos(a)*r,0,math.sin(a)*r-2.2*u*u)); g=max(0,1-u/1.1); c.scale=(g,g,g)
+        d=e_(v/4.5); toma(mez((XC+.7,-14.5,1.5),(XC-.4,-13,2.3),d),(XC,0,2.35),45,(XC,0,1.4),.9)
+        cielo='#F3C9BE'
+    elif t<3.0:      # --- contrapicado: sube y esquiva a la Procrastinación
         if t<.75: p,s,h=brinco(t,.25,.45,P(0),P(1),.7)
         elif t<1.62: p,s,h=brinco(t,.95,.45,P(1),P(2),.75)
         else: p,s,h=brinco(t,1.75,.75,P(2),P(3,.2),2.0)
@@ -222,7 +258,7 @@ bpy.ops.object.select_all(action='DESELECT')
 lineas=[o for o in bpy.context.scene.objects if o.type in('CURVE','FONT')]
 for o in lineas: o.hide_render=False; o.hide_set(False); o.select_set(True)
 bpy.context.view_layer.objects.active=lineas[0]; bpy.ops.object.convert(target='MESH')
-MOVIL=[B.raiz,B.cuerpo,B.planta,*B.hojas,reloj,sofa,*brazos,*nubes,*ZZ,cel,*cartas,inn,aro,dedo,co]
+MOVIL=[*burbujas,*hilos,*chispas,B.raiz,B.cuerpo,B.planta,*B.hojas,reloj,sofa,*brazos,*nubes,*ZZ,cel,*cartas,inn,aro,dedo,co]
 def graba(f,t):
     c=escena_en(t)
     for o in MOVIL:
