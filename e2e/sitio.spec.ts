@@ -103,7 +103,7 @@ test('los precios se ven en dólares, y en pesos al elegirlo o si se abre desde 
   await expect(precios.getByText('US$44.99', { exact: true })).toBeHidden();
   // Fuera de «localhost» se pregunta el país, como en el hosting.
   await page.route('**/api/geo', (r) => r.fulfill({ json: { country: 'CO', currency: 'COP' } }));
-  await page.goto('http://127.0.0.1:4175/');
+  await page.goto('http://sitio.localhost:4175/'); // otro nombre para el mismo equipo
   await expect(precios.getByText('$24.900', { exact: true })).toBeVisible();
 });
 test('sin huecos a la vista, y lo de Administración aparece solo', async ({ page }) => {
