@@ -8,7 +8,7 @@ const DIST = join(import.meta.dirname, '../dist-tienda');
 const BANNED = [
   ['Hotmart', /Hotmart|pay\.hotmart|consumer\.hotmart/],
   ['Pase Fundador', /pase fundador/i],
-  ['garantía o precio de la web', /días de garantía|US\$ ?\d|19\.99|6\.99/],
+  ['garantía o precio de la web', /días de garantía|US\$ ?\d|54\.99|44\.99|7\.99/],
   ['texto de navegador', /en Safari|Seguir en Safari|Agregar a Inicio|pantalla de inicio|otra ventana y|Instalar en el teléfono/],
   ['panel de administración', /admin_(counts|events|overview|plus|ratings)/],
   ['página de ventas', /https:\/\/minuvo\.app\/(?!borrar|soporte|privacidad|terminos)/],

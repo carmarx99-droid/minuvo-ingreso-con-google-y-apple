@@ -58,7 +58,7 @@ test.describe('el plan', () => {
     await expect(page.getByRole('status').filter({ hasText: '¿Ya pagaste?' }).getByRole('button', { name: 'Entrar con el correo de mi compra' })).toBeVisible();
     await page.getByRole('radio', { name: /Plan mensual/ }).tap();
     await expect(page.getByRole('link', { name: 'Continuar con el plan mensual' })).toHaveAttribute('href', 'https://pay.hotmart.com/prueba?off=mensual');
-    await expect(page.getByText(/US\$6\.99 cada mes hasta que canceles/)).toBeVisible();
+    await expect(page.getByText(/US\$7\.99 cada mes hasta que canceles/)).toBeVisible();
     await boton(page, 'Ver todo lo que abre').tap();
     await expect(page.getByText('Repaso', { exact: true })).toBeVisible();
     await expect(page.getByText('Temporizador', { exact: true })).toHaveCount(0);
