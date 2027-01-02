@@ -20,6 +20,12 @@ export const lim = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as co
 /** Entra con rebote, de 0 a 1, desde el cuadro `t`. */
 export const entra = (f: number, t: number, o: { d?: number; s?: number; m?: number } = {}) => spring({ frame: f - t, fps: FPS, config: { damping: o.d ?? 11, stiffness: o.s ?? 190, mass: o.m ?? 0.6 } });
 export const va = (f: number, a: number, b: number, x = 0, y = 1, e: (n: number) => number = Easing.bezier(0.7, 0, 0.1, 1)) => interpolate(f, [a, b], [x, y], { ...lim, easing: e });
+/** La cámara nunca se queda quieta: entra de golpe con desenfoque, se acerca despacio y marca cada segundo. */
+export const Camara = ({ children, dura, par }: { children: ReactNode; dura: number; par: boolean }) => {
+  const f = useCurrentFrame(), e = va(f, 0, 14, 1, 0, Easing.out(Easing.cubic)), k = Math.min(1, f / dura), pulso = f > 30 ? 0.012 * Math.exp(-(f % 60) / 10) * Math.min(1, (f % 60) / 3) : 0;
+  const s = 1.004 + 0.03 * (par ? 1 - k : k) + pulso + e * 0.14;
+  return <AbsoluteFill style={{ transform: `translate(${(par ? -1 : 1) * Math.sin(f / 70) * 6}px, ${Math.cos(f / 85) * 5}px) scale(${s})`, filter: e > 0.02 ? `blur(${e * 16}px)` : undefined }}>{children}</AbsoluteFill>;
+};
 /** Un temblor que se apaga: el golpe de cámara. */
 export const golpe = (f: number, t: number, fuerza = 16) => (f < t ? 0 : Math.sin((f - t) * 1.35) * fuerza * Math.exp(-(f - t) / 7));
 /** Algo siempre respira. */
@@ -66,7 +72,7 @@ export const Brote = ({ de: clip, t = 0, x, piso, w, s = 1, r = 0, sombra = 1, b
   // en el cuadro de 640 × 960 el piso queda al 90 %
   const lugar: CSSProperties = { position: 'absolute', left: 0, top: 0, width: w, height: h };
   return (
-    <div style={{ position: 'absolute', zIndex: z, left: x - w / 2, top: piso - h * 0.9, width: w, height: h, transform: `scale(${Math.max(0.001, s)}) rotate(${r}deg)`, transformOrigin: '50% 90%' }}>
+    <div style={{ position: 'absolute', zIndex: z, left: x - w / 2 + vive(f, 7, 0.6, x), top: piso - h * 0.9 + vive(f, 4, 0.9, x), width: w, height: h, transform: `scale(${Math.max(0.001, s)}) rotate(${r}deg)`, transformOrigin: '50% 90%' }}>
       {sombra > 0 && <Img src={src} style={{ ...lugar, filter: 'brightness(0) blur(22px)', opacity: 0.3 * sombra, transform: `translate(${w * 0.06}px, ${w * 0.07}px)` }} />}
       <Img src={src} style={lugar} />
     </div>
@@ -99,25 +105,4 @@ export const Chispas = ({ x, y, t, n = 16, fuerza = 620 }: { x: number; y: numbe
 export const Abre = ({ children, x = 540, y = 960, d = 15 }: { children: ReactNode; x?: number; y?: number; d?: number }) => {
   const f = useCurrentFrame(), r = va(f, 0, d, 0, 1, Easing.bezier(0.6, 0, 0.2, 1)) * 2250;
   return <AbsoluteFill style={f > d ? undefined : { clipPath: `circle(${r}px at ${x}px ${y}px)` }}>{children}</AbsoluteFill>;
-};
-/** Subtítulos: grupos cortos, y la palabra que suena se enciende. */
-export const Subtitulos = ({ id, y = 1535 }: { id: string; y?: number }) => {
-  const f = useCurrentFrame(), pal = de(id).palabras, grupos: [string, number, number][][] = [[]];
-  for (const p of pal) {
-    const g = grupos.at(-1)!;
-    g.push(p);
-    if (/[.?,:]$/.test(p[0]) ? g.length > 1 || /[.?]$/.test(p[0]) : g.length >= 4 && g.map((q) => q[0]).join(' ').length > 15) grupos.push([]);
-  }
-  const g = grupos.filter((q) => q.length), i = g.findLastIndex((q) => q[0]![1] * FPS <= f + 1), este = g[i];
-  if (!este) return null;
-  const a = este[0]![1] * FPS, fin = g[i + 1]?.[0]?.[1] ?? Infinity;
-  if (f > Math.min(fin, este.at(-1)![2] + 0.45) * FPS) return null;
-  const k = entra(f, a - 1, { d: 14, s: 260 });
-  return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: y, zIndex: 50, display: 'flex', justifyContent: 'center' }}>
-      <div style={{ background: C.tinta, borderRadius: 34, padding: '14px 30px 20px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 16px', maxWidth: 900, fontFamily: 'Gabarito', fontSize: 64, fontWeight: 800, lineHeight: 1.16, letterSpacing: -1, transform: `scale(${0.82 + 0.18 * k})`, boxShadow: '0 16px 40px rgb(0 0 0 / .25)' }}>
-        {este.map(([p, d, h], n) => { const on = f >= d * FPS - 1 && f < Math.max(h, este[n + 1]?.[1] ?? h) * FPS, ya = f >= d * FPS - 1; return <span key={n} style={{ color: on ? C.miel : ya ? '#FFFFFF' : 'rgb(255 255 255 / .45)', transform: `translateY(${on ? -4 : 0}px)` }}>{p}</span>; })}
-      </div>
-    </div>
-  );
 };

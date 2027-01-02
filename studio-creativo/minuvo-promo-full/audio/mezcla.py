@@ -68,7 +68,7 @@ for p in pump: a=int(p*SR); L=int(.4*SR); g[a:a+L]=np.minimum(g[a:a+L],1-.42*np.
 bus['mus']*=g[:,None]; bus['bajo']*=g[:,None]
 # ---- efectos, atados a las palabras: los mismos momentos que mira la composición
 for e in TI['escenas'][1:]: put('efx',e['desde']-.2,aire(.42),.42)
-put('efx',pal('gancho',2),golpe(),.9); put('efx',pal('gancho',4),aire(.5,False),.4); put('efx',pal('gancho',10),golpe(),1.)
+put('efx',pal('gancho',2),golpe(),.9); put('efx',pal('gancho',5),pop(60),.4); put('efx',pal('gancho',4),aire(.5,False),.4); put('efx',pal('gancho',10),golpe(),1.)
 put('efx',pal('brote',3)-.1,aire(.35),.5); put('efx',pal('brote',3)+.35,golpe(),.35); put('efx',pal('brote',3),pop(72),.5)
 for k in(7,9,10): put('efx',pal('brote',k),pop(76+k),.35)
 put('efx',pal('brote',13),aire(.5),.55); put('efx',pal('brote',16),golpe(),.5)
@@ -84,12 +84,17 @@ for j in range(5): put('efx',pal('crecer',15)+j*.09,pop(76+[0,4,7,12,16][j]),.3,
 for j in range(14): put('efx',pal('progreso',7)+j*.07,pop(60+2*j),.13,-.6+.09*j)
 for k in(6,7,8,10): put('efx',pal('estricto',k),golpe(),.75)
 put('efx',pal('estricto',14),clic(),1.); put('efx',premio,golpe(),1.1)
-for j in range(9): put('efx',premio+.04+j*.07,pop(72+[0,4,7,12,7,16,12,19,24][j]),.28,-.6+.15*j)
+for j in range(6): put('efx',premio+j*.08,pop(72+[0,4,7,7,4,12][j]),.34,(-.6,-.4,-.15,.15,.4,.6)[j]); put('efx',premio+j*.08,clic(),.5)
+cum=pal('estricto',10)+.33
+for j in range(8): put('efx',cum+.1+j*.075,clic(),.55); put('efx',cum+.1+j*.075,pop(64+2*j),.18)
+put('efx',cum+.72,campana(86),.3)
 put('efx',premio+.25,campana(91),.3)
 for j in range(12): put('efx',ini('ademas')+.5+j*.2,clic(),.6)
 for j,k in enumerate((4,5,6,8)): put('efx',pal('conecta',k),clic(),.9); put('efx',pal('conecta',k),pop(70+3*j),.35)
 put('efx',pal('conecta',9),aire(.3),.4); put('efx',pal('conecta',12),golpe(),.6); put('efx',pal('conecta',14),clic(),1.)
-for k in(0,8,10,14): put('efx',pal('planes',k),pop(72+k),.42); put('efx',pal('planes',k)-.1,aire(.2),.25)
+put('efx',pal('planes',0),pop(72),.42)
+plus=pal('planes',2)-.1
+for j in range(3): put('efx',plus+j*.07,aire(.22),.3); put('efx',plus+.1+j*.07,pop(72+4*j),.42); put('efx',plus+.1+j*.07,clic(),.6)
 put('efx',pal('planes',17),campana(84),.28); put('efx',pal('cierre',0),pop(74),.4); put('efx',pal('cierre',4),clic(),1.); put('efx',pal('cierre',5),campana(88),.35)
 # ---- lluvia, olas y río de la app, uno tras otro
 def app(n,t,d,g):
@@ -107,7 +112,7 @@ for e in TI['escenas']:
 guarda('voz.wav',v*.9)
 # la voz manda: la música y el ambiente se agachan solos cuando habla
 F=('[3:a]highpass=f=80,equalizer=f=3200:t=q:w=1:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2,loudnorm=I=-16:TP=-2:LRA=7,aresample=48000,asplit=3[v][k1][k2];'
-   '[0:a]volume=.62[m];[m][k1]sidechaincompress=threshold=.03:ratio=7:attack=12:release=260[md];[2:a][k2]sidechaincompress=threshold=.05:ratio=2.5:attack=20:release=200[ad];'
+   '[0:a]volume=0.72[m];[m][k1]sidechaincompress=threshold=0.05:ratio=4:attack=12:release=260[md];[2:a][k2]sidechaincompress=threshold=.05:ratio=2.5:attack=20:release=200[ad];'
    '[md][1:a][ad][v]amix=inputs=4:normalize=0:weights=1 .5 1 1.25,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]')
 (R/'public/audio').mkdir(exist_ok=True)
 subprocess.run(['ffmpeg','-v','error','-y',*sum((['-i',C/n] for n in('musica.wav','efectos.wav','ambiente.wav','voz.wav')),[]),'-filter_complex',F,'-map','[a]','-t',str(D),'-c:a','pcm_s16le',R/'public/audio/maestra.wav'],check=True)

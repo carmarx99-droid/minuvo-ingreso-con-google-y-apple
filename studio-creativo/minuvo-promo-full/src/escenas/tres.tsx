@@ -61,7 +61,7 @@ export const Conecta = () => {
 };
 
 export const Planes = () => {
-  const f = useCurrentFrame(), g = P('planes', 0), plus = P('planes', 3) - 4, a = [P('planes', 7), P('planes', 9), P('planes', 14)], gar = P('planes', 17);
+  const f = useCurrentFrame(), g = P('planes', 0), plus = P('planes', 2) - 6, a = [plus + 6, plus + 10, plus + 14], gar = P('planes', 17);
   const plan = [['Mensual', 'US$7.99', 'al mes', 'COP 24.900', C.blanco, C.tinta], ['Anual', 'US$44.99', 'al año', 'COP 129.000', C.verde, C.blanco], ['Pase Fundador', 'US$54.99', 'un solo pago, 20 cupos', 'COP 159.000', C.mielTinta, C.miel]] as const;
   return (
     <Abre x={540} y={960}>
@@ -72,7 +72,7 @@ export const Planes = () => {
           <Chispas x={540} y={960} t={P('planes', 1)} n={16} />
         </>}
         {f >= plus && <div style={{ position: 'absolute', inset: 0, background: C.miel, clipPath: `circle(${va(f, plus, plus + 16) * 2250}px at 540px 960px)` }}>
-          <Titular y={165} t={140} color={C.mielTinta} partes={f < gar - 20 ? [['Con', plus + 4], ['Plus', P('planes', 3), C.verde, C.blanco], ['lo abres', P('planes', 4)], ['todo', P('planes', 6)]] : [['15 días', gar - 16, C.verde, C.blanco], ['de garantía', P('planes', 19)], ['web', P('planes', 22)]]} />
+          <Titular y={165} t={140} color={C.mielTinta} partes={f < gar - 20 ? [['Con', plus + 3], ['Plus', plus + 7, C.verde, C.blanco], ['lo abres', plus + 11], ['todo', plus + 15]] : [['15 días', gar - 16, C.verde, C.blanco], ['de garantía', P('planes', 19)], ['web', P('planes', 22)]]} />
           {plan.map(([n, usd, cada, cop, bg, tx], i) => { const t = a[i]!, k = entra(f, t - 4, { d: 11, s: 140 }), y = [640, 940, 1260][i]!; return f < t - 4 ? null : (
             <En key={n} z={i === 1 ? 4 : 2} x={540 + (1 - k) * (i % 2 ? 900 : -900)} y={y + vive(f, 6, 1.1, i)} s={(i === 1 ? 1.03 : 0.95) + vive(f, 0.008, 2, i)} r={[-2, 1.5, -1.5][i]! + (1 - k) * 20}>
               <div style={{ width: 920, height: 270, background: bg, color: tx, borderRadius: 60, padding: '30px 50px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 44px 76px rgb(80 40 5 / .32)' }}>

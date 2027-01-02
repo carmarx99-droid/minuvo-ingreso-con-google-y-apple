@@ -19,6 +19,8 @@ export const Gancho = () => {
         {f >= lista && f < culpa + 20 && <div style={{ position: 'absolute', left: 110, top: 420 - va(f, lista, culpa + 20, 0, 3900, (x) => x ** 1.5), width: 1000, transform: 'skewY(-5deg)', transformOrigin: '0 0' }}>
           {[...LISTA, ...LISTA, ...LISTA].map((x, i) => <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 34, fontSize: 96, fontWeight: 800, height: 142, color: i % 5 === 2 ? C.coral : C.blanco }}><i style={{ width: 66, height: 66, borderRadius: 20, border: `8px solid ${i % 5 === 2 ? C.coral : '#5E7068'}`, flex: 'none' }} />{x}</div>)}
         </div>}
+        {f >= lista && f < culpa && <div style={{ position: 'absolute', left: -60, right: -60, top: -60, height: 540, background: `linear-gradient(${C.tinta} 78%, transparent)` }} />}
+        {f >= lista && f < culpa && <Titular y={170} t={170} color={C.blanco} partes={[['Otra', lista], ['lista', lista + 7], ['eterna', P('gancho', 5), C.coral, C.blanco]]} />}
         {f >= culpa && <div style={{ position: 'absolute', inset: 0, background: C.coral, clipPath: `inset(${(1 - va(f, culpa, culpa + 14)) * 100}% 0 0 0)` }}>
           <En x={540} y={560} s={entra(f, culpa + 3)} r={vive(f, 1.2, 2)}><div style={{ fontSize: 150, fontWeight: 900, color: C.tinta, whiteSpace: 'nowrap' }}>y otra vez</div></En>
           <En x={540} y={940} s={f < cae ? 0 : 2.3 - 1.3 * va(f, cae, cae + 7)} r={-5 + golpe(f, cae, 4)}><div style={{ fontSize: 272, fontWeight: 900, letterSpacing: -14, lineHeight: 1, color: C.blanco, whiteSpace: 'nowrap' }}>la culpa</div></En>
@@ -62,24 +64,23 @@ export const Pila = () => {
         {f < pasa - 8 ? <Titular y={170} t={150} color={C.mielTinta} partes={[['¿Cuánta', P('pila', 1)], ['energía', P('pila', 2)], ['tienes?', P('pila', 3)]]} /> : f < fija - 6
           ? <Titular y={170} t={185} color={C.mielTinta} partes={[['Hoy', pasa - 6], ['→', pasa], ['Mañana', pasa + 6, C.mielTinta, C.miel]]} />
           : <Titular y={170} t={150} color={C.mielTinta} partes={[['Lo', fija - 6], ['innegociable', fija, C.verde, C.blanco], ['se', fija + 21], ['queda', fija + 29]]} />}
-        <Telefonos poses={[{ x: 395 - 30 * va(f, pasa - 10, pasa + 20), y: 1085 + (1 - k) * 1200, s: 0.85, ry: 17 + vive(f, 3, 0.9) + (1 - k) * 120, rx: 2, rz: -3 + vive(f, 1, 0.7), src: graba('pila', t), color: C.mielTinta }]} />
+        <Telefonos poses={[{ x: 395 - 55 * va(f, pasa - 10, pasa + 20), y: 1085 + (1 - k) * 1200, s: 0.85 - 0.05 * va(f, pasa - 10, pasa + 20), ry: 17 - 7 * va(f, pasa - 10, pasa + 20) + vive(f, 3, 0.9) + (1 - k) * 120, rx: 2, rz: -3 + vive(f, 1, 0.7), src: graba('pila', t), color: C.mielTinta }]} />
         {/* La pila, fuera del teléfono */}
         {f < pasa + 6 && <En x={800} y={960} s={entra(f, P('pila', 2)) * (1 - va(f, pasa - 6, pasa + 6))} r={6 + vive(f, 3, 1.5)}>
           <div style={{ width: 250, height: 470, borderRadius: 62, border: `20px solid ${C.mielTinta}`, background: C.blanco, position: 'relative', boxShadow: '0 40px 70px rgb(80 40 5 / .35)' }}>
             <div style={{ position: 'absolute', top: -56, left: 65, width: 80, height: 38, borderRadius: '16px 16px 0 0', background: C.mielTinta }} />
             <div style={{ position: 'absolute', left: 14, right: 14, bottom: 14, height: `${8 + e * 0.86}%`, borderRadius: 34, background: tono }} />
           </div></En>}
-        {/* De una en una: salen de la pantalla y se apilan en Mañana */}
-        {TAREAS.map((x, i) => { const a = pasa + i * 30, u = va(f, a, a + 20), cae = golpe(f, a + 20, 7); return f < a ? null : (
-          <En key={x} z={5 + i} x={330 + 375 * u} y={1150 - 330 * Math.sin(u * Math.PI) - 20 * u + (i - 1.5) * 142 * u + cae} s={0.45 + 0.55 * u} r={-16 * (1 - u) + [3, -2, 2, -3][i]! * u + cae * 0.3}>
-            <div style={{ width: 590, background: C.blanco, color: C.tinta, borderRadius: 32, padding: '20px 32px 22px', boxShadow: '0 34px 56px rgb(80 40 5 / .34)' }}><div style={{ fontSize: 47, fontWeight: 800, whiteSpace: 'nowrap' }}>{x}</div><div style={{ fontSize: 34, fontWeight: 600, color: '#8A5A1F' }}>Pasa a mañana</div></div>
+        {/* De una en una: salen de la pantalla, con perspectiva, a su propia columna */}
+        {TAREAS.map((x, i) => { const a = pasa + i * 30, u = va(f, a, a + 22), cae = golpe(f, a + 22, 7); return f < a ? null : (
+          <En key={x} z={5 + i} x={340 + 478 * u} y={1120 - 300 * Math.sin(u * Math.PI) + (880 + i * 142 - 1120) * u + cae} s={0.4 + 0.6 * u} r={-14 * (1 - u) + cae * 0.3}>
+            <div style={{ width: 430, background: C.blanco, color: C.tinta, borderRadius: 30, padding: '18px 26px 20px', transform: `perspective(900px) rotateY(${-13 - 26 * (1 - u)}deg) rotateX(${3 + 14 * (1 - u)}deg)`, boxShadow: '0 4px 8px rgb(80 40 5 / .18), 0 18px 30px rgb(80 40 5 / .2), 0 44px 64px rgb(80 40 5 / .2)' }}><div style={{ fontSize: 37, fontWeight: 800, whiteSpace: 'nowrap' }}>{x}</div><div style={{ fontSize: 29, fontWeight: 600, color: '#8A5A1F' }}>Pasa a mañana</div></div>
           </En>); })}
-        {f >= fija - 4 && <En z={20} x={500} y={745} s={entra(f, fija - 4, { d: 9 }) * (1 + vive(f, 0.012, 3))} r={-3 + golpe(f, fija + 6, 3)}>
-          <div style={{ width: 800, background: C.verde, color: C.blanco, borderRadius: 42, padding: '28px 40px 32px', display: 'flex', alignItems: 'center', gap: 30, boxShadow: '0 44px 80px rgb(20 50 30 / .45)' }}>
-            <svg width="92" height="92" viewBox="0 0 24 24" fill="none" stroke={C.miel} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="5" r="2.4" /><path d="M12 7.500V21M5 12H3.500A8.500 8.500 0 0 0 20.500 12H19M8.500 11h7" /></svg>
-            <div><div style={{ fontSize: 58, fontWeight: 900, whiteSpace: 'nowrap' }}>Enviar la propuesta</div><div style={{ fontSize: 42, fontWeight: 700, color: C.miel }}>Innegociable: se queda hoy</div></div>
+        {f >= fija - 4 && <En z={20} x={818} y={690} s={entra(f, fija - 4, { d: 9 }) * (1 + vive(f, 0.012, 3))} r={golpe(f, fija + 6, 3)}>
+          <div style={{ width: 430, background: C.verde, color: C.blanco, borderRadius: 34, padding: '22px 26px 24px', transform: 'perspective(900px) rotateY(-13deg)', boxShadow: '0 18px 30px rgb(20 50 30 / .3), 0 44px 70px rgb(20 50 30 / .3)' }}>
+            <div style={{ fontSize: 37, fontWeight: 900, whiteSpace: 'nowrap' }}>Enviar la propuesta</div><div style={{ fontSize: 30, fontWeight: 700, color: C.miel }}>Innegociable: se queda</div>
           </div></En>}
-        {f >= P('pila', 4) && <Brote de="cansado" t={P('pila', 4) - 20} x={185} piso={1470} w={380} s={entra(f, P('pila', 4) - 20)} z={15} />}
+        {f >= P('pila', 4) && <Brote de="cansado" t={P('pila', 4) - 20} x={140} piso={1850} w={290} s={entra(f, P('pila', 4) - 20)} z={15} />}
       </Cubre>
     </Abre>
   );

@@ -1,4 +1,4 @@
-import { interpolate, useCurrentFrame } from 'remotion';
+import { Easing, interpolate, useCurrentFrame } from 'remotion';
 import { Abre, Brote, C, Chispas, Cubre, En, entra, Ficha, Flor, golpe, Hoja, largo, lim, P, Premio, Titular, va, vive } from '../base';
 import { dedo, graba, Telefonos } from '../Telefono';
 import tEnf from '../../public/app/enfoque.json';
@@ -81,21 +81,22 @@ export const Progreso = () => {
         {f < anio + 6 && [['Ánimo', C.flor, an], ['Cumplimiento', C.verde, cu]].map(([x, c, a], i) => f < (a as number) ? null : <En key={x as string} x={i ? 800 : 270} y={i ? 1230 : 760} s={entra(f, a as number)} r={i ? 4 : -4}>
           <div style={{ width: 430, background: C.blanco, borderRadius: 42, padding: '26px 30px', boxShadow: '0 36px 64px rgb(10 50 30 / .24)' }}><div style={{ fontSize: 46, fontWeight: 800 }}>{x}</div>
             <svg width="370" height="150" viewBox="0 0 370 150"><path d={i ? 'M8 128L62 92 118 106 172 58 228 74 282 34 362 14' : 'M8 104L62 124 118 70 172 86 228 40 282 58 362 20'} fill="none" stroke={c as string} strokeWidth="15" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="520" strokeDashoffset={520 * (1 - va(f, (a as number) + 3, (a as number) + 34))} /></svg></div></En>)}
-        {/* El año se sale de la pantalla y la llena */}
-        {f >= anio - 6 && <div style={{ position: 'absolute', inset: 0, background: '#F2F7F5', clipPath: `inset(${(1 - lleno) * 38}% ${(1 - lleno) * 24}% ${(1 - lleno) * 40}% ${(1 - lleno) * 24}% round 50px)` }}>
-          {Array.from({ length: 14 * 25 }, (_, i) => { const x = i % 14, y = Math.floor(i / 14), d = anio - 16 + Math.hypot(x - 6.500, y - 12) * 3.4, s = entra(f, d, { d: 10, s: 220 }), ola = Math.sin(f / 9 - (x + y) * 0.45) * 0.5 + 0.5; return <div key={i} style={{ position: 'absolute', left: 14 + x * 76, top: 14 + y * 76, width: 66, height: 66, borderRadius: 18, background: TONO[Math.min(5, Math.floor(AZAR(i) * 4.5 + ola * 1.5))], transform: `scale(${f < d ? 0 : s})` }} />; })}
+        {/* El año se sale de la pantalla; el título tiene su propio espacio arriba */}
+        {f >= anio - 6 && <div style={{ position: 'absolute', inset: -40, background: '#F2F7F5', opacity: va(f, anio - 6, anio + 6) }} />}
+        {f >= anio - 6 && <div style={{ position: 'absolute', left: 0, right: 0, top: 590 + (1 - lleno) * 420, bottom: 0, transform: `scale(${0.62 + 0.38 * lleno})`, transformOrigin: '50% 30%' }}>
+          {Array.from({ length: 14 * 17 }, (_, i) => { const x = i % 14, y = Math.floor(i / 14), d = anio - 16 + Math.hypot(x - 6.5, y - 7.5) * 3.2, s = entra(f, d, { d: 10, s: 220 }), ola = Math.sin(f / 9 - (x + y) * 0.45) * 0.5 + 0.5; return <div key={i} style={{ position: 'absolute', left: 14 + x * 76, top: 14 + y * 76, width: 66, height: 66, borderRadius: 18, background: TONO[Math.min(5, Math.floor(AZAR(i) * 4.5 + ola * 1.5))], transform: `scale(${f < d ? 0 : s})`, boxShadow: '0 8px 14px rgb(4 50 30 / .18)' }} />; })}
         </div>}
-        {f >= anio && <En x={540} y={830} s={entra(f, anio + 4, { d: 9 }) * (1 + vive(f, 0.015, 2))} r={-4}><div style={{ background: C.miel, color: C.mielTinta, borderRadius: 64, padding: '36px 62px 50px', textAlign: 'center', fontSize: 176, lineHeight: 0.92, fontWeight: 900, letterSpacing: -7, whiteSpace: 'nowrap', boxShadow: '0 50px 90px rgb(4 50 30 / .45)' }}>Tu año<br />en colores</div></En>}
+        {f >= anio - 4 && <Titular y={170} t={180} color={C.tinta} partes={[['Tu año', anio - 4], ['en colores', anio + 6, C.miel, C.mielTinta]]} />}
       </Cubre>
     </Abre>
   );
 };
 
-// los otros tres (corona, alas y trofeo) ya los lleva puestos
-const PREMIOS = [['headband', 215, 655, 350], ['laurel', 540, 590, 400], ['moon', 870, 655, 340], ['mask', 915, 985, 300], ['lantern', 150, 975, 290], ['telescope', 165, 1300, 320]] as const;
+// arco simétrico: de abajo a arriba crece. Corona, alas y trofeo ya los lleva puestos
+const PREMIOS = [['lantern', 125, 1075, 260], ['moon', 180, 835, 295], ['headband', 345, 640, 335], ['laurel', 735, 640, 335], ['mask', 900, 835, 295], ['telescope', 955, 1075, 260]] as const;
 export const Estricto = () => {
-  const f = useCurrentFrame(), modo = P('estricto', 3), d = [P('estricto', 5), P('estricto', 6), P('estricto', 7), P('estricto', 9)], cumple = P('estricto', 11) - 6, pct = P('estricto', 13), y = P('estricto', 18), pre = P('estricto', 23), i = d.findLastIndex((x) => f >= x - 3), g = d.reduce((s, x) => s + golpe(f, x - 2, 26), 0) + golpe(f, pre, 40), color = va(f, pre - 2, pre + 18);
-  const r = 330, L = 2 * Math.PI * r, av = va(f, pct - 10, pct + 46) * 0.85;
+  const f = useCurrentFrame(), modo = P('estricto', 3), d = [P('estricto', 5), P('estricto', 6), P('estricto', 7), P('estricto', 9)], cumple = P('estricto', 10) + 20, pct = P('estricto', 13), y = P('estricto', 18), pre = P('estricto', 23), i = d.findLastIndex((x) => f >= x - 3), g = d.reduce((s, x) => s + golpe(f, x - 2, 26), 0) + golpe(f, pre, 40), color = va(f, pre - 2, pre + 18);
+  const r = 330, L = 2 * Math.PI * r, av = va(f, cumple + 6, cumple + 42, 0, 0.85, Easing.out(Easing.cubic));
   return (
     <Abre x={540} y={960}>
       <Cubre color={C.blanco} style={{ color: '#000' }}>
@@ -118,10 +119,10 @@ export const Estricto = () => {
             <div style={{ position: 'absolute', inset: 0, background: C.miel, clipPath: `circle(${color * 2250}px at 540px 1000px)` }}>
               {Array.from({ length: 16 }, (_, j) => <div key={j} style={{ position: 'absolute', left: 540, top: 1000, width: 2200, height: 190, background: '#F7C688', transformOrigin: '0 50%', transform: `translateY(-95px) rotate(${j * 22.5 + f * 0.35}deg)`, clipPath: 'polygon(0 50%,100% 0,100% 100%)' }} />)}
             </div>
-            <Telefonos poses={[{ y: 1060, s: 0.88 - 0.06 * color, ry: vive(f, 6, 1), rz: -3, src: graba('premio', 0.6 + (f - y) / 60), color: '#111111' }]} />
-            {PREMIOS.map(([id, px, py, w], j) => { const u = entra(f, pre + j * 3, { d: 11, s: 120 }); return f < pre + j * 3 ? null : <Premio key={id} id={id} fase={j * 7} x={540 + (px - 540) * u} y={1000 + (py - 1000) * u + vive(f, 13, 1.2, j)} w={w * 1.1} s={0.2 + 0.8 * u} r={(1 - u) * 160 * (j % 2 ? 1 : -1) + vive(f, 4, 1, j)} />; })}
-            <Brote de="campeon" t={pre} x={540} piso={1470} w={720} s={0.3 + 0.7 * entra(f, pre, { d: 10 })} />
-            <Chispas x={540} y={1000} t={pre} n={28} fuerza={900} />
+            <Telefonos poses={[{ y: 1060 + va(f, pre, pre + 22) * 1650, rz: -3 - 14 * va(f, pre, pre + 22), s: 0.88 - 0.06 * color, ry: vive(f, 6, 1), src: graba('premio', 0.6 + (f - y) / 60), color: '#111111' }]} />
+            <Chispas x={540} y={1060} t={pre} n={28} fuerza={900} />
+            <Brote de="campeon" t={pre} x={540} piso={1650} w={820} s={0.3 + 0.7 * entra(f, pre, { d: 10 })} />
+            {PREMIOS.map(([id, px, py, w], j) => { const t0 = pre + Math.round(j * 4.8), u = entra(f, t0, { d: 11, s: 140 }); return f < t0 ? null : <Premio key={id} id={id} fase={j * 7} x={540 + (px - 540) * u} y={1200 + (py - 1200) * u + vive(f, 10, 1.2, Math.abs(j - 2.5))} w={w * 1.1} s={0.2 + 0.8 * u} r={(1 - u) * 140 * (j < 3 ? -1 : 1) + (j < 3 ? -1 : 1) * vive(f, 3, 1)} />; })}
             <Titular y={170} t={160} color={C.mielTinta} partes={[['¡Los', pre], ['premios!', pre + 5, C.mielTinta, C.miel]]} />
           </>}
         </div>

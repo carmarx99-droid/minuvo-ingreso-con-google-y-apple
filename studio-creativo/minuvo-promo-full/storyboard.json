@@ -7,7 +7,15 @@
  },
  "voz": {
   "nombre": "es-CO-GonzaloNeural",
-  "velocidad": "+10%"
+  "velocidad": "+10%",
+  "dicho": {
+   "Minuvo": "Minúvo",
+   "minuvo": "Minúvo",
+   "Notion": "Nóshion",
+   "olas o río": "olas, o río",
+   "Otra lista eterna": "Otra lista... eterna",
+   "Y otra vez, la culpa": "Y otra vez la culpa"
+  }
  },
  "version_app": "claude/pagina-cloudflare (sin publicar)",
  "escenas": [
@@ -25,7 +33,8 @@
    "cola": 0.1,
    "entra": "0:00.00",
    "sale": "0:05.50",
-   "segundos": 5.5
+   "segundos": 5.5,
+   "minimo": 5.5
   },
   {
    "id": "brote",
@@ -41,7 +50,8 @@
    "cola": 0.35,
    "entra": "0:05.50",
    "sale": "0:11.00",
-   "segundos": 5.5
+   "segundos": 5.5,
+   "minimo": 5.5
   },
   {
    "id": "pila",
@@ -57,7 +67,8 @@
    "cola": 0.4,
    "entra": "0:11.00",
    "sale": "0:19.00",
-   "segundos": 8.0
+   "segundos": 8.0,
+   "minimo": 8.0
   },
   {
    "id": "minimo",
@@ -73,7 +84,8 @@
    "cola": 0.35,
    "entra": "0:19.00",
    "sale": "0:28.00",
-   "segundos": 9.0
+   "segundos": 9.0,
+   "minimo": 9.0
   },
   {
    "id": "enfoque",
@@ -87,10 +99,11 @@
    "textura": "fondo cielo con pantalla real",
    "transicion": "barrido",
    "brote": "dentro del anillo de la sesión",
-   "cola": 0.9,
+   "cola": 0.4,
    "entra": "0:28.00",
    "sale": "0:33.00",
-   "segundos": 5.0
+   "segundos": 5.0,
+   "minimo": 5.0
   },
   {
    "id": "salas",
@@ -106,7 +119,8 @@
    "cola": 0.35,
    "entra": "0:33.00",
    "sale": "0:39.00",
-   "segundos": 6.0
+   "segundos": 6.0,
+   "minimo": 6.0
   },
   {
    "id": "crecer",
@@ -123,7 +137,8 @@
    "cola": 0.3,
    "entra": "0:39.00",
    "sale": "0:45.00",
-   "segundos": 6.0
+   "segundos": 6.0,
+   "minimo": 6.0
   },
   {
    "id": "progreso",
@@ -139,7 +154,8 @@
    "cola": 1.2,
    "entra": "0:45.00",
    "sale": "0:49.00",
-   "segundos": 4.0
+   "segundos": 4.0,
+   "minimo": 4.0
   },
   {
    "id": "estricto",
@@ -155,7 +171,8 @@
    "cola": 0.7,
    "entra": "0:49.00",
    "sale": "0:59.00",
-   "segundos": 10.0
+   "segundos": 10.0,
+   "minimo": 10.0
   },
   {
    "id": "ademas",
@@ -180,7 +197,8 @@
    "cola": 2.0,
    "entra": "0:59.00",
    "sale": "1:02.00",
-   "segundos": 3.0
+   "segundos": 3.0,
+   "minimo": 3.0
   },
   {
    "id": "conecta",
@@ -199,7 +217,8 @@
    "cola": 0.3,
    "entra": "1:02.00",
    "sale": "1:12.00",
-   "segundos": 10.0
+   "segundos": 10.0,
+   "minimo": 10.0
   },
   {
    "id": "planes",
@@ -216,7 +235,8 @@
    "cola": 0.5,
    "entra": "1:12.00",
    "sale": "1:20.00",
-   "segundos": 8.0
+   "segundos": 8.0,
+   "minimo": 8.0
   },
   {
    "id": "cierre",
@@ -231,7 +251,8 @@
    "cola": 1.8,
    "entra": "1:20.00",
    "sale": "1:24.50",
-   "segundos": 4.5
+   "segundos": 4.5,
+   "minimo": 4.5
   }
  ],
  "duracion": 84.5
