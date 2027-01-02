@@ -1,108 +1,42 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { AbsoluteFill, continueRender, delayRender, Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from 'remotion';
-import tiempos from './tiempos.json';
+import { continueRender, delayRender, Easing, interpolate, interpolateColors, spring, staticFile } from 'remotion';
 
 export const FPS = 60;
-export const C = { tinta: '#12201A', hondo: '#0E4634', verde: '#17694A', menta: '#C4E9CB', mentaTinta: '#0C3B28', miel: '#FFD9A6', mielTinta: '#3B1F06', cielo: '#CBE6F4', cieloTinta: '#0E3346', lila: '#DCCFF6', lilaTinta: '#2C1B52', coral: '#D8654F', flor: '#E9A25F', hoja: '#4F9E70', noche: '#1B1F3B', blanco: '#FFFFFF' } as const;
-export type Id = (typeof tiempos.escenas)[number]['id'];
-export const ESCENAS = tiempos.escenas as unknown as { id: string; desde: number; dura: number; palabras: [string, number, number][] }[];
-export const DURA = Math.round(tiempos.dura * FPS);
-const de = (id: string) => ESCENAS.find((e) => e.id === id)!;
-/** El cuadro, dentro de su escena, en que empieza la palabra `k`. */
-export const P = (id: string, k: number) => Math.round(de(id).palabras[k]![1] * FPS);
-export const largo = (id: string) => Math.round(de(id).dura * FPS);
+export const C = { tinta: '#12201A', hondo: '#0E4634', verde: '#17694A', menta: '#BFE8CF', miel: '#F8DC8F', coral: '#F8BFB0', lavanda: '#D6CBF4', cielo: '#CBE6F4', rojo: '#E0533D', blanco: '#FFFFFF', crema: '#FFF8EC' } as const;
 
 const fuente = new FontFace('Gabarito', `url(${staticFile('gabarito.woff2')}) format('woff2')`, { weight: '400 900' });
 const espera = delayRender('letra');
 fuente.load().then((f) => { (document.fonts as unknown as { add: (x: FontFace) => void }).add(f); continueRender(espera); }, () => { continueRender(espera); });
 
-export const lim = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
-/** Entra con rebote, de 0 a 1, desde el cuadro `t`. */
-export const entra = (f: number, t: number, o: { d?: number; s?: number; m?: number } = {}) => spring({ frame: f - t, fps: FPS, config: { damping: o.d ?? 11, stiffness: o.s ?? 190, mass: o.m ?? 0.6 } });
-export const va = (f: number, a: number, b: number, x = 0, y = 1, e: (n: number) => number = Easing.bezier(0.7, 0, 0.1, 1)) => interpolate(f, [a, b], [x, y], { ...lim, easing: e });
-/** La cámara nunca se queda quieta: entra de golpe con desenfoque, se acerca despacio y marca cada segundo. */
-export const Camara = ({ children, dura, par }: { children: ReactNode; dura: number; par: boolean }) => {
-  const f = useCurrentFrame(), e = va(f, 0, 14, 1, 0, Easing.out(Easing.cubic)), k = Math.min(1, f / dura), pulso = f > 30 ? 0.012 * Math.exp(-(f % 60) / 10) * Math.min(1, (f % 60) / 3) : 0;
-  const s = 1.004 + 0.03 * (par ? 1 - k : k) + pulso + e * 0.14;
-  return <AbsoluteFill style={{ transform: `translate(${(par ? -1 : 1) * Math.sin(f / 70) * 6}px, ${Math.cos(f / 85) * 5}px) scale(${s})`, filter: e > 0.02 ? `blur(${e * 16}px)` : undefined }}>{children}</AbsoluteFill>;
-};
-/** Un temblor que se apaga: el golpe de cámara. */
-export const golpe = (f: number, t: number, fuerza = 16) => (f < t ? 0 : Math.sin((f - t) * 1.35) * fuerza * Math.exp(-(f - t) / 7));
-/** Algo siempre respira. */
-export const vive = (f: number, a = 6, v = 1, d = 0) => Math.sin((f / FPS) * Math.PI * v + d) * a;
-
-export const Cubre = ({ color, children, style }: { color: string; children?: ReactNode; style?: CSSProperties }) => <AbsoluteFill style={{ background: color, fontFamily: 'Gabarito', overflow: 'hidden', ...style }}>{children}</AbsoluteFill>;
-export const En = ({ x, y, s = 1, r = 0, o = 1, children, z, style }: { x: number; y: number; s?: number; r?: number; o?: number; z?: number; children: ReactNode; style?: CSSProperties }) => (
-  <div style={{ position: 'absolute', left: x, top: y, zIndex: z, opacity: o, transform: `translate(-50%,-50%) scale(${Math.max(0, s)}) rotate(${r}deg)`, ...style }}>{children}</div>
-);
-const regla = document.createElement('canvas').getContext('2d')!;
-/** El tamaño más grande, hasta `t`, con el que el titular cabe en dos renglones. */
-function cabe(textos: readonly string[], t: number, ancho = 960) {
-  for (; t > 60; t -= 4) {
-    regla.font = `900 ${t}px Gabarito`;
-    let renglones = 1, x = 0, sobra = false;
-    for (const p of textos) { const w = regla.measureText(p).width * 0.98 + t * 0.1; sobra ||= w > ancho; if (x > 0 && x + w + t * 0.24 > ancho) { renglones++; x = 0; } x += (x ? t * 0.24 : 0) + w; }
-    if (renglones <= 2 && !sobra) break;
-  }
-  return t;
+const lim = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+/** De `x` a `y` entre los segundos `a` y `b`. */
+export const va = (t: number, a: number, b: number, x = 0, y = 1, e: (n: number) => number = Easing.bezier(0.6, 0, 0.2, 1)) => interpolate(t, [a, b], [x, y], { ...lim, easing: e });
+export const color = (t: number, a: number, b: number, x: string, y: string) => interpolateColors(va(t, a, b), [0, 1], [x, y]);
+/** Entra con rebote, de 0 a 1, en el segundo `en`. */
+export const pop = (t: number, en: number, d = 10) => (t < en ? 0 : spring({ frame: (t - en) * FPS, fps: FPS, config: { damping: d, stiffness: 180, mass: 0.6 } }));
+export const vive = (t: number, a = 6, v = 1, d = 0) => Math.sin(t * Math.PI * v + d) * a;
+/** Un salto: altura en cada instante y lo que se estira y aplasta Brote. */
+export function salto(t: number, en: number, alto: number, dura = 0.8) {
+  const u = (t - en) / dura, cae = (t - en - dura) / 0.22, toma = (t - en + 0.12) / 0.12;
+  if (u > 0 && u < 1) { const e = Math.abs(1 - 2 * u) * 0.14; return { salto: 4 * u * (1 - u) * alto, sx: 1 - e, sy: 1 + e }; }
+  const a = cae > 0 && cae < 1 ? Math.sin(cae * Math.PI) * 0.22 : toma > 0 && toma < 1 ? Math.sin(toma * Math.PI / 2) * 0.16 : 0;
+  return { salto: 0, sx: 1 + a, sy: 1 - a };
 }
-/** Titular que cae palabra por palabra, cada una en su cuadro. */
-export const Titular = ({ partes, y, color, t: tope = 130, sale }: { partes: readonly (readonly [texto: string, cuadro: number, fondo?: string, tinta?: string])[]; y: number; color: string; t?: number; sale?: number }) => {
-  const f = useCurrentFrame(), t = cabe(partes.map((p) => (p[2] ? `${p[0]}n` : p[0])), tope), fuera = sale === undefined ? 0 : va(f, sale, sale + 10);
-  return (
-    <div style={{ position: 'absolute', zIndex: 30, left: 40, right: 40, top: y, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: `${t * 0.06}px ${t * 0.24}px`, color, fontSize: t, fontWeight: 900, lineHeight: 0.98, letterSpacing: -t * 0.03, transform: `translateY(${-fuera * 500}px)`, opacity: 1 - fuera }}>
-      {partes.map(([texto, en, fondo, tinta], i) => {
-        const k = entra(f, en);
-        return <span key={i} style={{ display: 'inline-block', whiteSpace: 'nowrap', opacity: f >= en ? 1 : 0, transform: `translateY(${(1 - k) * 70}px) scale(${0.55 + 0.45 * k}) rotate(${(1 - k) * (i % 2 ? 9 : -9)}deg)`, background: fondo, color: tinta, padding: fondo ? `${t * 0.02}px ${t * 0.2}px ${t * 0.07}px` : 0, borderRadius: t * 0.28 }}>{texto}</span>;
-      })}
-    </div>
-  );
-};
-export const Ficha = ({ children, fondo = C.tinta, tinta = C.blanco, t = 52, style }: { children: ReactNode; fondo?: string; tinta?: string; t?: number; style?: CSSProperties }) => (
-  <div style={{ background: fondo, color: tinta, fontSize: t, fontWeight: 800, padding: `${t * 0.32}px ${t * 0.62}px`, borderRadius: t, whiteSpace: 'nowrap', letterSpacing: -t * 0.015, boxShadow: '0 22px 44px rgb(10 30 20 / .24)', ...style }}>{children}</div>
-);
 
-const LARGO: Record<string, number> = { salto: 48, giro: 48, saluda: 60, duerme: 60, campeon: 54, cansado: 60, sky: 45, lilac: 45, rose: 45 };
-const cuadro = (n: number) => String(n).padStart(3, '0');
-/** Brote, hecho en Blender. Proyecta su propia silueta como sombra sobre lo que tenga detrás. `piso` es donde apoya. */
-export const Brote = ({ de: clip, t = 0, x, piso, w, s = 1, r = 0, sombra = 1, bucle = false, z }: { de: string; t?: number; x: number; piso: number; w: number; s?: number; r?: number; sombra?: number; bucle?: boolean; z?: number }) => {
-  const f = useCurrentFrame(), n = LARGO[clip]!, k = Math.max(0, Math.floor((f - t) / 2)), i = bucle ? k % n : Math.min(n - 1, k);
-  if (f < t) return null;
-  const src = staticFile(`brote/${clip}/${cuadro(i)}.png`), h = w * 1.5;
-  // en el cuadro de 640 × 960 el piso queda al 90 %
-  const lugar: CSSProperties = { position: 'absolute', left: 0, top: 0, width: w, height: h };
-  return (
-    <div style={{ position: 'absolute', zIndex: z, left: x - w / 2 + vive(f, 7, 0.6, x), top: piso - h * 0.9 + vive(f, 4, 0.9, x), width: w, height: h, transform: `scale(${Math.max(0.001, s)}) rotate(${r}deg)`, transformOrigin: '50% 90%' }}>
-      {sombra > 0 && <Img src={src} style={{ ...lugar, filter: 'brightness(0) blur(22px)', opacity: 0.3 * sombra, transform: `translate(${w * 0.06}px, ${w * 0.07}px)` }} />}
-      <Img src={src} style={lugar} />
-    </div>
-  );
-};
-export const Premio = ({ id, x, y, w, s = 1, r = 0, fase = 0 }: { id: string; x: number; y: number; w: number; s?: number; r?: number; fase?: number }) => {
-  const f = useCurrentFrame(), src = staticFile(`premios/${id}/${cuadro((Math.floor(f / 2) + fase) % 48)}.png`);
-  return (
-    <div style={{ position: 'absolute', left: x - w / 2, top: y - w / 2, width: w, height: w, transform: `scale(${Math.max(0.001, s)}) rotate(${r}deg)` }}>
-      <Img src={src} style={{ position: 'absolute', width: w, height: w, filter: 'brightness(0) blur(14px)', opacity: 0.28, transform: 'translate(14px,24px)' }} />
-      <Img src={src} style={{ position: 'absolute', width: w, height: w }} />
-    </div>
-  );
-};
-/** La flor de Brote, plana. */
-export const Flor = ({ t = 100, c = C.flor }: { t?: number; c?: string }) => (
-  <svg width={t} height={t} viewBox="-11 -11 22 22"><g fill={c}><circle r="4.8" cy="-5.2" /><circle r="4.8" cx="5" cy="-1.6" /><circle r="4.8" cx="3.1" cy="4.2" /><circle r="4.8" cx="-3.1" cy="4.2" /><circle r="4.8" cx="-5" cy="-1.6" /></g><circle r="3.1" fill="#F8EEDC" /></svg>
+/** Algo centrado en (x, y). */
+export const En = ({ x, y, s = 1, r = 0, o = 1, children, style }: { x: number; y: number; s?: number; r?: number; o?: number; children: ReactNode; style?: CSSProperties }) =>
+  s <= 0 || o <= 0 ? null : <div style={{ position: 'absolute', left: x, top: y, opacity: o, transform: `translate(-50%,-50%) scale(${s}) rotate(${r}deg)`, ...style }}>{children}</div>;
+export const Ficha = ({ children, fondo = C.blanco, tinta = C.tinta, t = 52, style }: { children: ReactNode; fondo?: string; tinta?: string; t?: number; style?: CSSProperties }) => (
+  <div style={{ background: fondo, color: tinta, fontSize: t, fontWeight: 800, padding: `${t * 0.3}px ${t * 0.6}px ${t * 0.36}px`, borderRadius: t * 1.2, border: `5px solid ${C.tinta}`, whiteSpace: 'nowrap', boxShadow: `0 12px 0 rgb(18 32 26 / .18)`, ...style }}>{children}</div>
 );
-export const Hoja = ({ t = 100, c = C.hoja }: { t?: number; c?: string }) => <svg width={t} height={t * 0.75} viewBox="-1 -16 27 21"><path d="M0 0C3-11 14-15 24-12 22-2 12 4 0 0Z" fill={c} /></svg>;
-/** Hojas y flores que estallan desde un punto. */
-export const Chispas = ({ x, y, t, n = 16, fuerza = 620 }: { x: number; y: number; t: number; n?: number; fuerza?: number }) => {
-  const f = useCurrentFrame() - t;
-  if (f < 0 || f > 75) return null;
-  return <>{Array.from({ length: n }, (_, i) => {
-    const a = (i / n) * Math.PI * 2 + (i % 3) * 0.3, v = fuerza * (0.55 + ((i * 37) % 50) / 100), k = 1 - Math.exp(-f / 13), g = (f / 60) ** 2 * 620;
-    return <En key={i} x={x + Math.cos(a) * v * k} y={y + Math.sin(a) * v * k + g} s={interpolate(f, [0, 6, 50, 75], [0, 1, 1, 0], lim)} r={f * (i % 2 ? 7 : -6) + i * 40}>{i % 3 ? <Hoja t={64 + (i % 4) * 14} c={[C.hoja, '#7FC497', C.verde][i % 3]} /> : <Flor t={66} c={[C.flor, C.coral, '#A893DC'][(i / 3) % 3 | 0]} />}</En>;
-  })}</>;
-};
-/** La escena nueva se abre sobre la anterior: un solo color crece desde donde estaba la acción. */
-export const Abre = ({ children, x = 540, y = 960, d = 15 }: { children: ReactNode; x?: number; y?: number; d?: number }) => {
-  const f = useCurrentFrame(), r = va(f, 0, d, 0, 1, Easing.bezier(0.6, 0, 0.2, 1)) * 2250;
-  return <AbsoluteFill style={f > d ? undefined : { clipPath: `circle(${r}px at ${x}px ${y}px)` }}>{children}</AbsoluteFill>;
+/** El único texto grande de cada momento: entra palabra por palabra y la última va resaltada. */
+export const Titulo = ({ t, frases, tinta }: { t: number; frases: readonly (readonly [en: number, texto: string])[]; tinta: string }) => {
+  const i = frases.reduce((a, [en], k) => (t >= en - 0.08 ? k : a), -1);
+  if (i < 0) return null;
+  const [en, texto] = frases[i]!, palabras = texto.split(' '), sale = i + 1 < frases.length ? va(t, frases[i + 1]![0] - 0.2, frases[i + 1]![0] - 0.08) : 0;
+  return (
+    <div style={{ position: 'absolute', left: 50, right: 50, top: 150, height: 330, display: 'flex', flexWrap: 'wrap', alignContent: 'center', justifyContent: 'center', gap: '8px 26px', fontSize: texto.length > 30 ? 96 : texto.length > 18 ? 114 : 136, fontWeight: 900, letterSpacing: -3, lineHeight: 1, color: tinta, opacity: 1 - sale, transform: `translateY(${-sale * 60}px)` }}>
+      {palabras.map((p, k) => { const e = pop(t, en - 0.08 + k * 0.08), fin = k === palabras.length - 1; return <span key={k + texto} style={{ display: 'inline-block', opacity: Math.min(1, e * 3), transform: `translateY(${(1 - e) * 60}px) scale(${0.6 + 0.4 * e}) rotate(${(1 - e) * (k % 2 ? 8 : -8)}deg)`, ...(fin ? { background: C.miel, color: C.tinta, padding: '0 24px 12px', borderRadius: 34 } : {}) }}>{p}</span>; })}
+    </div>
+  );
 };

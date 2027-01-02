@@ -5,7 +5,6 @@ import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 R=Path(__file__).resolve().parents[1]; APP=R/'../../public/audio'; C=R/'.cache/mezcla'; C.mkdir(parents=True,exist_ok=True)
 TI=json.loads((R/'src/tiempos.json').read_text()); E={e['id']:e for e in TI['escenas']}; D=TI['dura']; SR=48000; N=int(SR*D); rng=np.random.default_rng(7)
-ini=lambda i:E[i]['desde']; fin=lambda i:E[i]['desde']+E[i]['dura']; pal=lambda i,k:E[i]['desde']+E[i]['palabras'][k][1]
 T=lambda d:np.arange(int(SR*d))/SR; f=lambda n:440*2**((n-69)/12)
 bus={k:np.zeros((N+SR*5,2)) for k in('bat','bajo','mus','efx','amb')}
 def put(b,t,s,g=1,pan=0):
@@ -36,71 +35,57 @@ def aire(d=.38,sube=True): t=T(d); k=t/d; x=ruido(t); a=fil(x,'bandpass',[500,22
 def golpe(): t=T(.55); return np.tanh(2.4*np.sin(2*np.pi*(46*t+5*(1-np.exp(-t*30))))*np.exp(-t*7))+fil(ruido(t),'lowpass',1400)*np.exp(-t*26)*.7
 def campana(n=84): t=T(1.6); q=f(n); return sum(a*np.sin(2*np.pi*q*m*t)*np.exp(-t*k) for a,m,k in((1,1,3),(.5,2.01,5),(.25,3.02,8),(.12,5.4,14)))*.5*np.minimum(1,t*400)
 def sube(t0,d): t=T(d); k=t/d; put('efx',t0,fil(ruido(t),'bandpass',[1500,9000])*k**2.4*.3)
-# ---- música: 120 por minuto, cuatro acordes
-b=.5; s=b/4; PROG=[[60,64,67,71],[57,60,64,67],[65,69,72,76],[55,59,62,67]]; MENOR=[[57,60,64,69],[57,60,64,69],[53,57,60,65],[52,56,59,64]]
-MEL=[(0,79),(3,76),(6,79),(8,84),(11,83),(14,79),(16,76),(19,79),(22,81),(24,79),(28,76),(32,81),(35,84),(38,81),(40,79),(44,76),(48,74),(51,79),(54,83),(56,81),(60,79)]
-#        bombo palma plato bajo acorde melodía filtro
-PLAN={'gancho':(0,0,.5,0,0,0,900),'brote':(1,1,1,1,1,1,3800),'pila':(1,1,1,1,1,0,3200),'minimo':(1,.6,1,1,.8,1,2600),'enfoque':(0,0,.3,.5,.5,.5,1100),'salas':(1,1,1,1,1,1,4200),'crecer':(1,1,1,1,1,0,3800),'progreso':(.6,.4,1,.8,1,1,4400),'estricto':(1,0,.6,1,0,0,1200),'ademas':(1,1,1,1,1,1,5200),'conecta':(1,1,1,1,.8,0,3000),'planes':(1,1,1,1,1,1,3600),'cierre':(1,1,1,1,1,1,4200)}
-premio=pal('estricto',len(E['estricto']['palabras'])-1); FINAL=fin('cierre')-1.5; pump=[]
+# ---- música: 120 por minuto, cuatro acordes alegres
+b=.5; s=b/4; PROG=[[60,64,67,71],[55,59,62,67],[57,60,64,67],[65,69,72,76]]; MENOR=[[57,60,64,69],[57,60,64,69],[53,57,60,65],[52,56,59,64]]
+MEL=[(0,79),(3,76),(6,79),(8,84),(11,83),(14,79),(16,81),(19,79),(22,76),(24,79),(28,74),(32,81),(35,84),(38,88),(40,86),(44,84),(48,81),(51,84),(54,83),(56,79),(60,81)]
+M=json.loads((R/'.cache/momentos.json').read_text()); seg=lambda i,w: next(e['desde']+p[1] for e in [E[i]] for p in e['palabras'] if p[0].lower().strip('¿?.,:')==w)
+#       bombo palma plato bajo acorde melodía filtro
+PLAN={'culpa':(0,0,.5,0,0,0,900),'pila':(1,1,1,1,1,1,3400),'minimo':(1,.8,1,1,1,1,3800),'enfoque':(.6,0,.5,.8,.7,1,2000),'salas':(1,1,1,1,1,1,4600),'metas':(1,1,1,1,1,1,4000),'estricto':(1,0,.7,1,.3,0,1500),'cierre':(1,1,1,1,1,1,4600)}
+alegre=seg('culpa','él'); premio=seg('estricto','gana'); FINAL=D-1.5; pump=[]
 for n in range(int(FINAL/s)):
-    t=n*s; i=next(e['id'] for e in TI['escenas'] if t<e['desde']+e['dura']-1e-6); K,P,H,B,A,M,fc=PLAN[i]; k=n%16; c=(n//16)%4; estalla=i=='estricto' and t>=premio
-    if estalla: K,P,H,B,A,M,fc=1,1,1,1,1,1,5200
-    ac=MENOR[c] if i in('gancho','estricto') and not estalla else PROG[c]
-    if i=='gancho':
-        if k%4==0: put('bat',t,clic(),.5); put('bajo',t,bajo(33,.3),.32)
-        if k%8==0: put('mus',t,acorde([45,52,57],.9,700),.5)
+    t=n*s; i=next(e['id'] for e in TI['escenas'] if t<e['desde']+e['dura']-1e-6); K,P,H,B,A,Mm,fc=PLAN[i]; k=n%16; c=(n//16)%4
+    sube_=(i=='culpa' and t>=alegre) or (i=='estricto' and t>=premio)
+    if sube_: K,P,H,B,A,Mm,fc=1,1,1,1,1,1,5000
+    ac=MENOR[c] if i in('culpa','estricto') and not sube_ else PROG[c]
+    if i=='culpa' and not sube_:
+        if k%4==0: put('bat',t,clic(),.5); put('bajo',t,bajo(33,.3),.34)
+        if k%8==0: put('mus',t,acorde([45,52,57],.9,800),.55)
         continue
-    if K and k%4==0: put('bat',t,bombo(),.92*K); pump.append(t)
-    if P and k%8==4: put('bat',t,palma(),.58*P)
-    if i=='ademas' and k%2==0: put('bat',t,palma(),.25,.3)
+    if K and k%4==0: put('bat',t,bombo(),.9*K); pump.append(t)
+    if P and k%8==4: put('bat',t,palma(),.56*P)
     if H: put('bat',t,plato(.11,30) if k%4==2 else plato(),(.26 if k%4==2 else .09)*H,.25)
     if B and k in(0,3,6,8,11,14): put('bajo',t,bajo(ac[0]-24 if ac[0]>58 else ac[0]-12,s*1.8),.5*B)
-    if A and k in(0,3,6,10,12): put('mus',t,acorde([x for x in ac],s*2.2,fc),.62*A)
-    if M:
+    if A and k in(0,3,6,10,12): put('mus',t,acorde(list(ac),s*2.2,fc),.6*A)
+    if Mm:
         for q,x in MEL:
-            if q==n%64: put('mus',t,marimba(x),.34*M,.12); put('mus',t,marimba(x+12,.3),.1*M,-.3)
-for i in('brote','salas','ademas','cierre'): put('efx',ini(i),crash(),.2)
-put('efx',premio,crash(),.34); sube(premio-1.5,1.5); sube(ini('brote')-1,1); sube(ini('ademas')-.5,.5)
+            if q==n%64: put('mus',t,marimba(x),.34*Mm,.12); put('mus',t,marimba(x+12,.3),.1*Mm,-.3)
+for e in TI['escenas'][1:]: put('efx',e['desde'],crash(),.14); put('efx',e['desde']-.55,aire(1.1),.4)
+put('efx',alegre,crash(),.3); put('efx',premio,crash(),.3); sube(alegre-1,1); sube(premio-1,1)
 put('bat',FINAL,bombo(.6,46)); put('bat',FINAL,palma(),.6); put('efx',FINAL,crash(),.25)
 for x in(48,60,64,67,72,79): put('mus',FINAL,marimba(x,1.4),.3)
 g=np.ones(N+SR*5)
 for p in pump: a=int(p*SR); L=int(.4*SR); g[a:a+L]=np.minimum(g[a:a+L],1-.42*np.exp(-np.arange(L)/SR*9))
 bus['mus']*=g[:,None]; bus['bajo']*=g[:,None]
-# ---- efectos, atados a las palabras: los mismos momentos que mira la composición
-for e in TI['escenas'][1:]: put('efx',e['desde']-.2,aire(.42),.42)
-put('efx',pal('gancho',2),golpe(),.9); put('efx',pal('gancho',5),pop(60),.4); put('efx',pal('gancho',4),aire(.5,False),.4); put('efx',pal('gancho',10),golpe(),1.)
-put('efx',pal('brote',3)-.1,aire(.35),.5); put('efx',pal('brote',3)+.35,golpe(),.35); put('efx',pal('brote',3),pop(72),.5)
-for k in(7,9,10): put('efx',pal('brote',k),pop(76+k),.35)
-put('efx',pal('brote',13),aire(.5),.55); put('efx',pal('brote',16),golpe(),.5)
-for j in range(4): put('efx',pal('pila',5)+.35+j*.5,aire(.22),.3,(-.3+.25*j)); put('efx',pal('pila',5)+.58+j*.5,clic(),.75); put('efx',pal('pila',5)+.58+j*.5,pop(67+j*2),.3)
-put('efx',pal('pila',18),golpe(),.7)
-put('efx',pal('minimo',3),golpe(),.5); put('efx',pal('minimo',5)+.1,clic(),.9); put('efx',pal('minimo',8),campana(84),.45); put('efx',pal('minimo',8),pop(79),.5); put('efx',pal('minimo',13),aire(.6,False),.35); put('efx',pal('minimo',18),golpe(),.45)
-for j in range(6): put('efx',pal('enfoque',2)+j*.2,clic(),.7); put('efx',pal('enfoque',2)+j*.2,pop(67+2*j),.22)
-put('efx',fin('enfoque')-.75,campana(79),.4)
-for j,k in enumerate((3,5,9)): put('efx',pal('salas',k),pop(72+4*j),.5,(-.4,.4,0)[j])
-put('efx',pal('salas',13),campana(86),.28)
-for k in(0,3,7): put('efx',pal('crecer',k),aire(.26),.35); put('efx',pal('crecer',k)+.12,pop(72+k),.35)
-for j in range(5): put('efx',pal('crecer',15)+j*.09,pop(76+[0,4,7,12,16][j]),.3,-.4+.2*j)
-for j in range(14): put('efx',pal('progreso',7)+j*.07,pop(60+2*j),.13,-.6+.09*j)
-for k in(6,7,8,10): put('efx',pal('estricto',k),golpe(),.75)
-put('efx',pal('estricto',14),clic(),1.); put('efx',premio,golpe(),1.1)
-for j in range(6): put('efx',premio+j*.08,pop(72+[0,4,7,7,4,12][j]),.34,(-.6,-.4,-.15,.15,.4,.6)[j]); put('efx',premio+j*.08,clic(),.5)
-cum=pal('estricto',10)+.33
-for j in range(8): put('efx',cum+.1+j*.075,clic(),.55); put('efx',cum+.1+j*.075,pop(64+2*j),.18)
-put('efx',cum+.72,campana(86),.3)
-put('efx',premio+.25,campana(91),.3)
-for j in range(12): put('efx',ini('ademas')+.5+j*.2,clic(),.6)
-for j,k in enumerate((4,5,6,8)): put('efx',pal('conecta',k),clic(),.9); put('efx',pal('conecta',k),pop(70+3*j),.35)
-put('efx',pal('conecta',9),aire(.3),.4); put('efx',pal('conecta',12),golpe(),.6); put('efx',pal('conecta',14),clic(),1.)
-put('efx',pal('planes',0),pop(72),.42)
-plus=pal('planes',2)-.1
-for j in range(3): put('efx',plus+j*.07,aire(.22),.3); put('efx',plus+.1+j*.07,pop(72+4*j),.42); put('efx',plus+.1+j*.07,clic(),.6)
-put('efx',pal('planes',17),campana(84),.28); put('efx',pal('cierre',0),pop(74),.4); put('efx',pal('cierre',4),clic(),1.); put('efx',pal('cierre',5),campana(88),.35)
+# ---- efectos: los mismos momentos que mira la animación (src/momentos.ts)
+def brinco(d=.28,a=240,z=760): t=T(d); q=a+(z-a)*(t/d)**.7; return np.sin(2*np.pi*np.cumsum(q)/SR)*np.sin(np.pi*t/d)**.6*(1-.3*t/d)
+def cae(): t=T(.16); return np.sin(2*np.pi*(95*t+3*(1-np.exp(-t*40))))*np.exp(-t*24)+fil(ruido(t),'lowpass',900)*np.exp(-t*40)*.6
+for t,son,nota in M['sonidos']:
+    if son=='salto': put('efx',t,brinco(),.34)
+    elif son=='cae': put('efx',t,cae(),.55)
+    elif son=='pop': put('efx',t,pop(72+nota),.44)
+    elif son=='clic': put('efx',t,clic(),.65)
+    elif son=='aire': put('efx',t-.12,aire(.42),.44)
+    elif son=='golpe': put('efx',t,golpe(),.75)
+    elif son=='campana': put('efx',t,campana(84),.42)
+    elif son=='carta': put('efx',t,aire(.22),.36); put('efx',t+.05,clic(),.4)
+    elif son=='gota': put('efx',t,pop(64+nota*2),.16)
+    elif son=='premio': put('efx',t,pop(72+nota),.45); put('efx',t+.02,campana(84+nota),.2)
+    elif son=='choque': put('efx',t,palma(),.8); put('efx',t,campana(91),.25); put('efx',t,pop(84),.35)
 # ---- lluvia, olas y río de la app, uno tras otro
 def app(n,t,d,g):
     x=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-ss','6','-t',str(d+.1),'-i',APP/f'{n}.m4a','-ar',str(SR),'-ac','2','-f','f32le','-']),np.float32).reshape(-1,2)[:int(d*SR)].copy()
     x/=np.sqrt((x**2).mean())+1e-9; r=int(.14*SR); x[:r]*=np.linspace(0,1,r)[:,None]; x[-r:]*=np.linspace(1,0,r)[:,None]; put('amb',t,x*.11,g)
-q=[pal('enfoque',k) for k in(8,9,11)]; app('rain',ini('enfoque')+.3,q[1]-ini('enfoque')-.2,1.0); app('waves',q[1]-.1,.62,1.5); app('river',q[2]-.1,fin('enfoque')-q[2]+.1,1.25)
+for nom,t0,dd in M['ambiente']: app(nom,t0,dd,1.35)
 t=T(1); ir=rng.standard_normal((len(t),2))*np.exp(-t*6)[:,None]; ir=fil(ir,'highpass',400); ir/=np.sqrt((ir**2).sum(0))
 manda=bus['mus']*.45+bus['efx']*.35; eco=np.stack([fftconvolve(manda[:,c],ir[:,c])[:len(manda)] for c in(0,1)],1)
 def guarda(n,x):
@@ -112,7 +97,7 @@ for e in TI['escenas']:
 guarda('voz.wav',v*.9)
 # la voz manda: la música y el ambiente se agachan solos cuando habla
 F=('[3:a]highpass=f=80,equalizer=f=3200:t=q:w=1:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2,loudnorm=I=-16:TP=-2:LRA=7,aresample=48000,asplit=3[v][k1][k2];'
-   '[0:a]volume=0.72[m];[m][k1]sidechaincompress=threshold=0.05:ratio=4:attack=12:release=260[md];[2:a][k2]sidechaincompress=threshold=.05:ratio=2.5:attack=20:release=200[ad];'
+   '[0:a]volume=0.4[m];[m][k1]sidechaincompress=threshold=0.05:ratio=4:attack=12:release=260[md];[2:a][k2]sidechaincompress=threshold=.05:ratio=2.5:attack=20:release=200[ad];'
    '[md][1:a][ad][v]amix=inputs=4:normalize=0:weights=1 .5 1 1.25,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]')
 (R/'public/audio').mkdir(exist_ok=True)
 subprocess.run(['ffmpeg','-v','error','-y',*sum((['-i',C/n] for n in('musica.wav','efectos.wav','ambiente.wav','voz.wav')),[]),'-filter_complex',F,'-map','[a]','-t',str(D),'-c:a','pcm_s16le',R/'public/audio/maestra.wav'],check=True)
