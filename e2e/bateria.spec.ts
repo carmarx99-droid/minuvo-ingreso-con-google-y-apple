@@ -33,17 +33,21 @@ test('al arrastrarla, la lista y Brote responden antes de soltar; al soltar se g
   await page.mouse.move(caja.x + caja.width / 2, y, { steps: 6 });
   await page.mouse.up();
   await expect(lista(page)).toHaveCount(2);
+  await boton(page, 'Confirmar').tap(); // algo pasa a mañana: nada se guarda antes
   await expect.poll(() => guardada(page)).toBe('medium');
   await expect(bateria(page)).toHaveValue('50');
 });
 
 test('un toque basta, y con el teclado se puede dudar', async ({ page }) => {
   await bateria(page).tap();
+  await boton(page, 'Confirmar').tap(); // algo pasa a mañana: primero se muestra
   await expect.poll(() => guardada(page)).toBe('medium');
   await bateria(page).focus();
   await page.keyboard.press('End');
+  await boton(page, 'Confirmar').tap(); // vuelven a hoy: también se confirma
   await expect.poll(() => guardada(page)).toBe('high');
   await page.keyboard.press('Home');
+  await boton(page, 'Confirmar').tap();
   await expect.poll(() => guardada(page)).toBe('low');
   await page.keyboard.press('Enter');
   await expect(bateria(page)).toHaveAttribute('aria-valuetext', 'Baja');

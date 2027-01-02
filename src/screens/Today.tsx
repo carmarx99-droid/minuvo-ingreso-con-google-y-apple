@@ -6,7 +6,7 @@ import { seen } from '../data/nudge.ts';
 import { rating } from '../data/rating.ts';
 import { repo } from '../data/store.ts';
 import {
-  activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, planToday, shiftFor, sizeFor, splitMission, standing,
+  activeDates, addDays, closingDay, coachCue, companion, dayView, energyOf, isBack, lightsOf, weekUp, pendingOn, pickOfDay, planToday, shiftFor, sizeFor, splitMission, standing, unmoved,
   type DoneLevel, type Energy, type Item, type LocalDate, type LocalTime, type Scene as SceneId, type Style,
   momentOf, nudgeFor, towardGift,
 } from '../domain/index.ts';
@@ -108,9 +108,13 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
   const movesFor = (pick: { energy: Energy; level: number }) => shiftFor({ items: data.items, logs: data.logs, day, shift: data.shift, ...pick, anchors, skipped, today });
   const preview = trying ? movesFor(trying) : stood;
   const same = (a: typeof stood) => a.length === stood.length && a.every((m) => stood.some((x) => x.id === m.id));
-  const { next, folded } = view;
+  /** La lista de abajo también anticipa lo que cabría. La acción de arriba espera a que se guarde. */
+  const gone = new Set(preview.map((m) => m.id));
+  const { next, folded } = trying
+    ? dayView({ ...facts, energy: trying.energy, pending: splitMission(pendingOn(unmoved(data.items, stood), data.logs, today), mission?.id ?? null).offered.filter((i) => !gone.has(i.id)) })
+    : view;
   const board = useRef<HTMLDivElement>(null);
-  useFly(board, `${stood.map((m) => m.id + m.to).join()}|${next.map((i) => i.id).join()}`);
+  useFly(board, `${preview.map((m) => m.id + m.to).join()}|${next.map((i) => i.id).join()}`);
   const missionDone = mission !== null && isDone(mission);
   const missionShown = active.has('mission') && !rested &&
     // Con el día resuelto no se pide elegir otra cosa más.
@@ -329,7 +333,10 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
         <section data-block="honey">
           <h2>{t.energy}</h2>
           <Battery key={reset} label={t.energy} value={day?.energy ?? null} at={data.shift.level}
-            onFeel={(level) => setFeel(level === null ? {} : { face: Math.min(5, 2 + Math.floor(level / 25)), droop: Math.max(0, 1 - level / 50), energy: energyOf(level), level })}
+            onFeel={(level) => {
+              if (level !== null) setDraft(null); // volvió a moverla: lo soltado antes ya no vale
+              setFeel(level === null ? {} : { face: Math.min(5, 2 + Math.floor(level / 25)), droop: Math.max(0, 1 - level / 50), energy: energyOf(level), level });
+            }}
             onPick={(value, _done, level) => {
               // Si nada cambia de día, se guarda de una. Si algo pasa o vuelve, primero se muestra.
               if (!same(movesFor({ energy: value, level }))) setDraft({ energy: value, level });
@@ -338,8 +345,12 @@ export function Today({ today, time, data, style, wilted, scene, onAdd, onDress,
             }} />
           {trying && !(same(preview) && !draft) && (
             <Frontier today={today} items={data.items} logs={data.logs} anchors={anchors} stood={stood} moves={preview}
-              onConfirm={draft && feel.level === undefined ? () => charge(draft.energy, draft.level) : undefined}
-              onCancel={() => { setDraft(null); setReset((n) => n + 1); }} />
+              onConfirm={draft ? () => {
+                setFeel({});
+                board.current?.querySelector<HTMLInputElement>('.battery input')?.focus(); // el botón desaparece
+                charge(draft.energy, draft.level);
+              } : undefined}
+              onCancel={() => { setDraft(null); setFeel({}); setReset((n) => n + 1); }} />
           )}
         </section>
       )}
