@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 
 const SITES = {
   app: { project: 'minuvo-app', paths: ['src', 'public', 'index.html', 'vite.config.ts', 'package.json', 'package-lock.json'] },
-  venta: { project: 'minuvo-venta', paths: ['web', 'src', 'public/icons', 'scripts/web.ts', 'package-lock.json'] },
+  venta: { project: 'minuvo-venta', paths: ['web', 'functions', 'src', 'public/icons', 'scripts/web.ts', 'package-lock.json'] },
 };
 /** La herramienta oficial de Cloudflare, con la versión fija: es la que sube los archivos. */
 const WRANGLER = 'npx --yes wrangler@4.177.0';
